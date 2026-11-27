@@ -56,6 +56,17 @@ import { createVectorIconsResolver } from '@rootnative/icons'
 const resolver = createVectorIconsResolver({ IconSet: MaterialDesignIcons })
 ```
 
+### Bare React Native
+
+An app with no Expo has no `expo-font`, so the native build embeds the font. `mdiResolver` needs no change: without the Expo runtime, the root import of the icon package uses the embedded font.
+
+1. Install `@react-native-vector-icons/material-design-icons`. Don't install `expo-font`.
+2. On iOS, run `npx rnvi-update-plist package.json ios/<AppName>/Info.plist`. The command adds the font to `UIAppFonts`. Without that entry, each icon draws as a `?` in a box.
+3. On iOS, run `pod install` in `ios/`.
+4. Build the app again on each platform. On Android, autolinking copies the font into the app.
+
+The [React Native setup guide](https://github.com/oblador/react-native-vector-icons/blob/master/docs/SETUP-REACT-NATIVE.md) of the icon package has the details.
+
 Without a resolver, a string icon name renders nothing, and the library logs one warning per process that names this subpath. The library ships no default in the shared code on purpose, because a static import there would reach every app.
 
 ## Per-call: pass any icon as a ReactElement

@@ -147,6 +147,10 @@ npm and pnpm install the required peers, `@rootnative/inertia` among them.
 no peers, so add each package in the
 [installation guide](https://rootnative.github.io/ui/installation/) by hand.
 
+The library also works on bare React Native, with no Expo. Install the same
+packages with your package manager, and leave out `expo-font`. The
+installation guide has the steps.
+
 Wrap the app in `ThemeProvider`:
 
 ```tsx

@@ -30,8 +30,10 @@ Pass name directly: `npx rootnative create my-app`
 ## Installation (existing project)
 
 ```bash
-pnpm add @rootnative/core @rootnative/components @react-native-vector-icons/material-design-icons expo-font react-native-safe-area-context react-native-reanimated react-native-worklets
+pnpm add @rootnative/core @rootnative/components @react-native-vector-icons/material-design-icons react-native-safe-area-context react-native-reanimated react-native-worklets
 ```
+
+On Expo, add `expo-font` too: the icon font loads through it at run time. On bare React Native, don't install `expo-font`. Run `npx rnvi-update-plist package.json ios/<AppName>/Info.plist` and `pod install`, then build the app again: the native build embeds the icon font.
 
 Reanimated 4 runs on `react-native-worklets` (installed above). Expo SDK 58 bundles its Babel plugin — nothing to configure. On bare React Native, add `'react-native-worklets/plugin'` last in `babel.config.js` plugins.
 

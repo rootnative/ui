@@ -62,9 +62,11 @@ The example app and the templates pin the same SDK 58 runtime.
 
 **npm and pnpm install the required peers for you.** Only three entries below are optional, and no package manager installs an optional peer. Yarn classic installs no peers at all, so with Yarn you add the whole list by hand. The simplest path is to install the full list once. Then every component and theming feature works:
 
-<PackageManagerTabs cmd="npm install react-native-safe-area-context react-native-svg react-native-reanimated react-native-worklets @react-native-vector-icons/material-design-icons expo-font" />
+<PackageManagerTabs cmd="npm install react-native-safe-area-context react-native-svg react-native-reanimated react-native-worklets @react-native-vector-icons/material-design-icons" />
 
-On Expo, prefer `npx expo install` with the same package list, so every version matches your SDK.
+On Expo, prefer `npx expo install` with the same package list, so every version matches your SDK. Add `expo-font` to the list when you install the icon font: it loads the font at run time.
+
+On bare React Native, don't install `expo-font`: it needs the Expo runtime. These packages have native code, so run `pod install` in `ios/` and build the app again. The icon font needs one more step on iOS; see [Icons](./icons#bare-react-native).
 
 What each package does, and which three you can leave out:
 
