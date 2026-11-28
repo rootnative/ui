@@ -800,6 +800,16 @@ import { Toolbar } from '@rootnative/components/toolbar'
   <IconButton variant="standard" icon="share-variant" accessibilityLabel="Share" />
 </Toolbar>
 
+// Expand and collapse: leading and trailing show only while expanded. The
+// children are the middle content, which always shows.
+<Toolbar
+  expanded={expanded}
+  leading={<IconButton variant="standard" icon="undo" accessibilityLabel="Undo" />}
+  trailing={<IconButton variant="standard" icon="dots-vertical" accessibilityLabel="More" />}
+>
+  <IconButton variant="standard" icon="pencil" accessibilityLabel="Edit" />
+</Toolbar>
+
 // Hide on scroll: pass the offset from inertia's useScroll(). A floating
 // toolbar leaves by hideEdge ('bottom' by default, 'end' when vertical): its
 // size + 16dp (24dp vertical) + the safe-area inset of that edge. A docked
@@ -1905,6 +1915,17 @@ import { Grid } from '@rootnative/components/layout'
         'edge the toolbar leaves by on scroll, with `scrollOffset`. It moves ' +
         'by its own size, the MD3 distance to the edge (16dp, or 24dp when ' +
         'vertical) and the safe-area inset of that edge.\n' +
+        '- `leading?: ReactNode` — Floating only. Content before the middle ' +
+        'content (start, or top when vertical), shown only while ' +
+        '`expanded`.\n' +
+        '- `trailing?: ReactNode` — Floating only. Content after the middle ' +
+        'content (end, or bottom when vertical), shown only while ' +
+        '`expanded`.\n' +
+        '- `expanded?: boolean` — Default: `true`. Floating only. Whether ' +
+        '`leading` and `trailing` show; a change opens or closes them with ' +
+        'the fast spatial spring, as a clip from their outer edge. A closed ' +
+        'slot leaves the screen-reader tree and the tab order. While a ' +
+        'screen reader is on (iOS and Android), the toolbar stays expanded.\n' +
         "- `arrangement?: 'space-between' | 'fixed'` — Default: " +
         "`'space-between'`. Docked only. `space-between` puts the first item " +
         'at the start and the last at the end, at least 4dp apart. `fixed` ' +

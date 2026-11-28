@@ -82,6 +82,18 @@ function AppBarElevationToggle() {
   )
 }
 
+function ToolbarExpandToggle() {
+  const [expanded, setExpanded] = useState(false)
+  return (
+    <>
+      <Toolbar expanded={expanded} leading={<Text>Leading</Text>}>
+        <Text>Middle</Text>
+      </Toolbar>
+      <Pressable testID="rm-toolbar-expand" onPress={() => setExpanded(true)} />
+    </>
+  )
+}
+
 /**
  * Drives the press gesture the state-layer family's transitions ride. Nothing
  * animates on a plain mount for these — the layer sits at rest until a
@@ -244,6 +256,13 @@ const CASES: readonly ReducedMotionCase[] = [
     ),
     settle: () => {
       fireEvent(screen.getByTestId('rm-toolbar'), 'focus')
+    },
+  },
+  {
+    name: 'Toolbar (expanded)',
+    render: () => <ToolbarExpandToggle />,
+    settle: () => {
+      fireEvent.press(screen.getByTestId('rm-toolbar-expand'))
     },
   },
   {

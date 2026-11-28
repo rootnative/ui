@@ -155,6 +155,33 @@ right-to-left layout. The toolbar sets `alignSelf: 'flex-start'` by default, so 
 `orientation` is floating only. A docked toolbar is always horizontal, and `orientation` on it
 is a type error.
 
+## Expand and collapse
+
+A floating toolbar can hold content that shows only while `expanded` is `true`:
+
+- `leading` sits before the middle content: at the start, or at the top of a vertical toolbar.
+- `trailing` sits after it: at the end, or at the bottom of a vertical toolbar.
+- The children are the middle content. It always shows.
+
+```tsx
+const [expanded, setExpanded] = useState(true)
+
+<Toolbar
+  expanded={expanded}
+  leading={<IconButton variant="standard" icon="undo" accessibilityLabel="Undo" onPress={undo} />}
+  trailing={<IconButton variant="standard" icon="dots-vertical" accessibilityLabel="More" onPress={openMenu} />}
+>
+  <IconButton variant="standard" icon="pencil" accessibilityLabel="Edit" onPress={edit} />
+</Toolbar>
+```
+
+A change of `expanded` opens or closes the two slots with the MD3 fast spatial spring. Each slot
+opens as a clip from its outer edge, as in Compose, with no fade. A closed slot leaves the
+screen-reader tree and the tab order, so no one can reach a control that isn't in view.
+
+While a screen reader is on (iOS and Android), the toolbar stays expanded. `expanded`,
+`leading` and `trailing` are floating only. On a docked toolbar, each one is a type error.
+
 ## Docked toolbar
 
 `variant="docked"` gives a full-width bar for the bottom of a screen. MD3 recommends it in place
@@ -277,6 +304,8 @@ no space between the items, with a `TODO` to read the tokens. This library follo
 - A disabled icon button exposes `accessibilityState.disabled`.
 - With `scrollOffset`, the toolbar stays in place while a screen reader is on (iOS and
   Android), so the reader never moves to a control off screen.
+- With `leading` or `trailing`, the toolbar stays expanded while a screen reader is on (iOS and
+  Android). A closed slot is out of the screen-reader tree and the tab order.
 - On the web, focus on a control in a hidden toolbar brings the toolbar back, so Tab never
   reaches a control off screen.
 

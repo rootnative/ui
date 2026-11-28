@@ -8,6 +8,7 @@
     "packages/components/src/bottom-app-bar/types.ts",
     "packages/components/src/internal/useBarHideOnScroll.ts",
     "packages/components/src/internal/useMaterialTheme.ts",
+    "packages/components/src/internal/useScreenReaderEnabled.ts",
     "packages/components/src/internal/warnOnce.ts",
     "packages/components/src/safe-area.tsx"
   ],

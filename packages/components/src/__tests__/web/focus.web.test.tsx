@@ -803,6 +803,35 @@ describe('BottomAppBar hide on scroll', () => {
   })
 })
 
+describe('Toolbar slots and the tab order', () => {
+  const ui = (expanded: boolean) => (
+    <Toolbar
+      expanded={expanded}
+      leading={
+        <IconButton variant="standard" icon="undo" accessibilityLabel="Undo" />
+      }
+      testID="toolbar"
+    >
+      <IconButton variant="standard" icon="pencil" accessibilityLabel="Edit" />
+    </Toolbar>
+  )
+
+  // A closed slot is `display: none`, so Tab and a screen reader skip it.
+  it('takes a closed slot out of the tab order', () => {
+    renderWebSettled(ui(false))
+    expect(screen.queryByRole('button', { name: 'Undo' })).toBeNull()
+    expect(screen.getByRole('button', { name: 'Edit' })).toBeTruthy()
+  })
+
+  it('puts an open slot back in the tab order', () => {
+    const { rerender } = renderWebSettled(ui(false))
+    rerender(ui(true))
+    const undo = screen.getByRole('button', { name: 'Undo' })
+    act(() => undo.focus())
+    expect(document.activeElement).toBe(undo)
+  })
+})
+
 describe('Toolbar hide on scroll', () => {
   function renderHidingToolbar(props: { orientation?: 'vertical' } = {}) {
     const offset = { value: 0 } as SharedValue<number>

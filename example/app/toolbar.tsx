@@ -1,4 +1,5 @@
 import {
+  Button,
   Card,
   Column,
   Container,
@@ -264,6 +265,54 @@ function HideOnScrollDemo({
   )
 }
 
+function ExpandDemo({ onAction }: { onAction: (message: string) => void }) {
+  const [expanded, setExpanded] = useState(true)
+
+  return (
+    <Column gap="sm">
+      <Toolbar
+        expanded={expanded}
+        leading={
+          <IconButton
+            variant="standard"
+            icon="undo"
+            accessibilityLabel="Undo"
+            onPress={() => onAction('Undo pressed.')}
+          />
+        }
+        trailing={
+          <IconButton
+            variant="standard"
+            icon="dots-vertical"
+            accessibilityLabel="More options"
+            onPress={() => onAction('More options pressed.')}
+          />
+        }
+      >
+        <IconButton
+          variant="standard"
+          icon="pencil-outline"
+          accessibilityLabel="Edit"
+          onPress={() => onAction('Edit pressed.')}
+        />
+        <IconButton
+          variant="standard"
+          icon="crop"
+          accessibilityLabel="Crop"
+          onPress={() => onAction('Crop pressed.')}
+        />
+      </Toolbar>
+      <Button
+        variant="tonal"
+        style={styles.expandButton}
+        onPress={() => setExpanded((current) => !current)}
+      >
+        {expanded ? 'Collapse' : 'Expand'}
+      </Button>
+    </Column>
+  )
+}
+
 function ToolbarScreenContent() {
   const theme = useTheme()
   const [lastAction, setLastAction] = useState('Nothing pressed yet.')
@@ -331,6 +380,15 @@ function ToolbarScreenContent() {
               <VerticalDemo onAction={setLastAction} />
             </Column>
           </Card>
+        </Column>
+
+        <Column gap="sm">
+          <Typography variant="titleMedium">Expand and collapse</Typography>
+          <Typography variant="bodySmall" style={mutedText}>
+            Undo and More options show only while the toolbar is expanded. The
+            middle buttons always show.
+          </Typography>
+          <ExpandDemo onAction={setLastAction} />
         </Column>
 
         <Column gap="sm">
@@ -464,6 +522,9 @@ const styles = StyleSheet.create({
     position: 'absolute',
     bottom: 16,
     alignSelf: 'center',
+  },
+  expandButton: {
+    alignSelf: 'flex-start',
   },
   dockedHideToolbar: {
     position: 'absolute',

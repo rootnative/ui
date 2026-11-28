@@ -638,4 +638,152 @@ describe('Toolbar', () => {
       expect(dockedRowStyle().flexDirection).toBe('row')
     })
   })
+
+  describe('expand and collapse', () => {
+    const leading = (
+      <IconButton variant="standard" icon="undo" accessibilityLabel="Undo" />
+    )
+    const trailing = (
+      <IconButton variant="standard" icon="redo" accessibilityLabel="Redo" />
+    )
+    const middle = (
+      <IconButton variant="standard" icon="pencil" accessibilityLabel="Edit" />
+    )
+
+    function slot(side: 'leading' | 'trailing') {
+      return StyleSheet.flatten(
+        screen.getByTestId(`toolbar-${side}`).props.style,
+      )
+    }
+
+    function slotContent(side: 'leading' | 'trailing') {
+      return StyleSheet.flatten(
+        screen.getByTestId(`toolbar-${side}-content`, {
+          includeHiddenElements: true,
+        }).props.style,
+      )
+    }
+
+    function layOut(side: 'leading' | 'trailing', width: number) {
+      fireEvent(
+        screen.getByTestId(`toolbar-${side}-content`, {
+          includeHiddenElements: true,
+        }),
+        'layout',
+        { nativeEvent: { layout: { x: 0, y: 0, width, height: 48 } } },
+      )
+    }
+
+    afterEach(() => {
+      jest.restoreAllMocks()
+    })
+
+    it('shows leading and trailing by default, at their measured size', () => {
+      const { flush } = renderSettled(
+        <Toolbar leading={leading} trailing={trailing} testID="toolbar">
+          {middle}
+        </Toolbar>,
+      )
+      layOut('leading', 48)
+      layOut('trailing', 92)
+      flush()
+      expect(slot('leading')).toMatchObject({ width: 48, overflow: 'hidden' })
+      expect(slot('trailing').width).toBe(92)
+      expect(slotContent('leading').display).toBe('flex')
+      expect(screen.getAllByRole('button')).toHaveLength(3)
+    })
+
+    it('moves the gap into the slots, so a closed slot leaves none', () => {
+      renderWithTheme(
+        <Toolbar leading={leading} testID="toolbar">
+          {middle}
+        </Toolbar>,
+      )
+      expect(rootStyle().gap).toBe(0)
+      expect(slotContent('leading').gap).toBe(FLOATING_TOOLBAR_GAP)
+    })
+
+    it('closes the slots and takes them off the tree with expanded={false}', () => {
+      renderSettled(
+        <Toolbar
+          expanded={false}
+          leading={leading}
+          trailing={trailing}
+          testID="toolbar"
+        >
+          {middle}
+        </Toolbar>,
+      )
+      expect(slot('leading').width).toBe(0)
+      expect(slotContent('leading').display).toBe('none')
+      expect(slotContent('trailing').display).toBe('none')
+      expect(screen.getAllByRole('button')).toHaveLength(1)
+    })
+
+    it('opens at once and closes after its clip reaches 0', () => {
+      const ui = (expanded: boolean) => (
+        <Toolbar expanded={expanded} leading={leading} testID="toolbar">
+          {middle}
+        </Toolbar>
+      )
+      const { rerender, flush } = renderSettled(ui(false))
+      rerender(ui(true))
+      expect(slotContent('leading').display).toBe('flex')
+      layOut('leading', 48)
+      flush()
+      expect(slot('leading').width).toBe(48)
+
+      rerender(ui(false))
+      flush()
+      expect(slot('leading').width).toBe(0)
+      expect(slotContent('leading').display).toBe('none')
+    })
+
+    it('stays open while a screen reader is on', async () => {
+      jest
+        .spyOn(AccessibilityInfo, 'isScreenReaderEnabled')
+        .mockResolvedValue(true)
+      const { flush } = renderSettled(
+        <Toolbar expanded={false} leading={leading} testID="toolbar">
+          {middle}
+        </Toolbar>,
+      )
+      await act(async () => {})
+      flush()
+      expect(slotContent('leading').display).toBe('flex')
+    })
+
+    it('gives the slots the toolbar colors', () => {
+      renderWithTheme(
+        <Toolbar colorStyle="vibrant" leading={leading} testID="toolbar">
+          {middle}
+        </Toolbar>,
+      )
+      expect(iconColor('undo')).toBe(lightTheme.colors.onPrimaryContainer)
+    })
+
+    it('opens a vertical slot by its height', () => {
+      const { flush } = renderSettled(
+        <Toolbar orientation="vertical" trailing={trailing} testID="toolbar">
+          {middle}
+        </Toolbar>,
+      )
+      fireEvent(screen.getByTestId('toolbar-trailing-content'), 'layout', {
+        nativeEvent: { layout: { x: 0, y: 0, width: 48, height: 44 } },
+      })
+      flush()
+      expect(slot('trailing').height).toBe(44)
+      expect(slot('trailing').width).toBeUndefined()
+    })
+
+    // The slots are floating only. The directive below is the assertion: it
+    // fails the build if the union ever accepts the pair.
+    it('rejects leading on a docked toolbar at the type level', () => {
+      renderWithTheme(
+        // @ts-expect-error - leading is for a floating toolbar only
+        <Toolbar variant="docked" leading={leading} testID="toolbar" />,
+      )
+      expect(dockedRowStyle().flexDirection).toBe('row')
+    })
+  })
 })

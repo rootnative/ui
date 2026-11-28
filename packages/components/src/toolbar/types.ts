@@ -37,9 +37,10 @@ export type ToolbarArrangement = 'space-between' | 'fixed'
 interface ToolbarCommonProps extends ViewProps {
   /**
    * The content of the toolbar, in one row or one column: icon buttons,
-   * buttons, or a text field. A `'standard'` `IconButton` takes the toolbar colors with no prop,
-   * also as a selected toggle. Other content reads the icon color with
-   * `useAppBarContentColor()`.
+   * buttons, or a text field. With `leading` or `trailing`, it is the middle
+   * content, which always shows. A `'standard'` `IconButton` takes the
+   * toolbar colors with no prop, also as a selected toggle. Other content
+   * reads the icon color with `useAppBarContentColor()`.
    */
   children?: ReactNode
   /**
@@ -79,7 +80,7 @@ interface ToolbarCommonProps extends ViewProps {
 
 /**
  * The props of each toolbar type. The docked-only props are a type error on
- * a floating toolbar, and `orientation` and `hideEdge` are a type error on a
+ * a floating toolbar, and the floating-only props are a type error on a
  * docked one.
  */
 type ToolbarVariantProps =
@@ -102,6 +103,24 @@ type ToolbarVariantProps =
        * @default 'bottom', or 'end' when vertical
        */
       hideEdge?: ToolbarHideEdge
+      /**
+       * Content before the middle content: at the start when horizontal, at
+       * the top when vertical. It shows only while `expanded` is `true`.
+       */
+      leading?: ReactNode
+      /**
+       * Content after the middle content: at the end when horizontal, at the
+       * bottom when vertical. It shows only while `expanded` is `true`.
+       */
+      trailing?: ReactNode
+      /**
+       * Whether `leading` and `trailing` show. A change opens or closes them
+       * with the MD3 fast spatial spring; the middle content always shows.
+       * While a screen reader is on (iOS and Android), the toolbar stays
+       * expanded, so no control goes out of reach.
+       * @default true
+       */
+      expanded?: boolean
       arrangement?: never
       insetBottom?: never
       insetSides?: never
@@ -111,6 +130,9 @@ type ToolbarVariantProps =
       variant: 'docked'
       orientation?: never
       hideEdge?: never
+      leading?: never
+      trailing?: never
+      expanded?: never
       /**
        * How the items are spaced.
        * @default 'space-between'
@@ -137,7 +159,7 @@ type ToolbarVariantProps =
 /**
  * Props of the Toolbar. The docked-only props (`arrangement`, `insetBottom`
  * and `insetSides`) are a type error on a floating toolbar, and the
- * floating-only `orientation` and `hideEdge` are a type error on a docked
- * one — see `ToolbarVariantProps`.
+ * floating-only props (`orientation`, `hideEdge`, `leading`, `trailing` and
+ * `expanded`) are a type error on a docked one — see `ToolbarVariantProps`.
  */
 export type ToolbarProps = ToolbarCommonProps & ToolbarVariantProps

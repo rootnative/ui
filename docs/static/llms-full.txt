@@ -1254,6 +1254,16 @@ import { Toolbar } from '@rootnative/components/toolbar'
   <IconButton variant="standard" icon="share-variant" accessibilityLabel="Share" />
 </Toolbar>
 
+// Expand and collapse: leading and trailing show only while expanded. The
+// children are the middle content, which always shows.
+<Toolbar
+  expanded={expanded}
+  leading={<IconButton variant="standard" icon="undo" accessibilityLabel="Undo" />}
+  trailing={<IconButton variant="standard" icon="dots-vertical" accessibilityLabel="More" />}
+>
+  <IconButton variant="standard" icon="pencil" accessibilityLabel="Edit" />
+</Toolbar>
+
 // Hide on scroll: pass the offset from inertia's useScroll(). A floating
 // toolbar leaves by hideEdge ('bottom' by default, 'end' when vertical): its
 // size + 16dp (24dp vertical) + the safe-area inset of that edge. A docked
@@ -1268,7 +1278,7 @@ const { scrollY, onScroll } = useScroll() // from '@rootnative/inertia'
 ```
 
 Props:
-- `children?: ReactNode` — The content of the toolbar, in one row or one column: icon buttons, buttons, or a text field. A `'standard'` `IconButton` takes the toolbar colors with no prop, also as a selected toggle. Other content reads the icon color with `useAppBarContentColor()`.
+- `children?: ReactNode` — The content of the toolbar, in one row or one column: icon buttons, buttons, or a text field. With `leading` or `trailing`, it is the middle content, which always shows. A `'standard'` `IconButton` takes the toolbar colors with no prop, also as a selected toggle. Other content reads the icon color with `useAppBarContentColor()`.
 - `colorStyle?: 'standard' | 'vibrant'` — Default: `'standard'`. The MD3 color style.
 - `containerColor?: string` — Default: `surfaceContainer, or primaryContainer when vibrant`. Override the toolbar background.
 - `contentColor?: string` — Default: `onSurfaceVariant, or onPrimaryContainer when vibrant`. Override the icon color of the content. It reaches each `'standard'` `IconButton` that isn't selected. A selected toggle keeps the selected colors of the color style.
@@ -1277,6 +1287,9 @@ Props:
 - `variant?: 'floating' | 'docked'` — Default: `'floating'`. The MD3 toolbar type. `floating` is a 64dp pill at elevation level 3 that sizes to its content. `docked` is a full-width 64dp bar with no corner and no shadow, which MD3 recommends in place of the bottom app bar.
 - `orientation?: 'horizontal' | 'vertical'` — Default: `'horizontal'`. Floating only. `vertical` lays the items out in a column, in a pill 64dp wide.
 - `hideEdge?: 'bottom' | 'top' | 'start' | 'end'` — Default: `'bottom'`, or `'end'` when vertical. Floating only. The screen edge the toolbar leaves by on scroll, with `scrollOffset`. It moves by its own size, the MD3 distance to the edge (16dp, or 24dp when vertical) and the safe-area inset of that edge.
+- `leading?: ReactNode` — Floating only. Content before the middle content (start, or top when vertical), shown only while `expanded`.
+- `trailing?: ReactNode` — Floating only. Content after the middle content (end, or bottom when vertical), shown only while `expanded`.
+- `expanded?: boolean` — Default: `true`. Floating only. Whether `leading` and `trailing` show; a change opens or closes them with the fast spatial spring, as a clip from their outer edge. A closed slot leaves the screen-reader tree and the tab order. While a screen reader is on (iOS and Android), the toolbar stays expanded.
 - `arrangement?: 'space-between' | 'fixed'` — Default: `'space-between'`. Docked only. `space-between` puts the first item at the start and the last at the end, at least 4dp apart. `fixed` centres the items 32dp apart.
 - `insetBottom?: boolean` — Default: `false`. Docked only. Adds the bottom safe-area inset below the 64dp row.
 - `insetSides?: boolean` — Default: `true`. Docked only. Pads the row by the side safe-area insets, and inside a `Layout` that pads the sides pulls the background back through that padding.

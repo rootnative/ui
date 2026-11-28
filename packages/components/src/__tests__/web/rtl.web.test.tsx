@@ -672,6 +672,20 @@ describe('the safe-area side insets stay physical on web', () => {
     expect(area.style.paddingRight).toBe('0px')
   })
 
+  // The leading slot opens from its outer edge, the start. Under dir="rtl"
+  // that is the right side.
+  it('anchors the leading slot of a toolbar at the right under dir="rtl"', () => {
+    document.documentElement.setAttribute('dir', 'rtl')
+    renderWeb(
+      <Toolbar leading={<Text>Leading</Text>} testID="toolbar">
+        <Text>Middle</Text>
+      </Toolbar>,
+    )
+    const content = screen.getByTestId('toolbar-leading-content')
+    expect(content.style.right).toBe('0px')
+    expect(content.style.left).toBe('')
+  })
+
   it('pads and bleeds a docked toolbar on the side of the inset under dir="rtl"', () => {
     document.documentElement.setAttribute('dir', 'rtl')
     renderWeb(

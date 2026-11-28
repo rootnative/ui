@@ -2,12 +2,15 @@
   "name": "toolbar",
   "description": "MD3 Expressive toolbar: a floating 64dp pill or a docked full-width bar of actions, in standard or vibrant colors",
   "files": [
+    "packages/components/src/toolbar/ExpandSlot.tsx",
     "packages/components/src/toolbar/Toolbar.tsx",
     "packages/components/src/toolbar/index.ts",
     "packages/components/src/toolbar/styles.ts",
     "packages/components/src/toolbar/types.ts",
     "packages/components/src/internal/useBarHideOnScroll.ts",
+    "packages/components/src/internal/useBooleanProgress.ts",
     "packages/components/src/internal/useMaterialTheme.ts",
+    "packages/components/src/internal/useScreenReaderEnabled.ts",
     "packages/components/src/internal/warnOnce.ts",
     "packages/components/src/safe-area.tsx"
   ],

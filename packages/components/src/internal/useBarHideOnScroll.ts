@@ -5,42 +5,14 @@ import {
   useMotionValue,
 } from '@rootnative/inertia'
 import type { InterpolatedStyleMap, SharedValue } from '@rootnative/inertia'
-import { useCallback, useEffect, useState } from 'react'
-import { AccessibilityInfo, Platform } from 'react-native'
+import { useCallback } from 'react'
+import { useScreenReaderEnabled } from './useScreenReaderEnabled'
 
 /** The one transform that hides a bar: a translate on one axis. */
 export type BarHideTranslate = Pick<
   InterpolatedStyleMap,
   'translateX' | 'translateY'
 >
-
-function useScreenReaderEnabled(active: boolean): boolean {
-  const [enabled, setEnabled] = useState(false)
-
-  useEffect(() => {
-    // react-native-web resolves `isScreenReaderEnabled` to `true` on every
-    // page, so on web the check would keep every bar in place.
-    if (!active || Platform.OS === 'web') {
-      return
-    }
-    let mounted = true
-    AccessibilityInfo.isScreenReaderEnabled().then((value) => {
-      if (mounted) {
-        setEnabled(value)
-      }
-    })
-    const subscription = AccessibilityInfo.addEventListener(
-      'screenReaderChanged',
-      setEnabled,
-    )
-    return () => {
-      mounted = false
-      subscription.remove()
-    }
-  }, [active])
-
-  return active && enabled
-}
 
 /**
  * The MD3 hide-on-scroll motion of a bar. The bar moves by `translate` while

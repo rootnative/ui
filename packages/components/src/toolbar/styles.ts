@@ -111,5 +111,56 @@ export function createStyles(theme: MaterialTheme, containerColor: string) {
       justifyContent: 'center',
       gap: DOCKED_TOOLBAR_FIXED_GAP,
     },
+    // With leading or trailing content, each slot carries its own gap, so a
+    // closed slot leaves none.
+    floatingWithSlots: {
+      gap: 0,
+    },
+    middleHorizontal: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: FLOATING_TOOLBAR_GAP,
+    },
+    middleVertical: {
+      flexDirection: 'column',
+      alignItems: 'center',
+      gap: FLOATING_TOOLBAR_GAP,
+    },
   })
 }
+
+/** The leading and trailing slots of a floating toolbar. */
+export const slotStyles = StyleSheet.create({
+  clip: {
+    alignSelf: 'stretch',
+    overflow: 'hidden',
+  },
+  contentHorizontal: {
+    position: 'absolute',
+    top: 0,
+    bottom: 0,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: FLOATING_TOOLBAR_GAP,
+  },
+  contentVertical: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    flexDirection: 'column',
+    alignItems: 'center',
+    gap: FLOATING_TOOLBAR_GAP,
+  },
+  shown: {
+    display: 'flex',
+  },
+  // Off the screen-reader tree, out of the tab order, and out of reach of a
+  // touch once the slot is closed.
+  hidden: {
+    display: 'none',
+  },
+  spacer: {
+    width: 0,
+    height: 0,
+  },
+})

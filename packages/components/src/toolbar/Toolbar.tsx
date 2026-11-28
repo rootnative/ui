@@ -1,3 +1,4 @@
+import { useTransform, useValueChange } from '@rootnative/inertia'
 import { Animated } from '@rootnative/inertia/reanimated'
 import { isRTLDirection } from '@rootnative/utils'
 import { useCallback, useContext, useMemo, useState } from 'react'
@@ -10,13 +11,16 @@ import {
 } from '../icon-button/context'
 import { useBarHideOnScroll } from '../internal/useBarHideOnScroll'
 import type { BarHideTranslate } from '../internal/useBarHideOnScroll'
+import { useBooleanProgress } from '../internal/useBooleanProgress'
 import { useMaterialTheme } from '../internal/useMaterialTheme'
+import { useScreenReaderEnabled } from '../internal/useScreenReaderEnabled'
 import {
   barEdges,
   barSideEdges,
   useSideInsetBleed,
 } from '../layout/edgesContext'
 import { SafeAreaView } from '../safe-area'
+import { ExpandSlot } from './ExpandSlot'
 import {
   FLOATING_TOOLBAR_SCREEN_OFFSET,
   FLOATING_TOOLBAR_SIZE,
@@ -27,6 +31,11 @@ import {
 import type { ToolbarHideEdge, ToolbarProps } from './types'
 
 type FocusEvent = Parameters<NonNullable<ViewProps['onFocus']>>[0]
+
+// A spatial spring overshoots past 0 when a slot closes, so the progress
+// swings around 0 a few times. A slot counts as closed below this fraction,
+// well above that swing (about 0.01 in Chromium), so it leaves the tree once.
+const SLOT_CLOSED_BELOW = 0.05
 type PhysicalEdge = 'bottom' | 'top' | 'left' | 'right'
 
 function physicalEdge(edge: ToolbarHideEdge, rtl: boolean): PhysicalEdge {
@@ -44,6 +53,9 @@ export function Toolbar({
   variant = 'floating',
   orientation = 'horizontal',
   hideEdge,
+  leading,
+  trailing,
+  expanded = true,
   colorStyle = 'standard',
   arrangement = 'space-between',
   insetBottom = false,
@@ -74,6 +86,21 @@ export function Toolbar({
     }),
     [colors.selectedContainer, colors.selectedContent],
   )
+
+  // The slots stay open while a screen reader is on, as Compose does, so no
+  // control goes out of its reach. A closed slot leaves the tree only when
+  // its clip reaches 0, so the content stays in view while it closes.
+  const hasSlots = !docked && (leading != null || trailing != null)
+  const screenReaderEnabled = useScreenReaderEnabled(hasSlots)
+  const open = expanded || screenReaderEnabled
+  const slotProgress = useBooleanProgress(open, 'spring-fast-spatial')
+  const slotOpen = useTransform(() => {
+    'worklet'
+    return slotProgress.value > SLOT_CLOSED_BELOW ? 1 : 0
+  })
+  const [slotClosed, setSlotClosed] = useState(!open)
+  useValueChange(slotOpen, (current) => setSlotClosed(current === 0))
+  const slotVisible = open || !slotClosed
 
   // A floating toolbar has no side edge, so it never bleeds.
   const sideEdges = barSideEdges(docked && insetSides)
@@ -151,10 +178,41 @@ export function Toolbar({
     [show, onFocus],
   )
 
+  const items = hasSlots ? (
+    <>
+      {leading != null ? (
+        <ExpandSlot
+          progress={slotProgress}
+          vertical={vertical}
+          side="leading"
+          visible={slotVisible}
+          toolbarTestID={rest.testID}
+        >
+          {leading}
+        </ExpandSlot>
+      ) : null}
+      <View style={vertical ? styles.middleVertical : styles.middleHorizontal}>
+        {children}
+      </View>
+      {trailing != null ? (
+        <ExpandSlot
+          progress={slotProgress}
+          vertical={vertical}
+          side="trailing"
+          visible={slotVisible}
+          toolbarTestID={rest.testID}
+        >
+          {trailing}
+        </ExpandSlot>
+      ) : null}
+    </>
+  ) : (
+    children
+  )
   const content = (
     <AppBarContentColorContext.Provider value={contentColor ?? colors.content}>
       <ToolbarSelectedColorsContext.Provider value={selectedColors}>
-        {children}
+        {items}
       </ToolbarSelectedColorsContext.Provider>
     </AppBarContentColorContext.Provider>
   )
@@ -194,6 +252,7 @@ export function Toolbar({
       style={[
         styles.floating,
         vertical ? styles.floatingVertical : styles.floatingHorizontal,
+        hasSlots ? styles.floatingWithSlots : null,
         hideStyle,
         style,
       ]}
