@@ -80,6 +80,7 @@ import {
 } from '../../switch/styles'
 import { Tabs } from '../../tabs'
 import { TextField } from '../../text-field'
+import { Toolbar } from '../../toolbar'
 import { renderWeb } from './render-web'
 
 /**
@@ -666,6 +667,29 @@ describe('the safe-area side insets stay physical on web', () => {
     expect(bar.style.marginLeft).toBe('-54px')
     expect(bar.style.marginRight).toBe('0px')
     const area = bar.firstElementChild
+    if (!(area instanceof HTMLElement)) throw new Error('no safe-area view')
+    expect(area.style.paddingLeft).toBe('54px')
+    expect(area.style.paddingRight).toBe('0px')
+  })
+
+  it('pads and bleeds a docked toolbar on the side of the inset under dir="rtl"', () => {
+    document.documentElement.setAttribute('dir', 'rtl')
+    renderWeb(
+      <SafeAreaProvider
+        initialMetrics={{
+          insets: { top: 0, right: 0, bottom: 0, left: 54 },
+          frame: { x: 0, y: 0, width: 923, height: 411 },
+        }}
+      >
+        <Layout>
+          <Toolbar variant="docked" testID="toolbar" />
+        </Layout>
+      </SafeAreaProvider>,
+    )
+    const toolbar = screen.getByTestId('toolbar')
+    expect(toolbar.style.marginLeft).toBe('-54px')
+    expect(toolbar.style.marginRight).toBe('0px')
+    const area = toolbar.firstElementChild
     if (!(area instanceof HTMLElement)) throw new Error('no safe-area view')
     expect(area.style.paddingLeft).toBe('54px')
     expect(area.style.paddingRight).toBe('0px')

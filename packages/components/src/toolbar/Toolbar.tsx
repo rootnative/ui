@@ -5,18 +5,29 @@ import {
   ToolbarSelectedColorsContext,
 } from '../icon-button/context'
 import { useMaterialTheme } from '../internal/useMaterialTheme'
+import {
+  barEdges,
+  barSideEdges,
+  useSideInsetBleed,
+} from '../layout/edgesContext'
+import { SafeAreaView } from '../safe-area'
 import { createStyles, getToolbarColors } from './styles'
 import type { ToolbarProps } from './types'
 
 export function Toolbar({
   children,
+  variant = 'floating',
   colorStyle = 'standard',
+  arrangement = 'space-between',
+  insetBottom = false,
+  insetSides = true,
   containerColor,
   contentColor,
   style,
   ...rest
 }: ToolbarProps) {
   const theme = useMaterialTheme()
+  const docked = variant === 'docked'
   const colors = useMemo(
     () => getToolbarColors(theme, colorStyle),
     [theme, colorStyle],
@@ -33,17 +44,48 @@ export function Toolbar({
     [colors.selectedContainer, colors.selectedContent],
   )
 
+  // A floating toolbar has no side edge, so it never bleeds.
+  const sideEdges = barSideEdges(docked && insetSides)
+  const sideInsetBleed = useSideInsetBleed(sideEdges)
+  const insetEdges = useMemo(
+    () => barEdges(sideEdges, insetBottom ? 'bottom' : undefined),
+    [sideEdges, insetBottom],
+  )
+  const rowStyle = useMemo(
+    () => [
+      styles.dockedRow,
+      arrangement === 'fixed' ? styles.dockedRowFixed : null,
+    ],
+    [styles.dockedRow, styles.dockedRowFixed, arrangement],
+  )
+
+  const content = (
+    <AppBarContentColorContext.Provider value={contentColor ?? colors.content}>
+      <ToolbarSelectedColorsContext.Provider value={selectedColors}>
+        {children}
+      </ToolbarSelectedColorsContext.Provider>
+    </AppBarContentColorContext.Provider>
+  )
+
   // `toolbar` groups the content for a screen reader. `role` in the props
   // replaces it.
-  return (
-    <View role="toolbar" {...rest} style={[styles.root, style]}>
-      <AppBarContentColorContext.Provider
-        value={contentColor ?? colors.content}
+  if (docked) {
+    return (
+      <View
+        role="toolbar"
+        {...rest}
+        style={[styles.docked, style, sideInsetBleed]}
       >
-        <ToolbarSelectedColorsContext.Provider value={selectedColors}>
-          {children}
-        </ToolbarSelectedColorsContext.Provider>
-      </AppBarContentColorContext.Provider>
+        <SafeAreaView edges={insetEdges}>
+          <View style={rowStyle}>{content}</View>
+        </SafeAreaView>
+      </View>
+    )
+  }
+
+  return (
+    <View role="toolbar" {...rest} style={[styles.floating, style]}>
+      {content}
     </View>
   )
 }

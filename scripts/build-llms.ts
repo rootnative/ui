@@ -729,6 +729,8 @@ import { FAB } from '@rootnative/components/fab'
   'bottom-app-bar': `\`\`\`tsx
 import { BottomAppBar } from '@rootnative/components/bottom-app-bar'
 
+// MD3 Expressive recommends <Toolbar variant="docked"> in place of this bar.
+// BottomAppBar stays, with no change.
 // Up to four icon actions at the start, a flat secondary FAB at the end.
 // 80dp on surfaceContainer at elevation level 2. A toolbar, not a navigator.
 <BottomAppBar
@@ -764,8 +766,9 @@ const { scrollY, onScroll } = useScroll() // from '@rootnative/inertia'
   toolbar: `\`\`\`tsx
 import { Toolbar } from '@rootnative/components/toolbar'
 
-// The MD3 Expressive floating toolbar: a 64dp pill on surfaceContainer at
-// elevation level 3. It sizes to its content and doesn't place itself.
+// The MD3 Expressive floating toolbar (the default variant): a 64dp pill on
+// surfaceContainer at elevation level 3. It sizes to its content and doesn't
+// place itself.
 // A standard IconButton takes the toolbar colors with no prop.
 <Toolbar>
   <IconButton variant="standard" icon="format-bold" accessibilityLabel="Bold" />
@@ -781,6 +784,14 @@ import { Toolbar } from '@rootnative/components/toolbar'
 
 // Place it over the content: 16dp from the edge of the screen, as MD3 specifies.
 <Toolbar style={{ position: 'absolute', bottom: 16, alignSelf: 'center' }}>...</Toolbar>
+
+// Docked: a full-width 64dp bar at the bottom edge, with no corner and no
+// shadow. MD3 recommends it in place of the bottom app bar. The items are
+// spaced between by default; arrangement="fixed" centres them 32dp apart.
+<Toolbar variant="docked" insetBottom>
+  <IconButton variant="standard" icon="arrow-left" accessibilityLabel="Back" />
+  <IconButton variant="standard" icon="share-variant" accessibilityLabel="Share" />
+</Toolbar>
 
 // Overrides: containerColor (toolbar), contentColor (icons that aren't selected).
 <Toolbar containerColor="#FFD8E4" contentColor="#31111D">...</Toolbar>
@@ -1849,6 +1860,41 @@ import { Grid } from '@rootnative/components/layout'
         '#### BottomAppBarFab',
         'The FAB at the end of the bar. It renders a flat `FAB`: no shadow and no lift on hover.',
       )
+    }
+
+    return output
+  }
+
+  // --- Toolbar: common props + the props of each variant ---
+  if (dirName === 'toolbar') {
+    let output = `### ${displayName}\n\n${example}\n\n`
+
+    // `ToolbarProps` is a type alias: the shared props come from
+    // `ToolbarCommonProps`, and the union on `variant` is described here.
+    const propsIface = interfaces.find((i) => i.name === 'ToolbarCommonProps')
+    if (propsIface) {
+      const section = formatPropsSection(propsIface, typeAliases)
+      const inheritsLine = '- Inherits `ViewProps`\n'
+      const variantProps =
+        "- `variant?: 'floating' | 'docked'` — Default: `'floating'`. The MD3 " +
+        'toolbar type. `floating` is a 64dp pill at elevation level 3 that ' +
+        'sizes to its content. `docked` is a full-width 64dp bar with no ' +
+        'corner and no shadow, which MD3 recommends in place of the bottom ' +
+        'app bar.\n' +
+        "- `arrangement?: 'space-between' | 'fixed'` — Default: " +
+        "`'space-between'`. Docked only. `space-between` puts the first item " +
+        'at the start and the last at the end, at least 4dp apart. `fixed` ' +
+        'centres the items 32dp apart.\n' +
+        '- `insetBottom?: boolean` — Default: `false`. Docked only. Adds the ' +
+        'bottom safe-area inset below the 64dp row.\n' +
+        '- `insetSides?: boolean` — Default: `true`. Docked only. Pads the ' +
+        'row by the side safe-area insets, and inside a `Layout` that pads ' +
+        'the sides pulls the background back through that padding.\n' +
+        '- The docked-only props are a type error on a floating toolbar.\n'
+      output += section.includes(inheritsLine)
+        ? section.replace(inheritsLine, variantProps + inheritsLine)
+        : section + variantProps
+      output += '\n'
     }
 
     return output

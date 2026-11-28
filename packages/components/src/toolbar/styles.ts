@@ -16,6 +16,19 @@ export const FLOATING_TOOLBAR_SIZE = 64
 export const FLOATING_TOOLBAR_PADDING = 8
 export const FLOATING_TOOLBAR_GAP = 4
 
+/**
+ * MD3 docked toolbar metrics.
+ * Source: androidx.compose.material3 `DockedToolbarTokens` (41.1.19) and
+ * `BottomAppBarDefaults` — `ContainerHeight = 64.dp`, `ContainerLeadingSpace`
+ * and `ContainerTrailingSpace = 16.dp`, `ContainerMinSpacing = 4.dp`,
+ * `ContainerMaxSpacing = 32.dp` (the fixed arrangement),
+ * `ContainerShape = CornerNone`, and `ContainerElevation = 0.dp`.
+ */
+export const DOCKED_TOOLBAR_HEIGHT = 64
+export const DOCKED_TOOLBAR_PADDING = 16
+export const DOCKED_TOOLBAR_MIN_GAP = 4
+export const DOCKED_TOOLBAR_FIXED_GAP = 32
+
 /** The colors of one MD3 toolbar color style. */
 export interface ToolbarColors {
   container: string
@@ -54,7 +67,7 @@ export function createStyles(theme: MaterialTheme, containerColor: string) {
   return StyleSheet.create({
     // The pill doesn't clip: the padding keeps the content inside it, and a
     // clip would cut the shadow on iOS.
-    root: {
+    floating: {
       flexDirection: 'row',
       alignItems: 'center',
       alignSelf: 'flex-start',
@@ -64,6 +77,23 @@ export function createStyles(theme: MaterialTheme, containerColor: string) {
       borderRadius: theme.shape.cornerFull,
       backgroundColor: containerColor,
       ...elevationStyle(theme.elevation.level3),
+    },
+    docked: {
+      alignSelf: 'stretch',
+      backgroundColor: containerColor,
+    },
+    // In `space-between`, the gap is the smallest space between two items.
+    dockedRow: {
+      height: DOCKED_TOOLBAR_HEIGHT,
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      paddingHorizontal: DOCKED_TOOLBAR_PADDING,
+      gap: DOCKED_TOOLBAR_MIN_GAP,
+    },
+    dockedRowFixed: {
+      justifyContent: 'center',
+      gap: DOCKED_TOOLBAR_FIXED_GAP,
     },
   })
 }

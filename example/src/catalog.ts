@@ -231,10 +231,11 @@ export const sections: CatalogSection[] = [
       {
         label: 'Toolbar',
         route: '/toolbar',
-        description: 'Floating MD3 Expressive toolbar in standard and vibrant',
+        description: 'Floating and docked MD3 Expressive toolbars',
         add: 'toolbar',
         docs: 'components/toolbar',
-        keywords: 'toolbar floating pill actions format editor expressive',
+        keywords:
+          'toolbar floating docked pill bottom bar actions format editor expressive',
       },
       {
         label: 'Card',

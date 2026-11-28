@@ -1,2 +1,7 @@
 export { Toolbar } from './Toolbar'
-export type { ToolbarColorStyle, ToolbarProps } from './types'
+export type {
+  ToolbarArrangement,
+  ToolbarColorStyle,
+  ToolbarProps,
+  ToolbarVariant,
+} from './types'

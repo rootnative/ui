@@ -1,16 +1,18 @@
 ---
 sidebar_position: 2
-description: Floating toolbars show a row of actions for the current screen, in standard or vibrant colors.
+description: Toolbars show a row of actions for the current screen, floating over the content or docked at the bottom edge.
 ---
 
 # Toolbar
 
-A floating toolbar shows a row of actions for the current screen. It floats over the content.
-The component follows the [Material Design 3 Toolbars](https://m3.material.io/components/toolbars/overview)
-specification, from MD3 Expressive.
+A toolbar shows a row of actions for the current screen. The component follows the
+[Material Design 3 Toolbars](https://m3.material.io/components/toolbars/overview) specification,
+from MD3 Expressive. It has two types, which `variant` sets:
 
-The toolbar is a 64dp pill on a `surfaceContainer` background at elevation level 3. It has 8dp
-of padding on each side and 4dp between the items. It sizes to its content.
+| `variant` | What it is |
+|------|------|
+| `floating` (default) | A 64dp pill at elevation level 3 that floats over the content. It sizes to its content, with 8dp of padding on each side and 4dp between the items. |
+| `docked` | A full-width 64dp bar at the bottom edge, with no corner and no shadow. See [Docked toolbar](#docked-toolbar). |
 
 :::info A toolbar is not a navigator
 `Toolbar` holds actions for the current screen. For top-level destinations, use
@@ -99,10 +101,10 @@ icon.
 
 A `filled`, `tonal` or `outlined` `IconButton` keeps its own colors in a toolbar.
 
-## Place the toolbar
+## Place a floating toolbar
 
-The toolbar doesn't place itself. Put it over the content with `style`. MD3 puts a horizontal
-floating toolbar 16dp from the edge of the screen:
+A floating toolbar doesn't place itself. Put it over the content with `style`. MD3 puts a
+horizontal floating toolbar 16dp from the edge of the screen:
 
 ```tsx
 <View style={{ flex: 1 }}>
@@ -113,6 +115,44 @@ floating toolbar 16dp from the edge of the screen:
 
 The content doesn't make room for the toolbar. Pad the end of the content by the toolbar height
 and its offset, 80dp, so the last item can scroll clear of it.
+
+## Docked toolbar
+
+`variant="docked"` gives a full-width bar for the bottom of a screen. MD3 recommends it in place
+of the [bottom app bar](./bottom-app-bar). It's 64dp tall, on the same colors as the floating
+toolbar, with 16dp of padding at each end. It has no corner and no shadow.
+
+```tsx
+<View style={{ flex: 1 }}>
+  <ScrollView style={{ flex: 1 }}>...</ScrollView>
+  <Toolbar variant="docked" insetBottom>
+    <IconButton variant="standard" icon="arrow-left" accessibilityLabel="Back" onPress={goBack} />
+    <IconButton variant="standard" icon="share-variant" accessibilityLabel="Share" onPress={share} />
+    <IconButton variant="standard" icon="bookmark-outline" accessibilityLabel="Save" onPress={save} />
+  </Toolbar>
+</View>
+```
+
+`arrangement` sets how the items are spaced:
+
+| `arrangement` | Layout |
+|------|------|
+| `space-between` (default) | The first item at the start, the last at the end, and the others evenly between, at least 4dp apart |
+| `fixed` | The items centred, 32dp apart |
+
+### Safe area
+
+The docked toolbar pads the safe area the same way as `BottomAppBar`:
+
+- `insetBottom` adds the bottom inset below the 64dp row, so the toolbar clears the home
+  indicator. It's off by default. Leave it off when an ancestor, such as `Layout` with a `bottom`
+  edge, already pads that edge.
+- `insetSides` pads the row by the left and right insets, so the items stay clear of the notch in
+  landscape. It's on by default. Inside a `Layout` that pads the sides, the background reaches
+  the screen edge. Set it to `false` for a toolbar inside content.
+
+`arrangement`, `insetBottom` and `insetSides` are docked only. On a floating toolbar, each one is a
+type error.
 
 ## Other content
 
@@ -141,21 +181,23 @@ A selected toggle keeps the selected colors of the color style. Pass `containerC
 
 ## Tokens
 
-| Token | Value |
-|-------|-------|
-| Container | `surfaceContainer` or `primaryContainer`, elevation level 3, full corner |
-| Height | 64dp |
-| Padding | 8dp on each side |
-| Between the items | 4dp |
-| Distance to the screen edge | 16dp |
+| Token | Floating | Docked |
+|-------|-------|-------|
+| Container | `surfaceContainer` or `primaryContainer` | `surfaceContainer` or `primaryContainer` |
+| Elevation | level 3 | none |
+| Corner | full | none |
+| Height | 64dp | 64dp (+ bottom inset with `insetBottom`) |
+| Padding | 8dp on each side | 16dp at each end |
+| Between the items | 4dp | 4dp at least, or 32dp with `arrangement="fixed"` |
+| Distance to the screen edge | 16dp | 0 |
 
-Source: Compose `FloatingToolbarTokens`, `StandardToolbarTokens` and `VibrantToolbarTokens`.
-The Compose code draws the toolbar at elevation level 0 and with no space between the items,
-with a `TODO` to read the tokens. This library follows the tokens.
+Source: Compose `FloatingToolbarTokens`, `DockedToolbarTokens`, `StandardToolbarTokens` and
+`VibrantToolbarTokens`. The Compose code draws the floating toolbar at elevation level 0 and with
+no space between the items, with a `TODO` to read the tokens. This library follows the tokens.
 
 ## Accessibility
 
-- The toolbar reports `role="toolbar"`. Pass `role` to replace it.
+- Both types report `role="toolbar"`. Pass `role` to replace it.
 - Each icon button is a `button` named by its `accessibilityLabel`.
 - A toggle reports its state: `aria-pressed` on the web, and selected on iOS and Android.
 - A disabled icon button exposes `accessibilityState.disabled`.

@@ -6,6 +6,10 @@ import { useAppBarContentColor } from '../appbar'
 import { IconButton } from '../icon-button'
 import { Toolbar } from '../toolbar'
 import {
+  DOCKED_TOOLBAR_FIXED_GAP,
+  DOCKED_TOOLBAR_HEIGHT,
+  DOCKED_TOOLBAR_MIN_GAP,
+  DOCKED_TOOLBAR_PADDING,
   FLOATING_TOOLBAR_GAP,
   FLOATING_TOOLBAR_PADDING,
   FLOATING_TOOLBAR_SIZE,
@@ -13,6 +17,15 @@ import {
 
 function rootStyle() {
   return StyleSheet.flatten(screen.getByTestId('toolbar').props.style)
+}
+
+// A docked toolbar is root > SafeAreaView > row.
+function dockedSafeArea() {
+  return screen.getByTestId('toolbar').props.children
+}
+
+function dockedRowStyle() {
+  return StyleSheet.flatten(dockedSafeArea().props.children.props.style)
 }
 
 function buttonStyle(label: string) {
@@ -250,6 +263,127 @@ describe('Toolbar', () => {
     it('applies the style prop after the defaults', () => {
       renderWithTheme(<Toolbar style={{ opacity: 0.5 }} testID="toolbar" />)
       expect(rootStyle().opacity).toBe(0.5)
+    })
+  })
+
+  describe('docked', () => {
+    it('is a full-width toolbar with no corner and no shadow', () => {
+      renderWithTheme(<Toolbar variant="docked" testID="toolbar" />)
+      const root = rootStyle()
+      expect(screen.getByTestId('toolbar').props.role).toBe('toolbar')
+      expect(root.alignSelf).toBe('stretch')
+      expect(root.backgroundColor).toBe(lightTheme.colors.surfaceContainer)
+      expect(root.borderRadius).toBeUndefined()
+      expect(root.shadowOpacity).toBeUndefined()
+      expect(root.elevation).toBeUndefined()
+    })
+
+    it('lays out a 64dp row with 16dp padding, spaced between', () => {
+      renderWithTheme(<Toolbar variant="docked" testID="toolbar" />)
+      expect(dockedRowStyle()).toMatchObject({
+        flexDirection: 'row',
+        height: DOCKED_TOOLBAR_HEIGHT,
+        paddingHorizontal: DOCKED_TOOLBAR_PADDING,
+        justifyContent: 'space-between',
+        gap: DOCKED_TOOLBAR_MIN_GAP,
+      })
+      expect(DOCKED_TOOLBAR_HEIGHT).toBe(64)
+      expect(DOCKED_TOOLBAR_PADDING).toBe(16)
+      expect(DOCKED_TOOLBAR_MIN_GAP).toBe(4)
+    })
+
+    it('centres the items 32dp apart with arrangement fixed', () => {
+      renderWithTheme(
+        <Toolbar variant="docked" arrangement="fixed" testID="toolbar" />,
+      )
+      expect(dockedRowStyle()).toMatchObject({
+        justifyContent: 'center',
+        gap: DOCKED_TOOLBAR_FIXED_GAP,
+      })
+      expect(DOCKED_TOOLBAR_FIXED_GAP).toBe(32)
+    })
+
+    it('draws the vibrant container, and fills a selected toggle', () => {
+      renderWithTheme(
+        <Toolbar variant="docked" colorStyle="vibrant" testID="toolbar">
+          <IconButton
+            variant="standard"
+            icon="format-bold"
+            accessibilityLabel="Bold"
+          />
+          <IconButton
+            variant="standard"
+            icon="format-italic"
+            accessibilityLabel="Italic"
+            selected
+          />
+        </Toolbar>,
+      )
+      expect(rootStyle().backgroundColor).toBe(
+        lightTheme.colors.primaryContainer,
+      )
+      expect(iconColor('format-bold')).toBe(
+        lightTheme.colors.onPrimaryContainer,
+      )
+      expect(buttonStyle('Italic').backgroundColor).toBe(
+        lightTheme.colors.surfaceContainer,
+      )
+      expect(iconColor('format-italic')).toBe(lightTheme.colors.onSurface)
+    })
+
+    it('pads the sides by default', () => {
+      renderWithTheme(<Toolbar variant="docked" testID="toolbar" />)
+      expect(dockedSafeArea().props.edges).toEqual(['left', 'right'])
+    })
+
+    it('pads the bottom too with insetBottom', () => {
+      renderWithTheme(<Toolbar variant="docked" insetBottom testID="toolbar" />)
+      expect(dockedSafeArea().props.edges).toEqual(['left', 'right', 'bottom'])
+    })
+
+    it('pads no side with insetSides={false}', () => {
+      renderWithTheme(
+        <Toolbar variant="docked" insetSides={false} testID="toolbar" />,
+      )
+      expect(dockedSafeArea().props.edges).toEqual([])
+    })
+
+    it('lets a consumer role replace the toolbar', () => {
+      renderWithTheme(
+        <Toolbar variant="docked" role="menubar" testID="toolbar" />,
+      )
+      expect(screen.getByTestId('toolbar').props.role).toBe('menubar')
+    })
+
+    it('applies containerColor and style', () => {
+      renderWithTheme(
+        <Toolbar
+          variant="docked"
+          containerColor="#FF0000"
+          style={{ opacity: 0.5 }}
+          testID="toolbar"
+        />,
+      )
+      expect(rootStyle()).toMatchObject({
+        backgroundColor: '#FF0000',
+        opacity: 0.5,
+      })
+    })
+
+    // The docked-only props are a type error on a floating toolbar. The
+    // directive below is the assertion: it fails the build if the union ever
+    // stops rejecting them.
+    it('rejects a docked-only prop on a floating toolbar at the type level', () => {
+      renderWithTheme(
+        // @ts-expect-error - insetBottom needs variant="docked"
+        <Toolbar insetBottom testID="toolbar" />,
+      )
+      // A consumer on plain JS gets no type error, so the toolbar stays a
+      // floating pill and ignores the prop.
+      expect(rootStyle()).toMatchObject({
+        borderRadius: lightTheme.shape.cornerFull,
+        minHeight: FLOATING_TOOLBAR_SIZE,
+      })
     })
   })
 })

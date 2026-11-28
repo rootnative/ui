@@ -33,6 +33,7 @@ import { NavigationRail } from '../navigation-rail'
 import { PortalHost } from '../portal'
 import { SideSheet } from '../side-sheet'
 import { Tabs } from '../tabs'
+import { Toolbar } from '../toolbar'
 import { Tooltip } from '../tooltip'
 
 const ITEMS = [
@@ -160,6 +161,15 @@ describe('RN prop passthrough reaches the root node', () => {
         testID="bar"
         nativeID="probe"
       />,
+    )
+    expect(screen.getByTestId('bar').props.nativeID).toBe('probe')
+  })
+
+  it.each(['floating', 'docked'] as const)('Toolbar (%s)', (variant) => {
+    renderWithTheme(
+      <Toolbar variant={variant} testID="bar" nativeID="probe">
+        <Text>Body</Text>
+      </Toolbar>,
     )
     expect(screen.getByTestId('bar').props.nativeID).toBe('probe')
   })

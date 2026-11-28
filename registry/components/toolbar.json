@@ -1,18 +1,20 @@
 {
   "name": "toolbar",
-  "description": "MD3 Expressive floating toolbar: a 64dp pill of actions in standard or vibrant colors, with a selected fill for toggle icon buttons",
+  "description": "MD3 Expressive toolbar: a floating 64dp pill or a docked full-width bar of actions, in standard or vibrant colors",
   "files": [
     "packages/components/src/toolbar/Toolbar.tsx",
     "packages/components/src/toolbar/index.ts",
     "packages/components/src/toolbar/styles.ts",
     "packages/components/src/toolbar/types.ts",
     "packages/components/src/internal/useMaterialTheme.ts",
-    "packages/components/src/internal/warnOnce.ts"
+    "packages/components/src/internal/warnOnce.ts",
+    "packages/components/src/safe-area.tsx"
   ],
-  "utils": ["color", "elevation"],
-  "componentDependencies": ["icon-button"],
+  "utils": ["color", "elevation", "rtl"],
+  "componentDependencies": ["icon-button", "layout"],
   "dependencies": {
-    "@rootnative/core": ">=0.0.4 <0.1.0"
+    "@rootnative/core": ">=0.0.4 <0.1.0",
+    "react-native-safe-area-context": ">=4.0.0"
   },
   "optionalDependencies": {}
 }

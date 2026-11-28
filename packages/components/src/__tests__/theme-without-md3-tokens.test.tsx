@@ -39,6 +39,7 @@ import { Slider } from '../slider'
 import { Switch } from '../switch'
 import { Tabs } from '../tabs'
 import { TextField } from '../text-field'
+import { Toolbar } from '../toolbar'
 import { Tooltip } from '../tooltip'
 import { Typography } from '../typography'
 
@@ -101,6 +102,27 @@ const CASES: { name: string; ui: ReactElement }[] = [
     name: 'BottomAppBar',
     ui: (
       <BottomAppBar actions={[{ icon: 'magnify', accessibilityLabel: 'Go' }]} />
+    ),
+  },
+  {
+    name: 'Toolbar',
+    ui: (
+      <Toolbar colorStyle="vibrant">
+        <IconButton
+          variant="standard"
+          icon="magnify"
+          accessibilityLabel="Go"
+          selected
+        />
+      </Toolbar>
+    ),
+  },
+  {
+    name: 'Toolbar docked',
+    ui: (
+      <Toolbar variant="docked">
+        <IconButton variant="standard" icon="magnify" accessibilityLabel="Go" />
+      </Toolbar>
     ),
   },
   {

@@ -51,6 +51,7 @@ import { Slider } from '../slider'
 import { Switch } from '../switch'
 import { Tabs } from '../tabs'
 import { TextField } from '../text-field'
+import { Toolbar } from '../toolbar'
 import { Typography } from '../typography'
 
 type Style = StyleProp<ViewStyle>
@@ -108,6 +109,22 @@ const IN_FLOW: Case[] = [
         actions={[{ icon: 'magnify', accessibilityLabel: 'Go' }]}
         style={s}
       />
+    ),
+  },
+  {
+    name: 'Toolbar',
+    render: (s) => (
+      <Toolbar style={s}>
+        <Text>Body</Text>
+      </Toolbar>
+    ),
+  },
+  {
+    name: 'Toolbar docked',
+    render: (s) => (
+      <Toolbar variant="docked" style={s}>
+        <Text>Body</Text>
+      </Toolbar>
     ),
   },
   {

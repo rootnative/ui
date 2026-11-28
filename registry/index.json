@@ -147,7 +147,7 @@
     },
     {
       "name": "toolbar",
-      "description": "MD3 Expressive floating toolbar: a 64dp pill of actions in standard or vibrant colors, with a selected fill for toggle icon buttons"
+      "description": "MD3 Expressive toolbar: a floating 64dp pill or a docked full-width bar of actions, in standard or vibrant colors"
     },
     {
       "name": "tooltip",

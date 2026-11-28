@@ -532,6 +532,18 @@ describe('elevation is dropped where MD3 has none', () => {
       name: 'disabled FAB',
       ui: <FAB icon="plus" accessibilityLabel="Add" disabled />,
     },
+    {
+      name: 'docked Toolbar',
+      ui: (
+        <Toolbar variant="docked">
+          <IconButton
+            variant="standard"
+            icon="format-bold"
+            accessibilityLabel="Bold"
+          />
+        </Toolbar>
+      ),
+    },
   ])('$name paints no shadow', ({ ui }) => {
     renderWithTheme(ui)
     expect(shadowed()).toHaveLength(0)

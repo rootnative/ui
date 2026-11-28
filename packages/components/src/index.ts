@@ -60,7 +60,12 @@ export type {
 } from './bottom-app-bar'
 
 export { Toolbar } from './toolbar'
-export type { ToolbarColorStyle, ToolbarProps } from './toolbar'
+export type {
+  ToolbarArrangement,
+  ToolbarColorStyle,
+  ToolbarProps,
+  ToolbarVariant,
+} from './toolbar'
 
 export { Card, CardMedia, CardContent, CardActions } from './card'
 export type {

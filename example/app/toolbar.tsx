@@ -4,6 +4,7 @@ import {
   Container,
   IconButton,
   Toolbar,
+  type ToolbarArrangement,
   type ToolbarColorStyle,
   Typography,
 } from '@rootnative/components'
@@ -107,6 +108,52 @@ function OverContentDemo({
   )
 }
 
+function DockedToolbar({
+  arrangement,
+  colorStyle,
+  insetSides,
+  onAction,
+}: {
+  arrangement: ToolbarArrangement
+  colorStyle: ToolbarColorStyle
+  insetSides: boolean
+  onAction: (message: string) => void
+}) {
+  return (
+    <Toolbar
+      variant="docked"
+      arrangement={arrangement}
+      colorStyle={colorStyle}
+      insetSides={insetSides}
+    >
+      <IconButton
+        variant="standard"
+        icon="arrow-left"
+        accessibilityLabel="Back"
+        onPress={() => onAction('Back pressed.')}
+      />
+      <IconButton
+        variant="standard"
+        icon="share-variant-outline"
+        accessibilityLabel="Share"
+        onPress={() => onAction('Share pressed.')}
+      />
+      <IconButton
+        variant="standard"
+        icon="bookmark-outline"
+        accessibilityLabel="Save"
+        onPress={() => onAction('Save pressed.')}
+      />
+      <IconButton
+        variant="standard"
+        icon="dots-vertical"
+        accessibilityLabel="More options"
+        onPress={() => onAction('More options pressed.')}
+      />
+    </Toolbar>
+  )
+}
+
 function ToolbarScreenContent() {
   const theme = useTheme()
   const [lastAction, setLastAction] = useState('Nothing pressed yet.')
@@ -156,6 +203,48 @@ function ToolbarScreenContent() {
                 </Typography>
               </Column>
               <OverContentDemo onAction={setLastAction} />
+            </Column>
+          </Card>
+        </Column>
+
+        <Column gap="sm">
+          <Typography variant="titleMedium">Docked</Typography>
+          <Card variant="outlined">
+            <Column gap="sm">
+              <Column p="md">
+                <Typography variant="bodySmall" style={mutedText}>
+                  A full-width 64dp bar for the bottom of a screen, with no
+                  corner and no shadow. The items are spaced between. In a real
+                  app shell, pass insetBottom to clear the home indicator.
+                </Typography>
+              </Column>
+              <DockedToolbar
+                arrangement="space-between"
+                colorStyle="standard"
+                insetSides={false}
+                onAction={setLastAction}
+              />
+            </Column>
+          </Card>
+        </Column>
+
+        <Column gap="sm">
+          <Typography variant="titleMedium">
+            Docked, fixed and vibrant
+          </Typography>
+          <Card variant="outlined">
+            <Column gap="sm">
+              <Column p="md">
+                <Typography variant="bodySmall" style={mutedText}>
+                  arrangement=&quot;fixed&quot; centres the items 32dp apart.
+                </Typography>
+              </Column>
+              <DockedToolbar
+                arrangement="fixed"
+                colorStyle="vibrant"
+                insetSides={false}
+                onAction={setLastAction}
+              />
             </Column>
           </Card>
         </Column>
