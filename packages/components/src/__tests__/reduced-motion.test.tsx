@@ -36,6 +36,7 @@ import { SnackbarProvider, useSnackbar } from '../snackbar'
 import { Switch } from '../switch'
 import { Tabs } from '../tabs'
 import { TextField } from '../text-field'
+import { Toolbar } from '../toolbar'
 import { Tooltip } from '../tooltip'
 
 /** A vertical menu item that becomes selected on its first press. */
@@ -231,6 +232,31 @@ const CASES: readonly ReducedMotionCase[] = [
     ),
     settle: () => {
       fireEvent(screen.getByTestId('rm-bottom-app-bar'), 'focus')
+    },
+  },
+  {
+    name: 'Toolbar (scrollOffset)',
+    render: () => (
+      <Toolbar
+        scrollOffset={{ value: 0 } as SharedValue<number>}
+        testID="rm-toolbar"
+      />
+    ),
+    settle: () => {
+      fireEvent(screen.getByTestId('rm-toolbar'), 'focus')
+    },
+  },
+  {
+    name: 'Toolbar docked (scrollOffset)',
+    render: () => (
+      <Toolbar
+        variant="docked"
+        scrollOffset={{ value: 0 } as SharedValue<number>}
+        testID="rm-toolbar-docked"
+      />
+    ),
+    settle: () => {
+      fireEvent(screen.getByTestId('rm-toolbar-docked'), 'focus')
     },
   },
   { name: 'Slider', render: () => <Slider defaultValue={0.5} /> },

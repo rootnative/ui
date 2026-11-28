@@ -18,6 +18,15 @@ export const FLOATING_TOOLBAR_PADDING = 8
 export const FLOATING_TOOLBAR_GAP = 4
 
 /**
+ * The MD3 distance from a floating toolbar to the screen edge:
+ * `HorizontalContainerExternalSpace = 16.dp` and
+ * `VerticalContainerExternalSpace = 24.dp`. Hide on scroll moves the toolbar
+ * by this distance, beyond its own size.
+ */
+export const FLOATING_TOOLBAR_SCREEN_OFFSET = 16
+export const FLOATING_TOOLBAR_VERTICAL_SCREEN_OFFSET = 24
+
+/**
  * MD3 docked toolbar metrics.
  * Source: androidx.compose.material3 `DockedToolbarTokens` (41.1.19) and
  * `BottomAppBarDefaults` — `ContainerHeight = 64.dp`, `ContainerLeadingSpace`

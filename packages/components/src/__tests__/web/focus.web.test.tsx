@@ -35,6 +35,7 @@ import { SearchView } from '../../search-view'
 import { Slider } from '../../slider'
 import { Switch } from '../../switch'
 import { TextField } from '../../text-field'
+import { Toolbar } from '../../toolbar'
 import { Tooltip } from '../../tooltip'
 import { renderWeb, renderWebSettled } from './render-web'
 
@@ -799,6 +800,60 @@ describe('BottomAppBar hide on scroll', () => {
     act(() => screen.getByRole('button', { name: 'Search' }).focus())
     flush()
     expect(screen.getByTestId('bar').style.transform).toBe('translateY(0px)')
+  })
+})
+
+describe('Toolbar hide on scroll', () => {
+  function renderHidingToolbar(props: { orientation?: 'vertical' } = {}) {
+    const offset = { value: 0 } as SharedValue<number>
+    const result = renderWebSettled(
+      <Toolbar {...props} scrollOffset={offset} testID="toolbar">
+        <IconButton
+          variant="standard"
+          icon="pencil-outline"
+          accessibilityLabel="Draw"
+        />
+      </Toolbar>,
+    )
+    const scrollTo = (value: number) => {
+      offset.value = value
+      result.flush()
+    }
+    return { ...result, scrollTo }
+  }
+
+  afterEach(() => {
+    document.documentElement.removeAttribute('dir')
+  })
+
+  it('moves a floating toolbar down by its size and the 16dp offset', async () => {
+    const { scrollTo } = renderHidingToolbar()
+    await act(async () => {})
+    scrollTo(200)
+    expect(screen.getByTestId('toolbar').style.transform).toBe(
+      'translateY(80px)',
+    )
+  })
+
+  // The web reads the direction from the document. A transform doesn't
+  // mirror, so the end edge of a vertical toolbar is the left side here.
+  it('moves a vertical toolbar left under dir="rtl"', () => {
+    document.documentElement.setAttribute('dir', 'rtl')
+    const { scrollTo } = renderHidingToolbar({ orientation: 'vertical' })
+    scrollTo(200)
+    expect(screen.getByTestId('toolbar').style.transform).toBe(
+      'translateX(-88px)',
+    )
+  })
+
+  it('comes back when Tab moves focus to a control in the toolbar', () => {
+    const { flush, scrollTo } = renderHidingToolbar()
+    scrollTo(200)
+    act(() => screen.getByRole('button', { name: 'Draw' }).focus())
+    flush()
+    expect(screen.getByTestId('toolbar').style.transform).toBe(
+      'translateY(0px)',
+    )
   })
 })
 

@@ -1,10 +1,14 @@
 import { lightTheme } from '@rootnative/core'
+import type { SharedValue } from '@rootnative/inertia'
 import { renderSettled, renderWithTheme } from '@rootnative/utils/test'
-import { fireEvent, screen } from '@testing-library/react-native'
-import { StyleSheet, Text } from 'react-native'
+import { act, fireEvent, screen } from '@testing-library/react-native'
+import type { ReactElement } from 'react'
+import { AccessibilityInfo, I18nManager, StyleSheet, Text } from 'react-native'
+import { SafeAreaProvider } from 'react-native-safe-area-context'
 import { useAppBarContentColor } from '../appbar'
 import { IconButton } from '../icon-button'
 import { Toolbar } from '../toolbar'
+import type { ToolbarProps } from '../toolbar'
 import {
   DOCKED_TOOLBAR_FIXED_GAP,
   DOCKED_TOOLBAR_HEIGHT,
@@ -12,7 +16,9 @@ import {
   DOCKED_TOOLBAR_PADDING,
   FLOATING_TOOLBAR_GAP,
   FLOATING_TOOLBAR_PADDING,
+  FLOATING_TOOLBAR_SCREEN_OFFSET,
   FLOATING_TOOLBAR_SIZE,
+  FLOATING_TOOLBAR_VERTICAL_SCREEN_OFFSET,
 } from '../toolbar/styles'
 
 function rootStyle() {
@@ -448,6 +454,188 @@ describe('Toolbar', () => {
         borderRadius: lightTheme.shape.cornerFull,
         minHeight: FLOATING_TOOLBAR_SIZE,
       })
+    })
+  })
+
+  describe('scrollOffset', () => {
+    // The Jest mock runs the reaction once per render, so a plain `{ value }`
+    // stub that a test changes between renders is a scroll offset. The mock
+    // `interpolate` is a step function: only the end points are observable.
+    function offsetAt(value: number): SharedValue<number> {
+      return { value } as SharedValue<number>
+    }
+
+    function translate(key: 'translateX' | 'translateY') {
+      const transform = rootStyle().transform as
+        | Array<Record<string, number>>
+        | undefined
+      return transform?.find((entry) => key in entry)?.[key]
+    }
+
+    function renderHiding(
+      props: Partial<ToolbarProps> = {},
+      wrap: (ui: ReactElement) => ReactElement = (ui) => ui,
+    ) {
+      const offset = offsetAt(0)
+      const result = renderSettled(
+        wrap(
+          <Toolbar
+            {...(props as ToolbarProps)}
+            scrollOffset={offset}
+            testID="toolbar"
+          />,
+        ),
+      )
+      const scrollTo = (value: number) => {
+        offset.value = value
+        result.flush()
+      }
+      return { ...result, scrollTo }
+    }
+
+    // The size of a horizontal floating toolbar of five icon buttons.
+    const FLOATING_LAYOUT = { x: 0, y: 0, width: 232, height: 64 }
+
+    afterEach(() => {
+      jest.restoreAllMocks()
+    })
+
+    it('adds no transform without scrollOffset', () => {
+      renderWithTheme(<Toolbar testID="toolbar" />)
+      expect(rootStyle().transform).toBeUndefined()
+      renderWithTheme(<Toolbar variant="docked" testID="toolbar" />)
+      expect(rootStyle().transform).toBeUndefined()
+    })
+
+    it('stays in place at the top of the content', () => {
+      renderHiding()
+      expect(translate('translateY')).toBe(0)
+    })
+
+    it('moves a floating toolbar down by its size and the 16dp offset', () => {
+      const { scrollTo } = renderHiding()
+      scrollTo(300)
+      expect(translate('translateY')).toBe(
+        FLOATING_TOOLBAR_SIZE + FLOATING_TOOLBAR_SCREEN_OFFSET,
+      )
+      expect(FLOATING_TOOLBAR_SCREEN_OFFSET).toBe(16)
+    })
+
+    it('comes back while the content scrolls up', () => {
+      const { scrollTo } = renderHiding()
+      scrollTo(300)
+      scrollTo(200)
+      expect(translate('translateY')).toBe(0)
+    })
+
+    it('adds the safe-area inset of the edge', () => {
+      const { scrollTo } = renderHiding({}, (ui) => (
+        <SafeAreaProvider
+          initialMetrics={{
+            insets: { top: 47, right: 0, bottom: 34, left: 0 },
+            frame: { x: 0, y: 0, width: 402, height: 874 },
+          }}
+        >
+          {ui}
+        </SafeAreaProvider>
+      ))
+      scrollTo(300)
+      expect(translate('translateY')).toBe(
+        FLOATING_TOOLBAR_SIZE + FLOATING_TOOLBAR_SCREEN_OFFSET + 34,
+      )
+    })
+
+    it('moves up with hideEdge top', () => {
+      const { scrollTo } = renderHiding({ hideEdge: 'top' })
+      scrollTo(300)
+      expect(translate('translateY')).toBe(
+        -(FLOATING_TOOLBAR_SIZE + FLOATING_TOOLBAR_SCREEN_OFFSET),
+      )
+    })
+
+    it('moves to the start by its measured width with hideEdge start', () => {
+      const { scrollTo } = renderHiding({ hideEdge: 'start' })
+      fireEvent(screen.getByTestId('toolbar'), 'layout', {
+        nativeEvent: { layout: FLOATING_LAYOUT },
+      })
+      scrollTo(600)
+      expect(translate('translateX')).toBe(
+        -(FLOATING_LAYOUT.width + FLOATING_TOOLBAR_SCREEN_OFFSET),
+      )
+    })
+
+    it('moves a vertical toolbar to the end by its width and the 24dp offset', () => {
+      const { scrollTo } = renderHiding({ orientation: 'vertical' })
+      scrollTo(300)
+      expect(translate('translateX')).toBe(
+        FLOATING_TOOLBAR_SIZE + FLOATING_TOOLBAR_VERTICAL_SCREEN_OFFSET,
+      )
+      expect(FLOATING_TOOLBAR_VERTICAL_SCREEN_OFFSET).toBe(24)
+    })
+
+    describe('in RTL', () => {
+      const wasRTL = I18nManager.isRTL
+      beforeEach(() => {
+        Object.defineProperty(I18nManager, 'isRTL', {
+          value: true,
+          configurable: true,
+        })
+      })
+      afterEach(() => {
+        Object.defineProperty(I18nManager, 'isRTL', {
+          value: wasRTL,
+          configurable: true,
+        })
+      })
+
+      // A transform doesn't mirror, so the end edge is the left side.
+      it('moves a vertical toolbar left to the end edge', () => {
+        const { scrollTo } = renderHiding({ orientation: 'vertical' })
+        scrollTo(300)
+        expect(translate('translateX')).toBe(
+          -(FLOATING_TOOLBAR_SIZE + FLOATING_TOOLBAR_VERTICAL_SCREEN_OFFSET),
+        )
+      })
+    })
+
+    it('moves a docked toolbar down by its measured height', () => {
+      const { scrollTo } = renderHiding({
+        variant: 'docked',
+        insetBottom: true,
+      })
+      fireEvent(screen.getByTestId('toolbar'), 'layout', {
+        nativeEvent: { layout: { x: 0, y: 0, width: 402, height: 98 } },
+      })
+      scrollTo(300)
+      expect(translate('translateY')).toBe(98)
+    })
+
+    it('comes back when a control in the toolbar takes focus', () => {
+      const { flush, scrollTo } = renderHiding()
+      scrollTo(300)
+      fireEvent(screen.getByTestId('toolbar'), 'focus')
+      flush()
+      expect(translate('translateY')).toBe(0)
+    })
+
+    it('stays in place while a screen reader is on', async () => {
+      jest
+        .spyOn(AccessibilityInfo, 'isScreenReaderEnabled')
+        .mockResolvedValue(true)
+      const { scrollTo } = renderHiding()
+      await act(async () => {})
+      scrollTo(300)
+      expect(translate('translateY')).toBe(0)
+    })
+
+    // A docked toolbar always moves down. The directive below is the
+    // assertion: it fails the build if the union ever accepts the pair.
+    it('rejects hideEdge on a docked toolbar at the type level', () => {
+      renderWithTheme(
+        // @ts-expect-error - hideEdge is for a floating toolbar only
+        <Toolbar variant="docked" hideEdge="top" testID="toolbar" />,
+      )
+      expect(dockedRowStyle().flexDirection).toBe('row')
     })
   })
 })

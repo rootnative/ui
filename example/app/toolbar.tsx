@@ -6,9 +6,11 @@ import {
   Toolbar,
   type ToolbarArrangement,
   type ToolbarColorStyle,
+  type ToolbarVariant,
   Typography,
 } from '@rootnative/components'
 import { useTheme } from '@rootnative/core'
+import { Motion, useScroll } from '@rootnative/inertia'
 import { useMemo, useState } from 'react'
 import { ScrollView, StyleSheet, View } from 'react-native'
 import { catalogMetadata } from '../src/metadata'
@@ -199,6 +201,69 @@ function DockedToolbar({
   )
 }
 
+function HideOnScrollDemo({
+  variant,
+  onAction,
+}: {
+  variant: ToolbarVariant
+  onAction: (message: string) => void
+}) {
+  const { scrollY, onScroll } = useScroll()
+  const docked = variant === 'docked'
+  const items = docked
+    ? [
+        { icon: 'magnify', label: 'Search' },
+        { icon: 'filter-variant', label: 'Filter' },
+        { icon: 'sort', label: 'Sort' },
+        { icon: 'tune-variant', label: 'View options' },
+      ]
+    : [
+        { icon: 'reply', label: 'Reply' },
+        { icon: 'share-variant-outline', label: 'Forward' },
+        { icon: 'archive-outline', label: 'Archive' },
+      ]
+  const buttons = items.map((item) => (
+    <IconButton
+      key={item.label}
+      variant="standard"
+      icon={item.icon}
+      accessibilityLabel={item.label}
+      onPress={() => onAction(`${item.label} pressed.`)}
+    />
+  ))
+
+  return (
+    <View style={styles.overFrame}>
+      <Motion.ScrollView
+        onScroll={onScroll}
+        scrollEventThrottle={16}
+        nestedScrollEnabled
+        contentContainerStyle={styles.overScrollContent}
+      >
+        {Array.from({ length: 16 }, (_, index) => (
+          <Typography key={index} variant="bodyMedium">
+            Message row {index + 1}
+          </Typography>
+        ))}
+      </Motion.ScrollView>
+      {docked ? (
+        <Toolbar
+          variant="docked"
+          insetSides={false}
+          scrollOffset={scrollY}
+          style={styles.dockedHideToolbar}
+        >
+          {buttons}
+        </Toolbar>
+      ) : (
+        <Toolbar scrollOffset={scrollY} style={styles.overToolbar}>
+          {buttons}
+        </Toolbar>
+      )}
+    </View>
+  )
+}
+
 function ToolbarScreenContent() {
   const theme = useTheme()
   const [lastAction, setLastAction] = useState('Nothing pressed yet.')
@@ -311,6 +376,32 @@ function ToolbarScreenContent() {
         </Column>
 
         <Column gap="sm">
+          <Typography variant="titleMedium">Hide on scroll</Typography>
+          <Card variant="outlined">
+            <Column gap="sm">
+              <Column p="md">
+                <Typography variant="bodySmall" style={mutedText}>
+                  Scroll the rows. The floating toolbar moves down by its size
+                  and its 16dp offset while the content scrolls down, and comes
+                  back while it scrolls up.
+                </Typography>
+              </Column>
+              <HideOnScrollDemo variant="floating" onAction={setLastAction} />
+            </Column>
+          </Card>
+          <Card variant="outlined">
+            <Column gap="sm">
+              <Column p="md">
+                <Typography variant="bodySmall" style={mutedText}>
+                  A docked toolbar moves down by its height.
+                </Typography>
+              </Column>
+              <HideOnScrollDemo variant="docked" onAction={setLastAction} />
+            </Column>
+          </Card>
+        </Column>
+
+        <Column gap="sm">
           <Typography variant="titleMedium">Overrides</Typography>
           <Typography variant="bodySmall" style={mutedText}>
             containerColor and contentColor. A selected toggle keeps the
@@ -373,6 +464,12 @@ const styles = StyleSheet.create({
     position: 'absolute',
     bottom: 16,
     alignSelf: 'center',
+  },
+  dockedHideToolbar: {
+    position: 'absolute',
+    start: 0,
+    end: 0,
+    bottom: 0,
   },
   verticalScrollContent: {
     padding: 16,

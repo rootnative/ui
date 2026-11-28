@@ -193,6 +193,39 @@ The docked toolbar pads the safe area the same way as `BottomAppBar`:
 `arrangement`, `insetBottom` and `insetSides` are docked only. On a floating toolbar, each one is a
 type error.
 
+## Hide on scroll
+
+Pass the vertical scroll offset of the content as `scrollOffset`, and the toolbar moves out of
+view while the content scrolls down. It comes back while the content scrolls up. Take the offset
+from `useScroll()` of `@rootnative/inertia`, and give its `onScroll` to your scroll view:
+
+```tsx
+import { Motion, useScroll } from '@rootnative/inertia'
+
+const { scrollY, onScroll } = useScroll()
+
+<View style={{ flex: 1 }}>
+  <Motion.ScrollView onScroll={onScroll} scrollEventThrottle={16}>...</Motion.ScrollView>
+  <Toolbar scrollOffset={scrollY} style={{ position: 'absolute', bottom: 16, alignSelf: 'center' }}>
+    ...
+  </Toolbar>
+</View>
+```
+
+- A docked toolbar moves down by its own height, which includes the bottom inset with
+  `insetBottom`.
+- A floating toolbar leaves by `hideEdge`: `bottom` by default, or `end` for a vertical toolbar.
+  `top` and `start` are the other edges, and `start` and `end` follow the layout direction.
+- A floating toolbar moves by its own size, the MD3 distance to the edge (16dp, or 24dp for a
+  vertical toolbar) and the safe-area inset of that edge. Place it that far from the edge, or a
+  strip stays in view.
+
+The toolbar moves and the content doesn't, so place the toolbar over the content. On iOS, keep
+`contentInsetAdjustmentBehavior` of the scroll view at `'never'`, as for
+[BottomAppBar](./bottom-app-bar#hide-on-scroll).
+
+`hideEdge` is floating only. On a docked toolbar it's a type error.
+
 ## Other content
 
 A toolbar can hold buttons and other controls too. To color custom content, read the icon color
@@ -242,6 +275,10 @@ no space between the items, with a `TODO` to read the tokens. This library follo
 - Each icon button is a `button` named by its `accessibilityLabel`.
 - A toggle reports its state: `aria-pressed` on the web, and selected on iOS and Android.
 - A disabled icon button exposes `accessibilityState.disabled`.
+- With `scrollOffset`, the toolbar stays in place while a screen reader is on (iOS and
+  Android), so the reader never moves to a control off screen.
+- On the web, focus on a control in a hidden toolbar brings the toolbar back, so Tab never
+  reaches a control off screen.
 
 ## Props
 

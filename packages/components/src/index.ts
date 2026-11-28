@@ -63,6 +63,7 @@ export { Toolbar } from './toolbar'
 export type {
   ToolbarArrangement,
   ToolbarColorStyle,
+  ToolbarHideEdge,
   ToolbarOrientation,
   ToolbarProps,
   ToolbarVariant,

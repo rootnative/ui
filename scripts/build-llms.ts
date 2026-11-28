@@ -800,6 +800,15 @@ import { Toolbar } from '@rootnative/components/toolbar'
   <IconButton variant="standard" icon="share-variant" accessibilityLabel="Share" />
 </Toolbar>
 
+// Hide on scroll: pass the offset from inertia's useScroll(). A floating
+// toolbar leaves by hideEdge ('bottom' by default, 'end' when vertical): its
+// size + 16dp (24dp vertical) + the safe-area inset of that edge. A docked
+// toolbar moves down by its height. The content doesn't move, so place the
+// toolbar over it. With a screen reader on, the toolbar stays.
+const { scrollY, onScroll } = useScroll() // from '@rootnative/inertia'
+<Motion.ScrollView onScroll={onScroll} scrollEventThrottle={16}>...</Motion.ScrollView>
+<Toolbar scrollOffset={scrollY} style={{ position: 'absolute', bottom: 16, alignSelf: 'center' }}>...</Toolbar>
+
 // Overrides: containerColor (toolbar), contentColor (icons that aren't selected).
 <Toolbar containerColor="#FFD8E4" contentColor="#31111D">...</Toolbar>
 \`\`\``,
@@ -1891,6 +1900,11 @@ import { Grid } from '@rootnative/components/layout'
         "- `orientation?: 'horizontal' | 'vertical'` — Default: " +
         "`'horizontal'`. Floating only. `vertical` lays the items out in a " +
         'column, in a pill 64dp wide.\n' +
+        "- `hideEdge?: 'bottom' | 'top' | 'start' | 'end'` — Default: " +
+        "`'bottom'`, or `'end'` when vertical. Floating only. The screen " +
+        'edge the toolbar leaves by on scroll, with `scrollOffset`. It moves ' +
+        'by its own size, the MD3 distance to the edge (16dp, or 24dp when ' +
+        'vertical) and the safe-area inset of that edge.\n' +
         "- `arrangement?: 'space-between' | 'fixed'` — Default: " +
         "`'space-between'`. Docked only. `space-between` puts the first item " +
         'at the start and the last at the end, at least 4dp apart. `fixed` ' +
@@ -1901,7 +1915,7 @@ import { Grid } from '@rootnative/components/layout'
         'row by the side safe-area insets, and inside a `Layout` that pads ' +
         'the sides pulls the background back through that padding.\n' +
         '- The docked-only props are a type error on a floating toolbar, ' +
-        'and `orientation` is a type error on a docked one.\n'
+        'and `orientation` and `hideEdge` are a type error on a docked one.\n'
       output += section.includes(inheritsLine)
         ? section.replace(inheritsLine, variantProps + inheritsLine)
         : section + variantProps

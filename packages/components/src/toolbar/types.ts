@@ -1,3 +1,4 @@
+import type { SharedValue } from '@rootnative/inertia'
 import type { ReactNode } from 'react'
 import type { StyleProp, ViewProps, ViewStyle } from 'react-native'
 
@@ -19,6 +20,12 @@ export type ToolbarColorStyle = 'standard' | 'vibrant'
  * a row, 64dp tall. `'vertical'` lays them out in a column, 64dp wide.
  */
 export type ToolbarOrientation = 'horizontal' | 'vertical'
+
+/**
+ * The screen edge a floating toolbar leaves by while the content scrolls
+ * down. `'start'` and `'end'` follow the layout direction.
+ */
+export type ToolbarHideEdge = 'bottom' | 'top' | 'start' | 'end'
 
 /**
  * How a docked toolbar spaces its items. `'space-between'` puts the first
@@ -52,13 +59,28 @@ interface ToolbarCommonProps extends ViewProps {
    * @default onSurfaceVariant, or onPrimaryContainer when vibrant
    */
   contentColor?: string
+  /**
+   * Vertical scroll offset (in px) of the content behind the toolbar, as a
+   * Reanimated shared value. Pass `scrollY` from `@rootnative/inertia`'s
+   * `useScroll()` and give the matching `onScroll` to your scroll view.
+   *
+   * Drives the MD3 hide-on-scroll behavior: the toolbar moves out of view
+   * while the content scrolls down, and comes back while the content scrolls
+   * up. A docked toolbar moves down by its own height. A floating toolbar
+   * leaves by `hideEdge`. The toolbar moves and the content does not, so
+   * place the toolbar over the content.
+   * While a screen reader is on (iOS and Android), the toolbar stays in
+   * place. On web, focus on a control in the toolbar brings it back.
+   */
+  scrollOffset?: SharedValue<number>
   /** Style applied to the toolbar container. */
   style?: StyleProp<ViewStyle>
 }
 
 /**
  * The props of each toolbar type. The docked-only props are a type error on
- * a floating toolbar, and `orientation` is a type error on a docked one.
+ * a floating toolbar, and `orientation` and `hideEdge` are a type error on a
+ * docked one.
  */
 type ToolbarVariantProps =
   | {
@@ -72,6 +94,14 @@ type ToolbarVariantProps =
        * @default 'horizontal'
        */
       orientation?: ToolbarOrientation
+      /**
+       * The screen edge the toolbar leaves by on scroll, with
+       * `scrollOffset`. It moves by its own size, the MD3 distance to the
+       * edge (16dp, or 24dp when vertical) and the safe-area inset of that
+       * edge. Place it that far from the edge, or a strip stays in view.
+       * @default 'bottom', or 'end' when vertical
+       */
+      hideEdge?: ToolbarHideEdge
       arrangement?: never
       insetBottom?: never
       insetSides?: never
@@ -80,6 +110,7 @@ type ToolbarVariantProps =
       /** The MD3 toolbar type. */
       variant: 'docked'
       orientation?: never
+      hideEdge?: never
       /**
        * How the items are spaced.
        * @default 'space-between'
@@ -106,7 +137,7 @@ type ToolbarVariantProps =
 /**
  * Props of the Toolbar. The docked-only props (`arrangement`, `insetBottom`
  * and `insetSides`) are a type error on a floating toolbar, and the
- * floating-only `orientation` is a type error on a docked one — see
- * `ToolbarVariantProps`.
+ * floating-only `orientation` and `hideEdge` are a type error on a docked
+ * one — see `ToolbarVariantProps`.
  */
 export type ToolbarProps = ToolbarCommonProps & ToolbarVariantProps

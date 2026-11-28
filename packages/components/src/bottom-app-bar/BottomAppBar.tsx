@@ -1,17 +1,12 @@
-import {
-  useAnimator,
-  useHideOnScroll,
-  useInterpolatedStyle,
-  useMotionValue,
-} from '@rootnative/inertia'
 import { Animated } from '@rootnative/inertia/reanimated'
 import { resolveLogicalKey } from '@rootnative/utils'
-import { useCallback, useEffect, useMemo, useState } from 'react'
-import { AccessibilityInfo, Platform, View } from 'react-native'
+import { useCallback, useMemo, useState } from 'react'
+import { View } from 'react-native'
 import type { LayoutChangeEvent, ViewProps } from 'react-native'
 import { FAB } from '../fab'
 import { IconButton } from '../icon-button'
 import { AppBarContentColorContext } from '../icon-button/context'
+import { useBarHideOnScroll } from '../internal/useBarHideOnScroll'
 import { useMaterialTheme } from '../internal/useMaterialTheme'
 import {
   barEdges,
@@ -28,34 +23,6 @@ import {
 import type { BottomAppBarProps } from './types'
 
 type FocusEvent = Parameters<NonNullable<ViewProps['onFocus']>>[0]
-
-function useScreenReaderEnabled(active: boolean): boolean {
-  const [enabled, setEnabled] = useState(false)
-
-  useEffect(() => {
-    // react-native-web resolves `isScreenReaderEnabled` to `true` on every
-    // page, so on web the check would keep every bar in place.
-    if (!active || Platform.OS === 'web') {
-      return
-    }
-    let mounted = true
-    AccessibilityInfo.isScreenReaderEnabled().then((value) => {
-      if (mounted) {
-        setEnabled(value)
-      }
-    })
-    const subscription = AccessibilityInfo.addEventListener(
-      'screenReaderChanged',
-      setEnabled,
-    )
-    return () => {
-      mounted = false
-      subscription.remove()
-    }
-  }, [active])
-
-  return active && enabled
-}
 
 export function BottomAppBar({
   actions,
@@ -98,14 +65,15 @@ export function BottomAppBar({
   // The bar moves by its measured height, so the bottom inset and a height
   // from `style` leave it fully off screen.
   const [height, setHeight] = useState(BOTTOM_APP_BAR_HEIGHT)
-  const hidesOnScroll = scrollOffset != null
-  const screenReaderEnabled = useScreenReaderEnabled(hidesOnScroll)
-  const restOffset = useMotionValue(0)
-  const hideSource =
-    scrollOffset && !screenReaderEnabled ? scrollOffset : restOffset
-  const hidden = useHideOnScroll(hideSource, { distance: Math.max(1, height) })
-  const hideStyle = useInterpolatedStyle(hidden, { translateY: [0, height] })
-  const animate = useAnimator()
+  const hideTranslate = useMemo(
+    () => ({ translateY: [0, height] as const }),
+    [height],
+  )
+  const { hideStyle, show } = useBarHideOnScroll(
+    scrollOffset,
+    height,
+    hideTranslate,
+  )
 
   const handleLayout = useCallback(
     (event: LayoutChangeEvent) => {
@@ -119,12 +87,10 @@ export function BottomAppBar({
   // bubbles to the root there, and the bar comes back.
   const handleFocus = useCallback(
     (event: FocusEvent) => {
-      if (hidesOnScroll) {
-        animate(hidden, 0, 'spring-default-spatial')
-      }
+      show()
       onFocus?.(event)
     },
-    [animate, hidden, hidesOnScroll, onFocus],
+    [show, onFocus],
   )
 
   const leadingContent = useMemo(() => {
@@ -186,12 +152,7 @@ export function BottomAppBar({
       {...rest}
       onLayout={handleLayout}
       onFocus={handleFocus}
-      style={[
-        styles.root,
-        hidesOnScroll ? hideStyle : null,
-        style,
-        sideInsetBleed,
-      ]}
+      style={[styles.root, hideStyle, style, sideInsetBleed]}
     >
       <SafeAreaView edges={insetEdges}>{row}</SafeAreaView>
     </Animated.View>

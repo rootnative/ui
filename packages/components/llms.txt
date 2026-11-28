@@ -594,6 +594,15 @@ import { Toolbar } from '@rootnative/components/toolbar'
   <IconButton variant="standard" icon="share-variant" accessibilityLabel="Share" />
 </Toolbar>
 
+// Hide on scroll: pass the offset from inertia's useScroll(). A floating
+// toolbar leaves by hideEdge ('bottom' by default, 'end' when vertical): its
+// size + 16dp (24dp vertical) + the safe-area inset of that edge. A docked
+// toolbar moves down by its height. The content doesn't move, so place the
+// toolbar over it. With a screen reader on, the toolbar stays.
+const { scrollY, onScroll } = useScroll() // from '@rootnative/inertia'
+<Motion.ScrollView onScroll={onScroll} scrollEventThrottle={16}>...</Motion.ScrollView>
+<Toolbar scrollOffset={scrollY} style={{ position: 'absolute', bottom: 16, alignSelf: 'center' }}>...</Toolbar>
+
 // Overrides: containerColor (toolbar), contentColor (icons that aren't selected).
 <Toolbar containerColor="#FFD8E4" contentColor="#31111D">...</Toolbar>
 ```
@@ -603,13 +612,15 @@ Props:
 - `colorStyle?: 'standard' | 'vibrant'` — Default: `'standard'`. The MD3 color style.
 - `containerColor?: string` — Default: `surfaceContainer, or primaryContainer when vibrant`. Override the toolbar background.
 - `contentColor?: string` — Default: `onSurfaceVariant, or onPrimaryContainer when vibrant`. Override the icon color of the content. It reaches each `'standard'` `IconButton` that isn't selected. A selected toggle keeps the selected colors of the color style.
+- `scrollOffset?: SharedValue<number>` — Vertical scroll offset (in px) of the content behind the toolbar, as a Reanimated shared value. Pass `scrollY` from `@rootnative/inertia`'s `useScroll()` and give the matching `onScroll` to your scroll view. Drives the MD3 hide-on-scroll behavior: the toolbar moves out of view while the content scrolls down, and comes back while the content scrolls up. A docked toolbar moves down by its own height. A floating toolbar leaves by `hideEdge`. The toolbar moves and the content does not, so place the toolbar over the content. While a screen reader is on (iOS and Android), the toolbar stays in place. On web, focus on a control in the toolbar brings it back.
 - `style?: StyleProp<ViewStyle>` — Style applied to the toolbar container.
 - `variant?: 'floating' | 'docked'` — Default: `'floating'`. The MD3 toolbar type. `floating` is a 64dp pill at elevation level 3 that sizes to its content. `docked` is a full-width 64dp bar with no corner and no shadow, which MD3 recommends in place of the bottom app bar.
 - `orientation?: 'horizontal' | 'vertical'` — Default: `'horizontal'`. Floating only. `vertical` lays the items out in a column, in a pill 64dp wide.
+- `hideEdge?: 'bottom' | 'top' | 'start' | 'end'` — Default: `'bottom'`, or `'end'` when vertical. Floating only. The screen edge the toolbar leaves by on scroll, with `scrollOffset`. It moves by its own size, the MD3 distance to the edge (16dp, or 24dp when vertical) and the safe-area inset of that edge.
 - `arrangement?: 'space-between' | 'fixed'` — Default: `'space-between'`. Docked only. `space-between` puts the first item at the start and the last at the end, at least 4dp apart. `fixed` centres the items 32dp apart.
 - `insetBottom?: boolean` — Default: `false`. Docked only. Adds the bottom safe-area inset below the 64dp row.
 - `insetSides?: boolean` — Default: `true`. Docked only. Pads the row by the side safe-area insets, and inside a `Layout` that pads the sides pulls the background back through that padding.
-- The docked-only props are a type error on a floating toolbar, and `orientation` is a type error on a docked one.
+- The docked-only props are a type error on a floating toolbar, and `orientation` and `hideEdge` are a type error on a docked one.
 - Inherits `ViewProps`
 
 
