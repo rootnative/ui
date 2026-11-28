@@ -108,6 +108,7 @@
       "./switch",
       "./tabs",
       "./text-field",
+      "./toolbar",
       "./tooltip",
       "./typography"
     ],
@@ -296,6 +297,9 @@
         "TextField",
         "TextFieldProps",
         "TextFieldVariant",
+        "Toolbar",
+        "ToolbarColorStyle",
+        "ToolbarProps",
         "Tooltip",
         "TooltipAlign",
         "TooltipProps",

@@ -26,12 +26,14 @@ import {
   elevationShadowConfig,
 } from '../../elevation-shadow'
 import { FAB } from '../../fab'
+import { IconButton } from '../../icon-button'
 import { Menu } from '../../menu'
 import { NavigationBar } from '../../navigation-bar'
 import { NavigationDrawer } from '../../navigation-drawer'
 import { PortalHost } from '../../portal/PortalHost'
 import { SideSheet } from '../../side-sheet'
 import { SnackbarProvider, useSnackbar } from '../../snackbar'
+import { Toolbar } from '../../toolbar'
 import { Tooltip } from '../../tooltip'
 import { renderWeb } from './render-web'
 
@@ -253,6 +255,21 @@ it.each([
       />
     ),
     level: lightTheme.elevation.level2,
+  },
+  {
+    // The standard icon button inside is flat, so the toolbar is the one
+    // box-shadow.
+    name: 'Toolbar',
+    ui: (
+      <Toolbar>
+        <IconButton
+          variant="standard"
+          icon="format-bold"
+          accessibilityLabel="Bold"
+        />
+      </Toolbar>
+    ),
+    level: lightTheme.elevation.level3,
   },
 ])('renders the $name elevation as a CSS box-shadow', ({ ui, level }) => {
   const { container } = renderWeb(ui)

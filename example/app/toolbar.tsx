@@ -1,0 +1,227 @@
+import {
+  Card,
+  Column,
+  Container,
+  IconButton,
+  Toolbar,
+  type ToolbarColorStyle,
+  Typography,
+} from '@rootnative/components'
+import { useTheme } from '@rootnative/core'
+import { useMemo, useState } from 'react'
+import { ScrollView, StyleSheet, View } from 'react-native'
+import { catalogMetadata } from '../src/metadata'
+import { ScreenIntro } from '../src/ScreenIntro'
+import { ScreenNavFooter } from '../src/ScreenNavFooter'
+
+type Format = 'bold' | 'italic' | 'underline'
+
+const FORMATS: { key: Format; icon: string; label: string }[] = [
+  { key: 'bold', icon: 'format-bold', label: 'Bold' },
+  { key: 'italic', icon: 'format-italic', label: 'Italic' },
+  { key: 'underline', icon: 'format-underline', label: 'Underline' },
+]
+
+function FormatToolbar({
+  colorStyle,
+  onAction,
+}: {
+  colorStyle: ToolbarColorStyle
+  onAction: (message: string) => void
+}) {
+  const [selected, setSelected] = useState<Record<Format, boolean>>({
+    bold: true,
+    italic: false,
+    underline: false,
+  })
+
+  return (
+    <Toolbar colorStyle={colorStyle}>
+      {FORMATS.map((format) => (
+        <IconButton
+          key={format.key}
+          variant="standard"
+          icon={format.icon}
+          accessibilityLabel={format.label}
+          selected={selected[format.key]}
+          onSelectedChange={(next) => {
+            setSelected((current) => ({ ...current, [format.key]: next }))
+            onAction(`${format.label} ${next ? 'on' : 'off'}.`)
+          }}
+        />
+      ))}
+      <IconButton
+        variant="standard"
+        icon="link-variant"
+        accessibilityLabel="Insert link"
+        onPress={() => onAction('Insert link pressed.')}
+      />
+      <IconButton
+        variant="standard"
+        icon="format-clear"
+        accessibilityLabel="Clear formatting"
+        disabled
+      />
+    </Toolbar>
+  )
+}
+
+function OverContentDemo({
+  onAction,
+}: {
+  onAction: (message: string) => void
+}) {
+  return (
+    <View style={styles.overFrame}>
+      <ScrollView
+        nestedScrollEnabled
+        contentContainerStyle={styles.overScrollContent}
+      >
+        {Array.from({ length: 12 }, (_, index) => (
+          <Typography key={index} variant="bodyMedium">
+            Content row {index + 1}
+          </Typography>
+        ))}
+      </ScrollView>
+      <Toolbar colorStyle="vibrant" style={styles.overToolbar}>
+        <IconButton
+          variant="standard"
+          icon="arrow-left"
+          accessibilityLabel="Back"
+          onPress={() => onAction('Back pressed.')}
+        />
+        <IconButton
+          variant="standard"
+          icon="share-variant-outline"
+          accessibilityLabel="Share"
+          onPress={() => onAction('Share pressed.')}
+        />
+        <IconButton
+          variant="standard"
+          icon="bookmark-outline"
+          accessibilityLabel="Save"
+          onPress={() => onAction('Save pressed.')}
+        />
+      </Toolbar>
+    </View>
+  )
+}
+
+function ToolbarScreenContent() {
+  const theme = useTheme()
+  const [lastAction, setLastAction] = useState('Nothing pressed yet.')
+
+  const scrollStyle = useMemo(
+    () => [styles.scroll, { backgroundColor: theme.colors.surface }],
+    [theme],
+  )
+  const mutedText = useMemo(
+    () => ({ color: theme.colors.onSurfaceVariant }),
+    [theme],
+  )
+
+  return (
+    <ScrollView contentContainerStyle={scrollStyle}>
+      <Container width="expanded" p="lg" gap="xl">
+        <ScreenIntro />
+        <Typography variant="bodyMedium">{lastAction}</Typography>
+
+        <Column gap="sm">
+          <Typography variant="titleMedium">Standard</Typography>
+          <Typography variant="bodySmall" style={mutedText}>
+            A 64dp pill on surfaceContainer. The format buttons are toggles: a
+            selected one fills with secondaryContainer. The last button is
+            disabled.
+          </Typography>
+          <FormatToolbar colorStyle="standard" onAction={setLastAction} />
+        </Column>
+
+        <Column gap="sm">
+          <Typography variant="titleMedium">Vibrant</Typography>
+          <Typography variant="bodySmall" style={mutedText}>
+            primaryContainer, for more emphasis. A selected toggle fills with
+            surfaceContainer.
+          </Typography>
+          <FormatToolbar colorStyle="vibrant" onAction={setLastAction} />
+        </Column>
+
+        <Column gap="sm">
+          <Typography variant="titleMedium">Over the content</Typography>
+          <Card variant="outlined">
+            <Column gap="sm">
+              <Column p="md">
+                <Typography variant="bodySmall" style={mutedText}>
+                  The toolbar floats 16dp above the bottom edge, centred. The
+                  content ends with room for it.
+                </Typography>
+              </Column>
+              <OverContentDemo onAction={setLastAction} />
+            </Column>
+          </Card>
+        </Column>
+
+        <Column gap="sm">
+          <Typography variant="titleMedium">Overrides</Typography>
+          <Typography variant="bodySmall" style={mutedText}>
+            containerColor and contentColor. A selected toggle keeps the
+            selected colors of its color style.
+          </Typography>
+          <Toolbar
+            containerColor={theme.colors.tertiaryContainer}
+            contentColor={theme.colors.onTertiaryContainer}
+          >
+            <IconButton
+              variant="standard"
+              icon="undo"
+              accessibilityLabel="Undo"
+              onPress={() => setLastAction('Undo pressed.')}
+            />
+            <IconButton
+              variant="standard"
+              icon="redo"
+              accessibilityLabel="Redo"
+              onPress={() => setLastAction('Redo pressed.')}
+            />
+            <IconButton
+              variant="standard"
+              icon="eye-outline"
+              accessibilityLabel="Preview"
+              defaultSelected
+            />
+          </Toolbar>
+        </Column>
+        <ScreenNavFooter />
+      </Container>
+    </ScrollView>
+  )
+}
+
+export function generateMetadata() {
+  return catalogMetadata('/toolbar')
+}
+
+export default function ToolbarScreen() {
+  return <ToolbarScreenContent />
+}
+
+const styles = StyleSheet.create({
+  scroll: {
+    flexGrow: 1,
+  },
+  overFrame: {
+    height: 320,
+    overflow: 'hidden',
+  },
+  // 16 of padding, the 64dp toolbar and its 16dp offset, so the last row
+  // scrolls clear of it.
+  overScrollContent: {
+    padding: 16,
+    paddingBottom: 96,
+    rowGap: 16,
+  },
+  overToolbar: {
+    position: 'absolute',
+    bottom: 16,
+    alignSelf: 'center',
+  },
+})

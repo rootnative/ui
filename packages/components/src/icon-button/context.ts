@@ -22,3 +22,15 @@ export const AppBarContentColorContext = createContext<string | undefined>(
 export function useAppBarContentColor(): string | undefined {
   return useContext(AppBarContentColorContext)
 }
+
+/** The colors of a selected toggle button in a `Toolbar`. */
+export interface ToolbarSelectedColors {
+  container: string
+  content: string
+}
+
+// `Toolbar` provides this context. It lives here for the same reason as
+// `AppBarContentColorContext`.
+export const ToolbarSelectedColorsContext = createContext<
+  ToolbarSelectedColors | undefined
+>(undefined)

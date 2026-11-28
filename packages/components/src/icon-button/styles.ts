@@ -149,6 +149,7 @@ export function getIconButtonColors(
   variant: IconButtonVariant,
   isToggle: boolean,
   selected: boolean,
+  toolbarSelectedContainer?: string,
 ): IconButtonColors {
   // Per MD3: DisabledContainerOpacity = 0.12
   const disabledContainerColor = alphaColor(
@@ -195,8 +196,12 @@ export function getIconButtonColors(
       disabledBorderColor = disabledOutlineColor
     }
   } else {
-    // standard
-    baseBg = 'transparent'
+    // standard. In a `Toolbar`, a selected toggle fills with the
+    // `SelectedButtonContainerColor` of the toolbar tokens.
+    baseBg =
+      isToggle && selected && toolbarSelectedContainer
+        ? toolbarSelectedContainer
+        : 'transparent'
     disabledBg = 'transparent'
     disabledBorderColor = 'transparent'
   }

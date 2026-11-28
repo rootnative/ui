@@ -45,6 +45,7 @@ const ROUTES = [
   'switch',
   'tabs',
   'text-field',
+  'toolbar',
   'tooltip',
   'typography',
 ]

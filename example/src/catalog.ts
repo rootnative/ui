@@ -229,6 +229,14 @@ export const sections: CatalogSection[] = [
         keywords: 'bottom app bar toolbar actions fab footer',
       },
       {
+        label: 'Toolbar',
+        route: '/toolbar',
+        description: 'Floating MD3 Expressive toolbar in standard and vibrant',
+        add: 'toolbar',
+        docs: 'components/toolbar',
+        keywords: 'toolbar floating pill actions format editor expressive',
+      },
+      {
         label: 'Card',
         route: '/card',
         description: 'Contained surfaces for grouping related content',

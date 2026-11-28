@@ -19,7 +19,11 @@ import { useBooleanProgress } from '../internal/useBooleanProgress'
 import { useMaterialTheme } from '../internal/useMaterialTheme'
 import { composePressHandlers, usePressMorph } from '../internal/usePressMorph'
 import { useStateLayer } from '../internal/useStateLayer'
-import { AppBarContentColorContext } from './context'
+import {
+  AppBarContentColorContext,
+  ToolbarSelectedColorsContext,
+} from './context'
+import type { ToolbarSelectedColors } from './context'
 import {
   ICON_BUTTON_FOCUS_RING_OFFSET,
   ICON_BUTTON_FOCUS_RING_WIDTH,
@@ -32,15 +36,17 @@ import {
 } from './styles'
 import type { IconButtonProps, IconButtonVariant } from './types'
 
-// In an `AppBar` slot, a standard button takes the bar's content color where
-// it would take `onSurfaceVariant`, as Compose's `LocalContentColor` does. A
-// selected toggle keeps `primary`.
+// In an `AppBar` slot or a `Toolbar`, a standard button takes the bar's
+// content color where it would take `onSurfaceVariant`, as Compose's
+// `LocalContentColor` does. A selected toggle keeps `primary`, except in a
+// `Toolbar`, which gives it the selected colors of the toolbar tokens.
 function getIconColor(
   variant: IconButtonVariant,
   theme: ReturnType<typeof useMaterialTheme>,
   isToggle: boolean,
   selected: boolean,
   barContentColor: string | undefined,
+  toolbarSelected: ToolbarSelectedColors | undefined,
 ): string {
   if (isToggle) {
     if (variant === 'filled') {
@@ -60,7 +66,7 @@ function getIconColor(
     }
 
     return selected
-      ? theme.colors.primary
+      ? (toolbarSelected?.content ?? theme.colors.primary)
       : (barContentColor ?? theme.colors.onSurfaceVariant)
   }
 
@@ -102,6 +108,7 @@ export function IconButton({
   const theme = useMaterialTheme()
   const iconResolver = useIconResolver()
   const barContentColor = useContext(AppBarContentColorContext)
+  const toolbarSelected = useContext(ToolbarSelectedColorsContext)
   const styles = useMemo(() => createStyles(theme), [theme])
   const sizeTokens = getIconButtonSizeTokens(size)
 
@@ -125,6 +132,7 @@ export function IconButton({
     isToggle,
     isSelected,
     barContentColor,
+    toolbarSelected,
   )
   // Disabled always renders 38% onSurface — contentColor/iconColor never
   // override the MD3 disabled treatment.
@@ -172,10 +180,16 @@ export function IconButton({
     : { 'aria-disabled': isDisabled }
 
   const colors = useMemo(() => {
-    const base = getIconButtonColors(theme, variant, isToggle, isSelected)
+    const base = getIconButtonColors(
+      theme,
+      variant,
+      isToggle,
+      isSelected,
+      toolbarSelected?.container,
+    )
     if (!containerColor) return base
     return applyContainerColorOverride(theme, base, containerColor)
-  }, [theme, variant, isToggle, isSelected, containerColor])
+  }, [theme, variant, isToggle, isSelected, toolbarSelected, containerColor])
 
   // State-layer crossfade (rest → focus → hover → press, press wins) with
   // keyboard-only focus gating, driven by the shared MD3 state-layer hook.

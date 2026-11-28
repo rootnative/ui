@@ -1,0 +1,18 @@
+{
+  "name": "toolbar",
+  "description": "MD3 Expressive floating toolbar: a 64dp pill of actions in standard or vibrant colors, with a selected fill for toggle icon buttons",
+  "files": [
+    "packages/components/src/toolbar/Toolbar.tsx",
+    "packages/components/src/toolbar/index.ts",
+    "packages/components/src/toolbar/styles.ts",
+    "packages/components/src/toolbar/types.ts",
+    "packages/components/src/internal/useMaterialTheme.ts",
+    "packages/components/src/internal/warnOnce.ts"
+  ],
+  "utils": ["color", "elevation"],
+  "componentDependencies": ["icon-button"],
+  "dependencies": {
+    "@rootnative/core": ">=0.0.4 <0.1.0"
+  },
+  "optionalDependencies": {}
+}

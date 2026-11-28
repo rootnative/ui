@@ -1,0 +1,255 @@
+import { lightTheme } from '@rootnative/core'
+import { renderSettled, renderWithTheme } from '@rootnative/utils/test'
+import { fireEvent, screen } from '@testing-library/react-native'
+import { StyleSheet, Text } from 'react-native'
+import { useAppBarContentColor } from '../appbar'
+import { IconButton } from '../icon-button'
+import { Toolbar } from '../toolbar'
+import {
+  FLOATING_TOOLBAR_GAP,
+  FLOATING_TOOLBAR_PADDING,
+  FLOATING_TOOLBAR_SIZE,
+} from '../toolbar/styles'
+
+function rootStyle() {
+  return StyleSheet.flatten(screen.getByTestId('toolbar').props.style)
+}
+
+function buttonStyle(label: string) {
+  return StyleSheet.flatten(screen.getByLabelText(label).props.style)
+}
+
+function iconColor(name: string) {
+  return screen.getByText(name, { includeHiddenElements: true }).props.color
+}
+
+function ContentColorProbe() {
+  return <Text testID="probe">{useAppBarContentColor()}</Text>
+}
+
+describe('Toolbar', () => {
+  it('renders its children', () => {
+    renderWithTheme(
+      <Toolbar>
+        <IconButton
+          variant="standard"
+          icon="format-bold"
+          accessibilityLabel="Bold"
+        />
+        <IconButton
+          variant="standard"
+          icon="format-italic"
+          accessibilityLabel="Italic"
+        />
+      </Toolbar>,
+    )
+    expect(screen.getAllByRole('button')).toHaveLength(2)
+  })
+
+  it('is a toolbar for a screen reader', () => {
+    renderWithTheme(<Toolbar testID="toolbar" />)
+    expect(screen.getByTestId('toolbar').props.role).toBe('toolbar')
+  })
+
+  it('lets a consumer role replace the toolbar', () => {
+    renderWithTheme(<Toolbar role="menubar" testID="toolbar" />)
+    expect(screen.getByTestId('toolbar').props.role).toBe('menubar')
+  })
+
+  it('passes the other View props to the root', () => {
+    renderWithTheme(<Toolbar testID="toolbar" accessibilityLabel="Format" />)
+    expect(screen.getByTestId('toolbar').props.accessibilityLabel).toBe(
+      'Format',
+    )
+  })
+
+  it('is a 64dp pill with 8dp padding and 4dp between the items', () => {
+    renderWithTheme(<Toolbar testID="toolbar" />)
+    expect(rootStyle()).toMatchObject({
+      flexDirection: 'row',
+      minHeight: FLOATING_TOOLBAR_SIZE,
+      padding: FLOATING_TOOLBAR_PADDING,
+      gap: FLOATING_TOOLBAR_GAP,
+      borderRadius: lightTheme.shape.cornerFull,
+    })
+    expect(FLOATING_TOOLBAR_SIZE).toBe(64)
+    expect(FLOATING_TOOLBAR_PADDING).toBe(8)
+    expect(FLOATING_TOOLBAR_GAP).toBe(4)
+  })
+
+  it('sizes to its content, and lets style place it', () => {
+    renderWithTheme(<Toolbar testID="toolbar" />)
+    expect(rootStyle().alignSelf).toBe('flex-start')
+
+    renderWithTheme(
+      <Toolbar testID="toolbar" style={{ alignSelf: 'center', bottom: 16 }} />,
+    )
+    expect(rootStyle()).toMatchObject({ alignSelf: 'center', bottom: 16 })
+  })
+
+  it('does not clip, so the shadow stays on iOS', () => {
+    renderWithTheme(<Toolbar testID="toolbar" />)
+    expect(rootStyle().overflow).not.toBe('hidden')
+  })
+
+  describe.each([
+    {
+      colorStyle: 'standard' as const,
+      container: lightTheme.colors.surfaceContainer,
+      content: lightTheme.colors.onSurfaceVariant,
+      selectedContainer: lightTheme.colors.secondaryContainer,
+      selectedContent: lightTheme.colors.onSecondaryContainer,
+    },
+    {
+      colorStyle: 'vibrant' as const,
+      container: lightTheme.colors.primaryContainer,
+      content: lightTheme.colors.onPrimaryContainer,
+      selectedContainer: lightTheme.colors.surfaceContainer,
+      selectedContent: lightTheme.colors.onSurface,
+    },
+  ])(
+    'colorStyle $colorStyle',
+    ({
+      colorStyle,
+      container,
+      content,
+      selectedContainer,
+      selectedContent,
+    }) => {
+      function renderToolbar() {
+        renderWithTheme(
+          <Toolbar colorStyle={colorStyle} testID="toolbar">
+            <IconButton
+              variant="standard"
+              icon="format-bold"
+              accessibilityLabel="Bold"
+            />
+            <IconButton
+              variant="standard"
+              icon="format-italic"
+              accessibilityLabel="Italic"
+              selected
+            />
+            <ContentColorProbe />
+          </Toolbar>,
+        )
+      }
+
+      it('draws the container of the color style', () => {
+        renderToolbar()
+        expect(rootStyle().backgroundColor).toBe(container)
+      })
+
+      it('colors a standard icon button with the content color', () => {
+        renderToolbar()
+        expect(iconColor('format-bold')).toBe(content)
+        expect(buttonStyle('Bold').backgroundColor).toBe('transparent')
+      })
+
+      it('fills a selected standard toggle with the selected colors', () => {
+        renderToolbar()
+        expect(iconColor('format-italic')).toBe(selectedContent)
+        expect(buttonStyle('Italic').backgroundColor).toBe(selectedContainer)
+      })
+
+      it('gives other content the content color', () => {
+        renderToolbar()
+        expect(screen.getByTestId('probe').props.children).toBe(content)
+      })
+    },
+  )
+
+  it('moves the fill to a toggle when it becomes selected', () => {
+    const { flush } = renderSettled(
+      <Toolbar>
+        <IconButton
+          variant="standard"
+          icon="format-bold"
+          accessibilityLabel="Bold"
+          defaultSelected={false}
+        />
+      </Toolbar>,
+    )
+    expect(buttonStyle('Bold').backgroundColor).toBe('transparent')
+    fireEvent.press(screen.getByLabelText('Bold'))
+    flush()
+    expect(buttonStyle('Bold').backgroundColor).toBe(
+      lightTheme.colors.secondaryContainer,
+    )
+    expect(iconColor('format-bold')).toBe(
+      lightTheme.colors.onSecondaryContainer,
+    )
+  })
+
+  it('leaves a filled icon button in its own colors', () => {
+    renderWithTheme(
+      <Toolbar colorStyle="vibrant">
+        <IconButton icon="plus" accessibilityLabel="Add" />
+      </Toolbar>,
+    )
+    expect(buttonStyle('Add').backgroundColor).toBe(lightTheme.colors.primary)
+    expect(iconColor('plus')).toBe(lightTheme.colors.onPrimary)
+  })
+
+  it('keeps primary on a selected standard toggle outside a toolbar', () => {
+    renderWithTheme(
+      <IconButton
+        variant="standard"
+        icon="format-bold"
+        accessibilityLabel="Bold"
+        selected
+      />,
+    )
+    expect(iconColor('format-bold')).toBe(lightTheme.colors.primary)
+    expect(buttonStyle('Bold').backgroundColor).toBe('transparent')
+  })
+
+  describe('overrides', () => {
+    it('applies containerColor to the background', () => {
+      renderWithTheme(<Toolbar containerColor="#FF0000" testID="toolbar" />)
+      expect(rootStyle().backgroundColor).toBe('#FF0000')
+    })
+
+    it('applies contentColor to the icons that are not selected', () => {
+      renderWithTheme(
+        <Toolbar contentColor="#00FF00">
+          <IconButton
+            variant="standard"
+            icon="format-bold"
+            accessibilityLabel="Bold"
+          />
+          <IconButton
+            variant="standard"
+            icon="format-italic"
+            accessibilityLabel="Italic"
+            selected
+          />
+        </Toolbar>,
+      )
+      expect(iconColor('format-bold')).toBe('#00FF00')
+      expect(iconColor('format-italic')).toBe(
+        lightTheme.colors.onSecondaryContainer,
+      )
+    })
+
+    it("lets a button's containerColor replace the selected fill", () => {
+      renderWithTheme(
+        <Toolbar>
+          <IconButton
+            variant="standard"
+            icon="format-bold"
+            accessibilityLabel="Bold"
+            containerColor="#0000FF"
+            selected
+          />
+        </Toolbar>,
+      )
+      expect(buttonStyle('Bold').backgroundColor).toBe('#0000FF')
+    })
+
+    it('applies the style prop after the defaults', () => {
+      renderWithTheme(<Toolbar style={{ opacity: 0.5 }} testID="toolbar" />)
+      expect(rootStyle().opacity).toBe(0.5)
+    })
+  })
+})

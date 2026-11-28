@@ -48,6 +48,9 @@ export interface IconButtonProps extends Omit<
    * the `leading` or `trailing` slot of an `AppBar`, the automatic color of a
    * `'standard'` button is the icon color of that slot, and its hover and
    * press layers derive from that color. A selected toggle keeps `primary`.
+   * In a `Toolbar`, a `'standard'` button takes the toolbar color, and a
+   * selected toggle takes the selected container and icon colors of the
+   * toolbar.
    */
   iconColor?: string
   /**

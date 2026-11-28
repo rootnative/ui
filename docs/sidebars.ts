@@ -99,6 +99,7 @@ const sidebars: SidebarsConfig = {
         'components/portal',
         'components/side-sheet',
         'components/snackbar',
+        'components/toolbar',
         'components/tooltip',
       ],
     },

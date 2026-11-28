@@ -267,6 +267,29 @@ function Preview({ label, theme }: { label: string; theme: MaterialTheme }) {
           />
         </Row>
       )
+    case 'Toolbar':
+      return (
+        <Row
+          bg={theme.colors.primaryContainer}
+          style={previewStyles.toolbar}
+          align="center"
+          gap="xs"
+          px="sm"
+        >
+          <Box
+            bg={theme.colors.surfaceContainer}
+            style={previewStyles.toolbarSelected}
+          />
+          <Box
+            bg={theme.colors.onPrimaryContainer}
+            style={previewStyles.appBarHandle}
+          />
+          <Box
+            bg={theme.colors.onPrimaryContainer}
+            style={previewStyles.appBarHandle}
+          />
+        </Row>
+      )
     case 'Card':
       return (
         <View style={previewStyles.cardMini}>
@@ -1131,6 +1154,15 @@ const previewStyles = StyleSheet.create({
     width: 24,
     height: 24,
     borderRadius: 8,
+  },
+  toolbar: {
+    height: 32,
+    borderRadius: 16,
+  },
+  toolbarSelected: {
+    width: 22,
+    height: 22,
+    borderRadius: 11,
   },
   cardMini: {
     width: '100%',

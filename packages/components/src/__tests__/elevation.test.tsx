@@ -39,12 +39,14 @@ import {
   elevationShadowConfig,
 } from '../elevation-shadow'
 import { FAB } from '../fab'
+import { IconButton } from '../icon-button'
 import { Menu } from '../menu'
 import { NavigationBar } from '../navigation-bar'
 import { NavigationDrawer } from '../navigation-drawer'
 import { PortalHost } from '../portal/PortalHost'
 import { SideSheet } from '../side-sheet'
 import { SnackbarProvider, useSnackbar } from '../snackbar'
+import { Toolbar } from '../toolbar'
 import { Tooltip } from '../tooltip'
 
 type Style = Record<string, unknown>
@@ -310,6 +312,20 @@ const STATIC_CASES = [
       />
     ),
     rest: lightTheme.elevation.level2,
+  },
+  {
+    // The token level. The Compose code still draws level 0, with a TODO.
+    name: 'Toolbar',
+    ui: (
+      <Toolbar>
+        <IconButton
+          variant="standard"
+          icon="format-bold"
+          accessibilityLabel="Bold"
+        />
+      </Toolbar>
+    ),
+    rest: lightTheme.elevation.level3,
   },
 ] as const
 

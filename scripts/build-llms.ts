@@ -550,6 +550,7 @@ const COMPONENT_ORDER = [
   'fab',
   'appbar',
   'bottom-app-bar',
+  'toolbar',
   'card',
   'chip',
   'checkbox',
@@ -591,6 +592,7 @@ const COMPONENT_NAMES: Record<string, string> = {
   fab: 'FAB',
   appbar: 'AppBar',
   'bottom-app-bar': 'BottomAppBar',
+  toolbar: 'Toolbar',
   card: 'Card',
   chip: 'Chip',
   checkbox: 'Checkbox',
@@ -757,6 +759,31 @@ const { scrollY, onScroll } = useScroll() // from '@rootnative/inertia'
 // Overrides: containerColor (bar), contentColor (action icons). The FAB keeps
 // the colors of its variant.
 <BottomAppBar containerColor="#FFD8E4" contentColor="#31111D" actions={actions} />
+\`\`\``,
+
+  toolbar: `\`\`\`tsx
+import { Toolbar } from '@rootnative/components/toolbar'
+
+// The MD3 Expressive floating toolbar: a 64dp pill on surfaceContainer at
+// elevation level 3. It sizes to its content and doesn't place itself.
+// A standard IconButton takes the toolbar colors with no prop.
+<Toolbar>
+  <IconButton variant="standard" icon="format-bold" accessibilityLabel="Bold" />
+  <IconButton variant="standard" icon="format-italic" accessibilityLabel="Italic" />
+</Toolbar>
+
+// Vibrant: primaryContainer. A selected standard toggle fills with the
+// selected container of the color style (secondaryContainer when standard,
+// surfaceContainer when vibrant).
+<Toolbar colorStyle="vibrant">
+  <IconButton variant="standard" icon="format-bold" accessibilityLabel="Bold" selected={bold} onSelectedChange={setBold} />
+</Toolbar>
+
+// Place it over the content: 16dp from the edge of the screen, as MD3 specifies.
+<Toolbar style={{ position: 'absolute', bottom: 16, alignSelf: 'center' }}>...</Toolbar>
+
+// Overrides: containerColor (toolbar), contentColor (icons that aren't selected).
+<Toolbar containerColor="#FFD8E4" contentColor="#31111D">...</Toolbar>
 \`\`\``,
 
   appbar: `\`\`\`tsx

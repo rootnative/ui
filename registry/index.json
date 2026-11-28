@@ -146,6 +146,10 @@
       "description": "Text input with animated floating label, 2 variants (filled, outlined), and icon support."
     },
     {
+      "name": "toolbar",
+      "description": "MD3 Expressive floating toolbar: a 64dp pill of actions in standard or vibrant colors, with a selected fill for toggle icon buttons"
+    },
+    {
       "name": "tooltip",
       "description": "Plain and rich tooltips anchored to a control, shown on hover or a long press"
     },

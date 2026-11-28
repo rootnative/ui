@@ -1002,7 +1002,7 @@ import { IconButton } from '@rootnative/components/icon-button'
 Props:
 - `icon: IconSource` — Icon to display. Accepts a string name (resolved via the theme's `iconResolver`, for example `mdiResolver`), a pre-rendered element, or a render function that receives `{ size, color }`.
 - `selectedIcon?: IconSource` — Icon to display when `selected` is `true` (toggle mode).
-- `iconColor?: string` — Overrides the automatic icon color derived from the variant and state. In the `leading` or `trailing` slot of an `AppBar`, the automatic color of a `'standard'` button is the icon color of that slot, and its hover and press layers derive from that color. A selected toggle keeps `primary`.
+- `iconColor?: string` — Overrides the automatic icon color derived from the variant and state. In the `leading` or `trailing` slot of an `AppBar`, the automatic color of a `'standard'` button is the icon color of that slot, and its hover and press layers derive from that color. A selected toggle keeps `primary`. In a `Toolbar`, a `'standard'` button takes the toolbar color, and a selected toggle takes the selected container and icon colors of the toolbar.
 - `contentColor?: string` — Override the content (icon) color. Takes precedence over `iconColor` when both are provided.
 - `containerColor?: string` — Override the container (background) color. State-layer colors (hover, press) are derived automatically.
 - `style?: StyleProp<ViewStyle>` — Style for the component. The keys that place or size it in its parent — `alignSelf`, `flex`, `flexGrow`, `flexShrink`, `flexBasis`, `width`, the margins, `position`, the insets and `zIndex` — go to the outer wrapper, so the focus ring and the shadow move with it. `minWidth` and `maxWidth` go with a `width`; alone, they style the container. The wrapper sets no `alignSelf`, so the parent's `alignItems` places the component. In a parent that stretches its children, the component keeps its own width at the start edge. Every other key styles the container. Static form only — the function form `(state) => style` is not supported because the component drives its container background through Reanimated. Use `containerColor` / `contentColor` for state-aware styling.
@@ -1210,6 +1210,43 @@ Props:
 - `onPress?: () => void` — Called when the FAB is pressed.
 - `disabled?: boolean` — Default: `false`. Disables the FAB.
 - `accessibilityLabel?: string` — Accessible name for screen readers. Required when `label` is not set.
+
+---
+
+### Toolbar
+
+```tsx
+import { Toolbar } from '@rootnative/components/toolbar'
+
+// The MD3 Expressive floating toolbar: a 64dp pill on surfaceContainer at
+// elevation level 3. It sizes to its content and doesn't place itself.
+// A standard IconButton takes the toolbar colors with no prop.
+<Toolbar>
+  <IconButton variant="standard" icon="format-bold" accessibilityLabel="Bold" />
+  <IconButton variant="standard" icon="format-italic" accessibilityLabel="Italic" />
+</Toolbar>
+
+// Vibrant: primaryContainer. A selected standard toggle fills with the
+// selected container of the color style (secondaryContainer when standard,
+// surfaceContainer when vibrant).
+<Toolbar colorStyle="vibrant">
+  <IconButton variant="standard" icon="format-bold" accessibilityLabel="Bold" selected={bold} onSelectedChange={setBold} />
+</Toolbar>
+
+// Place it over the content: 16dp from the edge of the screen, as MD3 specifies.
+<Toolbar style={{ position: 'absolute', bottom: 16, alignSelf: 'center' }}>...</Toolbar>
+
+// Overrides: containerColor (toolbar), contentColor (icons that aren't selected).
+<Toolbar containerColor="#FFD8E4" contentColor="#31111D">...</Toolbar>
+```
+
+Props:
+- `children?: ReactNode` — The content of the toolbar, in one row: icon buttons, buttons, or a text field. A `'standard'` `IconButton` takes the toolbar colors with no prop, also as a selected toggle. Other content reads the icon color with `useAppBarContentColor()`.
+- `colorStyle?: 'standard' | 'vibrant'` — Default: `'standard'`. The MD3 color style.
+- `containerColor?: string` — Default: `surfaceContainer, or primaryContainer when vibrant`. Override the toolbar background.
+- `contentColor?: string` — Default: `onSurfaceVariant, or onPrimaryContainer when vibrant`. Override the icon color of the content. It reaches each `'standard'` `IconButton` that isn't selected. A selected toggle keeps the selected colors of the color style.
+- `style?: StyleProp<ViewStyle>` — Style applied to the toolbar container.
+- Inherits `ViewProps`
 
 ---
 

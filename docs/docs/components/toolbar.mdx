@@ -1,0 +1,165 @@
+---
+sidebar_position: 2
+description: Floating toolbars show a row of actions for the current screen, in standard or vibrant colors.
+---
+
+# Toolbar
+
+A floating toolbar shows a row of actions for the current screen. It floats over the content.
+The component follows the [Material Design 3 Toolbars](https://m3.material.io/components/toolbars/overview)
+specification, from MD3 Expressive.
+
+The toolbar is a 64dp pill on a `surfaceContainer` background at elevation level 3. It has 8dp
+of padding on each side and 4dp between the items. It sizes to its content.
+
+:::info A toolbar is not a navigator
+`Toolbar` holds actions for the current screen. For top-level destinations, use
+[NavigationBar](./navigation-bar).
+:::
+
+## Usage
+
+Put the actions in the toolbar as children. A `standard` `IconButton` takes the toolbar colors
+with no prop. Each icon button needs an `accessibilityLabel`.
+
+<SnackExample
+  name="Root Native Toolbar — Usage"
+  code={`
+  import { IconButton, Toolbar } from '@rootnative/components'
+  import { mdiResolver } from '@rootnative/components/mdi'
+  import { ThemeProvider } from '@rootnative/core'
+  import { useState } from 'react'
+  import { SafeAreaProvider } from 'react-native-safe-area-context'
+  import { View } from 'react-native'
+
+  export default function App() {
+    const [bold, setBold] = useState(true)
+    const [italic, setItalic] = useState(false)
+
+    return (
+      <SafeAreaProvider>
+        <ThemeProvider iconResolver={mdiResolver}>
+          <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
+            <Toolbar>
+              <IconButton
+                variant="standard"
+                icon="format-bold"
+                accessibilityLabel="Bold"
+                selected={bold}
+                onSelectedChange={setBold}
+              />
+              <IconButton
+                variant="standard"
+                icon="format-italic"
+                accessibilityLabel="Italic"
+                selected={italic}
+                onSelectedChange={setItalic}
+              />
+              <IconButton
+                variant="standard"
+                icon="link-variant"
+                accessibilityLabel="Insert link"
+                onPress={() => {}}
+              />
+            </Toolbar>
+          </View>
+        </ThemeProvider>
+      </SafeAreaProvider>
+    )
+  }
+`}
+/>
+
+The toolbar doesn't change the default `variant` of `IconButton`, which is `filled`. Pass
+`variant="standard"` for the MD3 toolbar look.
+
+## Color styles
+
+`colorStyle` sets the MD3 color style.
+
+| `colorStyle` | Container | Icons | Selected toggle |
+|------|------|------|------|
+| `standard` (default) | `surfaceContainer` | `onSurfaceVariant` | `secondaryContainer`, `onSecondaryContainer` icon |
+| `vibrant` | `primaryContainer` | `onPrimaryContainer` | `surfaceContainer`, `onSurface` icon |
+
+Use `vibrant` when the toolbar needs more emphasis than the content around it.
+
+```tsx
+<Toolbar colorStyle="vibrant">
+  <IconButton variant="standard" icon="format-bold" accessibilityLabel="Bold" selected={bold} onSelectedChange={setBold} />
+</Toolbar>
+```
+
+## Selected toggles
+
+A `standard` `IconButton` with `selected` or `defaultSelected` is a toggle. In a toolbar, a
+selected toggle fills with the selected container of the color style, and its icon takes the
+selected icon color. Outside a toolbar, a selected `standard` toggle has no fill and a `primary`
+icon.
+
+A `filled`, `tonal` or `outlined` `IconButton` keeps its own colors in a toolbar.
+
+## Place the toolbar
+
+The toolbar doesn't place itself. Put it over the content with `style`. MD3 puts a horizontal
+floating toolbar 16dp from the edge of the screen:
+
+```tsx
+<View style={{ flex: 1 }}>
+  <ScrollView contentContainerStyle={{ paddingBottom: 80 }}>...</ScrollView>
+  <Toolbar style={{ position: 'absolute', bottom: 16, alignSelf: 'center' }}>...</Toolbar>
+</View>
+```
+
+The content doesn't make room for the toolbar. Pad the end of the content by the toolbar height
+and its offset, 80dp, so the last item can scroll clear of it.
+
+## Other content
+
+A toolbar can hold buttons and other controls too. To color custom content, read the icon color
+with `useAppBarContentColor()` from `@rootnative/components/appbar`.
+
+```tsx
+import { useAppBarContentColor } from '@rootnative/components/appbar'
+
+function WordCount({ count }: { count: number }) {
+  const color = useAppBarContentColor()
+  return <Text style={{ color }}>{count} words</Text>
+}
+```
+
+## Overrides
+
+| Prop | Target |
+|------|--------|
+| `containerColor` | The toolbar background |
+| `contentColor` | The icons of the `standard` icon buttons that aren't selected, and the color that `useAppBarContentColor()` returns |
+| `style` | The toolbar container |
+
+A selected toggle keeps the selected colors of the color style. Pass `containerColor` to the
+`IconButton` to change its fill.
+
+## Tokens
+
+| Token | Value |
+|-------|-------|
+| Container | `surfaceContainer` or `primaryContainer`, elevation level 3, full corner |
+| Height | 64dp |
+| Padding | 8dp on each side |
+| Between the items | 4dp |
+| Distance to the screen edge | 16dp |
+
+Source: Compose `FloatingToolbarTokens`, `StandardToolbarTokens` and `VibrantToolbarTokens`.
+The Compose code draws the toolbar at elevation level 0 and with no space between the items,
+with a `TODO` to read the tokens. This library follows the tokens.
+
+## Accessibility
+
+- The toolbar reports `role="toolbar"`. Pass `role` to replace it.
+- Each icon button is a `button` named by its `accessibilityLabel`.
+- A toggle reports its state: `aria-pressed` on the web, and selected on iOS and Android.
+- A disabled icon button exposes `accessibilityState.disabled`.
+
+## Props
+
+<PropTable name="Toolbar" />

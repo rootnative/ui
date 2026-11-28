@@ -79,6 +79,7 @@ const PACKAGES: PackageSpec[] = [
       'MenuGroupPlaceContext',
       'NavigationDrawerContext',
       'AppBarContentColorContext',
+      'ToolbarSelectedColorsContext',
       'LayoutEdgesContext',
     ],
   },
