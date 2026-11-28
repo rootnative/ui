@@ -785,6 +785,13 @@ import { Toolbar } from '@rootnative/components/toolbar'
 // Place it over the content: 16dp from the edge of the screen, as MD3 specifies.
 <Toolbar style={{ position: 'absolute', bottom: 16, alignSelf: 'center' }}>...</Toolbar>
 
+// Vertical: the items in a column, in a pill 64dp wide. MD3 puts it 24dp from
+// the side of the screen. On the web it sets aria-orientation="vertical".
+<Toolbar orientation="vertical">
+  <IconButton variant="standard" icon="pencil-outline" accessibilityLabel="Draw" selected={tool === 'draw'} onSelectedChange={() => setTool('draw')} />
+  <IconButton variant="standard" icon="eraser" accessibilityLabel="Erase" selected={tool === 'erase'} onSelectedChange={() => setTool('erase')} />
+</Toolbar>
+
 // Docked: a full-width 64dp bar at the bottom edge, with no corner and no
 // shadow. MD3 recommends it in place of the bottom app bar. The items are
 // spaced between by default; arrangement="fixed" centres them 32dp apart.
@@ -1881,6 +1888,9 @@ import { Grid } from '@rootnative/components/layout'
         'sizes to its content. `docked` is a full-width 64dp bar with no ' +
         'corner and no shadow, which MD3 recommends in place of the bottom ' +
         'app bar.\n' +
+        "- `orientation?: 'horizontal' | 'vertical'` — Default: " +
+        "`'horizontal'`. Floating only. `vertical` lays the items out in a " +
+        'column, in a pill 64dp wide.\n' +
         "- `arrangement?: 'space-between' | 'fixed'` — Default: " +
         "`'space-between'`. Docked only. `space-between` puts the first item " +
         'at the start and the last at the end, at least 4dp apart. `fixed` ' +
@@ -1890,7 +1900,8 @@ import { Grid } from '@rootnative/components/layout'
         '- `insetSides?: boolean` — Default: `true`. Docked only. Pads the ' +
         'row by the side safe-area insets, and inside a `Layout` that pads ' +
         'the sides pulls the background back through that padding.\n' +
-        '- The docked-only props are a type error on a floating toolbar.\n'
+        '- The docked-only props are a type error on a floating toolbar, ' +
+        'and `orientation` is a type error on a docked one.\n'
       output += section.includes(inheritsLine)
         ? section.replace(inheritsLine, variantProps + inheritsLine)
         : section + variantProps

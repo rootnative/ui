@@ -266,6 +266,70 @@ describe('Toolbar', () => {
     })
   })
 
+  describe('vertical', () => {
+    it('is a 64dp wide pill with the items in a column', () => {
+      renderWithTheme(
+        <Toolbar orientation="vertical" testID="toolbar">
+          <IconButton
+            variant="standard"
+            icon="pencil-outline"
+            accessibilityLabel="Draw"
+          />
+        </Toolbar>,
+      )
+      const root = rootStyle()
+      expect(root).toMatchObject({
+        flexDirection: 'column',
+        alignItems: 'center',
+        minWidth: FLOATING_TOOLBAR_SIZE,
+        padding: FLOATING_TOOLBAR_PADDING,
+        gap: FLOATING_TOOLBAR_GAP,
+        borderRadius: lightTheme.shape.cornerFull,
+      })
+      expect(root.minHeight).toBeUndefined()
+    })
+
+    it('keeps the toolbar role, the colors and the shadow', () => {
+      renderWithTheme(
+        <Toolbar orientation="vertical" colorStyle="vibrant" testID="toolbar">
+          <IconButton
+            variant="standard"
+            icon="pencil-outline"
+            accessibilityLabel="Draw"
+            selected
+          />
+        </Toolbar>,
+      )
+      expect(screen.getByTestId('toolbar').props.role).toBe('toolbar')
+      expect(rootStyle()).toMatchObject({
+        backgroundColor: lightTheme.colors.primaryContainer,
+        shadowOpacity: lightTheme.elevation.level3.shadowOpacity,
+      })
+      expect(buttonStyle('Draw').backgroundColor).toBe(
+        lightTheme.colors.surfaceContainer,
+      )
+    })
+
+    it('sets no aria-orientation off the web', () => {
+      renderWithTheme(<Toolbar orientation="vertical" testID="toolbar" />)
+      expect(
+        screen.getByTestId('toolbar').props['aria-orientation'],
+      ).toBeUndefined()
+    })
+
+    // A docked toolbar is always horizontal. The directive below is the
+    // assertion: it fails the build if the union ever accepts the pair.
+    it('rejects orientation on a docked toolbar at the type level', () => {
+      renderWithTheme(
+        // @ts-expect-error - orientation is for a floating toolbar only
+        <Toolbar variant="docked" orientation="vertical" testID="toolbar" />,
+      )
+      // A consumer on plain JS gets no type error, so the docked row stays a
+      // row.
+      expect(dockedRowStyle().flexDirection).toBe('row')
+    })
+  })
+
   describe('docked', () => {
     it('is a full-width toolbar with no corner and no shadow', () => {
       renderWithTheme(<Toolbar variant="docked" testID="toolbar" />)

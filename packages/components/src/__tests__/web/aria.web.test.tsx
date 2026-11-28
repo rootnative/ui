@@ -41,6 +41,7 @@ import { Slider } from '../../slider'
 import { Switch } from '../../switch'
 import { Tabs } from '../../tabs'
 import { TextField } from '../../text-field'
+import { Toolbar } from '../../toolbar'
 import { renderWeb } from './render-web'
 
 /** `aria-*` attributes are always strings in the DOM, including booleans. */
@@ -498,6 +499,23 @@ describe('a consumer role reaches the DOM', () => {
  * types do not have. Only the DOM can show that react-native-web writes it as
  * `role="search"` rather than dropping it.
  */
+// ARIA reads a toolbar with no `aria-orientation` as horizontal, so only a
+// vertical toolbar sets it.
+describe('Toolbar orientation reaches the DOM', () => {
+  it('marks a vertical toolbar vertical', () => {
+    renderWeb(<Toolbar orientation="vertical" />)
+    expect(aria('toolbar', 'aria-orientation')).toBe('vertical')
+  })
+
+  it.each([
+    { name: 'a horizontal toolbar', ui: <Toolbar /> },
+    { name: 'a docked toolbar', ui: <Toolbar variant="docked" /> },
+  ])('sets no orientation on $name', ({ ui }) => {
+    renderWeb(ui)
+    expect(aria('toolbar', 'aria-orientation')).toBeNull()
+  })
+})
+
 describe('SearchBar roles reach the DOM', () => {
   it('wraps a searchbox in a search landmark', () => {
     renderWeb(<SearchBar placeholder="Search mail" />)

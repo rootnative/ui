@@ -11,7 +11,7 @@ from MD3 Expressive. It has two types, which `variant` sets:
 
 | `variant` | What it is |
 |------|------|
-| `floating` (default) | A 64dp pill at elevation level 3 that floats over the content. It sizes to its content, with 8dp of padding on each side and 4dp between the items. |
+| `floating` (default) | A 64dp pill at elevation level 3 that floats over the content. It sizes to its content, with 8dp of padding on each side and 4dp between the items. It's horizontal or [vertical](#vertical-toolbar). |
 | `docked` | A full-width 64dp bar at the bottom edge, with no corner and no shadow. See [Docked toolbar](#docked-toolbar). |
 
 :::info A toolbar is not a navigator
@@ -116,6 +116,45 @@ horizontal floating toolbar 16dp from the edge of the screen:
 The content doesn't make room for the toolbar. Pad the end of the content by the toolbar height
 and its offset, 80dp, so the last item can scroll clear of it.
 
+## Vertical toolbar
+
+`orientation="vertical"` lays the items out in a column, in a pill 64dp wide. Use it for a
+palette of tools at the side of the screen. MD3 puts it 24dp from the side.
+
+```tsx
+const [tool, setTool] = useState('draw')
+
+<View style={{ flex: 1 }}>
+  <ScrollView>...</ScrollView>
+  <View style={[StyleSheet.absoluteFill, styles.toolbarLayer]}>
+    <Toolbar orientation="vertical" style={styles.toolbar}>
+      <IconButton variant="standard" icon="pencil-outline" accessibilityLabel="Draw" selected={tool === 'draw'} onSelectedChange={() => setTool('draw')} />
+      <IconButton variant="standard" icon="eraser" accessibilityLabel="Erase" selected={tool === 'erase'} onSelectedChange={() => setTool('erase')} />
+      <IconButton variant="standard" icon="shape-outline" accessibilityLabel="Shapes" selected={tool === 'shapes'} onSelectedChange={() => setTool('shapes')} />
+    </Toolbar>
+  </View>
+</View>
+
+const styles = StyleSheet.create({
+  // A layer over the content that puts the toolbar at the end edge. It takes
+  // no touches itself, so the content under it still scrolls.
+  toolbarLayer: {
+    flexDirection: 'row',
+    justifyContent: 'flex-end',
+    paddingHorizontal: 24,
+    pointerEvents: 'box-none',
+  },
+  toolbar: { alignSelf: 'center' },
+})
+```
+
+The layer uses `justifyContent: 'flex-end'`, so the toolbar moves to the left edge in a
+right-to-left layout. The toolbar sets `alignSelf: 'flex-start'` by default, so pass
+`alignSelf: 'center'` to centre it on the side.
+
+`orientation` is floating only. A docked toolbar is always horizontal, and `orientation` on it
+is a type error.
+
 ## Docked toolbar
 
 `variant="docked"` gives a full-width bar for the bottom of a screen. MD3 recommends it in place
@@ -186,10 +225,10 @@ A selected toggle keeps the selected colors of the color style. Pass `containerC
 | Container | `surfaceContainer` or `primaryContainer` | `surfaceContainer` or `primaryContainer` |
 | Elevation | level 3 | none |
 | Corner | full | none |
-| Height | 64dp | 64dp (+ bottom inset with `insetBottom`) |
+| Size | 64dp tall, or 64dp wide when vertical | 64dp tall (+ bottom inset with `insetBottom`) |
 | Padding | 8dp on each side | 16dp at each end |
 | Between the items | 4dp | 4dp at least, or 32dp with `arrangement="fixed"` |
-| Distance to the screen edge | 16dp | 0 |
+| Distance to the screen edge | 16dp, or 24dp when vertical | 0 |
 
 Source: Compose `FloatingToolbarTokens`, `DockedToolbarTokens`, `StandardToolbarTokens` and
 `VibrantToolbarTokens`. The Compose code draws the floating toolbar at elevation level 0 and with
@@ -198,6 +237,8 @@ no space between the items, with a `TODO` to read the tokens. This library follo
 ## Accessibility
 
 - Both types report `role="toolbar"`. Pass `role` to replace it.
+- On the web, a vertical toolbar sets `aria-orientation="vertical"`. ARIA reads a toolbar with
+  no orientation as horizontal.
 - Each icon button is a `button` named by its `accessibilityLabel`.
 - A toggle reports its state: `aria-pressed` on the web, and selected on iOS and Android.
 - A disabled icon button exposes `accessibilityState.disabled`.

@@ -1,5 +1,5 @@
 import { useMemo } from 'react'
-import { View } from 'react-native'
+import { Platform, View } from 'react-native'
 import {
   AppBarContentColorContext,
   ToolbarSelectedColorsContext,
@@ -17,6 +17,7 @@ import type { ToolbarProps } from './types'
 export function Toolbar({
   children,
   variant = 'floating',
+  orientation = 'horizontal',
   colorStyle = 'standard',
   arrangement = 'space-between',
   insetBottom = false,
@@ -28,6 +29,7 @@ export function Toolbar({
 }: ToolbarProps) {
   const theme = useMaterialTheme()
   const docked = variant === 'docked'
+  const vertical = !docked && orientation === 'vertical'
   const colors = useMemo(
     () => getToolbarColors(theme, colorStyle),
     [theme, colorStyle],
@@ -83,8 +85,24 @@ export function Toolbar({
     )
   }
 
+  // ARIA reads a toolbar as horizontal unless it says otherwise. React Native
+  // has no `aria-orientation`, and both web runtimes pass it to the DOM.
+  const orientationProps =
+    vertical && Platform.OS === 'web'
+      ? { 'aria-orientation': 'vertical' as const }
+      : undefined
+
   return (
-    <View role="toolbar" {...rest} style={[styles.floating, style]}>
+    <View
+      role="toolbar"
+      {...orientationProps}
+      {...rest}
+      style={[
+        styles.floating,
+        vertical ? styles.floatingVertical : styles.floatingHorizontal,
+        style,
+      ]}
+    >
       {content}
     </View>
   )

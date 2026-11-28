@@ -6,7 +6,8 @@ import type { ToolbarColorStyle } from './types'
 /**
  * MD3 floating toolbar metrics.
  * Source: androidx.compose.material3 `FloatingToolbarTokens` (41.1.19) —
- * `HorizontalContainerHeight = 64.dp`, `ContainerLeadingSpace` and
+ * `HorizontalContainerHeight` and `VerticalContainerWidth = 64.dp`,
+ * `ContainerLeadingSpace` and
  * `ContainerTrailingSpace = 8.dp` on all four sides, `ContainerBetweenSpace =
  * 4.dp`, `ContainerShape = CornerFull`, `ContainerElevation = Level3`. The
  * Compose code still draws level 0 and no gap, with a `TODO` to read the
@@ -68,15 +69,21 @@ export function createStyles(theme: MaterialTheme, containerColor: string) {
     // The pill doesn't clip: the padding keeps the content inside it, and a
     // clip would cut the shadow on iOS.
     floating: {
-      flexDirection: 'row',
       alignItems: 'center',
       alignSelf: 'flex-start',
-      minHeight: FLOATING_TOOLBAR_SIZE,
       padding: FLOATING_TOOLBAR_PADDING,
       gap: FLOATING_TOOLBAR_GAP,
       borderRadius: theme.shape.cornerFull,
       backgroundColor: containerColor,
       ...elevationStyle(theme.elevation.level3),
+    },
+    floatingHorizontal: {
+      flexDirection: 'row',
+      minHeight: FLOATING_TOOLBAR_SIZE,
+    },
+    floatingVertical: {
+      flexDirection: 'column',
+      minWidth: FLOATING_TOOLBAR_SIZE,
     },
     docked: {
       alignSelf: 'stretch',

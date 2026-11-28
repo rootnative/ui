@@ -15,6 +15,12 @@ export type ToolbarVariant = 'floating' | 'docked'
 export type ToolbarColorStyle = 'standard' | 'vibrant'
 
 /**
+ * The direction of a floating toolbar. `'horizontal'` lays the items out in
+ * a row, 64dp tall. `'vertical'` lays them out in a column, 64dp wide.
+ */
+export type ToolbarOrientation = 'horizontal' | 'vertical'
+
+/**
  * How a docked toolbar spaces its items. `'space-between'` puts the first
  * item at the start, the last at the end, and the others evenly between.
  * `'fixed'` centres the items with 32dp between them.
@@ -23,8 +29,8 @@ export type ToolbarArrangement = 'space-between' | 'fixed'
 
 interface ToolbarCommonProps extends ViewProps {
   /**
-   * The content of the toolbar, in one row: icon buttons, buttons, or a text
-   * field. A `'standard'` `IconButton` takes the toolbar colors with no prop,
+   * The content of the toolbar, in one row or one column: icon buttons,
+   * buttons, or a text field. A `'standard'` `IconButton` takes the toolbar colors with no prop,
    * also as a selected toggle. Other content reads the icon color with
    * `useAppBarContentColor()`.
    */
@@ -52,7 +58,7 @@ interface ToolbarCommonProps extends ViewProps {
 
 /**
  * The props of each toolbar type. The docked-only props are a type error on
- * a floating toolbar.
+ * a floating toolbar, and `orientation` is a type error on a docked one.
  */
 type ToolbarVariantProps =
   | {
@@ -61,6 +67,11 @@ type ToolbarVariantProps =
        * @default 'floating'
        */
       variant?: 'floating'
+      /**
+       * The direction of the toolbar.
+       * @default 'horizontal'
+       */
+      orientation?: ToolbarOrientation
       arrangement?: never
       insetBottom?: never
       insetSides?: never
@@ -68,6 +79,7 @@ type ToolbarVariantProps =
   | {
       /** The MD3 toolbar type. */
       variant: 'docked'
+      orientation?: never
       /**
        * How the items are spaced.
        * @default 'space-between'
@@ -93,7 +105,8 @@ type ToolbarVariantProps =
 
 /**
  * Props of the Toolbar. The docked-only props (`arrangement`, `insetBottom`
- * and `insetSides`) are a type error on a floating toolbar — see
+ * and `insetSides`) are a type error on a floating toolbar, and the
+ * floating-only `orientation` is a type error on a docked one — see
  * `ToolbarVariantProps`.
  */
 export type ToolbarProps = ToolbarCommonProps & ToolbarVariantProps

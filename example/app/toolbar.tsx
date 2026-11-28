@@ -23,6 +23,51 @@ const FORMATS: { key: Format; icon: string; label: string }[] = [
   { key: 'underline', icon: 'format-underline', label: 'Underline' },
 ]
 
+type Tool = 'draw' | 'erase' | 'shapes' | 'text'
+
+const TOOLS: { key: Tool; icon: string; label: string }[] = [
+  { key: 'draw', icon: 'pencil-outline', label: 'Draw' },
+  { key: 'erase', icon: 'eraser', label: 'Erase' },
+  { key: 'shapes', icon: 'shape-outline', label: 'Shapes' },
+  { key: 'text', icon: 'format-text', label: 'Text' },
+]
+
+function VerticalDemo({ onAction }: { onAction: (message: string) => void }) {
+  const [tool, setTool] = useState<Tool>('draw')
+
+  return (
+    <View style={styles.overFrame}>
+      <ScrollView
+        nestedScrollEnabled
+        contentContainerStyle={styles.verticalScrollContent}
+      >
+        {Array.from({ length: 12 }, (_, index) => (
+          <Typography key={index} variant="bodyMedium">
+            Canvas row {index + 1}
+          </Typography>
+        ))}
+      </ScrollView>
+      <View style={[StyleSheet.absoluteFill, styles.verticalLayer]}>
+        <Toolbar orientation="vertical" style={styles.verticalToolbar}>
+          {TOOLS.map((item) => (
+            <IconButton
+              key={item.key}
+              variant="standard"
+              icon={item.icon}
+              accessibilityLabel={item.label}
+              selected={tool === item.key}
+              onSelectedChange={() => {
+                setTool(item.key)
+                onAction(`${item.label} tool.`)
+              }}
+            />
+          ))}
+        </Toolbar>
+      </View>
+    </View>
+  )
+}
+
 function FormatToolbar({
   colorStyle,
   onAction,
@@ -208,6 +253,22 @@ function ToolbarScreenContent() {
         </Column>
 
         <Column gap="sm">
+          <Typography variant="titleMedium">Vertical</Typography>
+          <Card variant="outlined">
+            <Column gap="sm">
+              <Column p="md">
+                <Typography variant="bodySmall" style={mutedText}>
+                  A palette of tools in a column, 24dp from the end edge and
+                  centred on the side. The tools are toggles: one is selected at
+                  a time.
+                </Typography>
+              </Column>
+              <VerticalDemo onAction={setLastAction} />
+            </Column>
+          </Card>
+        </Column>
+
+        <Column gap="sm">
           <Typography variant="titleMedium">Docked</Typography>
           <Card variant="outlined">
             <Column gap="sm">
@@ -311,6 +372,21 @@ const styles = StyleSheet.create({
   overToolbar: {
     position: 'absolute',
     bottom: 16,
+    alignSelf: 'center',
+  },
+  verticalScrollContent: {
+    padding: 16,
+    rowGap: 16,
+  },
+  // Puts the toolbar at the end edge. The layer takes no touches itself, so
+  // the rows under it still scroll.
+  verticalLayer: {
+    flexDirection: 'row',
+    justifyContent: 'flex-end',
+    paddingHorizontal: 24,
+    pointerEvents: 'box-none',
+  },
+  verticalToolbar: {
     alignSelf: 'center',
   },
 })
