@@ -300,6 +300,25 @@ it('renders a box-shadow on each group of a vertical menu, and none on the menu 
   ])
 })
 
+it('renders a level-1 box-shadow on a toolbar with a FAB, and one on the FAB', () => {
+  const { container } = renderWeb(
+    <Toolbar fab={{ icon: 'plus', accessibilityLabel: 'Add' }}>
+      <IconButton
+        variant="standard"
+        icon="format-bold"
+        accessibilityLabel="Bold"
+      />
+    </Toolbar>,
+  )
+  // Both shadows ride carriers, so `useShadow` writes them inline, with the
+  // spread term.
+  const shadows = boxShadows(container)
+  expect(shadows).toHaveLength(2)
+  for (const shadow of shadows) {
+    expect(shadow).toMatch(/^0px 1px 2px 0px rgba\(0, 0, 0, 0\.16\d*\)$/)
+  }
+})
+
 it('renders no box-shadow on a FAB with elevated={false}', () => {
   const { container } = renderWeb(
     <FAB icon="plus" accessibilityLabel="Add" elevated={false} />,

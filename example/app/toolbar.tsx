@@ -265,6 +265,49 @@ function HideOnScrollDemo({
   )
 }
 
+function FabDemo({ onAction }: { onAction: (message: string) => void }) {
+  const [expanded, setExpanded] = useState(true)
+
+  return (
+    <Column gap="sm">
+      <Toolbar
+        expanded={expanded}
+        fab={{
+          icon: 'plus',
+          accessibilityLabel: 'New message',
+          onPress: () => onAction('New message pressed.'),
+        }}
+      >
+        <IconButton
+          variant="standard"
+          icon="reply"
+          accessibilityLabel="Reply"
+          onPress={() => onAction('Reply pressed.')}
+        />
+        <IconButton
+          variant="standard"
+          icon="archive-outline"
+          accessibilityLabel="Archive message"
+          onPress={() => onAction('Archive message pressed.')}
+        />
+        <IconButton
+          variant="standard"
+          icon="delete-outline"
+          accessibilityLabel="Delete message"
+          onPress={() => onAction('Delete message pressed.')}
+        />
+      </Toolbar>
+      <Button
+        variant="tonal"
+        style={styles.expandButton}
+        onPress={() => setExpanded((current) => !current)}
+      >
+        {expanded ? 'Collapse toolbar' : 'Expand toolbar'}
+      </Button>
+    </Column>
+  )
+}
+
 function ExpandDemo({ onAction }: { onAction: (message: string) => void }) {
   const [expanded, setExpanded] = useState(true)
 
@@ -389,6 +432,15 @@ function ToolbarScreenContent() {
             middle buttons always show.
           </Typography>
           <ExpandDemo onAction={setLastAction} />
+        </Column>
+
+        <Column gap="sm">
+          <Typography variant="titleMedium">With a FAB</Typography>
+          <Typography variant="bodySmall" style={mutedText}>
+            Collapsed, the toolbar closes toward the FAB, and the FAB grows from
+            56dp to 80dp. The FAB keeps its place.
+          </Typography>
+          <FabDemo onAction={setLastAction} />
         </Column>
 
         <Column gap="sm">

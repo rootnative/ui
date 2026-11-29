@@ -1,6 +1,7 @@
 import type { MaterialTheme } from '@rootnative/core'
 import { elevationStyle } from '@rootnative/utils'
 import { StyleSheet } from 'react-native'
+import { focusRingBox } from '../internal/focusRing'
 import type { ToolbarColorStyle } from './types'
 
 /**
@@ -27,6 +28,28 @@ export const FLOATING_TOOLBAR_SCREEN_OFFSET = 16
 export const FLOATING_TOOLBAR_VERTICAL_SCREEN_OFFSET = 24
 
 /**
+ * The FAB beside a floating toolbar.
+ * Source: androidx.compose.material3 `FloatingToolbarFabTokens` (41.1.19) —
+ * `ContainerWidth = 56.dp` with `IconSize = 24.dp`, `ContainerShape =
+ * CornerLarge` and `ContainerElevation = Level1` while the toolbar is
+ * expanded; `MediumContainerWidth = 80.dp` with `MediumIconSize = 28.dp`,
+ * `MediumContainerShape = CornerLargeIncreased` (20, which the theme has no
+ * key for: 1.25 × `cornerLarge`, so it follows the roundness) and
+ * `MediumContainerElevation = Level2` while it is collapsed;
+ * `BetweenSpace = 8.dp` to the toolbar. The toolbar elevation with a FAB is
+ * level 1 expanded and level 0 collapsed, from
+ * `FloatingToolbarDefaults.Container*ElevationWithFab` (no token).
+ */
+export const TOOLBAR_FAB_SIZE = 56
+export const TOOLBAR_FAB_COLLAPSED_SIZE = 80
+export const TOOLBAR_FAB_ICON_SIZE = 24
+export const TOOLBAR_FAB_COLLAPSED_ICON_SIZE = 28
+export const TOOLBAR_FAB_COLLAPSED_CORNER_RATIO = 1.25
+export const TOOLBAR_FAB_GAP = 8
+export const TOOLBAR_FAB_FOCUS_RING_OFFSET = 2
+export const TOOLBAR_FAB_FOCUS_RING_WIDTH = 3
+
+/**
  * MD3 docked toolbar metrics.
  * Source: androidx.compose.material3 `DockedToolbarTokens` (41.1.19) and
  * `BottomAppBarDefaults` — `ContainerHeight = 64.dp`, `ContainerLeadingSpace`
@@ -45,12 +68,18 @@ export interface ToolbarColors {
   content: string
   selectedContainer: string
   selectedContent: string
+  fabContainer: string
+  fabContent: string
 }
 
 /**
  * Source: androidx.compose.material3 `StandardToolbarTokens` and
  * `VibrantToolbarTokens` (41.1.19): `ContainerColor`, `IconColor`,
- * `SelectedButtonContainerColor` and `SelectedIconColor`.
+ * `SelectedButtonContainerColor` and `SelectedIconColor`; and
+ * `FloatingToolbarFabTokens` for the FAB: `StandardContainerColor`,
+ * `StandardIconColor`, `VibrantContainerColor` and `VibrantIconColor`. The
+ * Compose code draws the standard FAB on `primaryContainer`; the library
+ * follows the tokens.
  */
 export function getToolbarColors(
   theme: MaterialTheme,
@@ -62,6 +91,8 @@ export function getToolbarColors(
       content: theme.colors.onPrimaryContainer,
       selectedContainer: theme.colors.surfaceContainer,
       selectedContent: theme.colors.onSurface,
+      fabContainer: theme.colors.tertiaryContainer,
+      fabContent: theme.colors.onTertiaryContainer,
     }
   }
 
@@ -70,6 +101,8 @@ export function getToolbarColors(
     content: theme.colors.onSurfaceVariant,
     selectedContainer: theme.colors.secondaryContainer,
     selectedContent: theme.colors.onSecondaryContainer,
+    fabContainer: theme.colors.secondaryContainer,
+    fabContent: theme.colors.onSecondaryContainer,
   }
 }
 
@@ -126,6 +159,124 @@ export function createStyles(theme: MaterialTheme, containerColor: string) {
       alignItems: 'center',
       gap: FLOATING_TOOLBAR_GAP,
     },
+    // With a FAB, the root draws no surface: the pill and the FAB each draw
+    // their own. The root keeps the size of the collapsed FAB, so a collapse
+    // moves nothing around it.
+    fabGroup: {
+      alignItems: 'center',
+      alignSelf: 'flex-start',
+      gap: TOOLBAR_FAB_GAP,
+    },
+    fabGroupHorizontal: {
+      flexDirection: 'row',
+      minHeight: TOOLBAR_FAB_COLLAPSED_SIZE,
+    },
+    fabGroupVertical: {
+      flexDirection: 'column',
+      minWidth: TOOLBAR_FAB_COLLAPSED_SIZE,
+    },
+    pillSlotHorizontal: {
+      height: FLOATING_TOOLBAR_SIZE,
+    },
+    pillSlotVertical: {
+      width: FLOATING_TOOLBAR_SIZE,
+    },
+    pillHorizontal: {
+      position: 'absolute',
+      top: 0,
+      bottom: 0,
+    },
+    pillVertical: {
+      position: 'absolute',
+      left: 0,
+      right: 0,
+    },
+    // The carrier draws the surface and the shadow, unclipped, because a
+    // clipped view loses its own shadow on iOS. The clip above it hides the
+    // content while the pill closes.
+    pillCarrier: {
+      position: 'absolute',
+      top: 0,
+      left: 0,
+      right: 0,
+      bottom: 0,
+      borderRadius: theme.shape.cornerFull,
+      backgroundColor: containerColor,
+    },
+    pillClip: {
+      position: 'absolute',
+      top: 0,
+      left: 0,
+      right: 0,
+      bottom: 0,
+      borderRadius: theme.shape.cornerFull,
+      overflow: 'hidden',
+    },
+    pillContentHorizontal: {
+      position: 'absolute',
+      top: 0,
+      bottom: 0,
+      flexDirection: 'row',
+      alignItems: 'center',
+      paddingHorizontal: FLOATING_TOOLBAR_PADDING,
+      gap: FLOATING_TOOLBAR_GAP,
+    },
+    pillContentVertical: {
+      position: 'absolute',
+      left: 0,
+      right: 0,
+      flexDirection: 'column',
+      alignItems: 'center',
+      paddingVertical: FLOATING_TOOLBAR_PADDING,
+      gap: FLOATING_TOOLBAR_GAP,
+    },
+    // The FAB slot keeps the 56dp of the expanded FAB on the axis of the
+    // toolbar. The FAB grows past it toward the toolbar as it closes.
+    fabSlotHorizontal: {
+      width: TOOLBAR_FAB_SIZE,
+      height: TOOLBAR_FAB_COLLAPSED_SIZE,
+      justifyContent: 'center',
+    },
+    fabSlotVertical: {
+      width: TOOLBAR_FAB_COLLAPSED_SIZE,
+      height: TOOLBAR_FAB_SIZE,
+      alignItems: 'center',
+    },
+  })
+}
+
+/** The FAB beside a floating toolbar. */
+export function createFabStyles(theme: MaterialTheme) {
+  return StyleSheet.create({
+    frame: {
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    carrier: {
+      position: 'absolute',
+      top: 0,
+      left: 0,
+      right: 0,
+      bottom: 0,
+    },
+    button: {
+      position: 'absolute',
+      top: 0,
+      left: 0,
+      right: 0,
+      bottom: 0,
+      alignItems: 'center',
+      justifyContent: 'center',
+      cursor: 'pointer',
+    },
+    disabled: {
+      cursor: 'auto',
+    },
+    focusRing: focusRingBox(
+      TOOLBAR_FAB_FOCUS_RING_OFFSET,
+      TOOLBAR_FAB_FOCUS_RING_WIDTH,
+      theme.colors.secondary,
+    ),
   })
 }
 

@@ -19,6 +19,8 @@ import {
   FLOATING_TOOLBAR_SCREEN_OFFSET,
   FLOATING_TOOLBAR_SIZE,
   FLOATING_TOOLBAR_VERTICAL_SCREEN_OFFSET,
+  TOOLBAR_FAB_COLLAPSED_SIZE,
+  TOOLBAR_FAB_GAP,
 } from '../toolbar/styles'
 
 function rootStyle() {
@@ -784,6 +786,276 @@ describe('Toolbar', () => {
         <Toolbar variant="docked" leading={leading} testID="toolbar" />,
       )
       expect(dockedRowStyle().flexDirection).toBe('row')
+    })
+  })
+
+  describe('fab', () => {
+    const FAB = { icon: 'plus', accessibilityLabel: 'Add' }
+    const middle = (
+      <IconButton variant="standard" icon="pencil" accessibilityLabel="Edit" />
+    )
+
+    function style(testID: string) {
+      return StyleSheet.flatten(
+        screen.getByTestId(testID, { includeHiddenElements: true }).props.style,
+      )
+    }
+
+    function fabButtonStyle() {
+      return StyleSheet.flatten(screen.getByLabelText('Add').props.style)
+    }
+
+    function layOutPill(width: number) {
+      fireEvent(
+        screen.getByTestId('toolbar-pill-content', {
+          includeHiddenElements: true,
+        }),
+        'layout',
+        { nativeEvent: { layout: { x: 0, y: 0, width, height: 64 } } },
+      )
+    }
+
+    afterEach(() => {
+      jest.restoreAllMocks()
+    })
+
+    it('draws no surface of its own, 80dp tall with an 8dp gap', () => {
+      renderWithTheme(
+        <Toolbar fab={FAB} testID="toolbar">
+          {middle}
+        </Toolbar>,
+      )
+      const root = rootStyle()
+      expect(root).toMatchObject({
+        flexDirection: 'row',
+        minHeight: TOOLBAR_FAB_COLLAPSED_SIZE,
+        gap: TOOLBAR_FAB_GAP,
+      })
+      expect(root.backgroundColor).toBeUndefined()
+      expect(root.borderRadius).toBeUndefined()
+      expect(screen.getByTestId('toolbar').props.role).toBe('toolbar')
+      expect(TOOLBAR_FAB_COLLAPSED_SIZE).toBe(80)
+      expect(TOOLBAR_FAB_GAP).toBe(8)
+    })
+
+    it('puts the FAB after the toolbar by default, and before it at start', () => {
+      renderWithTheme(
+        <Toolbar fab={FAB} testID="toolbar">
+          {middle}
+        </Toolbar>,
+      )
+      const keys = (children: ReactElement[]) => children.map((c) => c.key)
+      expect(keys(screen.getByTestId('toolbar').props.children)).toEqual([
+        'pill',
+        'fab',
+      ])
+      renderWithTheme(
+        <Toolbar fab={FAB} fabPosition="start" testID="toolbar">
+          {middle}
+        </Toolbar>,
+      )
+      expect(keys(screen.getByTestId('toolbar').props.children)).toEqual([
+        'fab',
+        'pill',
+      ])
+    })
+
+    it('draws a 56dp FAB with a 16dp corner while expanded', () => {
+      const { flush } = renderSettled(
+        <Toolbar fab={FAB} testID="toolbar">
+          {middle}
+        </Toolbar>,
+      )
+      layOutPill(64)
+      flush()
+      expect(style('toolbar-fab')).toMatchObject({ width: 56, height: 56 })
+      expect(fabButtonStyle().borderRadius).toBe(lightTheme.shape.cornerLarge)
+      expect(style('toolbar-pill').width).toBe(64)
+      expect(style('toolbar-pill-content').display).toBe('flex')
+      expect(screen.getAllByRole('button')).toHaveLength(2)
+    })
+
+    it('closes the toolbar and grows the FAB to 80dp while collapsed', () => {
+      renderSettled(
+        <Toolbar fab={FAB} expanded={false} testID="toolbar">
+          {middle}
+        </Toolbar>,
+      )
+      layOutPill(64)
+      expect(style('toolbar-fab')).toMatchObject({ width: 80, height: 80 })
+      expect(fabButtonStyle().borderRadius).toBe(
+        lightTheme.shape.cornerLarge * 1.25,
+      )
+      expect(style('toolbar-pill').width).toBe(0)
+      expect(style('toolbar-pill-content').display).toBe('none')
+      expect(screen.getAllByRole('button')).toHaveLength(1)
+    })
+
+    it('opens and closes the toolbar when expanded changes', () => {
+      const ui = (expanded: boolean) => (
+        <Toolbar fab={FAB} expanded={expanded} testID="toolbar">
+          {middle}
+        </Toolbar>
+      )
+      const { rerender, flush } = renderSettled(ui(true))
+      layOutPill(64)
+      flush()
+      rerender(ui(false))
+      flush()
+      expect(style('toolbar-fab').width).toBe(80)
+      expect(style('toolbar-pill-content').display).toBe('none')
+      rerender(ui(true))
+      flush()
+      expect(style('toolbar-fab').width).toBe(56)
+      expect(style('toolbar-pill').width).toBe(64)
+      expect(style('toolbar-pill-content').display).toBe('flex')
+    })
+
+    it('stays expanded while a screen reader is on', async () => {
+      jest
+        .spyOn(AccessibilityInfo, 'isScreenReaderEnabled')
+        .mockResolvedValue(true)
+      const { flush } = renderSettled(
+        <Toolbar fab={FAB} expanded={false} testID="toolbar">
+          {middle}
+        </Toolbar>,
+      )
+      layOutPill(64)
+      await act(async () => {})
+      flush()
+      expect(style('toolbar-fab').width).toBe(56)
+      expect(style('toolbar-pill-content').display).toBe('flex')
+    })
+
+    it.each([
+      {
+        colorStyle: 'standard' as const,
+        container: lightTheme.colors.secondaryContainer,
+        content: lightTheme.colors.onSecondaryContainer,
+      },
+      {
+        colorStyle: 'vibrant' as const,
+        container: lightTheme.colors.tertiaryContainer,
+        content: lightTheme.colors.onTertiaryContainer,
+      },
+    ])(
+      'colors the FAB from the $colorStyle tokens',
+      ({ colorStyle, container, content }) => {
+        renderWithTheme(
+          <Toolbar fab={FAB} colorStyle={colorStyle} testID="toolbar">
+            {middle}
+          </Toolbar>,
+        )
+        expect(fabButtonStyle().backgroundColor).toBe(container)
+        expect(iconColor('plus')).toBe(content)
+      },
+    )
+
+    it('calls onPress, and not while disabled', () => {
+      const onPress = jest.fn()
+      const { rerender } = renderWithTheme(
+        <Toolbar fab={{ ...FAB, onPress }} testID="toolbar">
+          {middle}
+        </Toolbar>,
+      )
+      fireEvent.press(screen.getByLabelText('Add'))
+      expect(onPress).toHaveBeenCalledTimes(1)
+      rerender(
+        <Toolbar fab={{ ...FAB, onPress, disabled: true }} testID="toolbar">
+          {middle}
+        </Toolbar>,
+      )
+      fireEvent.press(screen.getByLabelText('Add'))
+      expect(onPress).toHaveBeenCalledTimes(1)
+      expect(
+        screen.getByLabelText('Add').props.accessibilityState?.disabled,
+      ).toBe(true)
+    })
+
+    it('anchors the FAB at the outer edge of its slot, so it grows inward', () => {
+      renderWithTheme(
+        <Toolbar fab={FAB} testID="toolbar">
+          {middle}
+        </Toolbar>,
+      )
+      // The nearest host ancestor of the FAB frame is its slot. The frame's
+      // own Animated wrapper is not a host node, so the walk skips it.
+      let node = screen.getByTestId('toolbar-fab').parent
+      while (node && typeof node.type !== 'string') {
+        node = node.parent
+      }
+      expect(StyleSheet.flatten(node?.props.style)).toMatchObject({
+        width: 56,
+        height: 80,
+        alignItems: 'flex-end',
+      })
+    })
+
+    it('stacks a vertical toolbar and its FAB in a column', () => {
+      renderWithTheme(
+        <Toolbar fab={FAB} orientation="vertical" testID="toolbar">
+          {middle}
+        </Toolbar>,
+      )
+      expect(rootStyle()).toMatchObject({
+        flexDirection: 'column',
+        minWidth: TOOLBAR_FAB_COLLAPSED_SIZE,
+      })
+    })
+
+    it('paints one unclipped shadow for the toolbar and one for the FAB', () => {
+      renderWithTheme(
+        <Toolbar fab={FAB} testID="toolbar">
+          {middle}
+        </Toolbar>,
+      )
+      const shadowed: Record<string, unknown>[] = []
+      const walk = (node: unknown) => {
+        if (!node || typeof node !== 'object') return
+        const { props, children } = node as {
+          props?: { style?: unknown }
+          children?: unknown[]
+        }
+        const flat = props?.style
+          ? (StyleSheet.flatten(props.style) as Record<string, unknown>)
+          : null
+        if (flat && ((flat.shadowOpacity as number) ?? 0) > 0) {
+          shadowed.push(flat)
+        }
+        ;(children ?? []).forEach(walk)
+      }
+      walk(screen.toJSON())
+      expect(shadowed).toHaveLength(2)
+      for (const flat of shadowed) {
+        expect(flat.overflow).not.toBe('hidden')
+        expect(flat.boxShadow).toBeUndefined()
+        expect(flat.shadowOpacity).toBe(
+          lightTheme.elevation.level1.shadowOpacity,
+        )
+      }
+    })
+
+    it('gives a JS caller with fab and leading the FAB form', () => {
+      renderWithTheme(
+        // @ts-expect-error - fab and leading are mutually exclusive
+        <Toolbar
+          fab={FAB}
+          leading={<Text testID="slot">Leading</Text>}
+          testID="toolbar"
+        >
+          {middle}
+        </Toolbar>,
+      )
+      expect(screen.queryByTestId('slot')).toBeNull()
+      expect(screen.getByLabelText('Add')).toBeTruthy()
+    })
+
+    it('rejects a FAB on a docked toolbar at the type level', () => {
+      renderWithTheme(
+        // @ts-expect-error - a docked toolbar has no FAB
+        <Toolbar variant="docked" fab={FAB} testID="toolbar" />,
+      )
+      expect(screen.queryByLabelText('Add')).toBeNull()
     })
   })
 })

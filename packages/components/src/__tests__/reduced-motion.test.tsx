@@ -94,6 +94,24 @@ function ToolbarExpandToggle() {
   )
 }
 
+function ToolbarFabExpandToggle() {
+  const [expanded, setExpanded] = useState(false)
+  return (
+    <>
+      <Toolbar
+        expanded={expanded}
+        fab={{ icon: 'plus', accessibilityLabel: 'Add' }}
+      >
+        <Text>Middle</Text>
+      </Toolbar>
+      <Pressable
+        testID="rm-toolbar-fab-expand"
+        onPress={() => setExpanded(true)}
+      />
+    </>
+  )
+}
+
 /**
  * Drives the press gesture the state-layer family's transitions ride. Nothing
  * animates on a plain mount for these — the layer sits at rest until a
@@ -263,6 +281,13 @@ const CASES: readonly ReducedMotionCase[] = [
     render: () => <ToolbarExpandToggle />,
     settle: () => {
       fireEvent.press(screen.getByTestId('rm-toolbar-expand'))
+    },
+  },
+  {
+    name: 'Toolbar with a FAB (expanded)',
+    render: () => <ToolbarFabExpandToggle />,
+    settle: () => {
+      fireEvent.press(screen.getByTestId('rm-toolbar-fab-expand'))
     },
   },
   {

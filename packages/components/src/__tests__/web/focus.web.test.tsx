@@ -832,6 +832,47 @@ describe('Toolbar slots and the tab order', () => {
   })
 })
 
+describe('Toolbar with a FAB and the tab order', () => {
+  const ui = (expanded: boolean) => (
+    <Toolbar
+      expanded={expanded}
+      fab={{ icon: 'plus', accessibilityLabel: 'Add' }}
+      testID="toolbar"
+    >
+      <IconButton variant="standard" icon="pencil" accessibilityLabel="Edit" />
+    </Toolbar>
+  )
+
+  // jsdom runs no layout. The toolbar content lays out once before it hides,
+  // so a browser reports its size: this feeds that report in by hand.
+  function layOutPill() {
+    const node = screen.getByTestId('toolbar-pill-content') as Element & {
+      __reactLayoutHandler?: (event: unknown) => void
+    }
+    act(() => {
+      node.__reactLayoutHandler?.({
+        nativeEvent: { layout: { x: 0, y: 0, width: 64, height: 64 } },
+      })
+    })
+  }
+
+  // Collapsed, only the FAB stays: the closed toolbar is `display: none`.
+  it('keeps only the FAB in the tab order while collapsed', () => {
+    renderWebSettled(ui(false))
+    layOutPill()
+    expect(screen.queryByRole('button', { name: 'Edit' })).toBeNull()
+    const add = screen.getByRole('button', { name: 'Add' })
+    act(() => add.focus())
+    expect(document.activeElement).toBe(add)
+  })
+
+  it('puts the toolbar back in the tab order when it expands', () => {
+    const { rerender } = renderWebSettled(ui(false))
+    rerender(ui(true))
+    expect(screen.getByRole('button', { name: 'Edit' })).toBeTruthy()
+  })
+})
+
 describe('Toolbar hide on scroll', () => {
   function renderHidingToolbar(props: { orientation?: 'vertical' } = {}) {
     const offset = { value: 0 } as SharedValue<number>

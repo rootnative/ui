@@ -810,6 +810,17 @@ import { Toolbar } from '@rootnative/components/toolbar'
   <IconButton variant="standard" icon="pencil" accessibilityLabel="Edit" />
 </Toolbar>
 
+// A FAB beside the toolbar (secondaryContainer, or tertiaryContainer when
+// vibrant). Collapsed, the toolbar closes toward the FAB and the FAB grows from
+// 56dp to 80dp. fab is a type error together with leading or trailing.
+<Toolbar
+  expanded={expanded}
+  fab={{ icon: 'plus', accessibilityLabel: 'New', onPress: create }}
+  fabPosition="end" // the default; 'start' puts it before the toolbar
+>
+  <IconButton variant="standard" icon="pencil" accessibilityLabel="Edit" />
+</Toolbar>
+
 // Hide on scroll: pass the offset from inertia's useScroll(). A floating
 // toolbar leaves by hideEdge ('bottom' by default, 'end' when vertical): its
 // size + 16dp (24dp vertical) + the safe-area inset of that edge. A docked
@@ -1921,11 +1932,20 @@ import { Grid } from '@rootnative/components/layout'
         '- `trailing?: ReactNode` — Floating only. Content after the middle ' +
         'content (end, or bottom when vertical), shown only while ' +
         '`expanded`.\n' +
-        '- `expanded?: boolean` — Default: `true`. Floating only. Whether ' +
-        '`leading` and `trailing` show; a change opens or closes them with ' +
-        'the fast spatial spring, as a clip from their outer edge. A closed ' +
-        'slot leaves the screen-reader tree and the tab order. While a ' +
-        'screen reader is on (iOS and Android), the toolbar stays expanded.\n' +
+        '- `expanded?: boolean` — Default: `true`. Floating only. Without a ' +
+        'FAB, whether `leading` and `trailing` show; a change opens or closes ' +
+        'them with the fast spatial spring, as a clip from their outer edge. ' +
+        'With a FAB, whether the toolbar shows at all: collapsed, only the ' +
+        'FAB stays, at 80dp. A closed part leaves the screen-reader tree and ' +
+        'the tab order. While a screen reader is on (iOS and Android), the ' +
+        'toolbar stays expanded.\n' +
+        '- `fab?: ToolbarFab` — Floating only. A FAB beside the toolbar, 8dp ' +
+        'away: 56dp while expanded, 80dp while collapsed, in ' +
+        '`secondaryContainer` (or `tertiaryContainer` when vibrant). The ' +
+        'type rejects it together with `leading` or `trailing`.\n' +
+        "- `fabPosition?: 'start' | 'end'` — Default: `'end'`. Floating only. " +
+        'Where the FAB sits: `start` is before the toolbar (start, or top ' +
+        'when vertical), `end` after it.\n' +
         "- `arrangement?: 'space-between' | 'fixed'` — Default: " +
         "`'space-between'`. Docked only. `space-between` puts the first item " +
         'at the start and the last at the end, at least 4dp apart. `fixed` ' +
@@ -1936,11 +1956,21 @@ import { Grid } from '@rootnative/components/layout'
         'row by the side safe-area insets, and inside a `Layout` that pads ' +
         'the sides pulls the background back through that padding.\n' +
         '- The docked-only props are a type error on a floating toolbar, ' +
-        'and `orientation` and `hideEdge` are a type error on a docked one.\n'
+        'and the floating-only props are a type error on a docked one.\n'
       output += section.includes(inheritsLine)
         ? section.replace(inheritsLine, variantProps + inheritsLine)
         : section + variantProps
       output += '\n'
+    }
+
+    const fabIface = interfaces.find((i) => i.name === 'ToolbarFab')
+    if (fabIface) {
+      output += formatSubInterface(
+        fabIface,
+        typeAliases,
+        '#### ToolbarFab',
+        'The FAB beside a floating toolbar. The toolbar sizes and colors it.',
+      )
     }
 
     return output

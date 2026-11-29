@@ -182,6 +182,38 @@ screen-reader tree and the tab order, so no one can reach a control that isn't i
 While a screen reader is on (iOS and Android), the toolbar stays expanded. `expanded`,
 `leading` and `trailing` are floating only. On a docked toolbar, each one is a type error.
 
+## With a FAB
+
+`fab` puts a FAB beside a floating toolbar, 8dp away. The toolbar draws the FAB itself, in the FAB
+colors of its color style: `secondaryContainer` when standard, `tertiaryContainer` when vibrant.
+
+```tsx
+const [expanded, setExpanded] = useState(true)
+
+<Toolbar
+  expanded={expanded}
+  fab={{ icon: 'plus', accessibilityLabel: 'New message', onPress: compose }}
+>
+  <IconButton variant="standard" icon="reply" accessibilityLabel="Reply" onPress={reply} />
+  <IconButton variant="standard" icon="archive-outline" accessibilityLabel="Archive" onPress={archive} />
+</Toolbar>
+```
+
+With a FAB, `expanded` decides whether the toolbar shows at all:
+
+| | Toolbar | FAB |
+|------|------|------|
+| Expanded | Shows, at elevation level 1 | 56dp, 16dp corner, 24dp icon, elevation level 1 |
+| Collapsed | Closes toward the FAB, and leaves the screen-reader tree and the tab order | 80dp, 20dp corner, 28dp icon, elevation level 2 |
+
+A change animates with the MD3 fast spatial spring. The FAB keeps its place: it grows toward the
+toolbar, and the space of the toolbar stays reserved. While a screen reader is on (iOS and
+Android), the toolbar stays expanded.
+
+`fabPosition` sets the side: `end` (the default) puts the FAB after the toolbar, at the end or at
+the bottom of a vertical toolbar, and `start` puts it before. `fab` and `fabPosition` are floating
+only, and `fab` with `leading` or `trailing` is a type error: Compose has no slots beside a FAB.
+
 ## Docked toolbar
 
 `variant="docked"` gives a full-width bar for the bottom of a screen. MD3 recommends it in place
@@ -289,10 +321,12 @@ A selected toggle keeps the selected colors of the color style. Pass `containerC
 | Padding | 8dp on each side | 16dp at each end |
 | Between the items | 4dp | 4dp at least, or 32dp with `arrangement="fixed"` |
 | Distance to the screen edge | 16dp, or 24dp when vertical | 0 |
+| FAB | 56dp, or 80dp collapsed; 8dp from the toolbar | — |
 
-Source: Compose `FloatingToolbarTokens`, `DockedToolbarTokens`, `StandardToolbarTokens` and
-`VibrantToolbarTokens`. The Compose code draws the floating toolbar at elevation level 0 and with
-no space between the items, with a `TODO` to read the tokens. This library follows the tokens.
+Source: Compose `FloatingToolbarTokens`, `FloatingToolbarFabTokens`, `DockedToolbarTokens`,
+`StandardToolbarTokens` and `VibrantToolbarTokens`. The Compose code draws the floating toolbar at
+elevation level 0, with no space between the items, and the standard FAB on `primaryContainer`,
+with a `TODO` to read the tokens. This library follows the tokens.
 
 ## Accessibility
 
@@ -306,6 +340,9 @@ no space between the items, with a `TODO` to read the tokens. This library follo
   Android), so the reader never moves to a control off screen.
 - With `leading` or `trailing`, the toolbar stays expanded while a screen reader is on (iOS and
   Android). A closed slot is out of the screen-reader tree and the tab order.
+- The FAB is a `button` named by `accessibilityLabel`. With a FAB, the toolbar stays expanded
+  while a screen reader is on, and a collapsed toolbar is out of the screen-reader tree and the
+  tab order.
 - On the web, focus on a control in a hidden toolbar brings the toolbar back, so Tab never
   reaches a control off screen.
 

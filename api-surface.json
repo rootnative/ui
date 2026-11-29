@@ -300,6 +300,8 @@
         "Toolbar",
         "ToolbarArrangement",
         "ToolbarColorStyle",
+        "ToolbarFab",
+        "ToolbarFabPosition",
         "ToolbarHideEdge",
         "ToolbarOrientation",
         "ToolbarProps",

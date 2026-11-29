@@ -686,6 +686,29 @@ describe('the safe-area side insets stay physical on web', () => {
     expect(content.style.left).toBe('')
   })
 
+  // The toolbar beside a FAB closes toward the FAB. With the FAB at the end,
+  // that is the left side under dir="rtl". The pill is an animated node, so
+  // its key is physical on the web in both directions.
+  it.each([
+    { dir: 'ltr', side: 'right' },
+    { dir: 'rtl', side: 'left' },
+  ])(
+    'anchors the toolbar beside a FAB at the $side under dir="$dir"',
+    ({ dir, side }) => {
+      document.documentElement.setAttribute('dir', dir)
+      renderWeb(
+        <Toolbar
+          fab={{ icon: 'plus', accessibilityLabel: 'Add' }}
+          testID="toolbar"
+        >
+          <Text>Middle</Text>
+        </Toolbar>,
+      )
+      const pill = screen.getByTestId('toolbar-pill')
+      expect(pill.style.getPropertyValue(side)).toBe('0px')
+    },
+  )
+
   it('pads and bleeds a docked toolbar on the side of the inset under dir="rtl"', () => {
     document.documentElement.setAttribute('dir', 'rtl')
     renderWeb(

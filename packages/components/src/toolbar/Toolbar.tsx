@@ -3,7 +3,7 @@ import { Animated } from '@rootnative/inertia/reanimated'
 import { isRTLDirection } from '@rootnative/utils'
 import { useCallback, useContext, useMemo, useState } from 'react'
 import { Platform, View } from 'react-native'
-import type { LayoutChangeEvent, ViewProps } from 'react-native'
+import type { LayoutChangeEvent, ViewProps, ViewStyle } from 'react-native'
 import { SafeAreaInsetsContext } from 'react-native-safe-area-context'
 import {
   AppBarContentColorContext,
@@ -21,6 +21,7 @@ import {
 } from '../layout/edgesContext'
 import { SafeAreaView } from '../safe-area'
 import { ExpandSlot } from './ExpandSlot'
+import { FabToolbarPill } from './FabToolbarPill'
 import {
   FLOATING_TOOLBAR_SCREEN_OFFSET,
   FLOATING_TOOLBAR_SIZE,
@@ -28,6 +29,7 @@ import {
   createStyles,
   getToolbarColors,
 } from './styles'
+import { ToolbarFabButton } from './ToolbarFabButton'
 import type { ToolbarHideEdge, ToolbarProps } from './types'
 
 type FocusEvent = Parameters<NonNullable<ViewProps['onFocus']>>[0]
@@ -56,6 +58,8 @@ export function Toolbar({
   leading,
   trailing,
   expanded = true,
+  fab,
+  fabPosition = 'end',
   colorStyle = 'standard',
   arrangement = 'space-between',
   insetBottom = false,
@@ -87,11 +91,15 @@ export function Toolbar({
     [colors.selectedContainer, colors.selectedContent],
   )
 
-  // The slots stay open while a screen reader is on, as Compose does, so no
-  // control goes out of its reach. A closed slot leaves the tree only when
-  // its clip reaches 0, so the content stays in view while it closes.
-  const hasSlots = !docked && (leading != null || trailing != null)
-  const screenReaderEnabled = useScreenReaderEnabled(hasSlots)
+  // With a FAB, the whole toolbar closes, and the slots don't apply: the
+  // type rejects both, and a JS caller gets the FAB form.
+  const hasFab = !docked && fab != null
+  const hasSlots = !docked && !hasFab && (leading != null || trailing != null)
+  // The slots, or the toolbar beside a FAB, stay open while a screen reader
+  // is on, as Compose does, so no control goes out of its reach. A closed
+  // part leaves the tree only when its clip is nearly 0, so the content
+  // stays in view while it closes.
+  const screenReaderEnabled = useScreenReaderEnabled(hasSlots || hasFab)
   const open = expanded || screenReaderEnabled
   const slotProgress = useBooleanProgress(open, 'spring-fast-spatial')
   const slotOpen = useTransform(() => {
@@ -101,6 +109,10 @@ export function Toolbar({
   const [slotClosed, setSlotClosed] = useState(!open)
   useValueChange(slotOpen, (current) => setSlotClosed(current === 0))
   const slotVisible = open || !slotClosed
+  const fabGrow = useTransform(() => {
+    'worklet'
+    return 1 - slotProgress.value
+  })
 
   // A floating toolbar has no side edge, so it never bleeds.
   const sideEdges = barSideEdges(docked && insetSides)
@@ -241,6 +253,64 @@ export function Toolbar({
     vertical && Platform.OS === 'web'
       ? { 'aria-orientation': 'vertical' as const }
       : undefined
+
+  if (hasFab && fab) {
+    const fabAtStart = fabPosition === 'start'
+    const pill = (
+      <FabToolbarPill
+        key="pill"
+        progress={slotProgress}
+        vertical={vertical}
+        fabAtStart={fabAtStart}
+        visible={slotVisible}
+        styles={styles}
+        testID={rest.testID ? `${rest.testID}-pill` : undefined}
+      >
+        <AppBarContentColorContext.Provider
+          value={contentColor ?? colors.content}
+        >
+          <ToolbarSelectedColorsContext.Provider value={selectedColors}>
+            {children}
+          </ToolbarSelectedColorsContext.Provider>
+        </AppBarContentColorContext.Provider>
+      </FabToolbarPill>
+    )
+    // The FAB sits at the outer edge of its slot, so it grows toward the
+    // toolbar. A flex alignment mirrors in RTL with no one-sided key.
+    const fabEdge = fabAtStart ? 'flex-start' : 'flex-end'
+    const fabSlotStyle: ViewStyle[] = vertical
+      ? [styles.fabSlotVertical, { justifyContent: fabEdge }]
+      : [styles.fabSlotHorizontal, { alignItems: fabEdge }]
+    const fabSlot = (
+      <View key="fab" style={fabSlotStyle}>
+        <ToolbarFabButton
+          fab={fab}
+          grow={fabGrow}
+          containerColor={colors.fabContainer}
+          contentColor={colors.fabContent}
+          testID={rest.testID ? `${rest.testID}-fab` : undefined}
+        />
+      </View>
+    )
+
+    return (
+      <Animated.View
+        role="toolbar"
+        {...orientationProps}
+        {...rest}
+        onLayout={handleLayout}
+        onFocus={handleFocus}
+        style={[
+          styles.fabGroup,
+          vertical ? styles.fabGroupVertical : styles.fabGroupHorizontal,
+          hideStyle,
+          style,
+        ]}
+      >
+        {fabAtStart ? [fabSlot, pill] : [pill, fabSlot]}
+      </Animated.View>
+    )
+  }
 
   return (
     <Animated.View
