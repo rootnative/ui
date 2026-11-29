@@ -5,6 +5,7 @@ import { act, fireEvent, screen } from '@testing-library/react-native'
 import type { ReactElement } from 'react'
 import { AccessibilityInfo, I18nManager, StyleSheet, Text } from 'react-native'
 import { SafeAreaProvider } from 'react-native-safe-area-context'
+import type { ReactTestInstance } from 'react-test-renderer'
 import { useAppBarContentColor } from '../appbar'
 import { IconButton } from '../icon-button'
 import { Toolbar } from '../toolbar'
@@ -20,6 +21,7 @@ import {
   FLOATING_TOOLBAR_SIZE,
   FLOATING_TOOLBAR_VERTICAL_SCREEN_OFFSET,
   TOOLBAR_FAB_COLLAPSED_SIZE,
+  SLOT_TRACK_SIZE,
   TOOLBAR_FAB_GAP,
 } from '../toolbar/styles'
 
@@ -34,6 +36,15 @@ function dockedSafeArea() {
 
 function dockedRowStyle() {
   return StyleSheet.flatten(dockedSafeArea().props.children.props.style)
+}
+
+/** The nearest host node above `node`, past the composite wrappers. */
+function hostParent(node: ReactTestInstance) {
+  let parent = node.parent
+  while (parent && typeof parent.type !== 'string') {
+    parent = parent.parent
+  }
+  return parent
 }
 
 function buttonStyle(label: string) {
@@ -705,6 +716,23 @@ describe('Toolbar', () => {
       expect(slotContent('leading').gap).toBe(FLOATING_TOOLBAR_GAP)
     })
 
+    // On native, Yoga limits an absolute view with one inset to the width of
+    // its parent. Content placed straight in the closing clip measured
+    // narrower as the clip closed, and the slot kept that size. The content
+    // sits in a long track instead, and the track carries the anchor.
+    it('measures the slot content in a long track, out of reach of the clip', () => {
+      renderWithTheme(
+        <Toolbar leading={leading} testID="toolbar">
+          {middle}
+        </Toolbar>,
+      )
+      const content = screen.getByTestId('toolbar-leading-content')
+      expect(StyleSheet.flatten(content.props.style).position).toBeUndefined()
+      expect(
+        StyleSheet.flatten(hostParent(content)?.props.style),
+      ).toMatchObject({ position: 'absolute', width: SLOT_TRACK_SIZE })
+    })
+
     it('closes the slots and takes them off the tree with expanded={false}', () => {
       renderSettled(
         <Toolbar
@@ -989,6 +1017,21 @@ describe('Toolbar', () => {
         height: 80,
         alignItems: 'flex-end',
       })
+    })
+
+    // The same Yoga limit as the slots: the toolbar content beside a FAB sits
+    // in a long track, so the pill keeps its size while it closes.
+    it('measures the toolbar content in a long track, out of reach of the clip', () => {
+      renderWithTheme(
+        <Toolbar fab={FAB} testID="toolbar">
+          {middle}
+        </Toolbar>,
+      )
+      const content = screen.getByTestId('toolbar-pill-content')
+      expect(StyleSheet.flatten(content.props.style).position).toBeUndefined()
+      expect(
+        StyleSheet.flatten(hostParent(content)?.props.style),
+      ).toMatchObject({ position: 'absolute', width: SLOT_TRACK_SIZE })
     })
 
     it('stacks a vertical toolbar and its FAB in a column', () => {

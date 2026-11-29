@@ -97,19 +97,21 @@ export function FabToolbarPill({
     ],
     [vertical, pillAnchor, styles.pillVertical, styles.pillHorizontal],
   )
+  // The track holds the content at its own size; see `SLOT_TRACK_SIZE`.
+  const trackStyle = useMemo(
+    (): ViewStyle[] => [
+      vertical ? slotStyles.trackVertical : slotStyles.trackHorizontal,
+      fabAtStart ? slotStyles.trackStart : slotStyles.trackEnd,
+      { [contentAnchor]: 0 },
+    ],
+    [vertical, fabAtStart, contentAnchor],
+  )
   const contentStyle = useMemo(
     (): ViewStyle[] => [
       vertical ? styles.pillContentVertical : styles.pillContentHorizontal,
-      { [contentAnchor]: 0 },
       shown ? slotStyles.shown : slotStyles.hidden,
     ],
-    [
-      vertical,
-      contentAnchor,
-      shown,
-      styles.pillContentVertical,
-      styles.pillContentHorizontal,
-    ],
+    [shown, vertical, styles.pillContentVertical, styles.pillContentHorizontal],
   )
 
   return (
@@ -119,12 +121,14 @@ export function FabToolbarPill({
           style={[styles.pillCarrier, shadowStyle, pointerEvents.none]}
         />
         <View style={styles.pillClip}>
-          <View
-            testID={testID ? `${testID}-content` : undefined}
-            style={contentStyle}
-            onLayout={handleLayout}
-          >
-            {children}
+          <View style={trackStyle}>
+            <View
+              testID={testID ? `${testID}-content` : undefined}
+              style={contentStyle}
+              onLayout={handleLayout}
+            >
+              {children}
+            </View>
           </View>
         </View>
       </Animated.View>

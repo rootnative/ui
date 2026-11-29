@@ -681,9 +681,11 @@ describe('the safe-area side insets stay physical on web', () => {
         <Text>Middle</Text>
       </Toolbar>,
     )
-    const content = screen.getByTestId('toolbar-leading-content')
-    expect(content.style.right).toBe('0px')
-    expect(content.style.left).toBe('')
+    // The track around the content carries the anchor.
+    const track = screen.getByTestId('toolbar-leading-content').parentElement
+    if (!(track instanceof HTMLElement)) throw new Error('no slot track')
+    expect(track.style.right).toBe('0px')
+    expect(track.style.left).toBe('')
   })
 
   // The toolbar beside a FAB closes toward the FAB. With the FAB at the end,

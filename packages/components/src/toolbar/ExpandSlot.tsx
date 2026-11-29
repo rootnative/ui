@@ -57,13 +57,21 @@ export function ExpandSlot({
       ? 'top'
       : 'bottom'
     : resolveLogicalKey(side === 'leading' ? 'start' : 'end')
+  // The track holds the content at its own size; see `SLOT_TRACK_SIZE`.
+  const trackStyle = useMemo(
+    (): ViewStyle[] => [
+      vertical ? styles.trackVertical : styles.trackHorizontal,
+      side === 'leading' ? styles.trackStart : styles.trackEnd,
+      { [anchorKey]: 0 },
+    ],
+    [vertical, side, anchorKey],
+  )
   const contentStyle = useMemo(
     (): ViewStyle[] => [
       vertical ? styles.contentVertical : styles.contentHorizontal,
-      { [anchorKey]: 0 },
       visible ? styles.shown : styles.hidden,
     ],
-    [vertical, anchorKey, visible],
+    [vertical, visible],
   )
 
   // The spacer adds one gap between the slot and the middle content, and the
@@ -72,14 +80,16 @@ export function ExpandSlot({
 
   return (
     <Animated.View testID={testID} style={[styles.clip, clipStyle]}>
-      <View
-        testID={testID ? `${testID}-content` : undefined}
-        style={contentStyle}
-        onLayout={handleLayout}
-      >
-        {side === 'trailing' ? spacer : null}
-        {children}
-        {side === 'leading' ? spacer : null}
+      <View style={trackStyle}>
+        <View
+          testID={testID ? `${testID}-content` : undefined}
+          style={contentStyle}
+          onLayout={handleLayout}
+        >
+          {side === 'trailing' ? spacer : null}
+          {children}
+          {side === 'leading' ? spacer : null}
+        </View>
       </View>
     </Animated.View>
   )

@@ -213,18 +213,12 @@ export function createStyles(theme: MaterialTheme, containerColor: string) {
       overflow: 'hidden',
     },
     pillContentHorizontal: {
-      position: 'absolute',
-      top: 0,
-      bottom: 0,
       flexDirection: 'row',
       alignItems: 'center',
       paddingHorizontal: FLOATING_TOOLBAR_PADDING,
       gap: FLOATING_TOOLBAR_GAP,
     },
     pillContentVertical: {
-      position: 'absolute',
-      left: 0,
-      right: 0,
       flexDirection: 'column',
       alignItems: 'center',
       paddingVertical: FLOATING_TOOLBAR_PADDING,
@@ -280,24 +274,50 @@ export function createFabStyles(theme: MaterialTheme) {
   })
 }
 
+/**
+ * The length of the track that holds the content of a closing part: a slot,
+ * or the toolbar beside a FAB. On native, Yoga limits an absolute view with
+ * one inset to the width of its parent, so content placed straight in a
+ * closing clip measured narrower as the clip closed, and the part kept that
+ * size. The content sits in a long, empty track instead and keeps its own
+ * size. The clip hides the rest of the track.
+ */
+export const SLOT_TRACK_SIZE = 2048
+
 /** The leading and trailing slots of a floating toolbar. */
 export const slotStyles = StyleSheet.create({
   clip: {
     alignSelf: 'stretch',
     overflow: 'hidden',
   },
-  contentHorizontal: {
+  trackHorizontal: {
     position: 'absolute',
     top: 0,
     bottom: 0,
+    width: SLOT_TRACK_SIZE,
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  trackVertical: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    height: SLOT_TRACK_SIZE,
+    flexDirection: 'column',
+    alignItems: 'center',
+  },
+  trackStart: {
+    justifyContent: 'flex-start',
+  },
+  trackEnd: {
+    justifyContent: 'flex-end',
+  },
+  contentHorizontal: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: FLOATING_TOOLBAR_GAP,
   },
   contentVertical: {
-    position: 'absolute',
-    left: 0,
-    right: 0,
     flexDirection: 'column',
     alignItems: 'center',
     gap: FLOATING_TOOLBAR_GAP,
