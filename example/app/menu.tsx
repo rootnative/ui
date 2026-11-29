@@ -150,6 +150,9 @@ function MenuScreenContent() {
                 selected item morphs to 12dp corners. Menu.Group splits it into
                 groups, each on its own surface, 2dp apart.
                 colorStyle=&quot;vibrant&quot; puts it on the tertiary colors.
+                In Groups, the check grows in on the selected sort, the eye
+                becomes a check while hidden files show, and the last group has
+                supporting text.
               </Typography>
               <Row gap="sm" align="center" wrap>
                 <Menu
@@ -192,6 +195,7 @@ function MenuScreenContent() {
                         key={option}
                         label={option}
                         selected={option === verticalSort}
+                        selectedLeadingIcon="check"
                         closeOnPress={false}
                         onPress={() => setVerticalSort(option)}
                       />
@@ -201,6 +205,7 @@ function MenuScreenContent() {
                     <Menu.Item
                       label="Show hidden files"
                       leadingIcon="eye-outline"
+                      selectedLeadingIcon="check"
                       checked={verticalShowHidden}
                       closeOnPress={false}
                       onPress={() => setVerticalShowHidden((prev) => !prev)}
@@ -210,11 +215,13 @@ function MenuScreenContent() {
                     <Menu.Item
                       label="Archive"
                       leadingIcon="archive"
+                      supportingText="Hide it from the list"
                       onPress={() => setLastAction('Archive')}
                     />
                     <Menu.Item
                       label="Delete"
                       leadingIcon="trash-can-outline"
+                      supportingText="You can't undo this"
                       onPress={() => setLastAction('Delete')}
                     />
                   </Menu.Group>

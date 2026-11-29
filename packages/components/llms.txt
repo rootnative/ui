@@ -1666,6 +1666,15 @@ import { Divider } from '@rootnative/components/divider'
   <Menu.Item label="Pin" leadingIcon="pin-outline" checked={pinned} onPress={togglePin} />
 </Menu>
 
+// A vertical item also takes supportingText (bodyMedium, under the label) and
+// selectedLeadingIcon, the leading icon while it is selected or checked. With
+// no leadingIcon, the selected icon grows in and fades in. A baseline menu
+// ignores both and warns in dev.
+<Menu variant="vertical" anchor={anchor}>
+  <Menu.Item label="Name" selected={sort === 'name'} selectedLeadingIcon="check" onPress={() => setSort('name')} />
+  <Menu.Item label="Archive" leadingIcon="archive-outline" supportingText="Hide it from the list" onPress={archive} />
+</Menu>
+
 // Placement is a preference: a menu that doesn't fit flips to the roomier side,
 // shifts back inside the screen margin horizontally, and scrolls when capped.
 // `align` is logical: 'start' is the left edge in LTR and the right edge in RTL.
@@ -1706,6 +1715,8 @@ Props:
 - `leadingIcon?: IconSource` — Leading icon at 24dp, or 20dp in a vertical menu. Accepts a string name (resolved via the theme's `iconResolver`), a pre-rendered element, or a render function.
 - `trailingIcon?: IconSource` — Trailing icon at 24dp, or 20dp in a vertical menu. Mutually exclusive with `trailingText` in practice.
 - `trailingText?: string` — Trailing text — a keyboard shortcut or a short status.
+- `supportingText?: string` — Supporting text under the label, in `bodyMedium`. It wraps when it is longer than the menu is wide. Vertical menu only: a baseline menu ignores it and warns in development.
+- `selectedLeadingIcon?: IconSource` — Leading icon at 20dp while the item is selected or checked. With a `leadingIcon`, it replaces that icon while the item is selected. With no `leadingIcon`, it grows in and fades in on selection, and the label moves to make room. Vertical menu only: a baseline menu ignores it and warns in development.
 - `onPress?: () => void` — Called when the item is pressed.
 - `closeOnPress?: boolean` — Default: `true`. Whether pressing the item closes the menu. Set `false` for an item that toggles something and should stay open.
 - `disabled?: boolean` — Greys the item out at 38% and stops it responding.

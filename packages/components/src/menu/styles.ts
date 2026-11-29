@@ -42,6 +42,9 @@ export const MENU_ITEM_ICON_SIZE = 24
  * `ItemShape = CornerExtraSmall`, `ItemSelectedShape = CornerMedium`, and
  * `CornerMedium` outer corners on the first and the last item
  * (`MenuDefaults.leadingItemShape`, `trailingItemShape`).
+ * With supporting text: `ItemSupportingTextFont = BodyMedium`, and the item
+ * inset is 2.dp more at the top and the bottom
+ * (`DropdownMenuSelectableItemWithSupportTexPadding`).
  *
  * Where the Compose code still differs from the tokens (each place is marked
  * "TODO replace with token"), these values follow the tokens.
@@ -53,6 +56,7 @@ export const VERTICAL_MENU_ITEM_HORIZONTAL_PADDING = 12
 export const VERTICAL_MENU_ITEM_VERTICAL_PADDING = 8
 export const VERTICAL_MENU_ITEM_GAP = 12
 export const VERTICAL_MENU_ITEM_ICON_SIZE = 20
+export const VERTICAL_MENU_SUPPORTING_TEXT_INSET = 2
 
 /**
  * MD3 Expressive menu groups.
@@ -296,6 +300,9 @@ export function createMenuItemStyles(
           minWidth: MENU_MIN_WIDTH,
           paddingHorizontal: MENU_ITEM_HORIZONTAL_PADDING,
         },
+    withSupportingText: {
+      marginVertical: VERTICAL_MENU_SUPPORTING_TEXT_INSET,
+    },
     interactiveContainer: {
       cursor: 'pointer',
     },
@@ -324,6 +331,23 @@ export function createMenuItemStyles(
         ? theme.typography.labelSmall
         : theme.typography.labelLarge),
       color: contentColor ?? theme.colors.onSurfaceVariant,
+    },
+    // The label and the supporting text. It shrinks in the row so the
+    // supporting text wraps inside the menu width; it doesn't grow (see
+    // `container`).
+    labelColumn: {
+      flexShrink: 1,
+    },
+    supportingText: {
+      ...theme.typography.bodyMedium,
+      color: contentColor ?? theme.colors.onSurfaceVariant,
+    },
+    // The slot of a selected icon that grows in. It clips the icon while it
+    // is narrower than the icon. `flex-start` keeps the icon at its own
+    // width: a stretched child would take the narrow width of the slot.
+    growingIconSlot: {
+      overflow: 'hidden',
+      alignItems: 'flex-start',
     },
     focusRing: {
       position: 'absolute',

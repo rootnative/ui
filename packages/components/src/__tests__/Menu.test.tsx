@@ -1003,6 +1003,227 @@ describe('Menu — vertical', () => {
   })
 })
 
+/**
+ * `supportingText` and `selectedLeadingIcon` of the vertical item. The values
+ * come from the Compose `Menu.kt` and `SegmentedMenuTokens`; see
+ * `menu/styles.ts` and `MenuItem.tsx`.
+ */
+describe('Menu.Item — supporting text and a selected icon', () => {
+  const { colors, typography } = lightTheme
+
+  function renderVertical(
+    items: React.ReactNode,
+    props: { colorStyle?: 'standard' | 'vibrant' } = {},
+  ) {
+    renderMenu(
+      <Menu
+        anchor={<Button>Actions</Button>}
+        testID="menu"
+        variant="vertical"
+        {...props}
+      >
+        {items}
+      </Menu>,
+    )
+    return open()
+  }
+
+  function icon(name: string) {
+    return screen.queryByText(name, { includeHiddenElements: true })
+  }
+
+  type Node = ReturnType<typeof screen.getByText>
+
+  function hostViewAbove(node: Node | null) {
+    for (let n = node?.parent ?? null; n; n = n.parent) {
+      const type: unknown = n.type
+      if (type === 'View') return n
+    }
+    throw new Error('no host View above the node')
+  }
+
+  /** The host `View` that holds an icon: the slot of a growing icon. */
+  function iconSlot(name: string) {
+    return hostViewAbove(icon(name))
+  }
+
+  /** A vertical item with a growing selected icon, selected on press. */
+  function SelectOnPress({ initial = false }: { initial?: boolean }) {
+    const [on, setOn] = useState(initial)
+    return (
+      <Menu.Item
+        label="Name"
+        selected={on}
+        selectedLeadingIcon="check"
+        closeOnPress={false}
+        onPress={() => setOn((value) => !value)}
+        testID="item"
+      />
+    )
+  }
+
+  function renderSelectOnPress(initial?: boolean) {
+    const rendered = renderSettled(
+      <PortalHost>
+        <Menu
+          anchor={<Button>Actions</Button>}
+          testID="menu"
+          variant="vertical"
+        >
+          <SelectOnPress initial={initial} />
+        </Menu>
+      </PortalHost>,
+    )
+    return rendered
+  }
+
+  it('renders the supporting text under the label, in bodyMedium and onSurfaceVariant', async () => {
+    await renderVertical(
+      <Menu.Item
+        label="Archive"
+        supportingText="Hide it from the list"
+        testID="item"
+      />,
+    )
+
+    const supporting = screen.getByText('Hide it from the list')
+    expect(getStyle(supporting).fontSize).toBe(typography.bodyMedium.fontSize)
+    expect(getStyle(supporting).color).toBe(colors.onSurfaceVariant)
+    expect(getStyle(screen.getByText('Archive')).color).toBe(colors.onSurface)
+    // A boolean, not `toBe` on two nodes: a failed `toBe` prints both
+    // fiber trees, which runs the worker out of memory.
+    const column = hostViewAbove(supporting)
+    expect(column === hostViewAbove(screen.getByText('Archive'))).toBe(true)
+    expect(getStyle(column).flexShrink).toBe(1)
+    expect(getStyle(screen.getByTestId('item')).marginVertical).toBe(2)
+  })
+
+  it('leaves the item inset as it was with no supporting text', async () => {
+    await renderVertical(<Menu.Item label="Archive" testID="item" />)
+
+    expect(getStyle(screen.getByTestId('item')).marginVertical).toBeUndefined()
+  })
+
+  it.each([
+    ['a selected item', 'standard', true, colors.onTertiaryContainer],
+    ['a vibrant item', 'vibrant', false, colors.onTertiaryContainer],
+    ['a selected vibrant item', 'vibrant', true, colors.onTertiary],
+  ] as const)(
+    'gives the supporting text of %s the content color',
+    async (_, colorStyle, selected, color) => {
+      await renderVertical(
+        <Menu.Item
+          label="Archive"
+          supportingText="Hide it from the list"
+          selected={selected}
+        />,
+        { colorStyle },
+      )
+
+      expect(getStyle(screen.getByText('Hide it from the list')).color).toBe(
+        color,
+      )
+    },
+  )
+
+  it('swaps the leading icon for the selected icon while the item is selected', async () => {
+    await renderVertical(
+      <>
+        <Menu.Item
+          label="Off"
+          leadingIcon="eye-outline"
+          selectedLeadingIcon="check"
+          selected={false}
+          testID="off"
+        />
+        <Menu.Item
+          label="On"
+          leadingIcon="eye-outline"
+          selectedLeadingIcon="check"
+          checked
+          testID="on"
+        />
+      </>,
+    )
+
+    const inItem = (testID: string, name: string) =>
+      within(screen.getByTestId(testID)).queryByText(name, {
+        includeHiddenElements: true,
+      })
+    expect(inItem('off', 'eye-outline') !== null).toBe(true)
+    expect(inItem('off', 'check') !== null).toBe(false)
+    expect(inItem('on', 'check') !== null).toBe(true)
+    expect(inItem('on', 'eye-outline') !== null).toBe(false)
+  })
+
+  it('grows the selected icon in and the gap with it when the item becomes selected', async () => {
+    const { flush } = renderSelectOnPress()
+    await open()
+
+    expect(getStyle(iconSlot('check'))).toMatchObject({
+      width: 0,
+      marginEnd: -12,
+      opacity: 0,
+      overflow: 'hidden',
+    })
+
+    fireEvent.press(screen.getByTestId('item'))
+    flush()
+
+    expect(getStyle(iconSlot('check'))).toMatchObject({
+      width: 20,
+      marginEnd: 0,
+      opacity: 1,
+    })
+    expect(screen.queryByText('check') !== null).toBe(false)
+  })
+
+  it('shrinks the selected icon out when the item is no longer selected', async () => {
+    const { flush } = renderSelectOnPress(true)
+    await open()
+
+    expect(getStyle(iconSlot('check'))).toMatchObject({ width: 20 })
+
+    fireEvent.press(screen.getByTestId('item'))
+    flush()
+
+    expect(getStyle(iconSlot('check'))).toMatchObject({
+      width: 0,
+      marginEnd: -12,
+      opacity: 0,
+    })
+  })
+
+  it('ignores both props in a baseline menu, and warns', async () => {
+    __resetWarnOnceForTests()
+    const errorSpy = jest.spyOn(console, 'error').mockImplementation(() => {})
+    renderMenu(
+      <Menu anchor={<Button>Actions</Button>} testID="menu">
+        <Menu.Item
+          label="Archive"
+          leadingIcon="pencil"
+          supportingText="Hide it from the list"
+          selectedLeadingIcon="check"
+          selected
+          testID="item"
+        />
+      </Menu>,
+    )
+    await open()
+
+    expect(screen.queryByText('Hide it from the list') !== null).toBe(false)
+    expect(icon('check') !== null).toBe(false)
+    expect(icon('pencil') !== null).toBe(true)
+    expect(getStyle(screen.getByTestId('item')).marginVertical).toBeUndefined()
+    expect(errorSpy).toHaveBeenCalledWith(
+      expect.stringContaining(
+        'supportingText and selectedLeadingIcon work in a vertical menu only',
+      ),
+    )
+    errorSpy.mockRestore()
+  })
+})
+
 const styles = StyleSheet.create({
   marked: { marginTop: 7 },
 })
@@ -1444,11 +1665,23 @@ describe('Menu — the width follows the items', () => {
         </Menu.Group>
         <Menu.Group>
           <Menu.Item label="Help" trailingIcon="open-in-new" />
+          <Menu.Item
+            label="Archive"
+            supportingText="Hide it from the list"
+            selectedLeadingIcon="check"
+          />
         </Menu.Group>
       </Menu>,
     )
     const surface = await open()
-    for (const text of ['Sort by', 'Developer', '⌘D', 'Help']) {
+    for (const text of [
+      'Sort by',
+      'Developer',
+      '⌘D',
+      'Help',
+      'Archive',
+      'Hide it from the list',
+    ]) {
       expect(growsInARow(hostChain(screen.getByText(text), surface))).toEqual(
         [],
       )

@@ -40,12 +40,17 @@ import { Toolbar } from '../toolbar'
 import { Tooltip } from '../tooltip'
 
 /** A vertical menu item that becomes selected on its first press. */
-function SelectOnPressMenuItem() {
+function SelectOnPressMenuItem({
+  selectedLeadingIcon,
+}: {
+  selectedLeadingIcon?: string
+}) {
   const [selected, setSelected] = useState(false)
   return (
     <Menu.Item
       label="Name"
       selected={selected}
+      selectedLeadingIcon={selectedLeadingIcon}
       closeOnPress={false}
       onPress={() => setSelected(true)}
     />
@@ -397,6 +402,17 @@ const CASES: readonly ReducedMotionCase[] = [
     ),
     // RNTL's press calls `onPress` only, so no press layer runs. The control
     // counts what the selection starts: the shape morph and the new container.
+    settle: () => fireEvent.press(screen.getByText('Name')),
+  },
+  {
+    name: 'Menu.Item — vertical selected icon grows in',
+    render: () => (
+      <PortalHost>
+        <Menu visible anchor={null} onDismiss={() => {}} variant="vertical">
+          <SelectOnPressMenuItem selectedLeadingIcon="check" />
+        </Menu>
+      </PortalHost>
+    ),
     settle: () => fireEvent.press(screen.getByText('Name')),
   },
   {

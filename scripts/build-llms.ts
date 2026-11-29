@@ -1238,6 +1238,15 @@ import { Divider } from '@rootnative/components/divider'
   <Menu.Item label="Pin" leadingIcon="pin-outline" checked={pinned} onPress={togglePin} />
 </Menu>
 
+// A vertical item also takes supportingText (bodyMedium, under the label) and
+// selectedLeadingIcon, the leading icon while it is selected or checked. With
+// no leadingIcon, the selected icon grows in and fades in. A baseline menu
+// ignores both and warns in dev.
+<Menu variant="vertical" anchor={anchor}>
+  <Menu.Item label="Name" selected={sort === 'name'} selectedLeadingIcon="check" onPress={() => setSort('name')} />
+  <Menu.Item label="Archive" leadingIcon="archive-outline" supportingText="Hide it from the list" onPress={archive} />
+</Menu>
+
 // Placement is a preference: a menu that doesn't fit flips to the roomier side,
 // shifts back inside the screen margin horizontally, and scrolls when capped.
 // \`align\` is logical: 'start' is the left edge in LTR and the right edge in RTL.

@@ -15,11 +15,13 @@ import { pointerEvents } from '../internal/pointerEvents'
 import { useBooleanProgress } from '../internal/useBooleanProgress'
 import { useMaterialTheme } from '../internal/useMaterialTheme'
 import { useStateLayer } from '../internal/useStateLayer'
+import { warnOnce } from '../internal/warnOnce'
 import { MenuItemPlaceContext, useMenuContext } from './context'
 import type { MenuPlace } from './context'
 import {
   ITEM_FOCUS_RING_INSET,
   MENU_ITEM_ICON_SIZE,
+  VERTICAL_MENU_ITEM_GAP,
   VERTICAL_MENU_ITEM_ICON_SIZE,
   createMenuItemStyles,
   trailingStartStyle,
@@ -100,6 +102,8 @@ export function MenuItem({
   leadingIcon,
   trailingIcon,
   trailingText,
+  supportingText,
+  selectedLeadingIcon,
   onPress,
   closeOnPress = true,
   disabled = false,
@@ -116,6 +120,21 @@ export function MenuItem({
   const theme = useMaterialTheme()
   const resolver = useIconResolver()
   const isVertical = variant === 'vertical'
+
+  // The MD3 baseline menu item has no supporting text and no selected icon.
+  if (
+    !isVertical &&
+    (supportingText !== undefined || selectedLeadingIcon !== undefined)
+  ) {
+    warnOnce(
+      'menu-item-vertical-props-baseline',
+      '[@rootnative/components] <Menu.Item> supportingText and ' +
+        'selectedLeadingIcon work in a vertical menu only. A baseline menu ' +
+        'ignores them.',
+    )
+  }
+  const shownSupportingText = isVertical ? supportingText : undefined
+  const shownSelectedIcon = isVertical ? selectedLeadingIcon : undefined
 
   const checkKind: CheckKind | undefined =
     selected !== undefined
@@ -186,6 +205,28 @@ export function MenuItem({
     }
   })
 
+  // With no `leadingIcon`, the selected icon grows in on `fastSpatial` and
+  // fades in on `fastEffects`, as the Compose `expandHorizontally` and
+  // `fadeIn` do. The gap after the icon grows with it: while the slot is
+  // closed, a negative end margin cancels the row gap, so the label lines up
+  // with an item that has no icon. Compose keeps that gap.
+  const growsSelectedIcon =
+    shownSelectedIcon !== undefined && leadingIcon === undefined
+  const selectedFade = useBooleanProgress(isChecked, 'spring-fast-effects')
+  // Resolved on each render: react-native-web writes a logical key against
+  // the document `dir` at the time the style is made.
+  const marginEndKey = resolveLogicalKey('marginEnd')
+  const growingIconStyle = useAnimatedStyle(() => {
+    'worklet'
+    // The spring can pass 0 on the way back. A width below 0 is not valid.
+    const open = Math.max(0, selectedProgress.value)
+    return {
+      width: open * VERTICAL_MENU_ITEM_ICON_SIZE,
+      [marginEndKey]: (open - 1) * VERTICAL_MENU_ITEM_GAP,
+      opacity: selectedFade.value,
+    }
+  })
+
   const checkedState =
     checkKind === undefined ? undefined : { 'aria-checked': isChecked }
 
@@ -200,7 +241,16 @@ export function MenuItem({
     [iconSize, iconColor],
   )
 
-  const leading = renderIcon(leadingIcon, iconProps, resolver)
+  const leading = renderIcon(
+    isChecked && shownSelectedIcon !== undefined
+      ? shownSelectedIcon
+      : leadingIcon,
+    iconProps,
+    resolver,
+  )
+  const growingIcon = growsSelectedIcon
+    ? renderIcon(shownSelectedIcon, iconProps, resolver)
+    : null
   const trailing = renderIcon(trailingIcon, iconProps, resolver)
 
   const contentStyle = useMemo(
@@ -237,6 +287,9 @@ export function MenuItem({
       {...handlers}
       style={[
         styles.container,
+        shownSupportingText !== undefined
+          ? styles.withSupportingText
+          : undefined,
         webOutlineReset,
         disabled ? styles.disabledContainer : styles.interactiveContainer,
         // The gesture-layer style owns backgroundColor (rest included), so it
@@ -259,10 +312,28 @@ export function MenuItem({
         {/* The wrapper stays conditional: `contentStyle` lays its children out
             with a gap, so an always-rendered wrapper would add an empty slot
             when the item has no icon. */}
-        {leading ? <View aria-hidden>{leading}</View> : null}
-        <Text style={resolvedLabelStyle} numberOfLines={1}>
-          {label}
-        </Text>
+        {growingIcon ? (
+          <Animated.View
+            aria-hidden
+            style={[styles.growingIconSlot, growingIconStyle]}
+          >
+            {growingIcon}
+          </Animated.View>
+        ) : leading ? (
+          <View aria-hidden>{leading}</View>
+        ) : null}
+        {shownSupportingText !== undefined ? (
+          <View style={styles.labelColumn}>
+            <Text style={resolvedLabelStyle} numberOfLines={1}>
+              {label}
+            </Text>
+            <Text style={styles.supportingText}>{shownSupportingText}</Text>
+          </View>
+        ) : (
+          <Text style={resolvedLabelStyle} numberOfLines={1}>
+            {label}
+          </Text>
+        )}
         {trailingText !== undefined ? (
           <Text style={trailingTextStyle} numberOfLines={1}>
             {trailingText}

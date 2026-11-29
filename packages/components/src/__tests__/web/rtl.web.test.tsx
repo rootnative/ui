@@ -324,6 +324,32 @@ describe('resolveLogical writes a key for the document direction', () => {
     renderWeb(menu)
     expect(insets()).toEqual(['4px', '12px'])
   })
+
+  it('puts the closed gap of a growing selected icon on the end side under dir="rtl"', () => {
+    const menu = (
+      <PortalHost>
+        <Menu anchor={null} visible onDismiss={() => {}} variant="vertical">
+          <Menu.Item
+            label="Name"
+            selected={false}
+            selectedLeadingIcon="check"
+          />
+        </Menu>
+      </PortalHost>
+    )
+    const margins = () => {
+      const slot = screen.getByText('check').parentElement as HTMLElement
+      return [slot.style.marginLeft, slot.style.marginRight]
+    }
+
+    const ltr = renderWeb(menu)
+    expect(margins()).toEqual(['', '-12px'])
+    ltr.unmount()
+
+    document.documentElement.setAttribute('dir', 'rtl')
+    renderWeb(menu)
+    expect(margins()).toEqual(['-12px', ''])
+  })
 })
 
 /**

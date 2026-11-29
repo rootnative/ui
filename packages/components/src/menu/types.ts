@@ -177,6 +177,20 @@ interface MenuItemCommonProps {
   trailingIcon?: IconSource
   /** Trailing text — a keyboard shortcut or a short status. */
   trailingText?: string
+  /**
+   * Supporting text under the label, in `bodyMedium`. It wraps when it is
+   * longer than the menu is wide. Vertical menu only: a baseline menu ignores
+   * it and warns in development.
+   */
+  supportingText?: string
+  /**
+   * Leading icon at 20dp while the item is selected or checked. With a
+   * `leadingIcon`, it replaces that icon while the item is selected. With no
+   * `leadingIcon`, it grows in and fades in on selection, and the label moves
+   * to make room. Vertical menu only: a baseline menu ignores it and warns in
+   * development.
+   */
+  selectedLeadingIcon?: IconSource
   /** Called when the item is pressed. */
   onPress?: () => void
   /**

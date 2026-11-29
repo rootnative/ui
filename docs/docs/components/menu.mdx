@@ -141,6 +141,8 @@ optional except the label. Anything else you put in a Menu renders as given. Tha
 | `disabled` | The label and both icons dim together at 38% opacity, and keep their own colors. The item stops responding |
 | `selected` | One choice of a single-choice group. `true` gives the item a `secondaryContainer` background, and `onSecondaryContainer` for the label, the icons, and the trailing text. A [vertical menu](#vertical-menu) uses its own colors |
 | `checked` | An on/off setting. The same colors as `selected` |
+| `supportingText` | A second line under the label. [Vertical menu](#supporting-text-and-a-selected-icon) only |
+| `selectedLeadingIcon` | The leading icon while the item is selected or checked. [Vertical menu](#supporting-text-and-a-selected-icon) only |
 
 **An item press closes the menu.** Set `closeOnPress={false}` on an item that toggles something
 and must stay open, such as a sort choice or a "show hidden files" switch.
@@ -209,6 +211,38 @@ the 4dp corners.
 
 When an item becomes selected, its corners morph to 12dp on `springFastSpatial`. Reduced motion
 cuts the morph.
+
+### Supporting text and a selected icon
+
+A vertical item takes two more props:
+
+- `supportingText` puts a second line under the label, in `bodyMedium` and `onSurfaceVariant`.
+  It wraps when it's longer than the menu is wide, and the item sits 2dp more in from the group
+  edge at the top and the bottom.
+- `selectedLeadingIcon` is the leading icon while the item is selected or checked. With a
+  `leadingIcon`, it replaces that icon while the item is selected. With no `leadingIcon`, it
+  grows in from 0 to 20dp on `springFastSpatial` and fades in on `springFastEffects`. The gap
+  after it grows too, so an item that isn't selected lines up with an item that has no icon.
+  Reduced motion cuts both.
+
+```tsx
+<Menu variant="vertical" anchor={anchor}>
+  <Menu.Group label="Sort by">
+    <Menu.Item label="Name" selected={sort === 'name'} selectedLeadingIcon="check" onPress={() => setSort('name')} />
+    <Menu.Item label="Size" selected={sort === 'size'} selectedLeadingIcon="check" onPress={() => setSort('size')} />
+  </Menu.Group>
+  <Menu.Group>
+    <Menu.Item label="Archive" leadingIcon="archive-outline" supportingText="Hide it from the list" onPress={archive} />
+  </Menu.Group>
+</Menu>
+```
+
+The supporting text takes the content color of the item: `onTertiaryContainer` on a selected
+item, and the [vibrant](#color-styles) colors in a vibrant menu. `contentColor` replaces it,
+and `labelStyle` doesn't reach it.
+
+Both props work in a vertical menu only. The MD3 baseline menu item has neither, so a baseline
+menu ignores them and warns in development.
 
 ### Groups
 
