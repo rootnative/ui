@@ -1,0 +1,31 @@
+{
+  "name": "split-button",
+  "description": "MD3 Expressive split button: a leading button for the main action and a trailing icon button that opens a menu, in five sizes",
+  "files": [
+    "packages/components/src/split-button/SplitButton.tsx",
+    "packages/components/src/split-button/index.ts",
+    "packages/components/src/split-button/styles.ts",
+    "packages/components/src/split-button/types.ts",
+    "packages/components/src/internal/AnimatedPressable.ts",
+    "packages/components/src/internal/focusOutline.ts",
+    "packages/components/src/internal/focusRing.ts",
+    "packages/components/src/internal/pointerEvents.ts",
+    "packages/components/src/internal/pressableKeyDown.ts",
+    "packages/components/src/internal/resolveLogicalCornerKey.ts",
+    "packages/components/src/internal/size.ts",
+    "packages/components/src/internal/touchTarget.ts",
+    "packages/components/src/internal/useMaterialTheme.ts",
+    "packages/components/src/internal/useStateLayer.ts",
+    "packages/components/src/internal/warnOnce.ts",
+    "packages/components/src/elevation-shadow.ts"
+  ],
+  "utils": ["color", "elevation", "render-icon", "rtl"],
+  "componentDependencies": ["button"],
+  "dependencies": {
+    "@rootnative/core": ">=0.0.5 <0.1.0",
+    "@rootnative/inertia": ">=0.0.26",
+    "react-native-reanimated": ">=4.7.0 <4.8.0",
+    "react-native-worklets": ">=0.13.0 <0.14.0"
+  },
+  "optionalDependencies": {}
+}

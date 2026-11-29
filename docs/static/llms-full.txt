@@ -990,6 +990,71 @@ ButtonGroupItem:
 
 ---
 
+### SplitButton
+
+```tsx
+import { Menu } from '@rootnative/components/menu'
+import { SplitButton } from '@rootnative/components/split-button'
+
+// The MD3 Expressive split button: a leading button for the main action and
+// a trailing icon button that opens a menu of related actions. Both take one
+// variant ('filled' | 'tonal' | 'elevated' | 'outlined') and one size.
+// The trailing button is fully round while `expanded` is true.
+<Menu
+  visible={open}
+  onDismiss={() => setOpen(false)}
+  align="end"
+  anchor={
+    <SplitButton
+      leadingIcon="content-save-outline"
+      onPress={save}
+      expanded={open}
+      onExpandedChange={setOpen}
+      trailingAccessibilityLabel="More save options"
+    >
+      Save
+    </SplitButton>
+  }
+>
+  <Menu.Item label="Save as" onPress={saveAs} />
+  <Menu.Item label="Save all" onPress={saveAll} />
+</Menu>
+
+// Uncontrolled: the trailing button keeps its own state.
+<SplitButton
+  variant="tonal"
+  size="medium"
+  onPress={send}
+  onExpandedChange={setOpen}
+  trailingAccessibilityLabel="More send options"
+>
+  Send
+</SplitButton>
+```
+
+Props:
+- `children?: string` — Text label of the leading button. Omit it for an icon-only leading button, and then pass `accessibilityLabel`.
+- `variant?: 'filled' | 'tonal' | 'elevated' | 'outlined'` — Default: `'filled'`. Visual variant of both buttons.
+- `size?: 'extraSmall' | 'small' | 'medium' | 'large' | 'extraLarge'` — Default: `'small'`. MD3 Expressive size of both buttons: 32, 40, 56, 96 or 136 dp tall.
+- `leadingIcon?: IconSource` — Icon of the leading button, before the label. Accepts a string name (resolved via the theme's `iconResolver`, for example `mdiResolver`), a pre-rendered element, or a render function that receives `{ size, color }`.
+- `iconSize?: number` — Size of the leading icon in dp. Defaults to the icon size of the `size` (20 for `extraSmall` and `small`, 24 for `medium`, 32 for `large`, 40 for `extraLarge`). The trailing icon keeps the size of its token.
+- `trailingIcon?: IconSource` — Default: `'chevron-down'`. Icon of the trailing button. Accepts the same forms as `leadingIcon`.
+- `onPress?: PressableProps['onPress']` — Called when the leading button is pressed.
+- `onLongPress?: PressableProps['onLongPress']` — Called when the leading button is long-pressed.
+- `expanded?: boolean` — Controls the trailing button: `true` while the menu that it opens is visible. The trailing button then becomes fully round. Pair it with `onExpandedChange`, or use `defaultExpanded` for an uncontrolled button.
+- `defaultExpanded?: boolean` — Default: `false`. Initial state of an uncontrolled trailing button: it flips its own state on press and reports it through `onExpandedChange`.
+- `onExpandedChange?: (expanded: boolean) => void` — Called with the next state when the trailing button is pressed.
+- `accessibilityLabel?: string` — Accessibility label of the leading button. Defaults to the label text.
+- `trailingAccessibilityLabel: string` — Accessibility label of the trailing button, which has no text. Say what the menu holds, for example "More save options".
+- `disabled?: boolean` — Default: `false`. Disables both buttons.
+- `containerColor?: string` — Override the container (background) color of both buttons. State-layer colors (hover, press) are derived automatically.
+- `contentColor?: string` — Override the content (label and icon) color of both buttons. State-layer colors are derived automatically when no containerColor is set.
+- `labelStyle?: StyleProp<TextStyle>` — Additional style applied to the label text.
+- `style?: StyleProp<ViewStyle>` — Style applied to the row that holds the two buttons.
+- Inherits `ViewProps` (except `children`, `style`)
+
+---
+
 ### IconButton
 
 ```tsx

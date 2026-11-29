@@ -48,6 +48,7 @@ import { SearchView } from '../search-view'
 import { SideSheet } from '../side-sheet'
 import { Skeleton } from '../skeleton'
 import { Slider } from '../slider'
+import { SplitButton } from '../split-button'
 import { Switch } from '../switch'
 import { Tabs } from '../tabs'
 import { TextField } from '../text-field'
@@ -99,6 +100,14 @@ const IN_FLOW: Case[] = [
   {
     name: 'ButtonGroup',
     render: (s) => <ButtonGroup items={ITEMS} style={s} />,
+  },
+  {
+    name: 'SplitButton',
+    render: (s) => (
+      <SplitButton style={s} trailingAccessibilityLabel="More">
+        Save
+      </SplitButton>
+    ),
   },
   { name: 'Icon', render: (s) => <Icon source="plus" style={s} /> },
   { name: 'AppBar', render: (s) => <AppBar title="Home" style={s} /> },

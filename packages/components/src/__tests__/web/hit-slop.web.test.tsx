@@ -16,6 +16,7 @@ import { ButtonGroup } from '../../button-group'
 import { Card } from '../../card'
 import { Chip } from '../../chip'
 import { ListItem } from '../../list'
+import { SplitButton } from '../../split-button'
 import { Switch } from '../../switch'
 import { renderWeb } from './render-web'
 
@@ -35,6 +36,14 @@ const CASES: [string, () => ReactElement][] = [
           { value: 'b', label: 'Two' },
         ]}
       />
+    ),
+  ],
+  [
+    'SplitButton',
+    () => (
+      <SplitButton size="extraSmall" trailingAccessibilityLabel="More">
+        Save
+      </SplitButton>
     ),
   ],
   ['Chip', () => <Chip onPress={noop}>Filter</Chip>],

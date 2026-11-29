@@ -8,6 +8,7 @@ export default defineConfig({
     'src/layout/index.ts',
     'src/button/index.ts',
     'src/button-group/index.ts',
+    'src/split-button/index.ts',
     'src/icon-button/index.ts',
     'src/icon/index.ts',
     'src/appbar/index.ts',

@@ -36,6 +36,7 @@ import { SearchView } from '../search-view'
 import { SideSheet } from '../side-sheet'
 import { Skeleton } from '../skeleton'
 import { Slider } from '../slider'
+import { SplitButton } from '../split-button'
 import { Switch } from '../switch'
 import { Tabs } from '../tabs'
 import { TextField } from '../text-field'
@@ -88,6 +89,10 @@ const CASES: { name: string; ui: ReactElement }[] = [
   { name: 'Layout', ui: <Layout /> },
   { name: 'Button', ui: <Button>OK</Button> },
   { name: 'ButtonGroup', ui: <ButtonGroup items={ITEMS} /> },
+  {
+    name: 'SplitButton',
+    ui: <SplitButton trailingAccessibilityLabel="More">Save</SplitButton>,
+  },
   {
     name: 'IconButton',
     ui: <IconButton icon="plus" accessibilityLabel="Add" />,

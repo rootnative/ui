@@ -134,6 +134,10 @@
       "description": "Imperative snackbar queue — SnackbarProvider plus useSnackbar() with actions, durations, and safe-area aware placement."
     },
     {
+      "name": "split-button",
+      "description": "MD3 Expressive split button: a leading button for the main action and a trailing icon button that opens a menu, in five sizes"
+    },
+    {
       "name": "switch",
       "description": "Toggle control with optional icons and customizable thumb/track colors."
     },

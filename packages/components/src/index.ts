@@ -31,6 +31,13 @@ export type {
   ButtonGroupVariant,
 } from './button-group'
 
+export { SplitButton } from './split-button'
+export type {
+  SplitButtonProps,
+  SplitButtonSize,
+  SplitButtonVariant,
+} from './split-button'
+
 export { IconButton } from './icon-button'
 export type {
   IconButtonProps,

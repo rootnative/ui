@@ -545,6 +545,7 @@ const COMPONENT_ORDER = [
   'typography',
   'button',
   'button-group',
+  'split-button',
   'icon-button',
   'icon',
   'fab',
@@ -587,6 +588,7 @@ const COMPONENT_NAMES: Record<string, string> = {
   typography: 'Typography',
   button: 'Button',
   'button-group': 'ButtonGroup',
+  'split-button': 'SplitButton',
   'icon-button': 'IconButton',
   icon: 'Icon',
   fab: 'FAB',
@@ -688,6 +690,46 @@ import { ButtonGroup } from '@rootnative/components/button-group'
     { value: 'forward', label: 'Forward', leadingIcon: 'share' },
   ]}
 />
+\`\`\``,
+
+  'split-button': `\`\`\`tsx
+import { Menu } from '@rootnative/components/menu'
+import { SplitButton } from '@rootnative/components/split-button'
+
+// The MD3 Expressive split button: a leading button for the main action and
+// a trailing icon button that opens a menu of related actions. Both take one
+// variant ('filled' | 'tonal' | 'elevated' | 'outlined') and one size.
+// The trailing button is fully round while \`expanded\` is true.
+<Menu
+  visible={open}
+  onDismiss={() => setOpen(false)}
+  align="end"
+  anchor={
+    <SplitButton
+      leadingIcon="content-save-outline"
+      onPress={save}
+      expanded={open}
+      onExpandedChange={setOpen}
+      trailingAccessibilityLabel="More save options"
+    >
+      Save
+    </SplitButton>
+  }
+>
+  <Menu.Item label="Save as" onPress={saveAs} />
+  <Menu.Item label="Save all" onPress={saveAll} />
+</Menu>
+
+// Uncontrolled: the trailing button keeps its own state.
+<SplitButton
+  variant="tonal"
+  size="medium"
+  onPress={send}
+  onExpandedChange={setOpen}
+  trailingAccessibilityLabel="More send options"
+>
+  Send
+</SplitButton>
 \`\`\``,
 
   'icon-button': `\`\`\`tsx

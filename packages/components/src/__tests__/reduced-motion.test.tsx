@@ -33,6 +33,7 @@ import { SideSheet } from '../side-sheet'
 import { Skeleton } from '../skeleton'
 import { Slider } from '../slider'
 import { SnackbarProvider, useSnackbar } from '../snackbar'
+import { SplitButton } from '../split-button'
 import { Switch } from '../switch'
 import { Tabs } from '../tabs'
 import { TextField } from '../text-field'
@@ -171,6 +172,15 @@ const CASES: readonly ReducedMotionCase[] = [
     name: 'Button',
     render: () => <Button testID="rm-button">Save</Button>,
     settle: pressIn('rm-button'),
+  },
+  {
+    name: 'SplitButton',
+    render: () => (
+      <SplitButton trailingAccessibilityLabel="More options">Save</SplitButton>
+    ),
+    settle: () => {
+      fireEvent(screen.getByRole('button', { name: 'Save' }), 'pressIn')
+    },
   },
   {
     name: 'Button (toggle)',

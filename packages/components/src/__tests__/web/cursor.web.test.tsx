@@ -46,6 +46,7 @@ import { PortalHost } from '../../portal/PortalHost'
 import { Radio } from '../../radio'
 import { SearchBar } from '../../search-bar'
 import { Slider } from '../../slider'
+import { SplitButton } from '../../split-button'
 import { Switch } from '../../switch'
 import { Tabs } from '../../tabs'
 import { TextField } from '../../text-field'
@@ -197,6 +198,16 @@ const CURSOR_CASES: {
       <ButtonGroup
         items={[{ ...GROUP_ITEMS[0], disabled: true }, GROUP_ITEMS[1]]}
       />
+    ),
+  },
+  {
+    name: 'SplitButton',
+    role: 'button',
+    enabled: <SplitButton trailingAccessibilityLabel="More">Save</SplitButton>,
+    disabled: (
+      <SplitButton disabled trailingAccessibilityLabel="More">
+        Save
+      </SplitButton>
     ),
   },
 ]

@@ -37,6 +37,11 @@
       "react-native": "./dist/button-group/index.js",
       "default": "./dist/button-group/index.js"
     },
+    "./split-button": {
+      "types": "./dist/split-button/index.d.ts",
+      "react-native": "./dist/split-button/index.js",
+      "default": "./dist/split-button/index.js"
+    },
     "./icon-button": {
       "types": "./dist/icon-button/index.d.ts",
       "react-native": "./dist/icon-button/index.js",
@@ -231,6 +236,9 @@
       ],
       "button-group": [
         "dist/button-group/index.d.ts"
+      ],
+      "split-button": [
+        "dist/split-button/index.d.ts"
       ],
       "icon-button": [
         "dist/icon-button/index.d.ts"
