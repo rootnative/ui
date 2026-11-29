@@ -78,6 +78,7 @@ import { Button, Card } from '@rootnative/components'
 | IconButton | `./icon-button` | filled, tonal, outlined, standard |
 | FAB | `./fab` | primary, secondary, tertiary, surface · small, medium, large · optional extended label |
 | ButtonGroup | `./button-group` | standard, connected · single or multi-select toggle |
+| SplitButton | `./split-button` | filled, tonal, elevated, outlined · 5 sizes · a trailing button that opens a menu |
 | AppBar | `./appbar` | small, center-aligned, medium, large |
 | Card | `./card` | elevated, filled, outlined |
 | Carousel | `./carousel` | multi-browse, hero, uncontained, full-screen · keyline masking · snapping |

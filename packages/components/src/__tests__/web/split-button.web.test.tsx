@@ -5,6 +5,8 @@
  */
 import { screen } from '@testing-library/react'
 import { I18nManager } from 'react-native'
+import { Menu } from '../../menu'
+import { PortalHost } from '../../portal'
 import { SplitButton } from '../../split-button'
 import { renderWeb } from './render-web'
 
@@ -60,6 +62,45 @@ describe('SplitButton in the DOM', () => {
   it('reports a closed menu as aria-expanded="false"', () => {
     renderSplit()
     expect(trailing().getAttribute('aria-expanded')).toBe('false')
+  })
+})
+
+describe('SplitButton as the anchor of a Menu', () => {
+  function renderAnchor(open: boolean) {
+    return renderWeb(
+      <PortalHost>
+        <Menu
+          visible={open}
+          onDismiss={() => {}}
+          anchor={
+            <SplitButton
+              testID="split"
+              expanded={open}
+              trailingAccessibilityLabel="More options"
+            >
+              Save
+            </SplitButton>
+          }
+        >
+          <Menu.Item label="Save as" />
+        </Menu>
+      </PortalHost>,
+    )
+  }
+
+  it('puts the popup semantics of the menu on the trailing button', () => {
+    renderAnchor(false)
+    expect(trailing().getAttribute('aria-haspopup')).toBe('menu')
+    expect(trailing().getAttribute('aria-expanded')).toBe('false')
+    expect(leading().hasAttribute('aria-haspopup')).toBe(false)
+  })
+
+  it('keeps them off the row, which is not a control', () => {
+    renderAnchor(true)
+    const row = screen.getByTestId('split')
+    expect(row.hasAttribute('aria-haspopup')).toBe(false)
+    expect(row.hasAttribute('aria-expanded')).toBe(false)
+    expect(trailing().getAttribute('aria-expanded')).toBe('true')
   })
 })
 

@@ -22,6 +22,7 @@ import {
   SearchBar,
   Skeleton,
   Slider,
+  SplitButton,
   Switch,
   Tabs,
   TextField,
@@ -136,6 +137,15 @@ function Preview({ label, theme }: { label: string; theme: MaterialTheme }) {
             { value: 'c', label: 'C' },
           ]}
         />
+      )
+    case 'SplitButton':
+      return (
+        <SplitButton
+          size="extraSmall"
+          trailingAccessibilityLabel="More options"
+        >
+          Save
+        </SplitButton>
       )
     case 'IconButton':
       return (

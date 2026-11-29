@@ -63,6 +63,7 @@ const sidebars: SidebarsConfig = {
         'components/search-bar',
         'components/search-view',
         'components/slider',
+        'components/split-button',
         'components/switch',
         'components/text-field',
       ],

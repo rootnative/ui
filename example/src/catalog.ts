@@ -109,6 +109,14 @@ export const sections: CatalogSection[] = [
         keywords: 'segmented toggle group connected multi select',
       },
       {
+        label: 'SplitButton',
+        route: '/split-button',
+        description: 'A main action with a trailing button that opens a menu',
+        add: 'split-button',
+        docs: 'components/split-button',
+        keywords: 'split button dropdown menu action expressive chevron',
+      },
+      {
         label: 'IconButton',
         route: '/icon-button',
         description: 'Compact icon-only actions with toggle and size variants',

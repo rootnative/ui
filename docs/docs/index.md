@@ -50,6 +50,7 @@ It runs on iOS, Android, and the web (on `@rootnative/web` or `react-native-web`
 | [Radio](./components/radio) | Selection controls for one choice |
 | [SearchBar](./components/search-bar) | An MD3 search bar with a clear button and trailing actions |
 | [Slider](./components/slider) | Selects a value or a range from a continuous track |
+| [SplitButton](./components/split-button) | A main action with a trailing button that opens a menu |
 | [Switch](./components/switch) | Toggle controls for on/off settings |
 | [TextField](./components/text-field) | A text input with labels and validation |
 

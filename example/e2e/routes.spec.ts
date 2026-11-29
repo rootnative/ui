@@ -42,6 +42,7 @@ const ROUTES = [
   'skeleton',
   'slider',
   'snackbar',
+  'split-button',
   'switch',
   'tabs',
   'text-field',

@@ -434,6 +434,7 @@ what `npx rootnative list` prints, because both read the same registry.
 | `skeleton` | — | Pulsing loading placeholder block that matches the shape of the content it stands in for |
 | `slider` | — | Single-thumb or range slider with continuous and discrete (stepped) modes and optional centered origin |
 | `snackbar` | button, icon-button, portal | Imperative snackbar queue — SnackbarProvider plus useSnackbar() with actions, durations, and safe-area aware placement |
+| `split-button` | button | MD3 Expressive split button: a leading button for the main action and a trailing icon button that opens a menu, in five sizes |
 | `switch` | — | Toggle control with optional icons and customizable thumb/track colors |
 | `tabs` | divider | Primary and secondary tab rows, fixed or scrollable, with a sliding active indicator |
 | `text-field` | — | Text input with animated floating label, 2 variants (filled, outlined), and icon support |

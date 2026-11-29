@@ -74,6 +74,13 @@ export function SplitButton({
 }: SplitButtonProps) {
   const isDisabled = Boolean(disabled)
   const theme = useMaterialTheme()
+
+  // A `Menu` clones its anchor with the popup semantics. They belong to the
+  // trailing button, which opens the menu, not to the row. React Native's
+  // types don't declare `aria-haspopup`.
+  const { 'aria-haspopup': hasPopup, ...rowProps } = props as typeof props & {
+    'aria-haspopup'?: 'menu'
+  }
   const iconResolver = useIconResolver()
 
   const isControlled = expanded !== undefined
@@ -126,7 +133,7 @@ export function SplitButton({
   )
 
   return (
-    <View {...props} style={[styles.root, style]}>
+    <View {...rowProps} aria-expanded={undefined} style={[styles.root, style]}>
       <SplitButtonPartView
         part="leading"
         theme={theme}
@@ -167,6 +174,7 @@ export function SplitButton({
         disabled={isDisabled}
         accessibilityLabel={trailingAccessibilityLabel}
         expanded={isExpanded}
+        hasPopup={hasPopup}
         turnsWhenExpanded={trailingIcon === undefined}
         onPress={handleTrailingPress}
       >
@@ -193,6 +201,7 @@ interface SplitButtonPartViewProps {
   accessibilityLabel: string | undefined
   /** Only the trailing button has this state. */
   expanded?: boolean
+  hasPopup?: 'menu'
   /** The content turns 180° while expanded: only the default chevron. */
   turnsWhenExpanded?: boolean
   onPress?: PressableProps['onPress']
@@ -210,6 +219,7 @@ function SplitButtonPartView({
   disabled,
   accessibilityLabel,
   expanded,
+  hasPopup,
   turnsWhenExpanded = false,
   onPress,
   onLongPress,
@@ -390,8 +400,13 @@ function SplitButtonPartView({
     return { top: vertical, bottom: vertical, left: 0, right: 0 }
   }, [size])
 
-  const expandedState: { 'aria-expanded'?: boolean } =
-    expanded === undefined ? {} : { 'aria-expanded': expanded }
+  const expandedState: {
+    'aria-expanded'?: boolean
+    'aria-haspopup'?: 'menu'
+  } =
+    expanded === undefined
+      ? {}
+      : { 'aria-expanded': expanded, 'aria-haspopup': hasPopup }
 
   const containerStyle: (ViewStyle | undefined)[] = [
     styles.container,
