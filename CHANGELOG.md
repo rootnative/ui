@@ -7,6 +7,53 @@ this is a single changelog for the repo.
 Versions follow modified semver: a breaking change bumps the middle digit
 (`0.1.0`), and fixes and additions bump the last digit (`0.0.2`).
 
+## 0.0.5 — 2026-11-29
+
+**A new `Toolbar` component, and a web target on `@rootnative/web` in
+both templates.** No breaking changes, and no peer range moves. The
+`@rootnative/inertia` floor stays at `0.0.26`.
+
+- **New: `Toolbar`, the MD3 Expressive toolbar.** It shows a row of
+  actions for the current screen. `variant` sets its type. `floating`, the
+  default, is a 64dp pill at elevation level 3 over the content, and
+  `orientation="vertical"` stands it on its side. `docked` is a full-width
+  64dp bar at the bottom edge, and MD3 recommends it in place of the
+  bottom app bar. `colorStyle` picks `standard` or `vibrant` colors. A
+  `standard` `IconButton` takes the toolbar colors with no prop, and a
+  selected toggle fills with the selected container of the color style. A
+  prop that fits only one type is a type error on the other. Import it
+  from `@rootnative/components/toolbar`, or run `rootnative add toolbar`.
+
+- **A floating toolbar can expand and collapse, and can hold a FAB.**
+  `leading` and `trailing` show only while `expanded` is `true`, and open
+  or close with the MD3 fast spatial spring. `fab` puts a FAB beside the
+  toolbar. With a FAB, `expanded` shows or hides the whole toolbar, and the
+  FAB grows while the toolbar is hidden. A closed part leaves the
+  screen-reader tree and the tab order. While a screen reader is on, on
+  iOS and Android, the toolbar stays expanded.
+
+- **A toolbar can hide on scroll.** Pass the scroll offset from
+  `useScroll()` of `@rootnative/inertia` as `scrollOffset`. A docked
+  toolbar moves down, and a floating toolbar leaves by `hideEdge`.
+
+- **`rootnative create` gives a web target that runs on
+  `@rootnative/web`.** Both templates now have a `metro.config.js` that
+  runs the web target on `@rootnative/web`. The `with-router` template
+  used `react-native-web` before. The `blank` template had a `web` script
+  but no web packages, so it now has them. To use `react-native-web`,
+  follow the comment in `metro.config.js`.
+
+- **Docs: the steps to install on bare React Native.** The Installation
+  page tells you to leave out `expo-font`, run `pod install` and build
+  again. A new section of the Icons page shows how to add the icon font to
+  `Info.plist` on iOS. Without that step, each icon draws as a `?` in a
+  box.
+
+- **Docs: the `BottomAppBar` page says that MD3 now recommends the docked
+  toolbar.** `BottomAppBar` stays in the library, with no change.
+  `rootnative add bottom-app-bar` also copies `useBarHideOnScroll.ts` and
+  `useScreenReaderEnabled.ts` now, which `Toolbar` shares.
+
 ## 0.0.4 — 2026-11-27
 
 **The components work on `@rootnative/web`, and four web fixes.** On the
