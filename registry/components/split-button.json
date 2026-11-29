@@ -11,10 +11,11 @@
     "packages/components/src/internal/focusRing.ts",
     "packages/components/src/internal/pointerEvents.ts",
     "packages/components/src/internal/pressableKeyDown.ts",
-    "packages/components/src/internal/resolveLogicalCornerKey.ts",
     "packages/components/src/internal/size.ts",
     "packages/components/src/internal/touchTarget.ts",
+    "packages/components/src/internal/useBooleanProgress.ts",
     "packages/components/src/internal/useMaterialTheme.ts",
+    "packages/components/src/internal/usePressMorph.ts",
     "packages/components/src/internal/useStateLayer.ts",
     "packages/components/src/internal/warnOnce.ts",
     "packages/components/src/elevation-shadow.ts"

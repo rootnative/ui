@@ -1,8 +1,19 @@
 import { useIconResolver } from '@rootnative/core'
 import type { MaterialTheme } from '@rootnative/core'
 import { useShadow } from '@rootnative/inertia'
-import { Animated } from '@rootnative/inertia/reanimated'
-import { renderIcon, resolveLogicalKey } from '@rootnative/utils'
+import {
+  Animated,
+  interpolate,
+  useAnimatedStyle,
+} from '@rootnative/inertia/reanimated'
+import {
+  alphaColor,
+  blendColor,
+  isRTLDirection,
+  renderIcon,
+  resolveLogicalKey,
+  webKeepsPhysicalSides,
+} from '@rootnative/utils'
 import { useCallback, useMemo, useState, type ReactNode } from 'react'
 import { Text, View, type PressableProps, type ViewStyle } from 'react-native'
 import {
@@ -15,18 +26,20 @@ import { AnimatedPressable } from '../internal/AnimatedPressable'
 import { webOutlineReset } from '../internal/focusOutline'
 import { focusRingOutset } from '../internal/focusRing'
 import { pointerEvents } from '../internal/pointerEvents'
-import { resolveLogicalCornerKey } from '../internal/resolveLogicalCornerKey'
 import { getDefaultHitSlop } from '../internal/touchTarget'
+import { useBooleanProgress } from '../internal/useBooleanProgress'
 import { useMaterialTheme } from '../internal/useMaterialTheme'
+import { composePressHandlers, usePressMorph } from '../internal/usePressMorph'
 import { useFocusRingStyle, useStateLayer } from '../internal/useStateLayer'
 import {
   SPLIT_BUTTON_FOCUS_RING_OFFSET,
   SPLIT_BUTTON_FOCUS_RING_WIDTH,
-  cornerStyle,
+  OPTICAL_CENTER_COEFFICIENT,
   createStyles,
-  getPartCornerRadii,
+  getSplitButtonMorphRadii,
   getSplitButtonSizeTokens,
   iconGapStyle,
+  partCornerStyle,
   partInsetStyle,
   type SplitButtonPart,
 } from './styles'
@@ -36,6 +49,8 @@ import type {
   SplitButtonVariant,
 } from './types'
 
+const DEFAULT_TRAILING_ICON = 'chevron-down'
+
 export function SplitButton({
   children,
   style,
@@ -43,7 +58,7 @@ export function SplitButton({
   size = 'small',
   leadingIcon,
   iconSize,
-  trailingIcon = 'chevron-down',
+  trailingIcon,
   onPress,
   onLongPress,
   expanded,
@@ -152,11 +167,12 @@ export function SplitButton({
         disabled={isDisabled}
         accessibilityLabel={trailingAccessibilityLabel}
         expanded={isExpanded}
+        turnsWhenExpanded={trailingIcon === undefined}
         onPress={handleTrailingPress}
       >
         <View aria-hidden style={[styles.icon, trailingIconBox]}>
           {renderIcon(
-            trailingIcon,
+            trailingIcon ?? DEFAULT_TRAILING_ICON,
             { size: trailingIconSize, color: iconColor },
             iconResolver,
           )}
@@ -177,6 +193,8 @@ interface SplitButtonPartViewProps {
   accessibilityLabel: string | undefined
   /** Only the trailing button has this state. */
   expanded?: boolean
+  /** The content turns 180° while expanded: only the default chevron. */
+  turnsWhenExpanded?: boolean
   onPress?: PressableProps['onPress']
   onLongPress?: PressableProps['onLongPress']
   children: ReactNode
@@ -192,16 +210,30 @@ function SplitButtonPartView({
   disabled,
   accessibilityLabel,
   expanded,
+  turnsWhenExpanded = false,
   onPress,
   onLongPress,
   children,
 }: SplitButtonPartViewProps) {
+  const isLeading = part === 'leading'
+  const isExpanded = Boolean(expanded)
+
+  // Compose draws the content color over an expanded trailing button at the
+  // pressed opacity. The hover and press layers then derive from that color.
+  const restColor = useMemo(() => {
+    if (!isExpanded) return colors.backgroundColor
+    const opacity = theme.stateLayer.pressedOpacity
+    return colors.backgroundColor === 'transparent'
+      ? alphaColor(colors.textColor, opacity)
+      : blendColor(colors.backgroundColor, colors.textColor, opacity)
+  }, [isExpanded, colors, theme.stateLayer.pressedOpacity])
+
   const {
     style: stateLayerStyle,
     handlers,
     states,
   } = useStateLayer({
-    rest: colors.backgroundColor,
+    rest: restColor,
     content: colors.textColor,
     disabled,
     disabledContainerColor: disabled
@@ -214,42 +246,120 @@ function SplitButtonPartView({
   // follow a runtime change of the document `dir` on the web.
   const paddingStartKey = resolveLogicalKey('paddingStart')
   const paddingEndKey = resolveLogicalKey('paddingEnd')
-  const topStartKey = resolveLogicalCornerKey('borderTopStartRadius')
-  const topEndKey = resolveLogicalCornerKey('borderTopEndRadius')
-  const bottomStartKey = resolveLogicalCornerKey('borderBottomStartRadius')
-  const bottomEndKey = resolveLogicalCornerKey('borderBottomEndRadius')
-
   const inset = useMemo(
     () => partInsetStyle(variant, size, part, paddingStartKey, paddingEndKey),
     [variant, size, part, paddingStartKey, paddingEndKey],
   )
 
-  const isExpanded = Boolean(expanded)
-  const { corners, ringCorners } = useMemo(() => {
-    const radii = getPartCornerRadii(theme, size, part, isExpanded)
-    const keys = {
-      topStart: topStartKey,
-      topEnd: topEndKey,
-      bottomStart: bottomStartKey,
-      bottomEnd: bottomEndKey,
-    }
-    const ringOutset = focusRingOutset(
-      SPLIT_BUTTON_FOCUS_RING_OFFSET + SPLIT_BUTTON_FOCUS_RING_WIDTH,
-    )
-    return {
-      corners: cornerStyle(radii, keys),
-      ringCorners: cornerStyle(radii, keys, ringOutset),
-    }
-  }, [
-    theme,
-    size,
-    part,
+  // The shape morphs run on the spring with no bounce that Compose uses for
+  // buttons. A press wins over the expanded shape, as in Compose
+  // `shapeByInteraction`.
+  const { pill, inner, innerPressed } = useMemo(
+    () => getSplitButtonMorphRadii(theme, size),
+    [theme, size],
+  )
+  const morph = usePressMorph({
+    rest: inner,
+    pressed: innerPressed,
+    transition: 'spring-default-effects',
+    disabled,
+  })
+  const pressProgress = morph.progress
+  const expandedProgress = useBooleanProgress(
     isExpanded,
-    topStartKey,
-    topEndKey,
-    bottomStartKey,
-    bottomEndKey,
-  ])
+    'spring-default-effects',
+  )
+  const composedHandlers = useMemo(
+    () => composePressHandlers(handlers, morph.handlers),
+    [handlers, morph.handlers],
+  )
+
+  // Read on each render, so the corners follow a runtime change of the
+  // document `dir`. An animated style writes physical keys, and only
+  // react-native-web under an RTL document needs the mirror by hand.
+  const startIsLeft = !webKeepsPhysicalSides()
+  const ringOutset = focusRingOutset(
+    SPLIT_BUTTON_FOCUS_RING_OFFSET + SPLIT_BUTTON_FOCUS_RING_WIDTH,
+  )
+  const restInner = isExpanded ? pill : inner
+  const restCorners = isLeading
+    ? partCornerStyle(pill, inner, startIsLeft)
+    : partCornerStyle(restInner, pill, startIsLeft)
+  const restRingCorners = isLeading
+    ? partCornerStyle(pill, inner, startIsLeft, ringOutset)
+    : partCornerStyle(restInner, pill, startIsLeft, ringOutset)
+
+  const animatedCorners = useAnimatedStyle(() => {
+    'worklet'
+    const innerAtRest = isLeading
+      ? inner
+      : interpolate(expandedProgress.value, [0, 1], [inner, pill])
+    const innerNow = interpolate(
+      pressProgress.value,
+      [0, 1],
+      [innerAtRest, innerPressed],
+    )
+    const left = isLeading === startIsLeft ? pill : innerNow
+    const right = isLeading === startIsLeft ? innerNow : pill
+    return {
+      borderTopLeftRadius: left,
+      borderBottomLeftRadius: left,
+      borderTopRightRadius: right,
+      borderBottomRightRadius: right,
+    }
+  })
+  const animatedRingCorners = useAnimatedStyle(() => {
+    'worklet'
+    const innerAtRest = isLeading
+      ? inner
+      : interpolate(expandedProgress.value, [0, 1], [inner, pill])
+    const innerNow = interpolate(
+      pressProgress.value,
+      [0, 1],
+      [innerAtRest, innerPressed],
+    )
+    const left = (isLeading === startIsLeft ? pill : innerNow) + ringOutset
+    const right = (isLeading === startIsLeft ? innerNow : pill) + ringOutset
+    return {
+      borderTopLeftRadius: left,
+      borderBottomLeftRadius: left,
+      borderTopRightRadius: right,
+      borderBottomRightRadius: right,
+    }
+  })
+
+  // Optical centring of the trailing icon (Compose
+  // `horizontalCenterOptically`): it moves toward the squarer side by a
+  // share of the corner difference, at most by the padding. `translateX` is
+  // physical, so RTL turns the sign.
+  const maxOpticalOffset = getSplitButtonSizeTokens(size).trailingPadding
+  const directionSign = isRTLDirection() ? -1 : 1
+  const animatedContent = useAnimatedStyle(() => {
+    'worklet'
+    const innerAtRest = interpolate(
+      expandedProgress.value,
+      [0, 1],
+      [inner, pill],
+    )
+    const start = interpolate(
+      pressProgress.value,
+      [0, 1],
+      [innerAtRest, innerPressed],
+    )
+    const offset = Math.max(
+      -maxOpticalOffset,
+      Math.min(maxOpticalOffset, OPTICAL_CENTER_COEFFICIENT * (start - pill)),
+    )
+    const turn = turnsWhenExpanded
+      ? interpolate(expandedProgress.value, [0, 1], [0, 180])
+      : 0
+    return {
+      transform: [
+        { translateX: offset * directionSign },
+        { rotate: `${turn}deg` },
+      ],
+    }
+  })
 
   // MD3 raises an elevated button from level 1 to 2 on hover, and a filled
   // or tonal one from level 0 to 1, as `Button` does. Outlined stays flat.
@@ -285,9 +395,9 @@ function SplitButtonPartView({
 
   const containerStyle: (ViewStyle | undefined)[] = [
     styles.container,
-    part === 'leading' ? styles.leadingContainer : undefined,
+    isLeading ? styles.leadingContainer : undefined,
     inset,
-    corners,
+    restCorners,
   ]
 
   return (
@@ -295,7 +405,8 @@ function SplitButtonPartView({
       <Animated.View
         style={[
           styles.focusRing,
-          ringCorners,
+          restRingCorners,
+          animatedRingCorners,
           focusRingOpacity,
           pointerEvents.none,
         ]}
@@ -304,7 +415,8 @@ function SplitButtonPartView({
         <Animated.View
           style={[
             styles.elevationLayer,
-            corners,
+            restCorners,
+            animatedCorners,
             elevationShadowStyle,
             pointerEvents.none,
           ]}
@@ -319,17 +431,22 @@ function SplitButtonPartView({
         disabled={disabled}
         onPress={onPress}
         onLongPress={onLongPress}
-        {...(disabled ? undefined : handlers)}
+        {...(disabled ? undefined : composedHandlers)}
         style={[
           containerStyle,
           webOutlineReset,
           // The state-layer style owns backgroundColor, also while disabled:
           // a view keeps the last value that an animated style wrote.
           stateLayerStyle,
+          animatedCorners,
           disabled ? styles.disabledContainer : undefined,
         ]}
       >
-        {children}
+        {isLeading ? (
+          children
+        ) : (
+          <Animated.View style={animatedContent}>{children}</Animated.View>
+        )}
       </AnimatedPressable>
     </View>
   )

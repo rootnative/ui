@@ -22,11 +22,18 @@ const ICON_GAP = 8
 type ShapeCorner = Exclude<keyof MaterialTheme['shape'], 'roundness'>
 
 /**
+ * MD3 `CornerValueLargeIncreased` is 20dp. The theme has no such token, so
+ * it is 1.25 times `cornerLarge`, as in the toolbar FAB.
+ */
+const LARGE_INCREASED_RATIO = 1.25
+
+/**
  * Per-size geometry (androidx `SplitButton<Size>Tokens.kt`, version
  * 41.1.19). The paddings and the icon size are absolute dp. `innerCorner`
  * names the `theme.shape` token of the two corners that face the other
- * button. The height, the leading icon size, the label typography and the
- * outline width are the `Button` tokens of the size.
+ * button, and `innerPressedCorner` their token during a press. The height,
+ * the leading icon size, the label typography and the outline width are the
+ * `Button` tokens of the size.
  */
 export interface SplitButtonSizeTokens {
   leadingPaddingStart: number
@@ -34,6 +41,7 @@ export interface SplitButtonSizeTokens {
   trailingPadding: number
   trailingIconSize: number
   innerCorner: ShapeCorner
+  innerPressedCorner: ShapeCorner | 'largeIncreased'
 }
 
 const SPLIT_BUTTON_SIZE_TOKENS: Record<ExpressiveSize, SplitButtonSizeTokens> =
@@ -44,6 +52,7 @@ const SPLIT_BUTTON_SIZE_TOKENS: Record<ExpressiveSize, SplitButtonSizeTokens> =
       trailingPadding: 13,
       trailingIconSize: 22,
       innerCorner: 'cornerExtraSmall',
+      innerPressedCorner: 'cornerSmall',
     },
     small: {
       leadingPaddingStart: 16,
@@ -51,6 +60,7 @@ const SPLIT_BUTTON_SIZE_TOKENS: Record<ExpressiveSize, SplitButtonSizeTokens> =
       trailingPadding: 13,
       trailingIconSize: 22,
       innerCorner: 'cornerExtraSmall',
+      innerPressedCorner: 'cornerMedium',
     },
     medium: {
       leadingPaddingStart: 24,
@@ -58,6 +68,7 @@ const SPLIT_BUTTON_SIZE_TOKENS: Record<ExpressiveSize, SplitButtonSizeTokens> =
       trailingPadding: 15,
       trailingIconSize: 26,
       innerCorner: 'cornerExtraSmall',
+      innerPressedCorner: 'cornerMedium',
     },
     large: {
       leadingPaddingStart: 48,
@@ -65,6 +76,7 @@ const SPLIT_BUTTON_SIZE_TOKENS: Record<ExpressiveSize, SplitButtonSizeTokens> =
       trailingPadding: 29,
       trailingIconSize: 38,
       innerCorner: 'cornerSmall',
+      innerPressedCorner: 'largeIncreased',
     },
     extraLarge: {
       leadingPaddingStart: 64,
@@ -72,6 +84,7 @@ const SPLIT_BUTTON_SIZE_TOKENS: Record<ExpressiveSize, SplitButtonSizeTokens> =
       trailingPadding: 43,
       trailingIconSize: 50,
       innerCorner: 'cornerMedium',
+      innerPressedCorner: 'largeIncreased',
     },
   }
 
@@ -83,53 +96,64 @@ export function getSplitButtonSizeTokens(
 
 export type SplitButtonPart = 'leading' | 'trailing'
 
-/** The radius of the two start corners and of the two end corners, in dp. */
-export interface PartCornerRadii {
-  start: number
-  end: number
+/**
+ * Compose `CenterOpticallyCoefficient`: the share of the difference between
+ * the start corners and the end corners that the trailing icon moves by.
+ */
+export const OPTICAL_CENTER_COEFFICIENT = 0.11
+
+/** The corner radii that the shape morphs run between, in dp. */
+export interface SplitButtonMorphRadii {
+  /** The outer corners, and all four of an expanded trailing button. */
+  pill: number
+  /** The corners that face the other button, at rest. */
+  inner: number
+  /** The same corners while the button is pressed. */
+  innerPressed: number
 }
 
 /**
- * The corners of one button. The two outer corners are a pill: half the
- * container height, never the `cornerFull` sentinel, so a later morph has a
- * real distance to travel. The two inner corners take the size token, and an
- * expanded trailing button is a pill on all four (Compose
- * `TrailingCheckedShape`).
+ * The pill is half the container height, never the `cornerFull` sentinel,
+ * so a morph has a real distance to travel. A theme corner above the pill
+ * stops at the pill, for the same reason.
  */
-export function getPartCornerRadii(
+export function getSplitButtonMorphRadii(
   theme: MaterialTheme,
   size: ExpressiveSize,
-  part: SplitButtonPart,
-  expanded: boolean,
-): PartCornerRadii {
+): SplitButtonMorphRadii {
+  const tokens = SPLIT_BUTTON_SIZE_TOKENS[size]
   const pill = getButtonSizeTokens(size).height / 2
-  const inner = Math.min(
-    theme.shape[SPLIT_BUTTON_SIZE_TOKENS[size].innerCorner],
+  const pressed =
+    tokens.innerPressedCorner === 'largeIncreased'
+      ? theme.shape.cornerLarge * LARGE_INCREASED_RATIO
+      : theme.shape[tokens.innerPressedCorner]
+  return {
     pill,
-  )
-  if (part === 'leading') return { start: pill, end: inner }
-  return { start: expanded ? pill : inner, end: pill }
+    inner: Math.min(theme.shape[tokens.innerCorner], pill),
+    innerPressed: Math.min(pressed, pill),
+  }
 }
 
-/** The four corner style keys, resolved against the layout direction. */
-export interface CornerKeys {
-  topStart: string
-  topEnd: string
-  bottomStart: string
-  bottomEnd: string
-}
-
-/** `outset` is what a focus ring adds to the corner of its control. */
-export function cornerStyle(
-  radii: PartCornerRadii,
-  keys: CornerKeys,
+/**
+ * The four corners of one button, in physical keys. `startIsLeft` is false
+ * only where the caller mirrors by hand: react-native-web under an RTL
+ * document. React Native, and a web runtime that swaps left and right, move
+ * a left corner to the right side in RTL. `outset` is what a focus ring adds
+ * to the corner of its control.
+ */
+export function partCornerStyle(
+  start: number,
+  end: number,
+  startIsLeft: boolean,
   outset = 0,
 ): ViewStyle {
+  const left = (startIsLeft ? start : end) + outset
+  const right = (startIsLeft ? end : start) + outset
   return {
-    [keys.topStart]: radii.start + outset,
-    [keys.bottomStart]: radii.start + outset,
-    [keys.topEnd]: radii.end + outset,
-    [keys.bottomEnd]: radii.end + outset,
+    borderTopLeftRadius: left,
+    borderBottomLeftRadius: left,
+    borderTopRightRadius: right,
+    borderBottomRightRadius: right,
   }
 }
 

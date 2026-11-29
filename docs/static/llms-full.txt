@@ -1038,7 +1038,7 @@ Props:
 - `size?: 'extraSmall' | 'small' | 'medium' | 'large' | 'extraLarge'` — Default: `'small'`. MD3 Expressive size of both buttons: 32, 40, 56, 96 or 136 dp tall.
 - `leadingIcon?: IconSource` — Icon of the leading button, before the label. Accepts a string name (resolved via the theme's `iconResolver`, for example `mdiResolver`), a pre-rendered element, or a render function that receives `{ size, color }`.
 - `iconSize?: number` — Size of the leading icon in dp. Defaults to the icon size of the `size` (20 for `extraSmall` and `small`, 24 for `medium`, 32 for `large`, 40 for `extraLarge`). The trailing icon keeps the size of its token.
-- `trailingIcon?: IconSource` — Default: `'chevron-down'`. Icon of the trailing button. Accepts the same forms as `leadingIcon`.
+- `trailingIcon?: IconSource` — Default: `'chevron-down'`. Icon of the trailing button. Accepts the same forms as `leadingIcon`. The default chevron turns 180° while `expanded` is true. An icon that you pass doesn't turn.
 - `onPress?: PressableProps['onPress']` — Called when the leading button is pressed.
 - `onLongPress?: PressableProps['onLongPress']` — Called when the leading button is long-pressed.
 - `expanded?: boolean` — Controls the trailing button: `true` while the menu that it opens is visible. The trailing button then becomes fully round. Pair it with `onExpandedChange`, or use `defaultExpanded` for an uncontrolled button.

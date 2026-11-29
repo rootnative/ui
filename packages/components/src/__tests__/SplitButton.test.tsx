@@ -1,4 +1,5 @@
 import { lightTheme } from '@rootnative/core'
+import { alphaColor, blendColor } from '@rootnative/utils'
 import { renderSettled, renderWithTheme } from '@rootnative/utils/test'
 import { fireEvent, screen } from '@testing-library/react-native'
 import { StyleSheet, Text, type ViewStyle } from 'react-native'
@@ -265,20 +266,20 @@ describe('SplitButton geometry', () => {
         minWidth: 48,
         paddingStart: pad[0],
         paddingEnd: pad[1],
-        borderTopStartRadius: pill,
-        borderBottomStartRadius: pill,
-        borderTopEndRadius: inner,
-        borderBottomEndRadius: inner,
+        borderTopLeftRadius: pill,
+        borderBottomLeftRadius: pill,
+        borderTopRightRadius: inner,
+        borderBottomRightRadius: inner,
       })
       expect(flat(trailing().props.style)).toMatchObject({
         minHeight: height,
         minWidth: 48,
         paddingStart: trailingPad,
         paddingEnd: trailingPad,
-        borderTopStartRadius: inner,
-        borderBottomStartRadius: inner,
-        borderTopEndRadius: pill,
-        borderBottomEndRadius: pill,
+        borderTopLeftRadius: inner,
+        borderBottomLeftRadius: inner,
+        borderTopRightRadius: pill,
+        borderBottomRightRadius: pill,
       })
       expect(probe().split(':')[0]).toBe(String(icon))
     },
@@ -291,12 +292,12 @@ describe('SplitButton geometry', () => {
       </SplitButton>,
     )
     expect(flat(trailing().props.style)).toMatchObject({
-      borderTopStartRadius: 20,
-      borderBottomStartRadius: 20,
-      borderTopEndRadius: 20,
-      borderBottomEndRadius: 20,
+      borderTopLeftRadius: 20,
+      borderBottomLeftRadius: 20,
+      borderTopRightRadius: 20,
+      borderBottomRightRadius: 20,
     })
-    expect(flat(leading().props.style).borderTopEndRadius).toBe(4)
+    expect(flat(leading().props.style).borderTopRightRadius).toBe(4)
   })
 
   it('draws the outline inside the token box', () => {
@@ -331,6 +332,143 @@ describe('SplitButton geometry', () => {
     const slop = { top: 8, bottom: 8, left: 0, right: 0 }
     expect(leading().props.hitSlop).toEqual(slop)
     expect(trailing().props.hitSlop).toEqual(slop)
+  })
+})
+
+/** The transform of the node that moves and turns the trailing icon. */
+function trailingContentTransform(): { translateX: number; rotate: string } {
+  const style = allStyles(screen.toJSON()).find(
+    (candidate) =>
+      Array.isArray(candidate.transform) &&
+      candidate.transform.some((entry) => 'rotate' in entry),
+  )
+  const entries = (style?.transform ?? []) as Record<string, unknown>[]
+  return Object.assign({}, ...entries)
+}
+
+describe('SplitButton motion', () => {
+  it('morphs the inner corners of the pressed button only', () => {
+    const { flush } = renderSettled(
+      <SplitButton trailingAccessibilityLabel="More options">Save</SplitButton>,
+    )
+    fireEvent(leading(), 'pressIn')
+    flush()
+    expect(flat(leading().props.style)).toMatchObject({
+      borderTopLeftRadius: 20,
+      borderTopRightRadius: 12,
+      borderBottomRightRadius: 12,
+    })
+    expect(flat(trailing().props.style).borderTopLeftRadius).toBe(4)
+
+    fireEvent(leading(), 'pressOut')
+    flush()
+    expect(flat(leading().props.style).borderTopRightRadius).toBe(4)
+  })
+
+  it.each([
+    { size: 'extraSmall', pressed: 8 },
+    { size: 'small', pressed: 12 },
+    { size: 'medium', pressed: 12 },
+    { size: 'large', pressed: 20 },
+    { size: 'extraLarge', pressed: 20 },
+  ] as const)('$size presses to $pressed', ({ size, pressed }) => {
+    const { flush } = renderSettled(
+      <SplitButton size={size} trailingAccessibilityLabel="More options">
+        Save
+      </SplitButton>,
+    )
+    fireEvent(trailing(), 'pressIn')
+    flush()
+    expect(flat(trailing().props.style).borderTopLeftRadius).toBe(pressed)
+  })
+
+  it('lets a press win over the expanded shape', () => {
+    const { flush } = renderSettled(
+      <SplitButton expanded trailingAccessibilityLabel="More options">
+        Save
+      </SplitButton>,
+    )
+    expect(flat(trailing().props.style).borderTopLeftRadius).toBe(20)
+    fireEvent(trailing(), 'pressIn')
+    flush()
+    expect(flat(trailing().props.style)).toMatchObject({
+      borderTopLeftRadius: 12,
+      borderTopRightRadius: 20,
+    })
+  })
+
+  it('morphs to the round shape when the state flips', () => {
+    const { flush } = renderSettled(
+      <SplitButton trailingAccessibilityLabel="More options">Save</SplitButton>,
+    )
+    fireEvent.press(trailing())
+    flush()
+    expect(flat(trailing().props.style).borderTopLeftRadius).toBe(20)
+  })
+
+  it('moves the trailing icon toward the square side, and not when round', () => {
+    const { flush } = renderSettled(
+      <SplitButton trailingAccessibilityLabel="More options">Save</SplitButton>,
+    )
+    // 0.11 × (4 − 20), the Compose optical centring.
+    expect(trailingContentTransform().translateX).toBeCloseTo(-1.76)
+    fireEvent.press(trailing())
+    flush()
+    expect(trailingContentTransform().translateX).toBeCloseTo(0)
+  })
+
+  it('turns the default chevron when expanded', () => {
+    const { flush } = renderSettled(
+      <SplitButton trailingAccessibilityLabel="More options">Save</SplitButton>,
+    )
+    expect(trailingContentTransform().rotate).toBe('0deg')
+    fireEvent.press(trailing())
+    flush()
+    expect(trailingContentTransform().rotate).toBe('180deg')
+  })
+
+  it('does not turn an icon that the consumer passes', () => {
+    renderSettled(
+      <SplitButton
+        expanded
+        trailingIcon="menu-down"
+        trailingAccessibilityLabel="More options"
+      >
+        Save
+      </SplitButton>,
+    )
+    expect(trailingContentTransform().rotate).toBe('0deg')
+  })
+
+  it('draws the content color over an expanded trailing button', () => {
+    renderSettled(
+      <SplitButton expanded trailingAccessibilityLabel="More options">
+        Save
+      </SplitButton>,
+    )
+    const { primary, onPrimary } = lightTheme.colors
+    expect(flat(leading().props.style).backgroundColor).toBe(primary)
+    expect(flat(trailing().props.style).backgroundColor).toBe(
+      blendColor(primary, onPrimary, lightTheme.stateLayer.pressedOpacity),
+    )
+  })
+
+  it('uses a translucent layer on an expanded outlined button', () => {
+    renderSettled(
+      <SplitButton
+        variant="outlined"
+        expanded
+        trailingAccessibilityLabel="More options"
+      >
+        Save
+      </SplitButton>,
+    )
+    expect(flat(trailing().props.style).backgroundColor).toBe(
+      alphaColor(
+        lightTheme.colors.onSurfaceVariant,
+        lightTheme.stateLayer.pressedOpacity,
+      ),
+    )
   })
 })
 

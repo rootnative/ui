@@ -183,6 +183,15 @@ const CASES: readonly ReducedMotionCase[] = [
     },
   },
   {
+    name: 'SplitButton (expanded)',
+    render: () => (
+      <SplitButton trailingAccessibilityLabel="More options">Save</SplitButton>
+    ),
+    settle: () => {
+      fireEvent.press(screen.getByRole('button', { name: 'More options' }))
+    },
+  },
+  {
     name: 'Button (toggle)',
     render: () => <Button defaultSelected={false}>Bold</Button>,
     // The shape progress seeds from the initial state, so the transition

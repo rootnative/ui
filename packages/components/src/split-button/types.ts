@@ -58,6 +58,8 @@ export interface SplitButtonProps extends Omit<
   iconSize?: number
   /**
    * Icon of the trailing button. Accepts the same forms as `leadingIcon`.
+   * The default chevron turns 180° while `expanded` is true. An icon that
+   * you pass doesn't turn.
    * @default 'chevron-down'
    */
   trailingIcon?: IconSource
