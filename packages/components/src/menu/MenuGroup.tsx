@@ -21,12 +21,12 @@ export function MenuGroup({
   testID,
   ...rest
 }: MenuGroupProps) {
-  const { variant, containerColor } = useMenuContext('Menu.Group')
+  const { variant, colorStyle, containerColor } = useMenuContext('Menu.Group')
   const place = useContext(MenuGroupPlaceContext)
   const theme = useMaterialTheme()
   const styles = useMemo(
-    () => createMenuGroupStyles(theme, containerColor),
-    [theme, containerColor],
+    () => createMenuGroupStyles(theme, containerColor, colorStyle),
+    [theme, containerColor, colorStyle],
   )
   const groupStyle = useMemo(
     () => [place === null ? undefined : [styles.surface, styles[place]], style],

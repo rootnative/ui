@@ -151,6 +151,7 @@ export type {
   MenuAlign,
   MenuSide,
   MenuVariant,
+  MenuColorStyle,
 } from './menu'
 
 export { Tooltip } from './tooltip'

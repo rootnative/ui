@@ -2,7 +2,7 @@ import type { MaterialTheme } from '@rootnative/core'
 import { elevationStyle } from '@rootnative/utils'
 import { StyleSheet } from 'react-native'
 import type { ViewStyle } from 'react-native'
-import type { MenuVariant } from './types'
+import type { MenuColorStyle, MenuVariant } from './types'
 
 /**
  * MD3 menu metrics.
@@ -70,6 +70,59 @@ export const VERTICAL_MENU_GROUP_LABEL_MIN_HEIGHT = 32
 export const VERTICAL_MENU_GROUP_LABEL_PADDING_START = 12
 export const VERTICAL_MENU_GROUP_LABEL_PADDING_END = 4
 
+export interface VerticalMenuPalette {
+  /** A group surface, or the menu surface of one group. */
+  container: string
+  /** The group label. */
+  label: string
+  /**
+   * The content of an item, or `undefined` for the standard pair: `onSurface`
+   * for the label and `onSurfaceVariant` for the icons and the trailing text.
+   */
+  content: string | undefined
+  /** The content color of a disabled item, which the item dims to 38%. */
+  disabledContent: string
+  selectedContainer: string
+  selectedContent: string
+}
+
+/**
+ * The colors of a vertical menu.
+ * Source: androidx.compose.material3 `StandardMenuTokens` and
+ * `VibrantMenuTokens` 2.0 — `ContainerColor`, `ItemLabelTextColor`,
+ * `ItemLeadingIconColor`, `ItemTrailingSupportingTextColor`,
+ * `ItemDisabledLabelTextColor`, `ItemSelectedContainerColor` and
+ * `ItemSelectedLabelTextColor`. The group label takes the content color of
+ * its surface (`contentColorFor` in `DropdownMenuGroup`).
+ *
+ * `VibrantMenuTokens` has no disabled selected container. A disabled selected
+ * item takes the selected colors at 38%, the same as the standard tokens.
+ */
+export function verticalMenuPalette(
+  theme: MaterialTheme,
+  colorStyle: MenuColorStyle,
+): VerticalMenuPalette {
+  const { colors } = theme
+  if (colorStyle === 'vibrant') {
+    return {
+      container: colors.tertiaryContainer,
+      label: colors.onTertiaryContainer,
+      content: colors.onTertiaryContainer,
+      disabledContent: colors.onTertiaryContainer,
+      selectedContainer: colors.tertiary,
+      selectedContent: colors.onTertiary,
+    }
+  }
+  return {
+    container: colors.surfaceContainerLow,
+    label: colors.onSurface,
+    content: undefined,
+    disabledContent: colors.onSurface,
+    selectedContainer: colors.tertiaryContainer,
+    selectedContent: colors.onTertiaryContainer,
+  }
+}
+
 export const ITEM_FOCUS_RING_INSET = 2
 const ITEM_FOCUS_RING_WIDTH = 3
 
@@ -94,6 +147,7 @@ export function createMenuStyles(
   theme: MaterialTheme,
   containerColor: string | undefined,
   variant: MenuVariant,
+  colorStyle: MenuColorStyle,
   stacked: boolean,
   scrolls: boolean,
 ) {
@@ -102,7 +156,7 @@ export function createMenuStyles(
     ? theme.shape.cornerLarge
     : theme.shape.cornerExtraSmall
   const defaultContainerColor = isVertical
-    ? theme.colors.surfaceContainerLow
+    ? verticalMenuPalette(theme, colorStyle).container
     : theme.colors.surfaceContainer
   const room = groupShadowRoom(theme)
   return StyleSheet.create({
@@ -178,14 +232,16 @@ function corners(top: number, bottom: number) {
 export function createMenuGroupStyles(
   theme: MaterialTheme,
   containerColor: string | undefined,
+  colorStyle: MenuColorStyle,
 ) {
   const large = theme.shape.cornerLarge
   const small = theme.shape.cornerSmall
+  const palette = verticalMenuPalette(theme, colorStyle)
   return StyleSheet.create({
     // A group surface doesn't clip: its items keep inside the corners with
     // their own shapes, and a clip would take the iOS shadow away.
     surface: {
-      backgroundColor: containerColor ?? theme.colors.surfaceContainerLow,
+      backgroundColor: containerColor ?? palette.container,
       paddingVertical: VERTICAL_MENU_VERTICAL_PADDING,
       ...elevationStyle(theme.elevation.level2),
     },
@@ -204,7 +260,7 @@ export function createMenuGroupStyles(
     },
     label: {
       ...theme.typography.labelLarge,
-      color: theme.colors.onSurface,
+      color: palette.label,
       flexShrink: 1,
     },
   })

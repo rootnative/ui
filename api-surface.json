@@ -226,6 +226,7 @@
         "LoadingIndicatorProps",
         "Menu",
         "MenuAlign",
+        "MenuColorStyle",
         "MenuGroup",
         "MenuGroupProps",
         "MenuItem",

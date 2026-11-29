@@ -149,8 +149,9 @@ function MenuScreenContent() {
                 first and the last item round their outer corners, and a
                 selected item morphs to 12dp corners. Menu.Group splits it into
                 groups, each on its own surface, 2dp apart.
+                colorStyle=&quot;vibrant&quot; puts it on the tertiary colors.
               </Typography>
-              <Row gap="sm" align="center">
+              <Row gap="sm" align="center" wrap>
                 <Menu
                   variant="vertical"
                   anchor={
@@ -216,6 +217,38 @@ function MenuScreenContent() {
                       leadingIcon="trash-can-outline"
                       onPress={() => setLastAction('Delete')}
                     />
+                  </Menu.Group>
+                </Menu>
+                <Menu
+                  variant="vertical"
+                  colorStyle="vibrant"
+                  anchor={
+                    <Button variant="outlined" trailingIcon="chevron-down">
+                      Vibrant
+                    </Button>
+                  }
+                >
+                  <Menu.Group label="Sort by">
+                    {SORTS.map((option) => (
+                      <Menu.Item
+                        key={option}
+                        label={option}
+                        selected={option === verticalSort}
+                        closeOnPress={false}
+                        onPress={() => setVerticalSort(option)}
+                      />
+                    ))}
+                  </Menu.Group>
+                  <Menu.Group>
+                    <Menu.Item
+                      label="Show hidden files"
+                      leadingIcon="eye-outline"
+                      trailingText="⌘H"
+                      checked={verticalShowHidden}
+                      closeOnPress={false}
+                      onPress={() => setVerticalShowHidden((prev) => !prev)}
+                    />
+                    <Menu.Item label="Archive" leadingIcon="archive" disabled />
                   </Menu.Group>
                 </Menu>
               </Row>

@@ -52,6 +52,7 @@ export function Menu({
   anchor,
   children,
   variant = 'baseline',
+  colorStyle,
   visible,
   onDismiss,
   side = 'bottom',
@@ -72,6 +73,17 @@ export function Menu({
     variant === 'vertical'
       ? placeGroups(children)
       : { stacked: false, content: children }
+  // The type rejects `colorStyle` on a baseline menu. A JS caller gets no type
+  // error, so the menu ignores it and warns.
+  if (variant !== 'vertical' && colorStyle !== undefined) {
+    warnOnce(
+      'menu-color-style-baseline',
+      '[@rootnative/components] <Menu colorStyle> works in a vertical menu ' +
+        'only. A baseline menu keeps its own colors.',
+    )
+  }
+  const resolvedColorStyle =
+    variant === 'vertical' ? (colorStyle ?? 'standard') : 'standard'
 
   // A menu of groups has room for the group shadows above and below them in
   // the scroll view. While the groups scroll, that room would show items past
@@ -92,8 +104,22 @@ export function Menu({
 
   const styles = useMemo(
     () =>
-      createMenuStyles(theme, containerColor, variant, layout.stacked, scrolls),
-    [theme, containerColor, variant, layout.stacked, scrolls],
+      createMenuStyles(
+        theme,
+        containerColor,
+        variant,
+        resolvedColorStyle,
+        layout.stacked,
+        scrolls,
+      ),
+    [
+      theme,
+      containerColor,
+      variant,
+      resolvedColorStyle,
+      layout.stacked,
+      scrolls,
+    ],
   )
 
   const isControlled = visible !== undefined
@@ -116,8 +142,13 @@ export function Menu({
     })
 
   const contextValue = useMemo<MenuContextValue>(
-    () => ({ dismiss, variant, containerColor }),
-    [dismiss, variant, containerColor],
+    () => ({
+      dismiss,
+      variant,
+      colorStyle: resolvedColorStyle,
+      containerColor,
+    }),
+    [dismiss, variant, resolvedColorStyle, containerColor],
   )
 
   // Web keyboard containment. Arrow keys move between items because that is

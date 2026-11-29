@@ -23,8 +23,9 @@ import {
   VERTICAL_MENU_ITEM_ICON_SIZE,
   createMenuItemStyles,
   trailingStartStyle,
+  verticalMenuPalette,
 } from './styles'
-import type { MenuItemProps } from './types'
+import type { MenuColorStyle, MenuItemProps } from './types'
 
 type CheckKind = 'radio' | 'checkbox'
 type Role = NonNullable<ViewProps['role']>
@@ -49,13 +50,14 @@ interface ItemColors {
 /**
  * The baseline menu takes the `MenuTokens` selected colors, and a disabled
  * selected item keeps the plain colors on the 12% `onSurface` container. The
- * vertical menu takes `StandardMenuTokens`: a selected item stays
- * `onTertiaryContainer` on `tertiaryContainer` when disabled, both at 38%,
- * and the disabled content of any other item is `onSurface`.
+ * vertical menu takes the colors of its color style: a selected item keeps
+ * the selected colors when disabled, both at 38%, and the disabled content of
+ * any other item takes the disabled content color.
  */
 function resolveItemColors(
   theme: MaterialTheme,
   isVertical: boolean,
+  colorStyle: MenuColorStyle,
   isChecked: boolean,
   disabled: boolean,
 ): ItemColors {
@@ -70,15 +72,16 @@ function resolveItemColors(
         : undefined,
     }
   }
+  const palette = verticalMenuPalette(theme, colorStyle)
   return {
     content: isChecked
-      ? colors.onTertiaryContainer
+      ? palette.selectedContent
       : disabled
-        ? colors.onSurface
-        : undefined,
-    rest: showsSelected ? colors.tertiaryContainer : 'transparent',
+        ? palette.disabledContent
+        : palette.content,
+    rest: showsSelected ? palette.selectedContainer : 'transparent',
     disabledContainer: isChecked
-      ? alphaColor(colors.tertiaryContainer, stateLayer.disabledOpacity)
+      ? alphaColor(palette.selectedContainer, stateLayer.disabledOpacity)
       : undefined,
   }
 }
@@ -108,7 +111,7 @@ export function MenuItem({
   style,
   testID,
 }: MenuItemProps) {
-  const { dismiss, variant } = useMenuContext('Menu.Item')
+  const { dismiss, variant, colorStyle } = useMenuContext('Menu.Item')
   const place = useContext(MenuItemPlaceContext)
   const theme = useMaterialTheme()
   const resolver = useIconResolver()
@@ -121,7 +124,13 @@ export function MenuItem({
         ? 'checkbox'
         : undefined
   const isChecked = (selected ?? checked) === true
-  const itemColors = resolveItemColors(theme, isVertical, isChecked, disabled)
+  const itemColors = resolveItemColors(
+    theme,
+    isVertical,
+    colorStyle,
+    isChecked,
+    disabled,
+  )
   const resolvedContentColor = contentColor ?? itemColors.content
 
   const styles = useMemo(

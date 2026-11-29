@@ -45,8 +45,13 @@ function renderMenu(ui: React.ReactElement) {
   return renderWithTheme(<PortalHost>{ui}</PortalHost>)
 }
 
-/** The uncontrolled shape: a trigger the menu hooks itself. */
-function UncontrolledMenu(props: Partial<React.ComponentProps<typeof Menu>>) {
+/** The uncontrolled shape: a trigger the menu hooks itself. A baseline menu. */
+function UncontrolledMenu(
+  props: Omit<
+    Partial<React.ComponentProps<typeof Menu>>,
+    'variant' | 'colorStyle'
+  >,
+) {
   return (
     <Menu anchor={<Button>Actions</Button>} testID="menu" {...props}>
       <Menu.Item label="Edit" />
@@ -885,6 +890,117 @@ describe('Menu — vertical', () => {
     )
     expect(iconOf('pencil').size).toBe(24)
   })
+
+  /** `VibrantMenuTokens`; see `verticalMenuPalette` in `menu/styles.ts`. */
+  describe('vibrant', () => {
+    function renderVibrant(items: React.ReactNode, containerColor?: string) {
+      renderMenu(
+        <Menu
+          anchor={<Button>Actions</Button>}
+          testID="menu"
+          variant="vertical"
+          colorStyle="vibrant"
+          containerColor={containerColor}
+        >
+          {items}
+        </Menu>,
+      )
+      return open()
+    }
+
+    it('puts the menu on tertiaryContainer, with onTertiaryContainer content', async () => {
+      const surface = await renderVibrant(
+        <Menu.Item label="Edit" leadingIcon="pencil" trailingText="⌘E" />,
+      )
+
+      expect(getStyle(surface).backgroundColor).toBe(colors.tertiaryContainer)
+      expect(getStyle(screen.getByText('Edit')).color).toBe(
+        colors.onTertiaryContainer,
+      )
+      expect(getStyle(screen.getByText('⌘E')).color).toBe(
+        colors.onTertiaryContainer,
+      )
+      expect(iconOf('pencil').color).toBe(colors.onTertiaryContainer)
+    })
+
+    it.each([
+      ['selected', { selected: true }],
+      ['checked', { checked: true }],
+    ] as const)(
+      'draws a %s item on tertiary, with onTertiary content',
+      async (_, state) => {
+        await renderVibrant(
+          <Menu.Item
+            label="Name"
+            leadingIcon="sort"
+            testID="item"
+            {...state}
+          />,
+        )
+
+        expect(getStyle(screen.getByTestId('item')).backgroundColor).toBe(
+          colors.tertiary,
+        )
+        expect(getStyle(screen.getByText('Name')).color).toBe(colors.onTertiary)
+        expect(iconOf('sort').color).toBe(colors.onTertiary)
+      },
+    )
+
+    it('keeps a disabled selected item on tertiary, at 38%', async () => {
+      await renderVibrant(
+        <Menu.Item label="Name" selected disabled testID="item" />,
+      )
+
+      expect(getStyle(screen.getByTestId('item')).backgroundColor).toBe(
+        alphaColor(colors.tertiary, stateLayer.disabledOpacity),
+      )
+      expect(getStyle(screen.getByText('Name')).color).toBe(colors.onTertiary)
+    })
+
+    it('gives the disabled content of an unselected item onTertiaryContainer', async () => {
+      await renderVibrant(
+        <Menu.Item label="Edit" leadingIcon="pencil" disabled testID="item" />,
+      )
+
+      expect(getStyle(screen.getByText('Edit')).color).toBe(
+        colors.onTertiaryContainer,
+      )
+      expect(iconOf('pencil').color).toBe(colors.onTertiaryContainer)
+    })
+
+    it('lets containerColor replace the vibrant container', async () => {
+      const surface = await renderVibrant(<Menu.Item label="Edit" />, '#123456')
+
+      expect(getStyle(surface).backgroundColor).toBe('#123456')
+    })
+
+    it('ignores colorStyle on a baseline menu, and warns', async () => {
+      __resetWarnOnceForTests()
+      const errorSpy = jest.spyOn(console, 'error').mockImplementation(() => {})
+      renderMenu(
+        // @ts-expect-error -- the type takes colorStyle on a vertical menu only.
+        <Menu
+          anchor={<Button>Actions</Button>}
+          testID="menu"
+          colorStyle="vibrant"
+        >
+          <Menu.Item label="Edit" selected testID="item" />
+        </Menu>,
+      )
+      const surface = await open()
+
+      expect(getStyle(surface).backgroundColor).toBe(colors.surfaceContainer)
+      expect(getStyle(screen.getByTestId('item')).backgroundColor).toBe(
+        colors.secondaryContainer,
+      )
+      expect(errorSpy).toHaveBeenCalledWith(
+        expect.stringContaining(
+          '<Menu colorStyle> works in a vertical menu only',
+        ),
+      )
+      errorSpy.mockRestore()
+    })
+  })
 })
 
 const styles = StyleSheet.create({
@@ -1191,6 +1307,31 @@ describe('Menu.Group', () => {
       '#123456',
       '#123456',
     ])
+  })
+
+  it('draws vibrant groups on tertiaryContainer, with an onTertiaryContainer label', async () => {
+    await renderGroups(
+      <>
+        <Menu.Group label="Sort by">
+          <Menu.Item label="Name" />
+        </Menu.Group>
+        <Menu.Group>
+          <Menu.Item label="Archive" />
+        </Menu.Group>
+      </>,
+      { colorStyle: 'vibrant' },
+    )
+
+    expect(groupRoots().map((root) => getStyle(root).backgroundColor)).toEqual([
+      colors.tertiaryContainer,
+      colors.tertiaryContainer,
+    ])
+    expect(getStyle(screen.getByText('Sort by')).color).toBe(
+      colors.onTertiaryContainer,
+    )
+    expect(getStyle(screen.getByText('Archive')).color).toBe(
+      colors.onTertiaryContainer,
+    )
   })
 
   it('applies style to the group', async () => {

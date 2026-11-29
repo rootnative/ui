@@ -1,11 +1,13 @@
 import { createContext, useContext } from 'react'
-import type { MenuVariant } from './types'
+import type { MenuColorStyle, MenuVariant } from './types'
 
 export interface MenuContextValue {
   /** Closes the menu — self-managed state and the consumer's `onDismiss`. */
   dismiss: () => void
   /** Sets the metrics, the colors and the shape of each item. */
   variant: MenuVariant
+  /** The colors of a vertical menu. Always `'standard'` in a baseline menu. */
+  colorStyle: MenuColorStyle
   /** The `containerColor` of the menu, which a group surface takes too. */
   containerColor: string | undefined
 }

@@ -8,4 +8,5 @@ export type {
   MenuAlign,
   MenuSide,
   MenuVariant,
+  MenuColorStyle,
 } from './types'

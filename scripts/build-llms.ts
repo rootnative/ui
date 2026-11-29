@@ -1231,6 +1231,13 @@ import { Divider } from '@rootnative/components/divider'
   </Menu.Group>
 </Menu>
 
+// colorStyle="vibrant", in a vertical menu only: the groups on tertiaryContainer
+// with onTertiaryContainer content, and a selected item on tertiary.
+<Menu variant="vertical" colorStyle="vibrant" anchor={anchor}>
+  <Menu.Item label="Edit" leadingIcon="pencil-outline" onPress={edit} />
+  <Menu.Item label="Pin" leadingIcon="pin-outline" checked={pinned} onPress={togglePin} />
+</Menu>
+
 // Placement is a preference: a menu that doesn't fit flips to the roomier side,
 // shifts back inside the screen margin horizontally, and scrolls when capped.
 // \`align\` is logical: 'start' is the left edge in LTR and the right edge in RTL.
@@ -2346,9 +2353,29 @@ import { Grid } from '@rootnative/components/layout'
   if (dirName === 'menu') {
     let output = `### ${displayName}\n\n${example}\n\n`
 
-    const propsIface = interfaces.find((i) => i.name === 'MenuProps')
+    // `MenuProps` is a type alias: the shared props come from
+    // `MenuCommonProps`, and the union on `variant` is described here.
+    const propsIface = interfaces.find((i) => i.name === 'MenuCommonProps')
     if (propsIface) {
-      output += formatPropsSection(propsIface, typeAliases)
+      const section = formatPropsSection(propsIface, typeAliases)
+      const inheritsLine = '- Inherits `ViewProps`\n'
+      const variantProps =
+        "- `variant?: 'baseline' | 'vertical'` — Default: `'baseline'`. The " +
+        "MD3 menu style. `'baseline'` has a 4dp corner, and its items span " +
+        "the full width. `'vertical'`, the MD3 Expressive menu, has a 16dp " +
+        'corner, and its items sit 4dp in from the edge with their own ' +
+        'rounded corners. In a vertical menu, the place of a `Menu.Item` ' +
+        'sets its corners, and the place of a `Menu.Group` sets the corners ' +
+        'of its surface.\n' +
+        "- `colorStyle?: 'standard' | 'vibrant'` — Default: `'standard'`. " +
+        "Vertical only. `'standard'` puts the groups on " +
+        '`surfaceContainerLow` and a selected item on `tertiaryContainer`. ' +
+        "`'vibrant'` puts the groups on `tertiaryContainer` with " +
+        '`onTertiaryContainer` content, and a selected item on `tertiary` ' +
+        'with `onTertiary` content. The type rejects it on a baseline menu.\n'
+      output += section.includes(inheritsLine)
+        ? section.replace(inheritsLine, variantProps + inheritsLine)
+        : section + variantProps
       output += '\n'
     }
 
@@ -2368,7 +2395,8 @@ import { Grid } from '@rootnative/components/layout'
         'single-choice group, such as a sort order. `true` draws the MD3 ' +
         'selected item: `secondaryContainer` with `onSecondaryContainer` ' +
         'content, or in a vertical menu `tertiaryContainer` with ' +
-        '`onTertiaryContainer` content and 12dp corners. A screen reader ' +
+        '`onTertiaryContainer` content and 12dp corners (`tertiary` with ' +
+        '`onTertiary` content when vibrant). A screen reader ' +
         'hears `aria-checked`; the web renders ' +
         '`role="menuitemradio"`. Set it on every item of the group. ' +
         'Controlled only. Mutually exclusive with `checked`.\n' +

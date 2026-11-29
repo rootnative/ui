@@ -245,6 +245,31 @@ The menu sees a group that is a direct child, in an array, or in a fragment. Chi
 `Menu.Group` works in a vertical menu only. The MD3 baseline menu has no groups, so a baseline
 menu renders the children of a group with no label, and warns in development.
 
+### Color styles
+
+`colorStyle` sets the colors of a vertical menu: `standard`, the default, or `vibrant`, for more
+emphasis.
+
+```tsx
+<Menu variant="vertical" colorStyle="vibrant" anchor={anchor}>
+  <Menu.Item label="Edit" leadingIcon="pencil-outline" onPress={edit} />
+  <Menu.Item label="Pin" leadingIcon="pin-outline" checked={pinned} onPress={togglePin} />
+</Menu>
+```
+
+| Part | `standard` | `vibrant` |
+|------|------------|-----------|
+| Container and groups | `surfaceContainerLow` | `tertiaryContainer` |
+| Label and group label | `onSurface` | `onTertiaryContainer` |
+| Icons and trailing text | `onSurfaceVariant` | `onTertiaryContainer` |
+| Selected or checked item | `tertiaryContainer`, `onTertiaryContainer` content | `tertiary`, `onTertiary` content |
+| Disabled item content | `onSurface` at 38% | `onTertiaryContainer` at 38% |
+| Disabled selected item | `tertiaryContainer` and `onTertiaryContainer`, both at 38% | `tertiary` and `onTertiary`, both at 38% |
+
+`containerColor` replaces the container of both styles. `colorStyle` works in a vertical menu
+only: on a baseline menu it's a type error, and in JavaScript the menu ignores it and warns in
+development.
+
 ## Placement
 
 `side` and `align` are preferences, not commands.
