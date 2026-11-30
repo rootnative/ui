@@ -217,10 +217,13 @@ function RootLayoutContent() {
           <RouteHead defaults={routeDefaults} />
         </Layout>
       </PortalHost>
-      {/* Gives loupe the app's safe area and route in a dev build. It
+      {/* Gives loupe the app's safe area, route and theme in a dev build.
+          The theme comes from the app's own switch, not the system. It
           renders nothing in a release build. loupe doesn't drive a
           browser, so the web page keeps its DOM as it was. */}
-      {Platform.OS === 'web' ? null : <LoupeProbe route={pathname} />}
+      {Platform.OS === 'web' ? null : (
+        <LoupeProbe route={pathname} colorScheme={scheme} />
+      )}
     </>
   )
 }
