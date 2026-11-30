@@ -7,10 +7,11 @@ import {
   useTheme,
   useThemeMode,
 } from '@rootnative/core'
+import { LoupeProbe } from '@rootnative/loupe-probe'
 import { RouteHead } from '@rootnative/seo/expo-router'
 import { SeoProvider } from '@rootnative/seo/react'
 import { isRTLDirection } from '@rootnative/utils'
-import { Stack, useRouter, useSegments } from 'expo-router'
+import { Stack, usePathname, useRouter, useSegments } from 'expo-router'
 import { StatusBar } from 'expo-status-bar'
 import * as Updates from 'expo-updates'
 import { useMemo } from 'react'
@@ -121,6 +122,7 @@ function RootLayoutContent() {
   const { scheme, setMode } = useThemeMode()
   const router = useRouter()
   const segments = useSegments()
+  const pathname = usePathname()
   const routeName = useMemo(() => resolveRouteName(segments), [segments])
   const title = useMemo(() => resolveTitle(routeName), [routeName])
   const canGoBack = routeName !== 'index'
@@ -215,6 +217,10 @@ function RootLayoutContent() {
           <RouteHead defaults={routeDefaults} />
         </Layout>
       </PortalHost>
+      {/* Gives loupe the app's safe area and route in a dev build. It
+          renders nothing in a release build. loupe doesn't drive a
+          browser, so the web page keeps its DOM as it was. */}
+      {Platform.OS === 'web' ? null : <LoupeProbe route={pathname} />}
     </>
   )
 }
