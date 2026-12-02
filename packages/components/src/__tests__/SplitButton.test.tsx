@@ -1,4 +1,4 @@
-import { lightTheme } from '@rootnative/core'
+import { lightTheme, type IconRenderProps } from '@rootnative/core'
 import { alphaColor, blendColor } from '@rootnative/utils'
 import { renderSettled, renderWithTheme } from '@rootnative/utils/test'
 import { fireEvent, screen } from '@testing-library/react-native'
@@ -13,7 +13,7 @@ function flat(style: unknown): Style {
 }
 
 /** A trailing icon that prints the size and the color it receives. */
-const probeIcon = ({ size, color }: { size: number; color: string }) => (
+const probeIcon = ({ size, color }: IconRenderProps) => (
   <Text testID="probe-icon">{`${size}:${color}`}</Text>
 )
 const probe = () =>
