@@ -2404,29 +2404,9 @@ import { Grid } from '@rootnative/components/layout'
   if (dirName === 'menu') {
     let output = `### ${displayName}\n\n${example}\n\n`
 
-    // `MenuProps` is a type alias: the shared props come from
-    // `MenuCommonProps`, and the union on `variant` is described here.
-    const propsIface = interfaces.find((i) => i.name === 'MenuCommonProps')
+    const propsIface = interfaces.find((i) => i.name === 'MenuProps')
     if (propsIface) {
-      const section = formatPropsSection(propsIface, typeAliases)
-      const inheritsLine = '- Inherits `ViewProps`\n'
-      const variantProps =
-        "- `variant?: 'baseline' | 'vertical'` — Default: `'baseline'`. The " +
-        "MD3 menu style. `'baseline'` has a 4dp corner, and its items span " +
-        "the full width. `'vertical'`, the MD3 Expressive menu, has a 16dp " +
-        'corner, and its items sit 4dp in from the edge with their own ' +
-        'rounded corners. In a vertical menu, the place of a `Menu.Item` ' +
-        'sets its corners, and the place of a `Menu.Group` sets the corners ' +
-        'of its surface.\n' +
-        "- `colorStyle?: 'standard' | 'vibrant'` — Default: `'standard'`. " +
-        "Vertical only. `'standard'` puts the groups on " +
-        '`surfaceContainerLow` and a selected item on `tertiaryContainer`. ' +
-        "`'vibrant'` puts the groups on `tertiaryContainer` with " +
-        '`onTertiaryContainer` content, and a selected item on `tertiary` ' +
-        'with `onTertiary` content. The type rejects it on a baseline menu.\n'
-      output += section.includes(inheritsLine)
-        ? section.replace(inheritsLine, variantProps + inheritsLine)
-        : section + variantProps
+      output += formatPropsSection(propsIface, typeAliases)
       output += '\n'
     }
 

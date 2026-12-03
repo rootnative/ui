@@ -23,7 +23,7 @@ export type MenuVariant = 'baseline' | 'vertical'
  */
 export type MenuColorStyle = 'standard' | 'vibrant'
 
-interface MenuCommonProps extends ViewProps {
+export interface MenuProps extends ViewProps {
   /**
    * The trigger. Rendered where the `<Menu>` sits in the tree, wrapped in a
    * measuring `View`.
@@ -38,6 +38,26 @@ interface MenuCommonProps extends ViewProps {
    * `Menu.Group`s.
    */
   children?: ReactNode
+  /**
+   * The MD3 menu style. `'baseline'` has a 4dp corner, and its items span the
+   * full width. `'vertical'`, the MD3 Expressive menu, has a 16dp corner, and
+   * its items sit 4dp in from the edge with their own rounded corners. In a
+   * vertical menu, the place of a `Menu.Item` sets its corners, and the place
+   * of a `Menu.Group` sets the corners of its surface. The menu sees an item
+   * or a group that is a direct child, in an array, or in a fragment. An item
+   * inside another component of yours takes the middle shape.
+   * @default 'baseline'
+   */
+  variant?: MenuVariant
+  /**
+   * The colors of a vertical menu. `'standard'` puts the groups on
+   * `surfaceContainerLow`, and a selected item on `tertiaryContainer`.
+   * `'vibrant'` puts the groups on `tertiaryContainer`, with
+   * `onTertiaryContainer` content, and a selected item on `tertiary`.
+   * Vertical menu only: a baseline menu ignores it and warns in development.
+   * @default 'standard'
+   */
+  colorStyle?: MenuColorStyle
   /**
    * Controlled visibility. Omit to let the menu open itself on an anchor press
    * and close itself on an outside press, an item press, or Android back.
@@ -105,44 +125,6 @@ interface MenuCommonProps extends ViewProps {
   /** Test id applied to the menu surface. */
   testID?: string
 }
-
-/**
- * `colorStyle` belongs to the vertical menu, so the type rejects it on a
- * baseline menu.
- */
-export type MenuProps = MenuCommonProps &
-  (
-    | {
-        /**
-         * The MD3 menu style. `'baseline'` has a 4dp corner, and its items
-         * span the full width. `'vertical'`, the MD3 Expressive menu, has a
-         * 16dp corner, and its items sit 4dp in from the edge with their own
-         * rounded corners. In a vertical menu, the place of a `Menu.Item`
-         * sets its corners, and the place of a `Menu.Group` sets the corners
-         * of its surface. The menu sees an item or a group that is a direct
-         * child, in an array, or in a fragment. An item inside another
-         * component of yours takes the middle shape.
-         * @default 'baseline'
-         */
-        variant?: 'baseline'
-        colorStyle?: never
-      }
-    | {
-        /**
-         * The MD3 menu style. `'vertical'` is the MD3 Expressive menu.
-         * @default 'baseline'
-         */
-        variant: 'vertical'
-        /**
-         * The colors of the vertical menu. `'standard'` puts the groups on
-         * `surfaceContainerLow`, and a selected item on `tertiaryContainer`.
-         * `'vibrant'` puts the groups on `tertiaryContainer`, with
-         * `onTertiaryContainer` content, and a selected item on `tertiary`.
-         * @default 'standard'
-         */
-        colorStyle?: MenuColorStyle
-      }
-  )
 
 export interface MenuGroupProps extends ViewProps {
   /**

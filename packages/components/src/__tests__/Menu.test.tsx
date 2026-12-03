@@ -17,6 +17,7 @@ import { Button } from '../button'
 import { Divider } from '../divider'
 import { __resetWarnOnceForTests } from '../internal/warnOnce'
 import { Menu, MenuGroup } from '../menu'
+import type { MenuProps } from '../menu'
 import { PortalHost } from '../portal/PortalHost'
 
 type MeasureInWindow = (callback: MeasureInWindowOnSuccessCallback) => void
@@ -45,13 +46,8 @@ function renderMenu(ui: React.ReactElement) {
   return renderWithTheme(<PortalHost>{ui}</PortalHost>)
 }
 
-/** The uncontrolled shape: a trigger the menu hooks itself. A baseline menu. */
-function UncontrolledMenu(
-  props: Omit<
-    Partial<React.ComponentProps<typeof Menu>>,
-    'variant' | 'colorStyle'
-  >,
-) {
+/** The uncontrolled shape: a trigger the menu hooks itself. */
+function UncontrolledMenu(props: Partial<React.ComponentProps<typeof Menu>>) {
   return (
     <Menu anchor={<Button>Actions</Button>} testID="menu" {...props}>
       <Menu.Item label="Edit" />
@@ -974,11 +970,24 @@ describe('Menu — vertical', () => {
       expect(getStyle(surface).backgroundColor).toBe('#123456')
     })
 
+    it('keeps MenuProps an interface that an app can extend', () => {
+      interface AppMenuProps extends MenuProps {
+        tone: 'quiet' | 'loud'
+      }
+      const props: AppMenuProps = {
+        anchor: null,
+        variant: 'vertical',
+        colorStyle: 'vibrant',
+        tone: 'loud',
+      }
+      const partial: Partial<MenuProps> = { colorStyle: props.colorStyle }
+      expect(partial.colorStyle).toBe('vibrant')
+    })
+
     it('ignores colorStyle on a baseline menu, and warns', async () => {
       __resetWarnOnceForTests()
       const errorSpy = jest.spyOn(console, 'error').mockImplementation(() => {})
       renderMenu(
-        // @ts-expect-error -- the type takes colorStyle on a vertical menu only.
         <Menu
           anchor={<Button>Actions</Button>}
           testID="menu"

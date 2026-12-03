@@ -73,8 +73,8 @@ export function Menu({
     variant === 'vertical'
       ? placeGroups(children)
       : { stacked: false, content: children }
-  // The type rejects `colorStyle` on a baseline menu. A JS caller gets no type
-  // error, so the menu ignores it and warns.
+  // `colorStyle` belongs to the vertical menu. A baseline menu ignores it and
+  // warns.
   if (variant !== 'vertical' && colorStyle !== undefined) {
     warnOnce(
       'menu-color-style-baseline',
