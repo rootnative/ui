@@ -7,6 +7,40 @@ this is a single changelog for the repo.
 Versions follow modified semver: a breaking change bumps the middle digit
 (`0.1.0`), and fixes and additions bump the last digit (`0.0.2`).
 
+## 0.0.6 — 2026-12-03
+
+**A new `SplitButton` component, and more for the vertical menu.** No
+breaking changes, and no peer range moves. The `@rootnative/inertia`
+floor stays at `0.0.26`.
+
+- **New: `SplitButton`, the MD3 Expressive split button.** It has two
+  buttons in one row. The leading button does the main action, and the
+  trailing button, an icon only, opens a menu of related actions. Put it
+  in the `anchor` of a controlled `Menu` with `align="end"`, and connect
+  `expanded` and `onExpandedChange` to the menu. It takes the four
+  `Button` variants (`filled`, `tonal`, `elevated`, `outlined`) and the
+  five sizes, from `extraSmall` to `extraLarge`. Import it from
+  `@rootnative/components/split-button`, or run `rootnative add
+  split-button`.
+
+- **The split button changes its shape with its state.** On a press, the
+  inner corners of the pressed button grow. While `expanded` is `true`,
+  the trailing button is fully round, and the default chevron turns 180°.
+  A `trailingIcon` that you pass doesn't turn. At `extraSmall` and
+  `small`, each button adds vertical touch area to reach 48dp.
+
+- **New: `colorStyle` on a vertical `Menu`.** `colorStyle="vibrant"` puts
+  the groups on `tertiaryContainer` and a selected item on `tertiary`, for
+  more emphasis. The default is `standard`. A baseline menu ignores the
+  prop and warns in development.
+
+- **New: `supportingText` and `selectedLeadingIcon` on `Menu.Item` in a
+  vertical menu.** `supportingText` puts a second line under the label.
+  `selectedLeadingIcon` is the leading icon while the item is selected or
+  checked. On an item with no `leadingIcon`, it grows in on selection, and
+  the label moves to make room. A baseline menu ignores both props and
+  warns in development.
+
 ## 0.0.5 — 2026-11-29
 
 **A new `Toolbar` component, and a web target on `@rootnative/web` in
