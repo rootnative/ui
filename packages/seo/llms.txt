@@ -5,7 +5,7 @@
 > Optional peer dep (/expo-router only): expo-router >=57.0.0
 > The core and /schema entries have no dependency; /node runs in Node only.
 
-What a search engine and a link preview read from a React Native web app: the document head, the structured data, the heading outline, the image text, the HTML shell, the sitemap, and the robots file. Docs: https://rootnative.github.io/ui/seo/why
+What a search engine and a link preview read from a React Native web app: the document head, the structured data, the heading outline, the image text, the HTML shell, the sitemap, and the robots file. Docs: https://rootnative.org/ui/seo/why
 
 ```bash
 pnpm add @rootnative/seo

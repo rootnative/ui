@@ -48,7 +48,7 @@ const isServer = existsSync(resolve(dist, 'server', '_expo', 'routes.json'))
 const pagesDir = isServer ? resolve(dist, 'rendered') : dist
 const filesDir = isServer ? resolve(dist, 'client') : dist
 
-const SITE_URL = 'https://rootnative.github.io/ui/demo'
+const SITE_URL = 'https://rootnative.org/ui/demo'
 
 // The AppBar title is the `<h1>` of every page: `titleLevel` defaults to 1.
 // The screen intro and the home hero pass `level={2}` to `Typography`, so

@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://rootnative.github.io/ui/">
+  <a href="https://rootnative.org/ui/">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="assets/brand/rootnative-mark-dark.svg" />
       <img src="assets/brand/rootnative-mark.png" alt="Root Native UI logo" width="112" height="112" />
@@ -26,15 +26,15 @@
 </p>
 
 <p align="center">
-  <a href="https://rootnative.github.io/ui/demo/"><b>Open the live demo</b></a>
+  <a href="https://rootnative.org/ui/demo/"><b>Open the live demo</b></a>
   ·
   <a href="#-try-it">Try it on a phone</a>
   ·
   <a href="#-quick-start">Quick start</a>
   ·
-  <a href="https://rootnative.github.io/ui/">Documentation</a>
+  <a href="https://rootnative.org/ui/">Documentation</a>
   ·
-  <a href="https://rootnative.github.io/ui/llms-full.txt">LLM docs</a>
+  <a href="https://rootnative.org/ui/llms-full.txt">LLM docs</a>
 </p>
 
 <p align="center">
@@ -92,7 +92,7 @@
       Scan with <b>Expo Go</b> on Android,<br />or with the <b>Camera</b> app on iOS.
     </td>
     <td align="center">
-      <a href="https://rootnative.github.io/ui/demo/"><b>rootnative.github.io/ui/demo</b></a>
+      <a href="https://rootnative.org/ui/demo/"><b>rootnative.org/ui/demo</b></a>
       <br /><br />
       Each component has its own page.<br />
       You don't need an install or an account.
@@ -145,7 +145,7 @@ npx expo install @react-native-vector-icons/material-design-icons expo-font   # 
 npm and pnpm install the required peers, `@rootnative/inertia` among them.
 `npx expo install` picks the versions that match your Expo SDK. Yarn 1 installs
 no peers, so add each package in the
-[installation guide](https://rootnative.github.io/ui/installation/) by hand.
+[installation guide](https://rootnative.org/ui/installation/) by hand.
 
 The library also works on bare React Native, with no Expo. Install the same
 packages with your package manager, and leave out `expo-font`. The
@@ -204,8 +204,8 @@ flowchart LR
 - **Two ways to use a component.** Import it from npm, or copy its source into
   your project with `npx rootnative add` and change it as you like.
 
-Read more in the [theming guide](https://rootnative.github.io/ui/theming/) and
-the [motion guide](https://rootnative.github.io/ui/motion/).
+Read more in the [theming guide](https://rootnative.org/ui/theming/) and
+the [motion guide](https://rootnative.org/ui/motion/).
 
 ## 📦 Packages
 
@@ -228,28 +228,28 @@ SDK 58. A later SDK gets a release line of its own.
 Each published package ships an [llms.txt](https://llmstxt.org/) file with the
 exact API of its version, for example
 `node_modules/@rootnative/components/llms.txt`. The docs site serves
-[llms.txt](https://rootnative.github.io/ui/llms.txt), an overview, and
-[llms-full.txt](https://rootnative.github.io/ui/llms-full.txt), the full API
-reference. The [For AI agents](https://rootnative.github.io/ui/llms/) page has a
+[llms.txt](https://rootnative.org/ui/llms.txt), an overview, and
+[llms-full.txt](https://rootnative.org/ui/llms-full.txt), the full API
+reference. The [For AI agents](https://rootnative.org/ui/llms/) page has a
 `CLAUDE.md` snippet to copy. An app from `rootnative create` already has it.
 
 ## 📚 Documentation
 
 | Page | Read it to |
 | --- | --- |
-| [Introduction](https://rootnative.github.io/ui/introduction/) | See each component and what the library covers |
-| [Installation](https://rootnative.github.io/ui/installation/) | Add the packages and their peers to an app, and set up `ThemeProvider` |
-| [Quick start](https://rootnative.github.io/ui/quick-start/) | Make a new app with the CLI, and choose a template |
-| [Theming](https://rootnative.github.io/ui/theming/) | Change the tokens, make a theme from one colour, or define your own design system |
-| [Motion](https://rootnative.github.io/ui/motion/) | Learn the spring tokens and how the components animate |
-| [Icons](https://rootnative.github.io/ui/icons/) | Use MaterialDesignIcons, Lucide, Phosphor, SF Symbols, or your own SVGs |
-| [Fonts](https://rootnative.github.io/ui/fonts/) | Load your own fonts and use them in a theme |
-| [Responsive](https://rootnative.github.io/ui/responsive/) | Change a layout with the window width |
-| [Accessibility](https://rootnative.github.io/ui/accessibility/) | Learn the roles, the labels, and what is different on the web |
-| [Web without Expo](https://rootnative.github.io/ui/web-without-expo/) | Use the library with Vite, webpack, or Electron |
-| [SEO](https://rootnative.github.io/ui/seo/why/) | Make a web export that a search engine can read |
-| [CLI](https://rootnative.github.io/ui/cli/) | Learn each command of the `rootnative` CLI |
-| [API stability](https://rootnative.github.io/ui/api-stability/) | Learn which exports semver covers |
+| [Introduction](https://rootnative.org/ui/introduction/) | See each component and what the library covers |
+| [Installation](https://rootnative.org/ui/installation/) | Add the packages and their peers to an app, and set up `ThemeProvider` |
+| [Quick start](https://rootnative.org/ui/quick-start/) | Make a new app with the CLI, and choose a template |
+| [Theming](https://rootnative.org/ui/theming/) | Change the tokens, make a theme from one colour, or define your own design system |
+| [Motion](https://rootnative.org/ui/motion/) | Learn the spring tokens and how the components animate |
+| [Icons](https://rootnative.org/ui/icons/) | Use MaterialDesignIcons, Lucide, Phosphor, SF Symbols, or your own SVGs |
+| [Fonts](https://rootnative.org/ui/fonts/) | Load your own fonts and use them in a theme |
+| [Responsive](https://rootnative.org/ui/responsive/) | Change a layout with the window width |
+| [Accessibility](https://rootnative.org/ui/accessibility/) | Learn the roles, the labels, and what is different on the web |
+| [Web without Expo](https://rootnative.org/ui/web-without-expo/) | Use the library with Vite, webpack, or Electron |
+| [SEO](https://rootnative.org/ui/seo/why/) | Make a web export that a search engine can read |
+| [CLI](https://rootnative.org/ui/cli/) | Learn each command of the `rootnative` CLI |
+| [API stability](https://rootnative.org/ui/api-stability/) | Learn which exports semver covers |
 
 ## 🧰 Tech stack
 

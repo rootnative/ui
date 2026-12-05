@@ -9,7 +9,7 @@
  */
 
 /** Docs site root — `docusaurus.config.ts` serves docs at the site root. */
-export const DOCS_BASE_URL = 'https://rootnative.github.io/ui/'
+export const DOCS_BASE_URL = 'https://rootnative.org/ui/'
 
 export interface CatalogEntry {
   /** Display name. Also the key the home-screen `Preview` switch matches on. */

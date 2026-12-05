@@ -59,7 +59,7 @@ Options:
 Creates `rootnative.json`:
 ```json
 {
-  "$schema": "https://rootnative.github.io/ui/schema.json",
+  "$schema": "https://rootnative.org/ui/schema.json",
   "aliases": { "components": "@/components/ui", "lib": "@/lib" },
   "registryUrl": "https://raw.githubusercontent.com/rootnative/ui",
   "registryVersion": "v0.0.6"

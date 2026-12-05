@@ -300,7 +300,7 @@ Options:
 Creates `rootnative.json`:
 ```json
 {
-  "$schema": "https://rootnative.github.io/ui/schema.json",
+  "$schema": "https://rootnative.org/ui/schema.json",
   "aliases": { "components": "@/components/ui", "lib": "@/lib" },
   "registryUrl": "https://raw.githubusercontent.com/rootnative/ui",
   "registryVersion": "v0.0.6"
@@ -3274,7 +3274,7 @@ Reach for the adapter package when you want `mdiCompat`, `onMissing` warning beh
 
 ## SEO for the web export (`@rootnative/seo` v0.0.6)
 
-A React Native web export starts as one empty page. `@rootnative/seo` holds the parts of the fix that don't depend on the app's data: the head of a page as tag records, the JSON-LD builders, the heading role, the HTML shell, the sitemap, the robots file and the manifest. The app keeps the mapping from its data to the meta. Docs: https://rootnative.github.io/ui/seo/why
+A React Native web export starts as one empty page. `@rootnative/seo` holds the parts of the fix that don't depend on the app's data: the head of a page as tag records, the JSON-LD builders, the heading role, the HTML shell, the sitemap, the robots file and the manifest. The app keeps the mapping from its data to the meta. Docs: https://rootnative.org/ui/seo/why
 
 ```bash
 pnpm add @rootnative/seo

@@ -8,4 +8,4 @@ npx rootnative init
 npx rootnative add button card
 ```
 
-This package passes every command to `@rootnative/cli`. See the [CLI docs](https://rootnative.github.io/ui/cli) for the full command reference.
+This package passes every command to `@rootnative/cli`. See the [CLI docs](https://rootnative.org/ui/cli) for the full command reference.

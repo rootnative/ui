@@ -118,8 +118,8 @@ jobs:
       - name: Lighthouse SEO
         run: >
           node scripts/lighthouse-seo.mjs --bust ${{ github.run_id }}
-          https://rootnative.github.io/ui/
-          https://rootnative.github.io/ui/demo/
-          https://rootnative.github.io/ui/demo/button
-          https://rootnative.github.io/ui/demo/showcase/settings-screen
-          https://rootnative.github.io/ui/demo/de/i18n
+          https://rootnative.org/ui/
+          https://rootnative.org/ui/demo/
+          https://rootnative.org/ui/demo/button
+          https://rootnative.org/ui/demo/showcase/settings-screen
+          https://rootnative.org/ui/demo/de/i18n

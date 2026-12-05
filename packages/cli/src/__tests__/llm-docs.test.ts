@@ -24,7 +24,7 @@ describe('ensureLlmDocsPointer', () => {
     const content = await fs.readFile(claudeMdPath(), 'utf8')
     expect(content).toContain('# CLAUDE.md')
     expect(content).toContain('node_modules/@rootnative/components/llms.txt')
-    expect(content).toContain('https://rootnative.github.io/ui/llms-full.txt')
+    expect(content).toContain('https://rootnative.org/ui/llms-full.txt')
   })
 
   it('appends to an existing CLAUDE.md without the pointer', async () => {
@@ -76,11 +76,9 @@ describe('ensureLlmDocsPointer', () => {
       'node_modules/@rootnative/components/llms.txt',
     )
     expect(LLM_DOCS_POINTER).toContain('node_modules/@rootnative/core/llms.txt')
+    expect(LLM_DOCS_POINTER).toContain('https://rootnative.org/ui/llms.txt')
     expect(LLM_DOCS_POINTER).toContain(
-      'https://rootnative.github.io/ui/llms.txt',
-    )
-    expect(LLM_DOCS_POINTER).toContain(
-      'https://rootnative.github.io/ui/llms-full.txt',
+      'https://rootnative.org/ui/llms-full.txt',
     )
   })
 })

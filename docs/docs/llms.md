@@ -13,8 +13,8 @@ These files always match the **latest release**:
 
 | URL | Contents |
 | --- | --- |
-| [https://rootnative.github.io/ui/llms.txt](https://rootnative.github.io/ui/llms.txt) | A short overview: install, setup, the package list, and links |
-| [https://rootnative.github.io/ui/llms-full.txt](https://rootnative.github.io/ui/llms-full.txt) | The complete API reference: every component prop, core type, and CLI command in one file |
+| [https://rootnative.org/ui/llms.txt](https://rootnative.org/ui/llms.txt) | A short overview: install, setup, the package list, and links |
+| [https://rootnative.org/ui/llms-full.txt](https://rootnative.org/ui/llms-full.txt) | The complete API reference: every component prop, core type, and CLI command in one file |
 
 ## Inside `node_modules`
 
@@ -41,8 +41,8 @@ This project uses Root Native UI (`@rootnative/*`). LLM-optimized docs:
 
 - `node_modules/@rootnative/components/llms.txt` — all component props for the exact installed version (works offline)
 - `node_modules/@rootnative/core/llms.txt` — theme system API (`ThemeProvider`, `useTheme`, `defineTheme`)
-- https://rootnative.github.io/ui/llms.txt — hosted overview (latest release)
-- https://rootnative.github.io/ui/llms-full.txt — hosted complete API reference (latest release)
+- https://rootnative.org/ui/llms.txt — hosted overview (latest release)
+- https://rootnative.org/ui/llms-full.txt — hosted complete API reference (latest release)
 
 Prefer the `node_modules` copies — they match the installed version exactly.
 ```

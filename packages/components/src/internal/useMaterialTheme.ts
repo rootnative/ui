@@ -57,7 +57,7 @@ export function useMaterialTheme(): MaterialTheme {
       'for each token that the theme does not have. Give the component an ' +
       'MD3 theme: keep the MD3 role names and add your own tokens beside ' +
       'them, or put a ThemeProvider with an MD3 theme around it. See ' +
-      'https://rootnative.github.io/ui/theming#custom-design-systems',
+      'https://rootnative.org/ui/theming#custom-design-systems',
   )
 
   const completed = {

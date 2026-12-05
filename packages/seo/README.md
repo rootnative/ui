@@ -120,10 +120,10 @@ Then check the export, in CI. `rootnative-seo audit dist` reads every page and f
 
 ## Docs
 
-- The checklist, in order: https://rootnative.github.io/ui/seo/checklist
-- API reference: https://rootnative.github.io/ui/seo/api
-- Limits: https://rootnative.github.io/ui/seo/limits
-- For AI agents: `node_modules/@rootnative/seo/llms.txt` ships with the package, and https://rootnative.github.io/ui/llms-full.txt has the whole library.
+- The checklist, in order: https://rootnative.org/ui/seo/checklist
+- API reference: https://rootnative.org/ui/seo/api
+- Limits: https://rootnative.org/ui/seo/limits
+- For AI agents: `node_modules/@rootnative/seo/llms.txt` ships with the package, and https://rootnative.org/ui/llms-full.txt has the whole library.
 
 ## License
 

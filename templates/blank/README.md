@@ -25,7 +25,7 @@ Then press `i` for iOS, `a` for Android, or `w` for web.
 - `@rootnative/core` — Theme system with Material Design 3 tokens
 - `@rootnative/components` — UI components (Button, Card, Typography, and more)
 - ThemeProvider already wired up
-- The web target runs on [`@rootnative/web`](https://rootnative.github.io/web/). To use `react-native-web`, follow the comment in `metro.config.js`
+- The web target runs on [`@rootnative/web`](https://rootnative.org/web/). To use `react-native-web`, follow the comment in `metro.config.js`
 - Example home screen using Typography and Card
 
 ## Project Structure
@@ -43,7 +43,7 @@ CLAUDE.md             # Points AI agents at the Root Native LLM docs
 
 ## Learn More
 
-- [Quick Start Guide](https://rootnative.github.io/ui/quick-start)
-- [Root Native Docs](https://rootnative.github.io/ui)
-- [Component API Reference](https://rootnative.github.io/ui/llms-full.txt)
+- [Quick Start Guide](https://rootnative.org/ui/quick-start)
+- [Root Native Docs](https://rootnative.org/ui)
+- [Component API Reference](https://rootnative.org/ui/llms-full.txt)
 - [GitHub](https://github.com/rootnative/ui)

@@ -284,7 +284,7 @@ do, so `doctor` runs and exits with zero on a project straight out of `create`.
 
 ```json
 {
-  "$schema": "https://rootnative.github.io/ui/schema.json",
+  "$schema": "https://rootnative.org/ui/schema.json",
   "aliases": {
     "components": "@/components/ui",
     "lib": "@/lib"

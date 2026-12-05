@@ -21,14 +21,14 @@ both before it's published.
 | --- | --- |
 | iOS | Supported |
 | Android | Supported |
-| Web | Supported on [`@rootnative/web`](https://rootnative.github.io/web/) `>=0.0.9 <0.1.0`, which we recommend, and on `react-native-web` 0.21. Without Expo, see [Web without Expo](./web-without-expo.md), which uses `react-native-web` |
+| Web | Supported on [`@rootnative/web`](https://rootnative.org/web/) `>=0.0.9 <0.1.0`, which we recommend, and on `react-native-web` 0.21. Without Expo, see [Web without Expo](./web-without-expo.md), which uses `react-native-web` |
 | Electron, macOS, Windows, other hosts | Not tested. An Electron renderer runs the [Web without Expo](./web-without-expo.md#electron) recipe; that page lists the remaining checks |
 
 For the web, install `react-dom` and one of the two web runtimes:
 
 - `@rootnative/web`, which we recommend: install `react-dom` and
   `@rootnative/web-expo`, then wrap your Metro config with `withRootNative`.
-  The [Expo page](https://rootnative.github.io/web/expo) of `@rootnative/web`
+  The [Expo page](https://rootnative.org/web/expo) of `@rootnative/web`
   has the steps.
 - `react-native-web`, the default of Expo:
   `npx expo install react-dom react-native-web`.

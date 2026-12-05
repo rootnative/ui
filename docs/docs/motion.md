@@ -5,7 +5,7 @@ description: "Every animation runs on @rootnative/inertia: the theme owns the mo
 
 # Motion
 
-Every animation in Root Native UI runs on [`@rootnative/inertia`](https://rootnative.github.io/inertia/). The theme owns the motion *values*, and inertia owns the *mechanism*. Nothing in the library calls the `Animated` API of React Native or `react-native-reanimated` directly.
+Every animation in Root Native UI runs on [`@rootnative/inertia`](https://rootnative.org/inertia/). The theme owns the motion *values*, and inertia owns the *mechanism*. Nothing in the library calls the `Animated` API of React Native or `react-native-reanimated` directly.
 
 Two things follow from that, and they're the whole page:
 

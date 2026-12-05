@@ -190,7 +190,7 @@ theme. It takes the icon resolver of its parent when it gets no
 `setMode()` sets the mode of the parent. An overlay (`Dialog`, `Menu`, ...)
 renders its content at the `PortalHost`, so the components inside it take the
 theme of the provider above the host. The
-[theming guide](https://rootnative.github.io/ui/theming#nested-providers)
+[theming guide](https://rootnative.org/ui/theming#nested-providers)
 shows the two fixes.
 
 ### Static export: the dark first paint
@@ -260,9 +260,9 @@ const { width } = useWindowDimensions()
 
 ## Docs
 
-Full docs: https://rootnative.github.io/ui/
+Full docs: https://rootnative.org/ui/
 
-LLM-optimized reference: https://rootnative.github.io/ui/llms-full.txt. Or read `node_modules/@rootnative/core/llms.txt` for the exact installed version.
+LLM-optimized reference: https://rootnative.org/ui/llms-full.txt. Or read `node_modules/@rootnative/core/llms.txt` for the exact installed version.
 
 ## License
 

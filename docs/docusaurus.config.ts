@@ -50,7 +50,7 @@ const config: Config = {
   title: 'Root Native UI',
   tagline:
     'React Native components on a design-system agnostic theme engine. Material Design 3 out of the box.',
-  url: 'https://rootnative.github.io',
+  url: 'https://rootnative.org',
   baseUrl,
   onBrokenLinks: 'throw',
   onBrokenAnchors: 'throw',
@@ -181,7 +181,7 @@ const config: Config = {
           position: 'left',
         },
         {
-          href: 'https://rootnative.github.io/ui/demo/',
+          href: 'https://rootnative.org/ui/demo/',
           label: 'Demo',
           position: 'right',
         },
@@ -221,7 +221,7 @@ const config: Config = {
             { label: 'For AI Agents', to: '/llms' },
             {
               label: 'Live Demo',
-              href: 'https://rootnative.github.io/ui/demo/',
+              href: 'https://rootnative.org/ui/demo/',
             },
             { label: 'GitHub', href: 'https://github.com/rootnative/ui' },
           ],

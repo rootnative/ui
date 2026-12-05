@@ -5,7 +5,7 @@ import type { RootNativeConfig } from './types'
 const CONFIG_FILE = 'rootnative.json'
 
 export const DEFAULT_CONFIG: RootNativeConfig = {
-  $schema: 'https://rootnative.github.io/ui/schema.json',
+  $schema: 'https://rootnative.org/ui/schema.json',
   aliases: {
     components: '@/components/ui',
     lib: '@/lib',

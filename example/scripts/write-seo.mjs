@@ -37,7 +37,7 @@ if (!existsSync(dist)) {
 // example package has no `"type": "module"`, so Node warns on the import.
 const site = defineSite({
   name: 'Root Native UI',
-  url: 'https://rootnative.github.io/ui/demo',
+  url: 'https://rootnative.org/ui/demo',
   locale: 'en_US',
 })
 

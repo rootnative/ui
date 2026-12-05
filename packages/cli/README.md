@@ -208,7 +208,7 @@ The checks include:
 
 ```json
 {
-  "$schema": "https://rootnative.github.io/ui/schema.json",
+  "$schema": "https://rootnative.org/ui/schema.json",
   "aliases": {
     "components": "@/components/ui",
     "lib": "@/lib"
@@ -340,9 +340,9 @@ export default function App() {
 
 ## Docs
 
-Full docs: https://rootnative.github.io/ui/cli
+Full docs: https://rootnative.org/ui/cli
 
-LLM-optimized reference: https://rootnative.github.io/ui/llms-full.txt. Or read `node_modules/@rootnative/cli/llms.txt` for the exact installed version.
+LLM-optimized reference: https://rootnative.org/ui/llms-full.txt. Or read `node_modules/@rootnative/cli/llms.txt` for the exact installed version.
 
 ## License
 

@@ -3347,7 +3347,7 @@ Options:
 Creates \`rootnative.json\`:
 \`\`\`json
 {
-  "$schema": "https://rootnative.github.io/ui/schema.json",
+  "$schema": "https://rootnative.org/ui/schema.json",
   "aliases": { "components": "@/components/ui", "lib": "@/lib" },
   "registryUrl": "https://raw.githubusercontent.com/rootnative/ui",
   "registryVersion": "v${COMPONENTS_VERSION}"
@@ -3821,7 +3821,7 @@ The three functions below write one file each. Each creates \`outDir\`, writes t
 function seoContent(): string {
   return `## SEO for the web export (\`@rootnative/seo\` v${SEO_VERSION})
 
-A React Native web export starts as one empty page. \`@rootnative/seo\` holds the parts of the fix that don't depend on the app's data: the head of a page as tag records, the JSON-LD builders, the heading role, the HTML shell, the sitemap, the robots file and the manifest. The app keeps the mapping from its data to the meta. Docs: https://rootnative.github.io/ui/seo/why
+A React Native web export starts as one empty page. \`@rootnative/seo\` holds the parts of the fix that don't depend on the app's data: the head of a page as tag records, the JSON-LD builders, the heading role, the HTML shell, the sitemap, the robots file and the manifest. The app keeps the mapping from its data to the meta. Docs: https://rootnative.org/ui/seo/why
 
 \`\`\`bash
 pnpm add @rootnative/seo
@@ -3840,7 +3840,7 @@ function generateSeoLlms(): string {
 > Optional peer dep (/expo-router only): expo-router ${SEO_EXPO_ROUTER}
 > The core and /schema entries have no dependency; /node runs in Node only.
 
-What a search engine and a link preview read from a React Native web app: the document head, the structured data, the heading outline, the image text, the HTML shell, the sitemap, and the robots file. Docs: https://rootnative.github.io/ui/seo/why
+What a search engine and a link preview read from a React Native web app: the document head, the structured data, the heading outline, the image text, the HTML shell, the sitemap, and the robots file. Docs: https://rootnative.org/ui/seo/why
 
 \`\`\`bash
 pnpm add @rootnative/seo
