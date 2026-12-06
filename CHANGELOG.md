@@ -7,6 +7,14 @@ this is a single changelog for the repo.
 Versions follow modified semver: a breaking change bumps the middle digit
 (`0.1.0`), and fixes and additions bump the last digit (`0.0.2`).
 
+## Unreleased
+
+- **The links to the docs and the demo go to `rootnative.org/ui`.** This
+  covers the READMEs, the `llms.txt` files, both templates, and the files
+  that the CLI writes. It also covers the development warning for a theme
+  with no MD3 roles. The old `rootnative.github.io` links redirect to the
+  new address.
+
 ## 0.0.6 — 2026-12-03
 
 **A new `SplitButton` component, and more for the vertical menu.** No
