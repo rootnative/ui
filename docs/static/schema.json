@@ -1,0 +1,43 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://rootnative.org/ui/schema.json",
+  "title": "rootnative.json",
+  "description": "The configuration of the rootnative CLI. `rootnative init` writes it.",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "description": "The URL of this schema."
+    },
+    "aliases": {
+      "type": "object",
+      "description": "The import aliases of the directories that the CLI writes to.",
+      "properties": {
+        "components": {
+          "type": "string",
+          "default": "@/components/ui",
+          "description": "The directory where the CLI creates the component folders."
+        },
+        "lib": {
+          "type": "string",
+          "default": "@/lib",
+          "description": "The directory where the CLI puts the utility files."
+        }
+      },
+      "required": ["components", "lib"],
+      "additionalProperties": false
+    },
+    "registryUrl": {
+      "type": "string",
+      "format": "uri",
+      "default": "https://raw.githubusercontent.com/rootnative/ui",
+      "description": "The base URL for the source files."
+    },
+    "registryVersion": {
+      "type": "string",
+      "description": "The Git ref to fetch from: a tag, a branch name, or a commit hash. `rootnative init` pins it to the latest release tag, and `rootnative upgrade` moves it forward."
+    }
+  },
+  "required": ["aliases", "registryUrl", "registryVersion"],
+  "additionalProperties": false
+}
