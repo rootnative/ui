@@ -368,13 +368,16 @@ jobs:
       - name: Discover public packages
         id: packages
         run: |
-          # Find all non-private packages under packages/
+          # Find all non-private packages under packages/. `seo` no longer
+          # releases from this repository. The build still makes it, because
+          # the example export reads it.
           PUBLIC_PKGS=$(node -e "
             const fs = require('fs');
             const path = require('path');
             const dirs = fs.readdirSync('packages', { withFileTypes: true })
               .filter(d => d.isDirectory())
               .map(d => d.name)
+              .filter(name => name !== 'seo')
               .filter(name => {
                 const pkgPath = path.join('packages', name, 'package.json');
                 if (!fs.existsSync(pkgPath)) return false;
