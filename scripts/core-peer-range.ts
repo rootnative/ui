@@ -5,6 +5,11 @@
  * stops there. Before, the range was `>=<version>` with no end, so a breaking
  * core `0.1.0` satisfied the peer of a `0.0.x` package.
  *
+ * The range is written as `~<version>`, not as `>=<version> <x.y+1.0`. npm and
+ * pnpm admit the same versions with both. Expo Snack reads only the last
+ * comparator of a peer range: from `>=0.0.6 <0.1.0` it asks npm for `0.1.0`,
+ * a version that doesn't exist yet, and the bundle of the package fails.
+ *
  * Both release workflows run this file to write the range:
  *
  *   npx tsx scripts/core-peer-range.ts <core version> [package dir...]
@@ -26,7 +31,7 @@ export function corePeerRange(version: string): string {
   ) {
     throw new Error(`"${version}" isn't a version such as 0.0.2.`)
   }
-  return `>=${version} <${major}.${minor + 1}.0`
+  return `~${version}`
 }
 
 function writePeerRange(packageDir: string, range: string): void {

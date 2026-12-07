@@ -68,7 +68,7 @@
     "lint": "eslint . --max-warnings 0"
   },
   "peerDependencies": {
-    "@rootnative/inertia": ">=0.0.26 <0.1.0",
+    "@rootnative/inertia": "~0.0.26",
     "react": ">=19.3.0 <20.0.0",
     "react-native": ">=0.88.0 <0.89.0"
   },

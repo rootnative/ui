@@ -58,7 +58,7 @@
   },
   "peerDependencies": {
     "@rootnative/core": ">=0.0.0-alpha.0",
-    "@rootnative/inertia": ">=0.0.26 <0.1.0",
+    "@rootnative/inertia": "~0.0.26",
     "react-native": ">=0.88.0 <0.89.0"
   },
   "peerDependenciesMeta": {

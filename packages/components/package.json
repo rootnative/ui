@@ -379,8 +379,8 @@
   },
   "peerDependencies": {
     "@react-native-vector-icons/material-design-icons": ">=13.0.0",
-    "@rootnative/core": ">=0.0.6 <0.1.0",
-    "@rootnative/inertia": ">=0.0.26 <0.1.0",
+    "@rootnative/core": "~0.0.6",
+    "@rootnative/inertia": "~0.0.26",
     "react": ">=19.3.0 <20.0.0",
     "react-native": ">=0.88.0 <0.89.0",
     "react-native-reanimated": ">=4.7.0 <4.8.0",

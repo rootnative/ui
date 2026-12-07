@@ -37,6 +37,11 @@
  * cap fails on all three packages; applying the range the error suggests
  * restores a clean run).
  *
+ * **A range must not end with a `<` comparator.** Expo Snack reads only the
+ * last comparator of a peer range, so from `>=0.0.26 <0.1.0` it asks npm for
+ * inertia `0.1.0`, which doesn't exist, and the bundle of `components` fails.
+ * `~0.0.26` admits the same versions, and Snack reads it correctly.
+ *
  * Usage:
  *   npx tsx scripts/check-inertia-pins.ts
  */
@@ -59,9 +64,45 @@ type Pkg = {
   dependencies?: Record<string, string>
 }
 
-/** Lowest version a `>=x.y.z <a.b.c` range admits. */
+/** Lowest version a `~x.y.z`, `^x.y.z` or `>=x.y.z <a.b.c` range admits. */
 function floorOf(range: string): string {
-  return range.trim().split(/\s+/)[0].replace(/^>=/, '')
+  return range
+    .trim()
+    .split(/\s+/)[0]
+    .replace(/^(>=|~|\^)/, '')
+}
+
+/**
+ * The exclusive upper bound of a range, or `null` when it has none. `~x.y.z`
+ * stops at `x.(y+1).0`; `^0.y.z` too, and `^x.y.z` at `(x+1).0.0`. A
+ * `a || b` range stops at the higher bound of its two parts.
+ */
+function upperOf(range: string): string | null {
+  const parts = range.split('||').map((part) => part.trim())
+  let highest: string | null = null
+  for (const part of parts) {
+    const cap = part.split(/\s+/).find((p) => /^<\d+\.\d+\.\d+$/.test(p))
+    const m = part.match(/^([~^])(\d+)\.(\d+)\.\d+/)
+    let upper: string
+    if (cap) {
+      upper = cap.slice(1)
+    } else if (m) {
+      const [major, minor] = [Number(m[2]), Number(m[3])]
+      upper =
+        m[1] === '~' || major === 0
+          ? `${major}.${minor + 1}.0`
+          : `${major + 1}.0.0`
+    } else {
+      return null
+    }
+    if (highest === null || cmp(upper, highest) > 0) highest = upper
+  }
+  return highest
+}
+
+/** Whether Expo Snack would ask npm for the exclusive upper bound itself. */
+function snackMisreads(range: string): boolean {
+  return /^<=?\d/.test(range.trim().split(/\s+/).pop() ?? '')
 }
 
 /** Compare two bare semver strings. */
@@ -85,7 +126,7 @@ if (!peerRange) {
 }
 
 const floor = floorOf(peerRange)
-const peerUpper = peerRange.trim().split(/\s+/)[1] ?? ''
+const peerUpper = upperOf(peerRange)
 notes.push(`source of truth: components peer ${peerRange} (floor ${floor})`)
 
 // 1. Peer ranges must be *compatible*, not identical.
@@ -119,17 +160,24 @@ for (const rel of [
   ranges.set(rel, range)
 
   const ownFloor = floorOf(range)
-  const upper = range.trim().split(/\s+/)[1]
+  const upper = upperOf(range)
 
-  if (!upper || !/^<\d+\.\d+\.\d+$/.test(upper)) {
+  if (upper === null) {
     problems.push(
-      `${rel}: peer range "${range}" has no "<x.y.z" upper bound — an ` +
+      `${rel}: peer range "${range}" has no upper bound — an ` +
         'open-ended peer lets a breaking inertia major resolve silently',
     )
   } else if (upper !== peerUpper) {
     problems.push(
-      `${rel}: upper bound "${upper}" ≠ components "${peerUpper}" — a split ` +
+      `${rel}: upper bound ${upper} ≠ components' ${peerUpper} — a split ` +
         'major window resolves two incompatible inertia copies in one tree',
+    )
+  }
+
+  if (snackMisreads(range)) {
+    problems.push(
+      `${rel}: peer range "${range}" ends with a "<" comparator, and Expo ` +
+        `Snack asks npm for that version itself — write it as "~${ownFloor}"`,
     )
   }
 
@@ -160,17 +208,12 @@ for (const rel of [
   // release being planned. The upper bound is the one field with no internal
   // referent, so it needs an external one: the dev pin, which is the inertia
   // the workspace installs, typechecks and tests against.
-  if (dev && upper && /^<\d+\.\d+\.\d+$/.test(upper)) {
-    const ceiling = upper.slice(1)
-    if (cmp(dev, ceiling) >= 0) {
-      problems.push(
-        `${rel}: peer range "${range}" excludes the dev pin ${dev} — the ` +
-          'upper bound must admit the inertia this workspace builds against, ' +
-          `so widen it to ">=${ownFloor} <${
-            Number(dev.split('.')[0]) + 1
-          }.0.0"`,
-      )
-    }
+  if (dev && upper !== null && cmp(dev, upper) >= 0) {
+    problems.push(
+      `${rel}: peer range "${range}" excludes the dev pin ${dev} — the ` +
+        'upper bound must admit the inertia this workspace builds against, ' +
+        `so widen it to "~${ownFloor} || ~${dev}"`,
+    )
   }
 
   notes.push(`${rel}: peer ${range}, dev ${dev ?? '—'}`)
@@ -241,6 +284,22 @@ for (const rel of ['scripts/build-registry.ts', 'scripts/build-llms.ts']) {
           'derive it from the components peer range instead',
       )
     }
+  }
+}
+
+// 5. The `@rootnative/core` peers have the same Snack trap. The release writes
+//    them with `scripts/core-peer-range.ts`, and a hand edit can undo that.
+for (const rel of [
+  'packages/components/package.json',
+  'packages/icons/package.json',
+]) {
+  const range = (readPkg(rel) as Pkg).peerDependencies?.['@rootnative/core']
+  if (range && snackMisreads(range)) {
+    problems.push(
+      `${rel}: @rootnative/core peer "${range}" ends with a "<" comparator, ` +
+        `and Expo Snack asks npm for that version itself — write it as ` +
+        `"~${floorOf(range)}"`,
+    )
   }
 }
 

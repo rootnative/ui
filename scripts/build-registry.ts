@@ -39,7 +39,7 @@ const VERSION = componentsPkg.version as string
  * The floor the CLI installs for `@rootnative/inertia`, derived from the
  * components peer range rather than repeated as a literal.
  *
- * `>=0.0.6 <0.1.0` → `>=0.0.6`. A scaffolded project needs an open-ended floor
+ * `~0.0.26` → `>=0.0.26`. A scaffolded project needs an open-ended floor
  * (the upper bound is the library's constraint, not the consumer's), so only the
  * lower comparator is carried over.
  *
@@ -82,16 +82,16 @@ const INERTIA_FLOOR = (() => {
     )
   }
 
-  const floor = range.trim().split(/\s+/)[0] ?? ''
+  const first = range.trim().split(/\s+/)[0] ?? ''
 
-  if (!/^>=\d+\.\d+\.\d+/.test(floor)) {
+  if (!/^(>=|~)\d+\.\d+\.\d+/.test(first)) {
     throw new Error(
       `Unexpected @rootnative/inertia peer range "${range}" — expected it to ` +
-        'start with a ">=x.y.z" comparator.',
+        'start with a "~x.y.z" or ">=x.y.z" comparator.',
     )
   }
 
-  return floor
+  return first.replace(/^~/, '>=')
 })()
 
 // Utility value exports mapping (file stem → runtime exports)

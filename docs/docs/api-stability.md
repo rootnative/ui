@@ -168,7 +168,7 @@ follow what the supported Expo SDKs ship.
 
 The `@rootnative/core` peer of `components` and `icons` starts at their own
 version and stops before the next breaking core version, for example
-`>=0.0.2 <0.1.0`.
+`~0.0.7`, which is `>=0.0.7 <0.1.0`.
 
 `@rootnative/inertia` is the one peer whose floor moves for correctness, until
 its `1.0.0`; see [Motion](./motion.md).
