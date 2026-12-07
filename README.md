@@ -247,7 +247,7 @@ reference. The [For AI agents](https://rootnative.org/ui/llms/) page has a
 | [Responsive](https://rootnative.org/ui/responsive/) | Change a layout with the window width |
 | [Accessibility](https://rootnative.org/ui/accessibility/) | Learn the roles, the labels, and what is different on the web |
 | [Web without Expo](https://rootnative.org/ui/web-without-expo/) | Use the library with Vite, webpack, or Electron |
-| [SEO](https://rootnative.org/ui/seo/why/) | Make a web export that a search engine can read |
+| [SEO](https://rootnative.org/web/seo/why) | Make a web export that a search engine can read |
 | [CLI](https://rootnative.org/ui/cli/) | Learn each command of the `rootnative` CLI |
 | [API stability](https://rootnative.org/ui/api-stability/) | Learn which exports semver covers |
 

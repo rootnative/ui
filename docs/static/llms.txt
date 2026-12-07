@@ -84,7 +84,7 @@ Reanimated 4 runs on `react-native-worklets` (installed above). Expo SDK 58 bund
 - Motion & reduced motion: https://rootnative.org/ui/motion
 - Responsive (`useBreakpoint`, `useBreakpointValue`, MD3 window size classes): https://rootnative.org/ui/responsive
 - Accessibility (aria on both platforms, the labels you must supply, web focus containment): https://rootnative.org/ui/accessibility
-- SEO for the web export (the checklist, the API, the limits): https://rootnative.org/ui/seo/checklist
+- SEO for the web export (the checklist, the API, the limits): https://rootnative.org/web/seo/checklist
 - Components: https://rootnative.org/ui/components/button
 
 ## CLI

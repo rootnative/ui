@@ -19,12 +19,9 @@ const sidebars: SidebarsConfig = {
         { type: 'doc', id: 'web-without-expo', label: 'Web without Expo' },
       ],
     },
-    {
-      type: 'category',
-      label: 'SEO for the web export',
-      collapsed: true,
-      items: ['seo/why', 'seo/checklist', 'seo/api', 'seo/limits'],
-    },
+    // The guide moved to the docs of `@rootnative/web`. The other three pages of `seo/` stay
+    // out of the sidebar: each one points to its new page, so an old link still lands.
+    { type: 'doc', id: 'seo/why', label: 'SEO' },
     {
       type: 'category',
       label: 'Reference',
