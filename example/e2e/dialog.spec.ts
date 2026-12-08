@@ -131,7 +131,7 @@ test.describe('BottomSheet', () => {
 
   test('a sheet that is not dismissable needs an action', async ({ page }) => {
     await open(page, 'bottom-sheet')
-    await page.getByRole('button', { name: 'Open', exact: true }).nth(3).click()
+    await page.getByTestId('open-persistent').click()
     const title = page.getByText('Accept the terms')
     await expect(title).toBeInViewport()
     await page.waitForTimeout(400)

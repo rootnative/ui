@@ -136,6 +136,7 @@ export default function BottomSheetScreen() {
                 <Row gap="sm">
                   <Button
                     variant="outlined"
+                    testID="open-persistent"
                     onPress={() => setOpen('persistent')}
                   >
                     Open
