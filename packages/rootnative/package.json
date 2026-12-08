@@ -14,7 +14,7 @@
     "url": "https://github.com/rootnative/ui.git",
     "directory": "packages/rootnative"
   },
-  "homepage": "https://github.com/rootnative/ui",
+  "homepage": "https://rootnative.org/ui/",
   "publishConfig": {
     "access": "public"
   },

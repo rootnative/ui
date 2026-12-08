@@ -53,7 +53,7 @@
     "url": "https://github.com/rootnative/ui.git",
     "directory": "packages/core"
   },
-  "homepage": "https://github.com/rootnative/ui",
+  "homepage": "https://rootnative.org/ui/",
   "keywords": [
     "react-native",
     "material-design-3",
