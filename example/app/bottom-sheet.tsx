@@ -7,6 +7,7 @@ import {
   Icon,
   ListItem,
   Row,
+  TextField,
   Typography,
 } from '@rootnative/components'
 import { useTheme } from '@rootnative/core'
@@ -16,7 +17,7 @@ import { catalogMetadata } from '../src/metadata'
 import { ScreenIntro } from '../src/ScreenIntro'
 import { ScreenNavFooter } from '../src/ScreenNavFooter'
 
-type OpenSheet = 'basic' | 'snap' | 'standard' | 'persistent' | null
+type OpenSheet = 'basic' | 'snap' | 'standard' | 'persistent' | 'form' | null
 
 function DemoIcon({ name }: { name: string }) {
   const theme = useTheme()
@@ -31,6 +32,7 @@ export default function BottomSheetScreen() {
   const theme = useTheme()
   const [open, setOpen] = useState<OpenSheet>(null)
   const [snapIndex, setSnapIndex] = useState(0)
+  const [name, setName] = useState('')
 
   const close = () => setOpen(null)
 
@@ -59,6 +61,26 @@ export default function BottomSheetScreen() {
                 </Typography>
                 <Row gap="sm">
                   <Button onPress={() => setOpen('basic')}>Open</Button>
+                </Row>
+              </Column>
+            </Card>
+          </Column>
+
+          <Column gap="sm">
+            <Typography variant="titleMedium">Text field</Typography>
+            <Card variant="outlined">
+              <Column p="md" gap="sm">
+                <Typography variant="bodySmall" style={mutedText}>
+                  The sheet moves above the on-screen keyboard while you type.
+                </Typography>
+                <Row gap="sm">
+                  <Button
+                    variant="tonal"
+                    testID="open-form"
+                    onPress={() => setOpen('form')}
+                  >
+                    Open
+                  </Button>
                 </Row>
               </Column>
             </Card>
@@ -147,6 +169,28 @@ export default function BottomSheetScreen() {
           />
           <Button variant="text" onPress={close}>
             Cancel
+          </Button>
+        </Column>
+      </BottomSheet>
+
+      <BottomSheet
+        visible={open === 'form'}
+        onDismiss={close}
+        testID="form-sheet"
+      >
+        <Column p="lg" pt={0} gap="md">
+          <Typography variant="titleMedium">Rename file</Typography>
+          <TextField
+            testID="form-field"
+            label="Name"
+            // Android phones show a full-screen editor in landscape, which
+            // would hide the sheet.
+            disableFullscreenUI
+            value={name}
+            onChangeText={setName}
+          />
+          <Button testID="form-save" onPress={close}>
+            Save
           </Button>
         </Column>
       </BottomSheet>
