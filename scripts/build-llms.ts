@@ -1108,7 +1108,8 @@ import { Button } from '@rootnative/components/button'
 import { BottomSheet } from '@rootnative/components/bottom-sheet'
 
 // Requires a <PortalHost> at the app root. Content-sized, drag the handle
-// down (or tap the scrim / Android back) to dismiss.
+// down (or tap the scrim / Android back) to dismiss. On iOS and Android it
+// lays out above the on-screen keyboard: no KeyboardAvoidingView needed.
 <BottomSheet visible={open} onDismiss={close}>
   <ShareActions />
 </BottomSheet>
