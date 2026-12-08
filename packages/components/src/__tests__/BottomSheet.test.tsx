@@ -4,11 +4,17 @@ import {
   renderSettled,
   renderWithTheme,
 } from '@rootnative/utils/test'
-import { fireEvent, screen } from '@testing-library/react-native'
-import { StyleSheet, Text, View } from 'react-native'
-import type { MeasureInWindowOnSuccessCallback } from 'react-native'
+import { act, fireEvent, screen } from '@testing-library/react-native'
+import { Dimensions, Keyboard, StyleSheet, Text, View } from 'react-native'
+import type {
+  EmitterSubscription,
+  KeyboardEvent,
+  MeasureInWindowOnSuccessCallback,
+  MeasureOnSuccessCallback,
+} from 'react-native'
 import { SafeAreaProvider } from 'react-native-safe-area-context'
 import { BottomSheet } from '../bottom-sheet'
+import type { BottomSheetSnapPoint } from '../bottom-sheet'
 import {
   POSITIONAL_THRESHOLD,
   VELOCITY_THRESHOLD,
@@ -337,35 +343,62 @@ describe('BottomSheet', () => {
 // start reading the jumped-to value if that incidental pass ever goes away.
 // The status bar and the Dynamic Island sit inside the top inset. The sheet
 // stops below them; the scrim still covers them.
+const INSETS = { top: 47, right: 0, bottom: 34, left: 0 }
+
+function renderWithInsets(ui: React.ReactElement) {
+  return renderWithTheme(
+    <SafeAreaProvider
+      initialMetrics={{
+        insets: INSETS,
+        frame: { x: 0, y: 0, width: 360, height: 800 },
+      }}
+    >
+      <PortalHost>{ui}</PortalHost>
+    </SafeAreaProvider>,
+  )
+}
+
+/** Feeds the layer the layout pass the test renderer never runs. */
+function layOutLayer(height = 800) {
+  const layer = screen.UNSAFE_root.findAll(
+    (node) =>
+      typeof node.type === 'string' &&
+      Boolean(node.props.onLayout) &&
+      StyleSheet.flatten(node.props.style)?.pointerEvents === 'box-none',
+  )[0]
+  fireEvent(layer!, 'layout', {
+    nativeEvent: { layout: { x: 0, y: 0, width: 360, height } },
+  })
+}
+
+type Measure = (callback: MeasureOnSuccessCallback) => void
+type MeasureInWindow = (callback: MeasureInWindowOnSuccessCallback) => void
+
+/**
+ * Sets where the layer reports itself: `pageY` from the root view, and
+ * `windowY` from `measureInWindow`. React Native 0.88 types `View` as a
+ * function component, so its prototype carries no measure methods in the
+ * types. The jest mock of `View` is still a class, and the spies land on it.
+ * Each of its methods is one shared `jest.fn`, so `restoreAllMocks` keeps an
+ * implementation that an earlier test gave it.
+ */
+function mockLayerPosition(pageY: number, windowY = pageY, height = 800) {
+  const prototype = View.prototype as unknown as {
+    measure: Measure
+    measureInWindow: MeasureInWindow
+  }
+  jest
+    .spyOn(prototype, 'measure')
+    .mockImplementation((callback) => callback(0, pageY, 360, height, 0, pageY))
+  jest
+    .spyOn(prototype, 'measureInWindow')
+    .mockImplementation((callback) => callback(0, windowY, 360, height))
+}
+
 describe('BottomSheet — top inset', () => {
-  type MeasureInWindow = (callback: MeasureInWindowOnSuccessCallback) => void
-  const INSETS = { top: 47, right: 0, bottom: 34, left: 0 }
-
-  function renderWithInsets(ui: React.ReactElement) {
-    return renderWithTheme(
-      <SafeAreaProvider
-        initialMetrics={{
-          insets: INSETS,
-          frame: { x: 0, y: 0, width: 360, height: 800 },
-        }}
-      >
-        <PortalHost>{ui}</PortalHost>
-      </SafeAreaProvider>,
-    )
-  }
-
-  /** Feeds the layer the layout pass the test renderer never runs. */
-  function layOutLayer(height = 800) {
-    const layer = screen.UNSAFE_root.findAll(
-      (node) =>
-        typeof node.type === 'string' &&
-        Boolean(node.props.onLayout) &&
-        StyleSheet.flatten(node.props.style)?.pointerEvents === 'box-none',
-    )[0]
-    fireEvent(layer!, 'layout', {
-      nativeEvent: { layout: { x: 0, y: 0, width: 360, height } },
-    })
-  }
+  beforeEach(() => {
+    mockLayerPosition(0)
+  })
 
   afterEach(() => {
     jest.restoreAllMocks()
@@ -400,15 +433,7 @@ describe('BottomSheet — top inset', () => {
 
   // A named host below an app bar starts under the inset already.
   it('takes nothing off a layer that starts below the inset', async () => {
-    jest
-      .spyOn(
-        // React Native 0.88 types `View` as a function component, so its
-        // prototype carries no `measureInWindow` in the types. The jest mock
-        // of `View` is still a class, and the spy lands on it.
-        View.prototype as unknown as { measureInWindow: MeasureInWindow },
-        'measureInWindow',
-      )
-      .mockImplementation((callback) => callback(0, 120, 360, 600))
+    mockLayerPosition(120, 120, 600)
     renderWithInsets(
       <BottomSheet visible onDismiss={jest.fn()} testID="sheet">
         <Text>Sheet body</Text>
@@ -417,6 +442,159 @@ describe('BottomSheet — top inset', () => {
     await screen.findByTestId('sheet')
     layOutLayer(600)
     expect(getStyle(screen.getByTestId('sheet')).maxHeight).toBe(600)
+  })
+
+  // Android's `measureInWindow` starts below the status bar while React
+  // Native's edge-to-edge flag is off, as in Expo Go. The safe area starts at
+  // the top of the root view.
+  it('places the layer from the root view, not from below the status bar', async () => {
+    mockLayerPosition(0, -INSETS.top)
+    renderWithInsets(
+      <BottomSheet visible onDismiss={jest.fn()} testID="sheet">
+        <Text>Sheet body</Text>
+      </BottomSheet>,
+    )
+    await screen.findByTestId('sheet')
+    layOutLayer(800)
+    expect(getStyle(screen.getByTestId('sheet')).maxHeight).toBe(753)
+  })
+})
+
+// The test renderer runs as iOS, so the sheet listens to `keyboardWillShow`
+// and `keyboardWillHide`. The layer is 800 high from the top of the window.
+describe('BottomSheet — keyboard', () => {
+  type KeyboardListener = (event: KeyboardEvent) => void
+  let listeners: Partial<Record<string, KeyboardListener>>
+
+  beforeEach(() => {
+    listeners = {}
+    mockLayerPosition(0)
+    jest
+      .spyOn(Keyboard, 'addListener')
+      .mockImplementation((eventName, listener) => {
+        listeners[eventName] = listener as KeyboardListener
+        return { remove: jest.fn() } as unknown as EmitterSubscription
+      })
+  })
+
+  afterEach(() => {
+    jest.restoreAllMocks()
+  })
+
+  function keyboardEvent(screenY: number, height: number): KeyboardEvent {
+    return {
+      duration: 250,
+      easing: 'keyboard',
+      endCoordinates: { screenX: 0, screenY, width: 360, height },
+      startCoordinates: { screenX: 0, screenY: 800, width: 360, height: 0 },
+      isEventFromThisApp: true,
+    }
+  }
+
+  function showKeyboard(screenY: number, height = 800 - screenY) {
+    act(() => listeners.keyboardWillShow?.(keyboardEvent(screenY, height)))
+  }
+
+  function hideKeyboard() {
+    act(() => listeners.keyboardWillHide?.(keyboardEvent(800, 0)))
+  }
+
+  /** The view that anchors the surface to the bottom of the layer. */
+  function anchorStyle() {
+    const anchor = screen.UNSAFE_root.findAll(
+      (node) =>
+        typeof node.type === 'string' &&
+        StyleSheet.flatten(node.props.style)?.justifyContent === 'flex-end',
+    )[0]
+    return StyleSheet.flatten(anchor!.props.style)
+  }
+
+  /** The view that holds the sheet's children and its bottom inset. */
+  function contentStyle() {
+    const content = screen.UNSAFE_root.findAll(
+      (node) =>
+        typeof node.type === 'string' &&
+        StyleSheet.flatten(node.props.style)?.flexShrink === 1,
+    )[0]
+    return StyleSheet.flatten(content!.props.style)
+  }
+
+  async function renderOpenSheet(snapPoints?: BottomSheetSnapPoint[]) {
+    renderWithInsets(
+      <BottomSheet
+        visible
+        onDismiss={jest.fn()}
+        testID="sheet"
+        snapPoints={snapPoints}
+      >
+        <Text>Sheet body</Text>
+      </BottomSheet>,
+    )
+    await screen.findByTestId('sheet')
+    layOutLayer(800)
+  }
+
+  it('lays the sheet out above the keyboard', async () => {
+    await renderOpenSheet()
+    showKeyboard(500)
+    expect(anchorStyle().bottom).toBe(300)
+    // 800, less the 47 of the top inset and the 300 under the keyboard.
+    expect(getStyle(screen.getByTestId('sheet')).maxHeight).toBe(453)
+  })
+
+  it('resolves a percentage snap against the space above the keyboard', async () => {
+    await renderOpenSheet(['50%', '100%'])
+    showKeyboard(500)
+    expect(getStyle(screen.getByTestId('sheet')).height).toBe(453)
+  })
+
+  it('drops the bottom inset while the keyboard covers it', async () => {
+    await renderOpenSheet()
+    expect(contentStyle().paddingBottom).toBe(INSETS.bottom)
+    showKeyboard(500)
+    expect(contentStyle().paddingBottom).toBe(0)
+  })
+
+  it('moves back down when the keyboard hides', async () => {
+    await renderOpenSheet()
+    showKeyboard(500)
+    hideKeyboard()
+    expect(anchorStyle().bottom).toBe(0)
+    expect(getStyle(screen.getByTestId('sheet')).maxHeight).toBe(753)
+    expect(contentStyle().paddingBottom).toBe(INSETS.bottom)
+  })
+
+  it('opens above a keyboard that already shows', async () => {
+    jest.spyOn(Keyboard, 'isVisible').mockReturnValue(true)
+    jest
+      .spyOn(Keyboard, 'metrics')
+      .mockReturnValue({ screenX: 0, screenY: 500, width: 360, height: 300 })
+    await renderOpenSheet()
+    expect(anchorStyle().bottom).toBe(300)
+  })
+
+  // A window that resizes for the keyboard ends the layer at its top edge.
+  it('takes nothing off a layer that ends above the keyboard', async () => {
+    renderWithInsets(
+      <BottomSheet visible onDismiss={jest.fn()} testID="sheet">
+        <Text>Sheet body</Text>
+      </BottomSheet>,
+    )
+    await screen.findByTestId('sheet')
+    layOutLayer(500)
+    showKeyboard(500)
+    expect(anchorStyle().bottom).toBe(0)
+    expect(getStyle(screen.getByTestId('sheet')).maxHeight).toBe(453)
+  })
+
+  // With "Prefer Cross-Fade Transitions" on, iOS reports a `screenY` of 0.
+  it('places a keyboard with no position from its height', async () => {
+    jest
+      .spyOn(Dimensions, 'get')
+      .mockReturnValue({ width: 360, height: 800, scale: 1, fontScale: 1 })
+    await renderOpenSheet()
+    showKeyboard(0, 300)
+    expect(anchorStyle().bottom).toBe(300)
   })
 })
 
