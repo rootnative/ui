@@ -65,16 +65,16 @@ body:
     id: version
     attributes:
       label: Package version
-      placeholder: '0.1.0'
+      placeholder: '0.0.6'
 
   - type: input
     id: rn-version
     attributes:
       label: React Native version
-      placeholder: '0.81.5'
+      placeholder: '0.88.1'
 
   - type: input
     id: expo-version
     attributes:
       label: Expo SDK version
-      placeholder: '54'
+      placeholder: '58'
