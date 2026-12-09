@@ -3,55 +3,26 @@ import { useColorMode } from '@docusaurus/theme-common'
 import useDocusaurusContext from '@docusaurus/useDocusaurusContext'
 import CodeBlock from '@theme/CodeBlock'
 import { useMemo, useState } from 'react'
+import {
+  buildSnackUrls,
+  type SnackPlatform,
+  type SnackVersions,
+} from './snackUrls'
 
-/**
- * Root Native package versions injected by `docusaurus.config.ts`, read from
- * the workspace at build time. Never hardcode them here — a pin in this file
- * boots every live preview on an old release the moment one ships.
- */
-interface SnackVersions {
-  components: string
-  core: string
-  inertia: string
-}
-
-/** Versioned outside the Root Native release cycle, so pinned by hand. */
-const EXTERNAL_DEPENDENCIES = [
-  '@material/material-color-utilities@^0.4.0',
-  '@react-native-vector-icons/material-design-icons@^13.1.4',
-  'expo-font@~57.0.3',
-  'react-native-safe-area-context@~5.6.0',
-  // CircularProgress and LoadingIndicator need this at runtime. Declared
-  // rather than relying on Snack preloading it with the Expo SDK — those two
-  // previews are the only ones that would fail, and silently.
-  'react-native-svg@~15.12.1',
-]
-
-function useDefaultDependencies(): string {
+function useSnackVersions(): SnackVersions {
   const { siteConfig } = useDocusaurusContext()
   const versions = siteConfig.customFields?.snackVersions as
     | SnackVersions
     | undefined
 
-  return useMemo(() => {
-    if (!versions) {
-      throw new Error(
-        'customFields.snackVersions is missing from docusaurus.config.ts — ' +
-          'Snack previews cannot resolve @rootnative packages without it.',
-      )
-    }
-    return [
-      `@rootnative/components@${versions.components}`,
-      `@rootnative/core@${versions.core}`,
-      // Required peer of both packages above — Snack resolves from npm and
-      // will not pull it in on its own.
-      `@rootnative/inertia@${versions.inertia}`,
-      ...EXTERNAL_DEPENDENCIES,
-    ].join(',')
-  }, [versions])
+  if (!versions) {
+    throw new Error(
+      'customFields.snackVersions is missing from docusaurus.config.ts — ' +
+        'Snack previews cannot resolve @rootnative packages without it.',
+    )
+  }
+  return versions
 }
-
-type SnackPlatform = 'ios' | 'android' | 'web' | 'mydevice'
 
 interface SnackExampleProps {
   code: string
@@ -74,32 +45,32 @@ export default function SnackExample({
 }: SnackExampleProps) {
   const [showPreview, setShowPreview] = useState(false)
   const { colorMode } = useColorMode()
-  const defaultDependencies = useDefaultDependencies()
+  const versions = useSnackVersions()
+  const theme = colorMode === 'dark' ? 'dark' : 'light'
 
-  const trimmed = code.replace(/^\n+|\n+$/g, '')
-  const mergedDeps = dependencies
-    ? `${defaultDependencies},${dependencies}`
-    : defaultDependencies
-
-  const baseParams = new URLSearchParams({
-    code: trimmed,
-    name,
-    dependencies: mergedDeps,
-    supportedPlatforms: 'ios,android,web',
-  })
-  if (description) baseParams.set('description', description)
-  if (sdkVersion) baseParams.set('sdkVersion', sdkVersion)
-
-  const openParams = new URLSearchParams(baseParams)
-  openParams.set('platform', platform ?? 'android')
-  const fullUrl = `https://snack.expo.dev/?${openParams.toString()}`
-
-  const embedParams = new URLSearchParams(baseParams)
-  embedParams.set('platform', platform ?? 'web')
-  embedParams.set('preview', 'true')
-  embedParams.set('theme', colorMode === 'dark' ? 'dark' : 'light')
-  embedParams.set('hideQueryParams', 'true')
-  const embedUrl = `https://snack.expo.dev/embedded?${embedParams.toString()}`
+  const { source, openUrl, embedUrl } = useMemo(
+    () =>
+      buildSnackUrls({
+        code,
+        name,
+        description,
+        dependencies,
+        platform,
+        sdkVersion,
+        theme,
+        versions,
+      }),
+    [
+      code,
+      name,
+      description,
+      dependencies,
+      platform,
+      sdkVersion,
+      theme,
+      versions,
+    ],
+  )
 
   return (
     <div className="snack-example">
@@ -113,7 +84,7 @@ export default function SnackExample({
           {showPreview ? 'Hide preview' : 'Run preview'}
         </button>
         <Link
-          href={fullUrl}
+          href={openUrl}
           target="_blank"
           rel="noopener noreferrer"
           className="snack-example__link"
@@ -131,7 +102,7 @@ export default function SnackExample({
           allow="accelerometer; camera; encrypted-media; geolocation; gyroscope; microphone"
         />
       ) : (
-        <CodeBlock language="tsx">{trimmed}</CodeBlock>
+        <CodeBlock language="tsx">{source}</CodeBlock>
       )}
     </div>
   )

@@ -32,6 +32,16 @@ const inertiaPeer =
   componentsPkg.peerDependencies?.['@rootnative/inertia'] ?? '0.0.26'
 const inertiaVersion = inertiaPeer.trim().split(/\s+/)[0].replace(/^\D+/, '')
 
+// Snack runs a sample on its own default SDK unless the URL names one, and
+// that default can be older than the packages support. The example app is on
+// the SDK the library is tested with, so read the major from its `expo` pin.
+const exampleExpo = (
+  JSON.parse(
+    fs.readFileSync(path.resolve(__dirname, '../example/package.json'), 'utf8'),
+  ) as { dependencies: Record<string, string> }
+).dependencies.expo
+const snackSdkVersion = `${exampleExpo.replace(/^\D+/, '').split('.')[0]}.0.0`
+
 const config: Config = {
   // Versions the Snack previews boot with, read from the workspace at build
   // time. The release workflow bumps these package.json files and pushes to
@@ -43,6 +53,7 @@ const config: Config = {
       components: componentsPkg.version,
       core: readWorkspacePackage('core').version,
       inertia: inertiaVersion,
+      sdk: snackSdkVersion,
     },
   },
 
