@@ -19,6 +19,8 @@ import { ScreenNavFooter } from '../src/ScreenNavFooter'
 
 type OpenSheet = 'basic' | 'snap' | 'standard' | 'persistent' | 'form' | null
 
+const PLACES = Array.from({ length: 12 }, (_, i) => `Place ${i + 1}`)
+
 function DemoIcon({ name }: { name: string }) {
   const theme = useTheme()
   return <Icon source={name} size={24} color={theme.colors.onSurfaceVariant} />
@@ -33,8 +35,11 @@ export default function BottomSheetScreen() {
   const [open, setOpen] = useState<OpenSheet>(null)
   const [snapIndex, setSnapIndex] = useState(0)
   const [name, setName] = useState('')
+  const [query, setQuery] = useState('')
 
   const close = () => setOpen(null)
+  const search = query.trim().toLowerCase()
+  const places = PLACES.filter((place) => place.toLowerCase().includes(search))
 
   const scrollStyle = useMemo(
     () => [styles.scroll, { backgroundColor: theme.colors.surface }],
@@ -93,10 +98,15 @@ export default function BottomSheetScreen() {
                 <Typography variant="bodySmall" style={mutedText}>
                   snapPoints={"{['50%', '90%']}"} — a fling or a slow drag moves
                   between them; below the lowest one it dismisses. Currently at
-                  index {snapIndex}.
+                  index {snapIndex}. While you search, each snap point fits the
+                  space above the keyboard.
                 </Typography>
                 <Row gap="sm">
-                  <Button variant="tonal" onPress={() => setOpen('snap')}>
+                  <Button
+                    variant="tonal"
+                    testID="open-snap"
+                    onPress={() => setOpen('snap')}
+                  >
                     Open
                   </Button>
                 </Row>
@@ -179,21 +189,25 @@ export default function BottomSheetScreen() {
         onDismiss={close}
         testID="form-sheet"
       >
-        <Column p="lg" pt={0} gap="md">
-          <Typography variant="titleMedium">Rename file</Typography>
-          <TextField
-            testID="form-field"
-            label="Name"
-            // Android phones show a full-screen editor in landscape, which
-            // would hide the sheet.
-            disableFullscreenUI
-            value={name}
-            onChangeText={setName}
-          />
-          <Button testID="form-save" onPress={close}>
-            Save
-          </Button>
-        </Column>
+        {/* In landscape, the space above the keyboard can be shorter than
+            the form. */}
+        <ScrollView keyboardShouldPersistTaps="handled">
+          <Column p="lg" pt={0} gap="md">
+            <Typography variant="titleMedium">Rename file</Typography>
+            <TextField
+              testID="form-field"
+              label="Name"
+              // Android phones show a full-screen editor in landscape, which
+              // would hide the sheet.
+              disableFullscreenUI
+              value={name}
+              onChangeText={setName}
+            />
+            <Button testID="form-save" onPress={close}>
+              Save
+            </Button>
+          </Column>
+        </ScrollView>
       </BottomSheet>
 
       <BottomSheet
@@ -210,10 +224,17 @@ export default function BottomSheetScreen() {
               past that to dismiss. A fast fling skips straight there. The list
               scrolls inside the sheet.
             </Typography>
-            {Array.from({ length: 12 }, (_, i) => (
+            <TextField
+              testID="snap-search"
+              label="Search places"
+              disableFullscreenUI
+              value={query}
+              onChangeText={setQuery}
+            />
+            {places.map((place) => (
               <ListItem
-                key={i}
-                headlineText={`Place ${i + 1}`}
+                key={place}
+                headlineText={place}
                 supportingText="2.4 km away"
                 leadingContent={<DemoIcon name="map-marker-outline" />}
               />
