@@ -1,19 +1,58 @@
 # Changelog
 
-All `@rootnative/*` packages (`core`, `components`, `icons`, `cli`, `seo`,
-and the `rootnative` binary) release together with a synced version, so
-this is a single changelog for the repo.
+All `@rootnative/*` packages (`core`, `components`, `icons`, `cli`, and
+the `rootnative` binary) release together with a synced version, so this
+is a single changelog for the repo.
 
 Versions follow modified semver: a breaking change bumps the middle digit
 (`0.1.0`), and fixes and additions bump the last digit (`0.0.2`).
 
-## Unreleased
+## 0.0.7 — 2026-12-09
+
+**`BottomSheet` stays above the on-screen keyboard.** No breaking changes.
+The peer ranges have a new form, but they allow the same versions. The
+`@rootnative/inertia` floor stays at `0.0.26`.
+
+- **`BottomSheet` moves above the on-screen keyboard.** On iOS and
+  Android, the keyboard no longer covers a text field in a sheet. The
+  sheet lays out in the space above the keyboard:
+  - A content-sized sheet keeps its height, or shrinks to fit that space.
+  - A percentage snap point, such as `'50%'`, takes its share of that
+    space.
+  - The sheet takes no bottom inset while the keyboard shows.
+
+  You don't need a `KeyboardAvoidingView` in the sheet. If you added one
+  for this, remove it. If the content can be taller than the space above
+  the keyboard, put it in a `ScrollView`.
+
+- **`BottomSheet` gets its full height on Android when edge-to-edge is
+  off,** as in Expo Go. Before, the sheet had 24dp less room than the
+  screen gives it, so its tallest height and its percentage snap points
+  were too small.
+
+- **The peer ranges are written as `~x.y.z`.** For example, the
+  `@rootnative/inertia` peer was `>=0.0.26 <0.1.0`, and it's now
+  `~0.0.26`. Expo Snack read the upper bound as the version to install.
+  That version doesn't exist, so Snack couldn't bundle
+  `@rootnative/components`. The `@rootnative/core` peer has the same new
+  form. Each new range allows the same versions as before.
 
 - **The links to the docs and the demo go to `rootnative.org/ui`.** This
-  covers the READMEs, the `llms.txt` files, both templates, and the files
-  that the CLI writes. It also covers the development warning for a theme
-  with no MD3 roles. The old `rootnative.github.io` links redirect to the
-  new address.
+  covers the READMEs, the `llms.txt` files, both templates, the npm
+  homepage of each package, and the files that the CLI writes. It also
+  covers the development warning for a theme with no MD3 roles. The old
+  `rootnative.github.io` links redirect to the new address.
+
+- **The `$schema` URL in `rootnative.json` loads.** `rootnative init`
+  writes `https://rootnative.org/ui/schema.json` there. That address now
+  serves the schema, so your editor can check the file.
+
+- **Both templates move from `@rootnative/web-expo` `~0.0.9` to
+  `~0.0.12`.** This applies to a new project from `rootnative create`.
+
+- **`@rootnative/seo` no longer releases with these packages.** `0.0.6` is
+  its last version from here. Its newer versions and its guide are in the
+  [`@rootnative/web` docs](https://rootnative.org/web/seo/why).
 
 ## 0.0.6 — 2026-12-03
 
