@@ -564,6 +564,23 @@ describe('BottomSheet — keyboard', () => {
     expect(contentStyle().paddingBottom).toBe(INSETS.bottom)
   })
 
+  /** How far the sheet's layer slides down when the sheet closes. */
+  function exitDistance() {
+    const layer = screen.UNSAFE_root.findAll(
+      (node) => node.props.exit?.translateY !== undefined,
+    )[0]
+    return layer!.props.exit.translateY
+  }
+
+  it('slides out past its lift above the keyboard', async () => {
+    await renderOpenSheet()
+    measureSheet(400)
+    expect(exitDistance()).toBe(400)
+    showKeyboard(500)
+    // The sheet's 400, plus the 300 that lift it above the keyboard.
+    expect(exitDistance()).toBe(700)
+  })
+
   it('opens above a keyboard that already shows', async () => {
     jest.spyOn(Keyboard, 'isVisible').mockReturnValue(true)
     jest

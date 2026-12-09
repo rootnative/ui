@@ -415,9 +415,11 @@ export function BottomSheet({
   }, [fixedHeight, availableHeight])
 
   // Exit slides the wrapper down by the sheet's own height, which covers the
-  // remaining travel from any snap. The fallbacks only matter if a sheet is
-  // closed before it was ever measured.
-  const exitDistance = sheetHeight ?? layerHeight ?? 1000
+  // remaining travel from any snap, plus its lift above the keyboard. The
+  // keyboard often hides during the exit, but the lift stays: the sheet stops
+  // listening to the keyboard when it closes. The fallbacks only matter if a
+  // sheet is closed before it was ever measured.
+  const exitDistance = (sheetHeight ?? layerHeight ?? 1000) + keyboardOverlap
 
   // The keyboard covers the system bar at the bottom, so the sheet takes no
   // bottom inset while it shows.
