@@ -149,6 +149,25 @@ then falls back to the scrim and the back button.
 A drag above the tallest snap point rubber-bands. So does a drag below the
 lowest one when `dismissable={false}`.
 
+## Text fields and the keyboard
+
+On iOS and Android, the sheet stays above the on-screen keyboard. It lays out in
+the space above the keyboard, as if the screen ended there:
+
+- A content-sized sheet keeps its height. If it doesn't fit above the keyboard,
+  it shrinks to the space that is there.
+- A percentage snap point resolves against that space. So `'50%'` takes half of
+  the space above the keyboard.
+- The sheet takes no bottom inset while the keyboard covers the system bar.
+
+You don't need a `KeyboardAvoidingView` around the content of the sheet. If the
+content can be taller than the space above the keyboard, put it in a
+`ScrollView`, so that the user can still get to each field.
+
+On iOS, the sheet moves when the keyboard starts to open. On Android, it moves
+when the keyboard is fully open. On the web, the sheet doesn't follow the
+keyboard: each mobile browser handles the keyboard in its own way.
+
 ## Dismissal
 
 `onDismiss` fires for each way out that the *user* starts: a settle below the

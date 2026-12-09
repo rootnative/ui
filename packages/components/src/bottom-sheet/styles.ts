@@ -23,9 +23,10 @@ export const SHEET_SCRIM_OPACITY = 0.32
 /**
  * Extra surface painted below the sheet's bottom edge so the rubber-band
  * overdrag above the tallest snap (and a settle spring's overshoot) never
- * opens a gap between the sheet and the screen edge.
+ * opens a gap between the sheet and the screen edge. Over the keyboard, it
+ * also reaches down behind the keyboard.
  */
-const OVERDRAG_COVER_HEIGHT = 120
+export const OVERDRAG_COVER_HEIGHT = 120
 
 export function createBottomSheetStyles(
   theme: MaterialTheme,

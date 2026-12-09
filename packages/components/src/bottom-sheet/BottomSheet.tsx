@@ -23,7 +23,7 @@ import type {
   LayoutChangeEvent,
   ViewInstance,
 } from 'react-native'
-import { Pressable, View } from 'react-native'
+import { Platform, Pressable, View } from 'react-native'
 import { SafeAreaInsetsContext } from 'react-native-safe-area-context'
 import { animatedBoxNone, pointerEvents } from '../internal/pointerEvents'
 import { useBackHandlerDismiss } from '../internal/useBackHandlerDismiss'
@@ -34,8 +34,9 @@ import { Portal } from '../portal/Portal'
 import { SafeAreaView } from '../safe-area'
 import type { Edge } from '../safe-area'
 import { pickSnapTarget, resolveSnapHeights } from './geometry'
-import { createBottomSheetStyles } from './styles'
+import { OVERDRAG_COVER_HEIGHT, createBottomSheetStyles } from './styles'
 import type { BottomSheetProps } from './types'
+import { useKeyboardTop } from './useKeyboardTop'
 
 // RN-Web forwards `onKeyDown` on View to the underlying DOM element, but the
 // upstream `ViewProps` type doesn't include it. Same local augmentation as
@@ -98,11 +99,21 @@ export function BottomSheet({
   const safeArea = useContext(SafeAreaInsetsContext)
   // The sheet stops below the status bar: only the part of the top inset that
   // overlaps the layer is taken off, so a named host below an app bar keeps
-  // its whole height. Until the layer reports its window position, assume the
-  // root host, which starts at the top of the window.
+  // its whole height. Until the layer reports its position, assume the root
+  // host, which starts at the top of the root view.
   const topOverlap = Math.max(0, (safeArea?.top ?? 0) - (layerTop ?? 0))
+  // The sheet lays out above the on-screen keyboard, as if the window had
+  // resized for it. A window that does resize ends the layer above the
+  // keyboard, so the overlap is 0 there and the sheet doesn't move twice.
+  const keyboardTop = useKeyboardTop(visible)
+  const keyboardOverlap =
+    keyboardTop === null || layerHeight === null
+      ? 0
+      : Math.max(0, (layerTop ?? 0) + layerHeight - keyboardTop)
   const availableHeight =
-    layerHeight === null ? null : Math.max(0, layerHeight - topOverlap)
+    layerHeight === null
+      ? null
+      : Math.max(0, layerHeight - topOverlap - keyboardOverlap)
 
   // Keyed on the points' values, not the array's identity — an inline
   // `snapPoints={['50%']}` literal must not re-resolve (and re-settle the
@@ -307,12 +318,23 @@ export function BottomSheet({
   const onLayerLayout = useCallback((event: LayoutChangeEvent) => {
     const height = event.nativeEvent.layout.height
     setLayerHeight((current) => (current === height ? current : height))
-    layerRef.current?.measureInWindow((_x, y) => {
+    const onTop = (y: number) => {
       // A view measured mid-layout reports NaN on Android. Another layout
       // follows once it settles.
       if (Number.isNaN(y)) return
       setLayerTop((current) => (current === y ? current : y))
-    })
+    }
+    // The safe area and the keyboard frame start at the top of the root view,
+    // and so does the `pageY` of `measure`. Android's `measureInWindow` starts
+    // below the status bar while React Native's edge-to-edge flag is off, as
+    // in Expo Go. The web keeps `measureInWindow`, because its `pageY`
+    // includes the scroll of the document.
+    const layer = layerRef.current
+    if (Platform.OS === 'web') {
+      layer?.measureInWindow((_x, y) => onTop(y))
+    } else {
+      layer?.measure((_x, _y, _width, _height, _pageX, pageY) => onTop(pageY))
+    }
   }, [])
   const onSurfaceLayout = useCallback((event: LayoutChangeEvent) => {
     const height = event.nativeEvent.layout.height
@@ -393,13 +415,29 @@ export function BottomSheet({
   }, [fixedHeight, availableHeight])
 
   // Exit slides the wrapper down by the sheet's own height, which covers the
-  // remaining travel from any snap. The fallbacks only matter if a sheet is
-  // closed before it was ever measured.
-  const exitDistance = sheetHeight ?? layerHeight ?? 1000
+  // remaining travel from any snap, plus its lift above the keyboard. The
+  // keyboard often hides during the exit, but the lift stays: the sheet stops
+  // listening to the keyboard when it closes. The fallbacks only matter if a
+  // sheet is closed before it was ever measured.
+  const exitDistance = (sheetHeight ?? layerHeight ?? 1000) + keyboardOverlap
 
+  // The keyboard covers the system bar at the bottom, so the sheet takes no
+  // bottom inset while it shows.
+  const isAboveKeyboard = keyboardOverlap > 0
   const safeAreaEdges = useMemo<Edge[]>(
-    () => (insetBottom ? ['bottom'] : []),
-    [insetBottom],
+    () => (insetBottom && !isAboveKeyboard ? ['bottom'] : []),
+    [insetBottom, isAboveKeyboard],
+  )
+  const keyboardLayerStyle = useMemo(
+    () => (isAboveKeyboard ? { bottom: keyboardOverlap } : null),
+    [isAboveKeyboard, keyboardOverlap],
+  )
+  const keyboardCoverStyle = useMemo(
+    () =>
+      isAboveKeyboard
+        ? { height: OVERDRAG_COVER_HEIGHT + keyboardOverlap }
+        : null,
+    [isAboveKeyboard, keyboardOverlap],
   )
 
   return (
@@ -439,7 +477,7 @@ export function BottomSheet({
               // No handle of its own: this layer only animates on the way out.
               // The entrance is the spring on `dragY` below, which lands on the
               // surface that already carries the consumer's `testID`.
-              style={[styles.sheetLayer, animatedBoxNone]}
+              style={[styles.sheetLayer, keyboardLayerStyle, animatedBoxNone]}
               initial={{ translateY: 0 }}
               animate={{ translateY: 0 }}
               exit={{ translateY: exitDistance }}
@@ -464,7 +502,7 @@ export function BottomSheet({
                 aria-modal={isModal || undefined}
                 accessibilityViewIsModal={isModal}
               >
-                <View style={styles.overdragCover} />
+                <View style={[styles.overdragCover, keyboardCoverStyle]} />
                 {showDragHandle ? (
                   <View
                     {...drag.panHandlers}
