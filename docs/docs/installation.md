@@ -8,7 +8,7 @@ description: Install Root Native UI into an existing app — peer dependencies, 
 ## Prerequisites
 
 - Expo SDK 58 (if you use Expo)
-- React Native `>=0.88.0 <0.89.0` (developed and tested against 0.88.1)
+- React Native `>=0.88.0 <0.89.0` (developed and tested against 0.88.2)
 - React `>=19.3.0 <20.0.0`
 
 The library works in an Expo app and in a bare React Native app with no Expo.

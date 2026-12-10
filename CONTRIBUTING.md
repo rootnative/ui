@@ -9,7 +9,7 @@ Thanks for your help. This project is a `pnpm` monorepo with shared packages and
 | Node.js | 24 (the version in `.nvmrc`) |
 | pnpm | 10.x |
 | Expo SDK | 58 |
-| React Native | 0.88.1 |
+| React Native | 0.88.2 |
 | React | 19.3.0 |
 | TypeScript | 5.x (strict) |
 
