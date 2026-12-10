@@ -5,7 +5,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Each bug report needs a minimal app that shows the bug. Make one with `npx rootnative create my-repro`, and keep only the code that the bug needs. Push it to GitHub, and paste the link below. A link to an [Expo Snack](https://snack.expo.dev) works too.
+        A minimal app that shows the bug helps us fix it faster. It's optional. Make one with `npx rootnative create my-repro`, and keep only the code that the bug needs. Push it to GitHub, and paste the link below. A link to an [Expo Snack](https://snack.expo.dev) works too.
 
   - type: textarea
     id: description
@@ -18,11 +18,9 @@ body:
   - type: input
     id: repro
     attributes:
-      label: Repro link
+      label: Repro link (optional)
       description: The link to a GitHub repository or an Expo Snack that shows the bug.
       placeholder: https://github.com/your-name/my-repro
-    validations:
-      required: true
 
   - type: textarea
     id: reproduction
