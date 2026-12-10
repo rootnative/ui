@@ -21,7 +21,7 @@
     "@rootnative/components": "workspace:*",
     "@rootnative/core": "workspace:*",
     "@rootnative/inertia": "0.0.26",
-    "@rootnative/seo": "workspace:*",
+    "@rootnative/seo": "~0.1.1",
     "@rootnative/utils": "workspace:*",
     "@rootnative/web-expo": "~0.0.12",
     "expo": "~58.1.2",

@@ -116,8 +116,8 @@ importers:
         specifier: 0.0.26
         version: 0.0.26(react-native-reanimated@4.7.1(react-native-worklets@0.13.0(@babel/core@7.29.0)(@react-native/metro-config@0.88.2(@babel/core@7.29.0))(react-native@0.88.2(@babel/core@7.29.0)(@react-native/metro-config@0.88.2(@babel/core@7.29.0))(@types/react@19.3.0)(react@19.3.0))(react@19.3.0))(react-native@0.88.2(@babel/core@7.29.0)(@react-native/metro-config@0.88.2(@babel/core@7.29.0))(@types/react@19.3.0)(react@19.3.0))(react@19.3.0))(react-native-worklets@0.13.0(@babel/core@7.29.0)(@react-native/metro-config@0.88.2(@babel/core@7.29.0))(react-native@0.88.2(@babel/core@7.29.0)(@react-native/metro-config@0.88.2(@babel/core@7.29.0))(@types/react@19.3.0)(react@19.3.0))(react@19.3.0))(react-native@0.88.2(@babel/core@7.29.0)(@react-native/metro-config@0.88.2(@babel/core@7.29.0))(@types/react@19.3.0)(react@19.3.0))(react@19.3.0)
       '@rootnative/seo':
-        specifier: workspace:*
-        version: link:../packages/seo
+        specifier: ~0.1.1
+        version: 0.1.1(expo-image@58.0.19(expo@58.1.2)(react-native-web@0.21.4(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(react-native@0.88.2(@babel/core@7.29.0)(@react-native/metro-config@0.88.2(@babel/core@7.29.0))(@types/react@19.3.0)(react@19.3.0))(react@19.3.0))(expo-router@58.0.35)(react-native@0.88.2(@babel/core@7.29.0)(@react-native/metro-config@0.88.2(@babel/core@7.29.0))(@types/react@19.3.0)(react@19.3.0))(react@19.3.0)
       '@rootnative/utils':
         specifier: workspace:*
         version: link:../packages/utils
@@ -3265,6 +3265,24 @@ packages:
       react: 19.3.0
       react-native: 0.88.2
       react-native-safe-area-context: 5.11.1
+
+  '@rootnative/seo@0.1.1':
+    resolution: {integrity: sha512-17Hyefp2wc1kvKhE0DFSyb17NlFPxdDQcd4O0lTVIWMqJfMOJ7tg0LGUbo1PrWJcpVp7swXnacfiaKnpFlYCrw==}
+    hasBin: true
+    peerDependencies:
+      expo-image: '>=57.0.0'
+      expo-router: '>=57.0.0'
+      react: 19.3.0
+      react-native: 0.88.2
+    peerDependenciesMeta:
+      expo-image:
+        optional: true
+      expo-router:
+        optional: true
+      react:
+        optional: true
+      react-native:
+        optional: true
 
   '@rootnative/web-expo@0.0.12':
     resolution: {integrity: sha512-yfpyQ446bhFU/2o3q0IMCvucJWohZgA0PmAA+bbXgp+UVtK33lPD/J310Re2pFN3SntnGsWE22EeKdtGolyxTg==}
@@ -14440,6 +14458,13 @@ snapshots:
       react: 19.3.0
       react-native: 0.88.2(@babel/core@7.29.0)(@react-native/metro-config@0.88.2(@babel/core@7.29.0))(@types/react@19.3.0)(react@19.3.0)
       react-native-safe-area-context: 5.11.1(react-native@0.88.2(@babel/core@7.29.0)(@react-native/metro-config@0.88.2(@babel/core@7.29.0))(@types/react@19.3.0)(react@19.3.0))(react@19.3.0)
+
+  '@rootnative/seo@0.1.1(expo-image@58.0.19(expo@58.1.2)(react-native-web@0.21.4(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(react-native@0.88.2(@babel/core@7.29.0)(@react-native/metro-config@0.88.2(@babel/core@7.29.0))(@types/react@19.3.0)(react@19.3.0))(react@19.3.0))(expo-router@58.0.35)(react-native@0.88.2(@babel/core@7.29.0)(@react-native/metro-config@0.88.2(@babel/core@7.29.0))(@types/react@19.3.0)(react@19.3.0))(react@19.3.0)':
+    optionalDependencies:
+      expo-image: 58.0.19(expo@58.1.2)(react-native-web@0.21.4(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(react-native@0.88.2(@babel/core@7.29.0)(@react-native/metro-config@0.88.2(@babel/core@7.29.0))(@types/react@19.3.0)(react@19.3.0))(react@19.3.0)
+      expo-router: 58.0.35(bf13a6a4a1e72f142ce63115efce6828)
+      react: 19.3.0
+      react-native: 0.88.2(@babel/core@7.29.0)(@react-native/metro-config@0.88.2(@babel/core@7.29.0))(@types/react@19.3.0)(react@19.3.0)
 
   '@rootnative/web-expo@0.0.12(@babel/core@7.29.0)(react-dom@19.3.0(react@19.3.0))(react-native-worklets@0.13.0(@babel/core@7.29.0)(@react-native/metro-config@0.88.2(@babel/core@7.29.0))(react-native@0.88.2(@babel/core@7.29.0)(@react-native/metro-config@0.88.2(@babel/core@7.29.0))(@types/react@19.3.0)(react@19.3.0))(react@19.3.0))(react@19.3.0)':
     dependencies:
