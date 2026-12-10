@@ -57,7 +57,7 @@
 | **Any icon set** | One `iconResolver` prop renders each string icon name. Use MaterialDesignIcons, Lucide, Phosphor, SF Symbols, or your own SVGs. |
 | **Accessible** | Each component sets its role, its label, and its state. On the web, dialogs, menus, and sheets keep the keyboard focus inside. |
 | **Right to left** | Layouts mirror for right-to-left languages, on native and on the web. |
-| **Ready for search engines** | `@rootnative/seo` writes the head tags, the JSON-LD, the sitemap, and the robots file of a static web export. |
+| **Ready for search engines** | [`@rootnative/seo`](https://rootnative.org/web/seo/why) writes the head tags, the JSON-LD, the sitemap, and the robots file of a static web export. |
 | **Your own copy** | `npx rootnative add button` copies the source of a component into your project, with your import aliases. |
 | **Docs for AI agents** | Each package ships an `llms.txt` file with the exact API of its version. |
 
@@ -214,7 +214,6 @@ the [motion guide](https://rootnative.org/ui/motion/).
 | [`@rootnative/core`](packages/core) | ![install size](https://packagephobia.com/badge?p=@rootnative/core) | The theme engine and its contracts, the Material Design 3 themes, `ThemeProvider`, `useTheme`, and the responsive hooks. |
 | [`@rootnative/components`](packages/components) | ![install size](https://packagephobia.com/badge?p=@rootnative/components) | The components, with one subpath export each. |
 | [`@rootnative/icons`](packages/icons) | ![install size](https://packagephobia.com/badge?p=@rootnative/icons) | Icon resolvers for Lucide, Phosphor, and `@react-native-vector-icons/*`, with helpers for MaterialDesignIcons names. |
-| [`@rootnative/seo`](packages/seo) | ![install size](https://packagephobia.com/badge?p=@rootnative/seo) | What a crawler reads from a web export: the head of each page, JSON-LD builders, headings, the HTML shell, the sitemap, and the robots file. |
 | [`@rootnative/cli`](packages/cli) | ![install size](https://packagephobia.com/badge?p=@rootnative/cli) | The `rootnative` CLI. It makes a new app, or copies components into an app. |
 | [`rootnative`](packages/rootnative) | — | A short name for `@rootnative/cli`, so `npx rootnative` works. |
 
@@ -298,7 +297,6 @@ To start the example app on one platform, run
 │   ├── core/              # Theme engine and provider
 │   ├── components/        # The components
 │   ├── icons/             # Icon-library adapters for the iconResolver
-│   ├── seo/               # Head, JSON-LD, headings, shell, sitemap for the web export
 │   ├── cli/               # The rootnative CLI
 │   ├── rootnative/        # Short name for the CLI
 │   └── utils/             # Internal helpers, bundled into components (not published)

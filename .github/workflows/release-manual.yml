@@ -296,7 +296,7 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      # The export reads the built `core` and `seo` packages.
+      # The export reads the built `core` package.
       - name: Build
         run: pnpm run build
 
@@ -362,10 +362,6 @@ jobs:
           VALIDATED=""
           for PKG in "${PKGS[@]}"; do
             PKG=$(echo "$PKG" | xargs) # trim whitespace
-            if [ "$PKG" = "seo" ]; then
-              echo "::error::@rootnative/seo no longer releases from this repository."
-              exit 1
-            fi
             PKG_JSON="packages/$PKG/package.json"
             if [ ! -f "$PKG_JSON" ]; then
               echo "::error::Package directory 'packages/$PKG' not found."

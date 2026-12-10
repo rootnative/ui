@@ -5,7 +5,7 @@ on:
     branches:
       - main
     # Only the files that reach the site: the docs, the example web export
-    # and the `write-seo.mjs` output, which uses `@rootnative/seo/node`.
+    # and the `write-seo.mjs` output.
     # Run the workflow by hand after an edit to this file.
     paths:
       - 'docs/**'
@@ -14,7 +14,6 @@ on:
       - 'packages/components/**'
       - 'packages/core/**'
       - 'packages/utils/**'
-      - 'packages/seo/**'
       - '!packages/**/__tests__/**'
       - '!packages/**/jest.*'
       - '!packages/**/*.md'

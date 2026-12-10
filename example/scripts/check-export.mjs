@@ -4,7 +4,7 @@
  * `auditExport` checks every page: the title, the canonical link or
  * `noindex`, one `<h1>`, the hreflang links, and the sitemap. The pages
  * below are checked for their content too, because this is the test that catches a head
- * renderer change in Expo Router. The unit tests in `packages/seo` mock
+ * renderer change in Expo Router. The unit tests of `@rootnative/seo` mock
  * `expo-router/head`, so only a real export can show that the head reaches
  * the HTML file.
  *

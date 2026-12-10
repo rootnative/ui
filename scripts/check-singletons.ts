@@ -55,9 +55,7 @@ interface PackageSpec {
    * imported from *different* entry points — that is what makes a duplicate
    * observable. In `components` all four qualify: `Portal`/`PortalHost`,
    * `SnackbarProvider`/`useSnackbar`, and the Dialog and Menu compound
-   * components each split a provider from its children across subpaths. In
-   * `seo`, `SeoProvider` ships from `/react` and `PageHead` reads the same
-   * context from `/expo-router`.
+   * components each split a provider from its children across subpaths.
    *
    * Add a new context here as soon as it is created. The cost of a wrong
    * entry is a loud failure; the cost of a missing one is the silent bug
@@ -82,11 +80,6 @@ const PACKAGES: PackageSpec[] = [
       'ToolbarSelectedColorsContext',
       'LayoutEdgesContext',
     ],
-  },
-  {
-    dist: 'packages/seo/dist',
-    tsupConfig: 'packages/seo/tsup.config.ts',
-    singletons: ['SeoContext'],
   },
 ]
 

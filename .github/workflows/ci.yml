@@ -161,7 +161,7 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      # The export reads the built `core` and `seo` packages.
+      # The export reads the built `core` package.
       - name: Build
         run: pnpm run build
 
