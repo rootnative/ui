@@ -4,12 +4,7 @@ import { buildResolver } from './internal/buildResolver'
 import { mdiToPhosphorAliases } from './mdi-aliases'
 
 export type PhosphorIconWeight =
-  | 'thin'
-  | 'light'
-  | 'regular'
-  | 'bold'
-  | 'fill'
-  | 'duotone'
+  'thin' | 'light' | 'regular' | 'bold' | 'fill' | 'duotone'
 
 /**
  * Structural shape of a Phosphor React Native icon component. Matches

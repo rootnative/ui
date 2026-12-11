@@ -240,6 +240,13 @@ function parseTypeSource(content: string): ParseResult {
       const name = typeMatch[1]
       let typeValue = typeMatch[2].trim()
 
+      // Prettier 3.10 puts a union that fits in 80 columns on the next line,
+      // with no leading `|`. Read that line as the type.
+      if (!typeValue && /^\s+[^\s|]/.test(lines[i + 1] ?? '')) {
+        i++
+        typeValue = lines[i].trim()
+      }
+
       if (!typeValue) {
         i++
         const typeLines: string[] = []

@@ -72,8 +72,7 @@ const peerRange = (name: string): string => {
 
 const INERTIA_FLOOR = (() => {
   const range = componentsPkg.peerDependencies?.['@rootnative/inertia'] as
-    | string
-    | undefined
+    string | undefined
 
   if (!range) {
     throw new Error(

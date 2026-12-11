@@ -3,11 +3,7 @@ import type { StyleProp, ViewProps, ViewStyle } from 'react-native'
 
 /** Size of the avatar container. */
 export type AvatarSize =
-  | 'extraSmall'
-  | 'small'
-  | 'medium'
-  | 'large'
-  | 'extraLarge'
+  'extraSmall' | 'small' | 'medium' | 'large' | 'extraLarge'
 
 export interface AvatarProps extends Omit<ViewProps, 'style'> {
   /**

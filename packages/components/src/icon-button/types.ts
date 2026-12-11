@@ -10,11 +10,7 @@ export type IconButtonVariant = 'filled' | 'tonal' | 'outlined' | 'standard'
  * default.
  */
 export type IconButtonSize =
-  | 'extraSmall'
-  | 'small'
-  | 'medium'
-  | 'large'
-  | 'extraLarge'
+  'extraSmall' | 'small' | 'medium' | 'large' | 'extraLarge'
 
 /**
  * MD3 Expressive icon-button width variant. `'narrow'`/`'wide'` trade

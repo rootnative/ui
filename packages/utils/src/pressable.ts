@@ -7,8 +7,7 @@ export interface PressableState {
 }
 
 export type PressableStyleProp =
-  | StyleProp<ViewStyle>
-  | ((state: PressableState) => StyleProp<ViewStyle>)
+  StyleProp<ViewStyle> | ((state: PressableState) => StyleProp<ViewStyle>)
 
 export function resolvePressableStyle(
   base: StyleProp<ViewStyle>,

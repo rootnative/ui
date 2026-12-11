@@ -14,10 +14,7 @@ interface SizeTokens {
   selectedCorner: number
   iconGap: number
   labelStyleKey:
-    | 'labelLarge'
-    | 'titleMedium'
-    | 'headlineSmall'
-    | 'headlineLarge'
+    'labelLarge' | 'titleMedium' | 'headlineSmall' | 'headlineLarge'
 }
 
 const SIZE_TOKENS: Record<ButtonGroupSize, SizeTokens> = {

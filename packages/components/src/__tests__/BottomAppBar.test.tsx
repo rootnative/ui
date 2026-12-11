@@ -200,8 +200,7 @@ describe('BottomAppBar', () => {
     function barTranslateY(): number | undefined {
       const flat = StyleSheet.flatten(screen.getByTestId('bar').props.style)
       const transform = flat.transform as
-        | Array<{ translateY?: number }>
-        | undefined
+        Array<{ translateY?: number }> | undefined
       return transform?.find((entry) => 'translateY' in entry)?.translateY
     }
 

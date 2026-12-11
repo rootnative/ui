@@ -18,11 +18,7 @@ export type SplitButtonVariant = 'filled' | 'tonal' | 'elevated' | 'outlined'
  * sizes, the inner corners, and the label typography.
  */
 export type SplitButtonSize =
-  | 'extraSmall'
-  | 'small'
-  | 'medium'
-  | 'large'
-  | 'extraLarge'
+  'extraSmall' | 'small' | 'medium' | 'large' | 'extraLarge'
 
 export interface SplitButtonProps extends Omit<
   ViewProps,

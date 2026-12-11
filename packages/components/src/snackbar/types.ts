@@ -11,11 +11,7 @@ export type SnackbarDuration = 'short' | 'long' | 'indefinite' | number
 
 /** Why a snackbar went away — passed to the per-snackbar `onDismiss`. */
 export type SnackbarDismissReason =
-  | 'timeout'
-  | 'action'
-  | 'close'
-  | 'replaced'
-  | 'manual'
+  'timeout' | 'action' | 'close' | 'replaced' | 'manual'
 
 export interface SnackbarOptions {
   /** The message. One line where possible, two at most per MD3. */

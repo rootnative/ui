@@ -4,8 +4,4 @@
  * `AppBar` all use them.
  */
 export type ExpressiveSize =
-  | 'extraSmall'
-  | 'small'
-  | 'medium'
-  | 'large'
-  | 'extraLarge'
+  'extraSmall' | 'small' | 'medium' | 'large' | 'extraLarge'

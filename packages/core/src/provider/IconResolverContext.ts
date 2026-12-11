@@ -34,9 +34,7 @@ export type IconResolver = (
  *   SF Symbols, or custom SVGs without losing theme integration.
  */
 export type IconSource =
-  | string
-  | React.ReactElement
-  | ((props: IconRenderProps) => React.ReactNode)
+  string | React.ReactElement | ((props: IconRenderProps) => React.ReactNode)
 
 export const IconResolverContext = React.createContext<IconResolver | null>(
   null,

@@ -10,10 +10,7 @@ import type { StyleProp, ViewProps, ViewStyle } from 'react-native'
  * per screen.
  */
 export type CarouselVariant =
-  | 'multi-browse'
-  | 'hero'
-  | 'uncontained'
-  | 'full-screen'
+  'multi-browse' | 'hero' | 'uncontained' | 'full-screen'
 
 /** What `renderItem` receives for one item. */
 export interface CarouselItemInfo<T> {

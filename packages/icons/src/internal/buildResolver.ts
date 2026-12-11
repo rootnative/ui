@@ -3,9 +3,7 @@ import type { ReactNode } from 'react'
 import { warnOnce } from '../warn'
 
 export type MdiCompatOption =
-  | boolean
-  | Record<string, string | null>
-  | undefined
+  boolean | Record<string, string | null> | undefined
 
 export type OnMissingOption = 'warn' | 'silent' | IconResolver
 

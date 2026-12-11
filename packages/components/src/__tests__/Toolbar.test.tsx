@@ -480,8 +480,7 @@ describe('Toolbar', () => {
 
     function translate(key: 'translateX' | 'translateY') {
       const transform = rootStyle().transform as
-        | Array<Record<string, number>>
-        | undefined
+        Array<Record<string, number>> | undefined
       return transform?.find((entry) => key in entry)?.[key]
     }
 

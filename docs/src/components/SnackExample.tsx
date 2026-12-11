@@ -12,8 +12,7 @@ import {
 function useSnackVersions(): SnackVersions {
   const { siteConfig } = useDocusaurusContext()
   const versions = siteConfig.customFields?.snackVersions as
-    | SnackVersions
-    | undefined
+    SnackVersions | undefined
 
   if (!versions) {
     throw new Error(

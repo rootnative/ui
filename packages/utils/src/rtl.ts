@@ -120,12 +120,7 @@ export function webKeepsPhysicalSides(): boolean {
  * `<html dir="rtl">`.
  */
 export type LogicalStyleKey =
-  | 'start'
-  | 'end'
-  | 'marginStart'
-  | 'marginEnd'
-  | 'paddingStart'
-  | 'paddingEnd'
+  'start' | 'end' | 'marginStart' | 'marginEnd' | 'paddingStart' | 'paddingEnd'
 
 type PhysicalStyleKey =
   | 'left'

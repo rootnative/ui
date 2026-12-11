@@ -24,11 +24,7 @@ declare module 'react-native' {
 
 /** Visual style variant of the button following Material Design 3 roles. */
 export type ButtonVariant =
-  | 'filled'
-  | 'elevated'
-  | 'outlined'
-  | 'text'
-  | 'tonal'
+  'filled' | 'elevated' | 'outlined' | 'text' | 'tonal'
 
 /**
  * MD3 Expressive button size. Drives container height, horizontal padding,
@@ -36,11 +32,7 @@ export type ButtonVariant =
  * matches the pre-Expressive button.
  */
 export type ButtonSize =
-  | 'extraSmall'
-  | 'small'
-  | 'medium'
-  | 'large'
-  | 'extraLarge'
+  'extraSmall' | 'small' | 'medium' | 'large' | 'extraLarge'
 
 /**
  * MD3 Expressive container shape. `'round'` rests as a full pill; `'square'`

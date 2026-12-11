@@ -11,11 +11,7 @@ export type ButtonGroupVariant = 'standard' | 'connected'
 
 /** Size of the buttons in the group. Heights map to MD3 Expressive sizes. */
 export type ButtonGroupSize =
-  | 'extraSmall'
-  | 'small'
-  | 'medium'
-  | 'large'
-  | 'extraLarge'
+  'extraSmall' | 'small' | 'medium' | 'large' | 'extraLarge'
 
 /**
  * Selection behavior of the group.

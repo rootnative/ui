@@ -5,11 +5,7 @@ import { useWindowDimensions } from './useWindowDimensions'
  * @see https://m3.material.io/foundations/layout/applying-layout/window-size-classes
  */
 export type Breakpoint =
-  | 'compact'
-  | 'medium'
-  | 'expanded'
-  | 'large'
-  | 'extraLarge'
+  'compact' | 'medium' | 'expanded' | 'large' | 'extraLarge'
 
 export const breakpoints = {
   compact: 0,

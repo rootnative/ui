@@ -170,7 +170,4 @@ export type InputChipProps = ChipCommonProps & {
  * exclusive on `input`.
  */
 export type ChipProps =
-  | AssistChipProps
-  | FilterChipProps
-  | SuggestionChipProps
-  | InputChipProps
+  AssistChipProps | FilterChipProps | SuggestionChipProps | InputChipProps
