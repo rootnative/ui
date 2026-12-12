@@ -3,3 +3,6 @@ contact_links:
   - name: Documentation
     url: https://rootnative.org/ui/
     about: Guides and the API of each component.
+  - name: Questions
+    url: https://github.com/rootnative/ui/discussions/categories/q-a
+    about: Ask how to use a component or set up a theme.
