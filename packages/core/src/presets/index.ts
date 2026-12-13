@@ -1,1 +1,0 @@
-export { material } from './material'

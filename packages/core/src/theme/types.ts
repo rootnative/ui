@@ -38,9 +38,6 @@ export interface MaterialTheme extends BaseTheme {
   topAppBar?: TopAppBarTokens
 }
 
-/** @deprecated Use {@link MaterialTheme}, the same type. */
-export type Theme = MaterialTheme
-
 /** Material Design 3 color roles. All values are CSS color strings (hex, rgb, etc.). */
 export type Colors = {
   primary: string

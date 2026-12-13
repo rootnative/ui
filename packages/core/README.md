@@ -135,10 +135,6 @@ const sharp: MaterialTheme = { ...lightTheme, shape: applyRoundness(0.5) }
 - `BaseTheme`: the generic base. Colors as `Record<string, string>`, typography as `Record<string, TypographyToken>`, and room for token groups of your own.
 - `MaterialTheme`: the MD3 theme. It extends `BaseTheme` with 49 color roles, 30 typography variants (15 base + 15 emphasized), the shape, spacing, stateLayer, elevation and motion groups, and the optional `topAppBar` tokens.
 
-`Theme` is a deprecated name for `MaterialTheme`. The `material` object is
-deprecated too: import `lightTheme`, `darkTheme` and `defaultTopAppBarTokens`
-from `@rootnative/core`. They are the same objects.
-
 ### Theme structure
 
 | Token group | Description |
@@ -241,14 +237,13 @@ const { width } = useWindowDimensions()
 - `createMaterialTheme`: makes MD3 themes from a seed color (import from `@rootnative/core/create-theme`)
 - `schemeGuardScript` / `schemeGuardCss`: hide the light first paint of a static web export from a dark-scheme reader (import from `@rootnative/core/static-export`, with `SCHEME_ATTRIBUTE` and `THEME_READY_ATTRIBUTE`)
 - `applyRoundness`: scales the MD3 corner radius tokens by a multiplier
-- `material`: deprecated. Import `lightTheme`, `darkTheme` and `defaultTopAppBarTokens`
 - `useBreakpoint` / `breakpoints`: the current window size class
 - `useBreakpointValue`: responsive values
 - `useWindowDimensions`: the window size, safe to hydrate from a static export
 - `lightTheme` / `darkTheme`: the built-in MD3 themes
 - `defaultTopAppBarTokens`: the MD3 top app bar defaults
 - `motionTransitions`: the named-transition registry that `ThemeProvider` mounts
-- `BaseTheme`, `MaterialTheme`, `Theme` (deprecated), `Colors`, `Typography`, `TypographyToken`, `FontWeight`, `Shape`, `Spacing`, `Elevation`, `ElevationLevel`, `ShadowOffset`, `StateLayer`, `Motion`, `MotionSpring`, `TopAppBarTokens`, `IconResolver`, `IconRenderProps`, `IconSource`, `ThemeProviderProps`, `ThemeScope`, `ThemeScopeProviderProps`, `Breakpoint`, `BreakpointValues`: types
+- `BaseTheme`, `MaterialTheme`, `Colors`, `Typography`, `TypographyToken`, `FontWeight`, `Shape`, `Spacing`, `Elevation`, `ElevationLevel`, `ShadowOffset`, `StateLayer`, `Motion`, `MotionSpring`, `TopAppBarTokens`, `IconResolver`, `IconRenderProps`, `IconSource`, `ThemeProviderProps`, `ThemeScope`, `ThemeScopeProviderProps`, `Breakpoint`, `BreakpointValues`: types
 
 ## Docs
 

@@ -14,7 +14,6 @@ export type {
   Shape,
   Spacing,
   StateLayer,
-  Theme,
   TopAppBarTokens,
   Typography,
   TypographyToken,
@@ -58,5 +57,3 @@ export {
   useWindowDimensions,
 } from './responsive'
 export type { Breakpoint, BreakpointValues } from './responsive'
-
-export { material } from './presets'

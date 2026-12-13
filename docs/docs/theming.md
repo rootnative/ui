@@ -801,10 +801,6 @@ Each theme has `colors` and `typography`. The other groups are part of
 - **`BaseTheme`**: the generic base. Each theme extends it. It has `colors` and `typography`, which take any role names, and room for token groups of your own.
 - **`MaterialTheme`**: the MD3 theme. It extends `BaseTheme` with 49 color roles, 30 typography variants (15 base + 15 MD3 Expressive emphasized), the `shape`, `spacing`, `stateLayer`, `elevation` and `motion` groups, and the optional `topAppBar` tokens.
 
-`Theme` is a deprecated name for `MaterialTheme`. The `material` object is
-deprecated too: import `lightTheme`, `darkTheme` and `defaultTopAppBarTokens`
-from `@rootnative/core`. They are the same objects.
-
 ## Summary
 
 | Goal | API |

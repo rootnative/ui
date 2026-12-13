@@ -696,8 +696,6 @@ const theme = defineTheme({ ...lightTheme, shape: applyRoundness(0.5) })
 - `BaseTheme` — Generic base interface. All design systems extend this. Has `colors: Record<string, string>`, `typography: Record<string, TypographyToken>`, and an index signature for token groups of your own. It has no MD3 group.
 - `MaterialTheme` — Material Design 3 theme. Extends `BaseTheme` with 49 MD3 color roles, 30 typography variants (15 base + 15 emphasized), the `shape`, `spacing`, `stateLayer`, `elevation` and `motion` groups, and optional `topAppBar` tokens.
 
-`Theme` is a deprecated name for `MaterialTheme`. The `material` object is deprecated too: import `lightTheme`, `darkTheme` and `defaultTopAppBarTokens` from `@rootnative/core`. They are the same objects.
-
 ### Theme structure
 
 ```
