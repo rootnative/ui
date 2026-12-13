@@ -1,8 +1,8 @@
 import { defaultTopAppBarTokens } from './topAppBar'
-import type { Theme } from './types'
+import type { MaterialTheme } from './types'
 import { defaultTypography } from './typography'
 
-export const darkTheme: Theme = {
+export const darkTheme: MaterialTheme = {
   colors: {
     primary: '#D0BCFF',
     onPrimary: '#381E72',

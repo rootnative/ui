@@ -4,9 +4,9 @@
  * design system theme, and add token groups of your own on the theme root.
  *
  * It has no Material Design group. `shape`, `spacing`, `stateLayer`,
- * `elevation` and `motion` belong to {@link Theme}. The components of
+ * `elevation` and `motion` belong to {@link MaterialTheme}. The components of
  * `@rootnative/components` read the MD3 roles and groups, so they need a
- * {@link Theme}.
+ * {@link MaterialTheme}.
  *
  * @example
  * interface MyTheme extends BaseTheme {
@@ -27,7 +27,7 @@ export interface BaseTheme {
  *
  * @see https://m3.material.io/foundations/design-tokens
  */
-export interface Theme extends BaseTheme {
+export interface MaterialTheme extends BaseTheme {
   colors: Colors
   typography: Typography
   shape: Shape
@@ -38,12 +38,8 @@ export interface Theme extends BaseTheme {
   topAppBar?: TopAppBarTokens
 }
 
-/**
- * Alias for {@link Theme}. Both reference the same MD3 type — use
- * `MaterialTheme` when you need to distinguish from a custom `BaseTheme`
- * in codebases that support multiple design systems.
- */
-export type MaterialTheme = Theme
+/** @deprecated Use {@link MaterialTheme}, the same type. */
+export type Theme = MaterialTheme
 
 /** Material Design 3 color roles. All values are CSS color strings (hex, rgb, etc.). */
 export type Colors = {

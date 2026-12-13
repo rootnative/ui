@@ -109,9 +109,9 @@ If your font files use a separate family name per weight (common with Google Fon
 
 ```tsx
 import { lightTheme } from '@rootnative/core'
-import type { Theme } from '@rootnative/core'
+import type { MaterialTheme } from '@rootnative/core'
 
-const theme: Theme = {
+const theme: MaterialTheme = {
   ...lightTheme,
   typography: {
     ...lightTheme.typography,

@@ -5,12 +5,8 @@ import { defaultTopAppBarTokens } from '../theme/topAppBar'
 /**
  * Material Design 3 preset — groups all MD3-specific theme values.
  *
- * @example
- * import { material } from '@rootnative/core'
- *
- * <ThemeProvider theme={material.darkTheme}>
- *   <App />
- * </ThemeProvider>
+ * @deprecated Import `lightTheme`, `darkTheme` and `defaultTopAppBarTokens`
+ * from `@rootnative/core`. They are the same objects.
  */
 export const material = {
   lightTheme,

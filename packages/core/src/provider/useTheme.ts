@@ -1,11 +1,12 @@
 import { useContext } from 'react'
-import type { BaseTheme, Theme } from '../theme/types'
+import type { BaseTheme, MaterialTheme } from '../theme/types'
 import { ThemeContext } from './ThemeContext'
 
 /**
  * Returns the current theme from the nearest `ThemeProvider`.
  *
- * Without a type parameter, returns the Material Design 3 `Theme`.
+ * Without a type parameter, returns the Material Design 3 theme type,
+ * `MaterialTheme`.
  * Pass a custom theme type to get typed access to your design system's tokens.
  *
  * @example
@@ -17,6 +18,6 @@ import { ThemeContext } from './ThemeContext'
  * const theme = useTheme<MyTheme>()
  * theme.colors.brand // ✓ typed
  */
-export function useTheme<T extends BaseTheme = Theme>(): T {
+export function useTheme<T extends BaseTheme = MaterialTheme>(): T {
   return useContext(ThemeContext) as T
 }

@@ -127,25 +127,17 @@ Scales the MD3 corner radius tokens by a multiplier: `0` = sharp corners, `1` = 
 ```tsx
 import { lightTheme, applyRoundness } from '@rootnative/core'
 
-const sharp: Theme = { ...lightTheme, shape: applyRoundness(0.5) }
-```
-
-### material preset
-
-One grouped object with all MD3 theme values:
-
-```tsx
-import { material } from '@rootnative/core'
-
-material.lightTheme
-material.darkTheme
-material.defaultTopAppBarTokens
+const sharp: MaterialTheme = { ...lightTheme, shape: applyRoundness(0.5) }
 ```
 
 ### Theme type hierarchy
 
 - `BaseTheme`: the generic base. Colors as `Record<string, string>`, typography as `Record<string, TypographyToken>`, and room for token groups of your own.
-- `Theme`: the MD3 theme. It extends `BaseTheme` with 49 color roles, 30 typography variants (15 base + 15 emphasized), the shape, spacing, stateLayer, elevation and motion groups, and the optional `topAppBar` tokens. `MaterialTheme` is an identical alias. Use it to tell the themes apart in a codebase with more than one design system.
+- `MaterialTheme`: the MD3 theme. It extends `BaseTheme` with 49 color roles, 30 typography variants (15 base + 15 emphasized), the shape, spacing, stateLayer, elevation and motion groups, and the optional `topAppBar` tokens.
+
+`Theme` is a deprecated name for `MaterialTheme`. The `material` object is
+deprecated too: import `lightTheme`, `darkTheme` and `defaultTopAppBarTokens`
+from `@rootnative/core`. They are the same objects.
 
 ### Theme structure
 
@@ -163,9 +155,9 @@ material.defaultTopAppBarTokens
 
 ```tsx
 import { lightTheme } from '@rootnative/core'
-import type { Theme } from '@rootnative/core'
+import type { MaterialTheme } from '@rootnative/core'
 
-const custom: Theme = {
+const custom: MaterialTheme = {
   ...lightTheme,
   colors: { ...lightTheme.colors, primary: '#006A6A', onPrimary: '#FFFFFF' },
 }
@@ -249,14 +241,14 @@ const { width } = useWindowDimensions()
 - `createMaterialTheme`: makes MD3 themes from a seed color (import from `@rootnative/core/create-theme`)
 - `schemeGuardScript` / `schemeGuardCss`: hide the light first paint of a static web export from a dark-scheme reader (import from `@rootnative/core/static-export`, with `SCHEME_ATTRIBUTE` and `THEME_READY_ATTRIBUTE`)
 - `applyRoundness`: scales the MD3 corner radius tokens by a multiplier
-- `material`: the MD3 preset object (`lightTheme`, `darkTheme`, `defaultTopAppBarTokens`)
+- `material`: deprecated. Import `lightTheme`, `darkTheme` and `defaultTopAppBarTokens`
 - `useBreakpoint` / `breakpoints`: the current window size class
 - `useBreakpointValue`: responsive values
 - `useWindowDimensions`: the window size, safe to hydrate from a static export
 - `lightTheme` / `darkTheme`: the built-in MD3 themes
 - `defaultTopAppBarTokens`: the MD3 top app bar defaults
 - `motionTransitions`: the named-transition registry that `ThemeProvider` mounts
-- `BaseTheme`, `Theme`, `MaterialTheme`, `Colors`, `Typography`, `TypographyToken`, `FontWeight`, `Shape`, `Spacing`, `Elevation`, `ElevationLevel`, `ShadowOffset`, `StateLayer`, `Motion`, `MotionSpring`, `TopAppBarTokens`, `IconResolver`, `IconRenderProps`, `IconSource`, `ThemeProviderProps`, `ThemeScope`, `ThemeScopeProviderProps`, `Breakpoint`, `BreakpointValues`: types
+- `BaseTheme`, `MaterialTheme`, `Theme` (deprecated), `Colors`, `Typography`, `TypographyToken`, `FontWeight`, `Shape`, `Spacing`, `Elevation`, `ElevationLevel`, `ShadowOffset`, `StateLayer`, `Motion`, `MotionSpring`, `TopAppBarTokens`, `IconResolver`, `IconRenderProps`, `IconSource`, `ThemeProviderProps`, `ThemeScope`, `ThemeScopeProviderProps`, `Breakpoint`, `BreakpointValues`: types
 
 ## Docs
 

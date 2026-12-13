@@ -19,7 +19,7 @@ import {
 import { applyRoundness } from './applyRoundness'
 import { lightTheme } from './light'
 import { defaultTopAppBarTokens } from './topAppBar'
-import type { Colors, Theme, Typography } from './types'
+import type { Colors, MaterialTheme, Typography } from './types'
 import { defaultTypography } from './typography'
 
 /**
@@ -247,7 +247,7 @@ function extractColors(scheme: DynamicScheme): Colors {
  *   - `seedAdjustments` — per-palette HCT chroma overrides
  *
  * @param seedColor - Hex color string (e.g. '#6750A4', '#FF0000')
- * @returns Object with `lightTheme` and `darkTheme`, both typed as `Theme`
+ * @returns Object with `lightTheme` and `darkTheme`, both typed as `MaterialTheme`
  *
  * @example
  * import { createMaterialTheme } from '@rootnative/core/create-theme'
@@ -280,8 +280,8 @@ export function createMaterialTheme(
   seedColor: string,
   options?: CreateMaterialThemeOptions,
 ): {
-  lightTheme: Theme
-  darkTheme: Theme
+  lightTheme: MaterialTheme
+  darkTheme: MaterialTheme
 } {
   const sourceHct = Hct.fromInt(argbFromHex(seedColor))
   const {

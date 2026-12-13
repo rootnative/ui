@@ -432,9 +432,9 @@ Spread the base theme and override individual tokens:
 
 ```tsx
 import { lightTheme } from '@rootnative/core'
-import type { Theme } from '@rootnative/core'
+import type { MaterialTheme } from '@rootnative/core'
 
-const brandTheme: Theme = {
+const brandTheme: MaterialTheme = {
   ...lightTheme,
   colors: {
     ...lightTheme.colors,
@@ -606,27 +606,15 @@ function MyComponent() {
 The [`roundness` option](#spec-aligned-options) of `createMaterialTheme` is the usual way to reshape the corners, but it's a seed-color API. When you override an existing theme instead, `applyRoundness(multiplier)` returns the same scaled `Shape` object on its own:
 
 ```tsx
-import { applyRoundness, material, defineTheme } from '@rootnative/core'
+import { applyRoundness, defineTheme, lightTheme } from '@rootnative/core'
 
 const sharp = defineTheme({
-  ...material.lightTheme,
+  ...lightTheme,
   shape: applyRoundness(0), // every corner square
 })
 ```
 
 It scales the five intermediate tokens (`cornerExtraSmall` through `cornerExtraLarge`) and **leaves `cornerNone` at 0 and `cornerFull` at 999**. Those two are sentinels, not measurements. A scale of them would do nothing, or break the pill shapes that read `cornerFull`. It rounds each result to a whole dp. The returned object carries the multiplier as `shape.roundness`, so a theme records how far you reshaped it. No component reads it, but your own code can.
-
-### Material preset
-
-All MD3 values are also available in one grouped object:
-
-```tsx
-import { material } from '@rootnative/core'
-
-material.lightTheme
-material.darkTheme
-material.defaultTopAppBarTokens
-```
 
 ## Custom design systems
 
@@ -669,7 +657,7 @@ interface BaseTheme {
 
 `colors` and `typography` take any role names. `BaseTheme` has no other
 group. `shape`, `spacing`, `stateLayer`, `elevation` and `motion` are MD3
-groups, and they belong to the MD3 [`Theme`](#type-hierarchy).
+groups, and they belong to [`MaterialTheme`](#type-hierarchy), the MD3 theme.
 
 ### Define a custom theme
 
@@ -738,15 +726,15 @@ transition name. To add your own, put a `MotionConfig` from
 
 ### Add your own tokens to the MD3 theme
 
-To use the library components and your own tokens together, extend the MD3
-`Theme`. Keep each MD3 role, and put your tokens in a group of their own on
+To use the library components and your own tokens together, extend
+`MaterialTheme`. Keep each MD3 role, and put your tokens in a group of their own on
 the theme root:
 
 ```tsx
 import { defineTheme, lightTheme } from '@rootnative/core'
-import type { Theme } from '@rootnative/core'
+import type { MaterialTheme } from '@rootnative/core'
 
-interface AppTheme extends Theme {
+interface AppTheme extends MaterialTheme {
   status: { success: string; onSuccess: string }
 }
 
@@ -794,8 +782,8 @@ function MyComponent() {
 
 ## Theme structure reference
 
-Each theme has `colors` and `typography`. The other groups are part of the
-MD3 `Theme`.
+Each theme has `colors` and `typography`. The other groups are part of
+`MaterialTheme`, the MD3 theme.
 
 | Token group | Description |
 |-------------|-------------|
@@ -811,7 +799,11 @@ MD3 `Theme`.
 ## Type hierarchy
 
 - **`BaseTheme`**: the generic base. Each theme extends it. It has `colors` and `typography`, which take any role names, and room for token groups of your own.
-- **`Theme`**: the MD3 theme. It extends `BaseTheme` with 49 color roles, 30 typography variants (15 base + 15 MD3 Expressive emphasized), the `shape`, `spacing`, `stateLayer`, `elevation` and `motion` groups, and the optional `topAppBar` tokens. **`MaterialTheme`** is an identical alias. Use it to tell the themes apart in a codebase with more than one design system.
+- **`MaterialTheme`**: the MD3 theme. It extends `BaseTheme` with 49 color roles, 30 typography variants (15 base + 15 MD3 Expressive emphasized), the `shape`, `spacing`, `stateLayer`, `elevation` and `motion` groups, and the optional `topAppBar` tokens.
+
+`Theme` is a deprecated name for `MaterialTheme`. The `material` object is
+deprecated too: import `lightTheme`, `darkTheme` and `defaultTopAppBarTokens`
+from `@rootnative/core`. They are the same objects.
 
 ## Summary
 

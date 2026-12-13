@@ -1,5 +1,5 @@
 import { lightTheme } from '@rootnative/core'
-import type { Theme } from '@rootnative/core'
+import type { MaterialTheme } from '@rootnative/core'
 import { renderWithTheme } from '@rootnative/utils/test'
 import { screen } from '@testing-library/react-native'
 import type { ReactElement } from 'react'
@@ -62,7 +62,7 @@ const bareTheme = {
       letterSpacing: 0,
     },
   },
-} as unknown as Theme
+} as unknown as MaterialTheme
 
 /** The MD3 groups, with role names of its own. */
 const ownRolesTheme = {
@@ -72,7 +72,7 @@ const ownRolesTheme = {
   stateLayer: lightTheme.stateLayer,
   elevation: lightTheme.elevation,
   motion: lightTheme.motion,
-} as unknown as Theme
+} as unknown as MaterialTheme
 
 const ITEMS = [
   { value: 'a', label: 'A' },

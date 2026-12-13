@@ -1,6 +1,6 @@
 import { defineTheme } from '../theme/defineTheme'
 import { lightTheme } from '../theme/light'
-import type { BaseTheme, Theme, TypographyToken } from '../theme/types'
+import type { BaseTheme, MaterialTheme, TypographyToken } from '../theme/types'
 
 const body: TypographyToken = {
   fontFamily: 'Inter',
@@ -13,7 +13,7 @@ const body: TypographyToken = {
 /**
  * The type check reads this file, so each call below is also a type test of
  * the contract: `BaseTheme` needs `colors` and `typography` and no MD3 group,
- * and `Theme` needs the MD3 groups.
+ * and `MaterialTheme` needs the MD3 groups.
  */
 describe('defineTheme', () => {
   it('takes a theme with only colors and typography', () => {
@@ -40,7 +40,7 @@ describe('defineTheme', () => {
   })
 
   it('takes the MD3 theme with tokens beside it', () => {
-    interface AppTheme extends Theme {
+    interface AppTheme extends MaterialTheme {
       status: { success: string }
     }
     const theme = defineTheme<AppTheme>({
@@ -52,8 +52,8 @@ describe('defineTheme', () => {
 
   it('requires the MD3 groups on the MD3 theme', () => {
     const withoutMotion = { ...lightTheme, motion: undefined }
-    // @ts-expect-error `motion` is required on `Theme`
-    const theme: Theme = withoutMotion
+    // @ts-expect-error `motion` is required on `MaterialTheme`
+    const theme: MaterialTheme = withoutMotion
     expect(theme.motion).toBeUndefined()
   })
 

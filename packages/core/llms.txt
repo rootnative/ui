@@ -67,9 +67,9 @@ import AsyncStorage from '@react-native-async-storage/async-storage'
 </ThemeProvider>
 
 // Custom theme
-import type { Theme } from '@rootnative/core'
+import type { MaterialTheme } from '@rootnative/core'
 
-const custom: Theme = {
+const custom: MaterialTheme = {
   ...lightTheme,
   colors: { ...lightTheme.colors, primary: '#006A6A', onPrimary: '#FFFFFF' },
 }
@@ -157,7 +157,7 @@ function MyPortal({ children }) {
 
 Returns the current theme from the nearest `ThemeProvider`.
 
-Without a type parameter, returns the Material Design 3 `Theme`. Pass a custom theme type for typed access to your design system's tokens.
+Without a type parameter, returns `MaterialTheme`, the Material Design 3 theme type. Pass a custom theme type for typed access to your design system's tokens.
 
 ```tsx
 import { useTheme } from '@rootnative/core'
@@ -266,7 +266,7 @@ const { lightTheme: light, darkTheme: dark } = createMaterialTheme('#006A6A')
 <ThemeProvider theme={{ light, dark }}>{children}</ThemeProvider>
 ```
 
-Returns: `{ lightTheme: Theme, darkTheme: Theme }`
+Returns: `{ lightTheme: MaterialTheme, darkTheme: MaterialTheme }`
 
 The generated themes include all 49 MD3 color roles plus shared tokens (typography, shape, spacing, stateLayer, elevation, motion, topAppBar).
 
@@ -297,22 +297,12 @@ import { defineTheme } from '@rootnative/core'
 const theme = defineTheme({ ...lightTheme, shape: applyRoundness(0.5) })
 ```
 
-### material preset
-
-Grouped object containing all Material Design 3 theme values.
-
-```tsx
-import { material } from '@rootnative/core'
-
-material.lightTheme  // MD3 light theme
-material.darkTheme   // MD3 dark theme
-material.defaultTopAppBarTokens
-```
-
 ### Theme type hierarchy
 
 - `BaseTheme` — Generic base interface. All design systems extend this. Has `colors: Record<string, string>`, `typography: Record<string, TypographyToken>`, and an index signature for token groups of your own. It has no MD3 group.
-- `Theme` — Material Design 3 theme. Extends `BaseTheme` with 49 MD3 color roles, 30 typography variants (15 base + 15 emphasized), the `shape`, `spacing`, `stateLayer`, `elevation` and `motion` groups, and optional `topAppBar` tokens. `MaterialTheme` is an identical alias (same type) — use it to disambiguate in multi-design-system codebases.
+- `MaterialTheme` — Material Design 3 theme. Extends `BaseTheme` with 49 MD3 color roles, 30 typography variants (15 base + 15 emphasized), the `shape`, `spacing`, `stateLayer`, `elevation` and `motion` groups, and optional `topAppBar` tokens.
+
+`Theme` is a deprecated name for `MaterialTheme`. The `material` object is deprecated too: import `lightTheme`, `darkTheme` and `defaultTopAppBarTokens` from `@rootnative/core`. They are the same objects.
 
 ### Theme structure
 
@@ -323,7 +313,7 @@ BaseTheme {
   [key: string]: unknown — token groups of your own
 }
 
-Theme extends BaseTheme {
+MaterialTheme extends BaseTheme {
   colors: Colors         — 49 MD3 color roles
   typography: Typography — 30 type scale variants: 15 base (displayLarge..labelSmall) + 15 MD3 Expressive emphasized (displayLargeEmphasized..labelSmallEmphasized)
   shape: Shape           — roundness, cornerNone, cornerExtraSmall, cornerSmall, cornerMedium, cornerLarge, cornerExtraLarge, cornerFull
