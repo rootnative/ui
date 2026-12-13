@@ -1,10 +1,10 @@
-import { useBreakpointValue } from '@rootnative/core'
 import { Stagger, type StaggerProps } from '@rootnative/inertia'
 import React, { cloneElement, isValidElement, useMemo } from 'react'
 import type { ViewStyle } from 'react-native'
 import { View } from 'react-native'
 import { useMaterialTheme } from '../internal/useMaterialTheme'
 import { GridCell } from './GridCell'
+import { gridCellStyle, useGridWidths } from './gridWidths'
 import { resolveSpacing } from './resolveSpacing'
 import { Row } from './Row'
 import type { GridCellProps, GridProps } from './types'
@@ -19,22 +19,13 @@ export function Grid({
   ...rowProps
 }: GridProps) {
   const { spacing } = useMaterialTheme()
-  // The hook call must stay unconditional, so a plain number becomes a
-  // constant one-entry map instead of skipping the hook.
-  const resolvedColumns = useBreakpointValue(
-    typeof columns === 'number' ? { compact: columns } : columns,
-  )
+  const resolvedColumns = useGridWidths(columns)
   const resolvedColumnGap = resolveSpacing(spacing, columnGap ?? gap)
   const resolvedRowGap = resolveSpacing(spacing, rowGap ?? gap)
   const halfGap = resolvedColumnGap ? resolvedColumnGap / 2 : 0
 
-  const cellStyle = useMemo<ViewStyle>(
-    () => ({
-      flexBasis: `${100 / resolvedColumns}%` as unknown as number,
-      flexShrink: 1,
-      paddingStart: halfGap,
-      paddingEnd: halfGap,
-    }),
+  const cellStyle = useMemo(
+    () => gridCellStyle(1, resolvedColumns, halfGap),
     [resolvedColumns, halfGap],
   )
 

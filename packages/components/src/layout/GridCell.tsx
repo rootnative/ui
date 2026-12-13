@@ -1,8 +1,7 @@
-import { useBreakpointValue } from '@rootnative/core'
 import { useMemo } from 'react'
-import type { ViewStyle } from 'react-native'
 import { View } from 'react-native'
 import { warnOnce } from '../internal/warnOnce'
+import { gridCellStyle, useGridWidths, type GridWidths } from './gridWidths'
 import type { GridCellProps } from './types'
 
 /**
@@ -13,7 +12,7 @@ import type { GridCellProps } from './types'
  * from the `props-coverage` check.
  */
 type GridCellInjected = {
-  gridColumns?: number
+  gridColumns?: GridWidths
   gridHalfGap?: number
 }
 
@@ -24,11 +23,7 @@ export function GridCell(props: GridCellProps) {
     gridHalfGap = 0,
     ...viewProps
   } = rest as typeof rest & GridCellInjected
-  // The hook call must stay unconditional, so a plain number becomes a
-  // constant one-entry map instead of skipping the hook.
-  const resolvedSpan = useBreakpointValue(
-    typeof span === 'number' ? { compact: span } : span,
-  )
+  const resolvedSpan = useGridWidths(span)
 
   if (gridColumns === undefined) {
     warnOnce(
@@ -38,18 +33,13 @@ export function GridCell(props: GridCellProps) {
     )
   }
 
-  const cellStyle = useMemo<ViewStyle>(() => {
-    // Outside a Grid there is no column count to span, so fall back to a
-    // full-width block (the dev warning above names the misuse).
-    const columns = gridColumns ?? 1
-    const clamped = Math.min(Math.max(resolvedSpan, 1), columns)
-    return {
-      flexBasis: `${(100 * clamped) / columns}%` as unknown as number,
-      flexShrink: 1,
-      paddingStart: gridHalfGap,
-      paddingEnd: gridHalfGap,
-    }
-  }, [gridColumns, gridHalfGap, resolvedSpan])
+  const cellStyle = useMemo(
+    () =>
+      // Outside a Grid there is no column count to span, so fall back to a
+      // full-width block (the dev warning above names the misuse).
+      gridCellStyle(resolvedSpan, gridColumns ?? 1, gridHalfGap),
+    [gridColumns, gridHalfGap, resolvedSpan],
+  )
 
   return <View {...viewProps} style={[cellStyle, style]} />
 }
