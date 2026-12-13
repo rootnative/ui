@@ -116,6 +116,13 @@ The map requires a `compact` key, so every width resolves to a value. Use
 `useBreakpointValue` from `@rootnative/core` directly when a value other than
 the column count must follow the same breakpoints.
 
+On a static web export, the HTML has the `compact` columns, and the grid
+widens when the page hydrates. On [`@rootnative/web`](https://rootnative.org/web/)
+0.2.1 and later, the grid writes the width of each breakpoint into CSS media
+queries instead. The HTML then has the correct columns at each window width,
+and the grid doesn't render again on a resize. A `span` map works the same
+way.
+
 ## Spanning Cells
 
 A plain child always spans one column. Wrap a child in `Grid.Cell` to make it

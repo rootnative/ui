@@ -1166,7 +1166,7 @@ Props:
 
 #### Grid
 
-Equal-width column grid (extends Row).
+Equal-width column grid (extends Row). `columns` and the `span` of a `Grid.Cell` take a number or a breakpoint map. On `@rootnative/web` 0.2.1 and later, a map becomes CSS media queries, so a static export has the correct columns before hydration.
 
 ```tsx
 import { Grid } from '@rootnative/components/layout'

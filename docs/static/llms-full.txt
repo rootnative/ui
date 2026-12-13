@@ -768,7 +768,7 @@ A static export (`web.output: 'static'`) renders on a server with no DOM, where 
 
 `useWindowDimensions` therefore reports the server's 0 by 0 window for as long as the client is hydrating, matching that markup, and switches to the measured window on the re-render React schedules once hydration finishes. `useBreakpoint` reads it, so it reports `compact` for the same span, and a breakpoint and a raw width can't disagree. On native and on a single-page web build there is no hydration, so the measured value is returned from the first render at no cost.
 
-The practical consequence: a breakpoint-dependent layout **starts compact and widens a frame later** on a static export. That is unavoidable — the server can't know the viewport — so design the compact variant to be the honest first paint. `Grid` inherits all of this, which matters because it resolves a `columns` map internally and leaves a consumer nowhere to put a gate of their own.
+The practical consequence: a breakpoint-dependent layout **starts compact and widens a frame later** on a static export. The server can't know the viewport, so design the compact variant to be the honest first paint. `Grid` inherits the same safety for its `columns` and `span` maps, which matters because it resolves them internally and leaves a consumer nowhere to put a gate of their own. On `@rootnative/web` 0.2.1 and later, `Grid` has no such delay: it writes the cell width of each breakpoint into CSS media queries, so the HTML has the correct columns at each window width.
 
 `ThemeProvider` reads the same hydration flag for `mode="system"`. The export server has no `matchMedia`, so react-native-web reports `'light'` there and the HTML ships the light theme. The provider keeps light while the client hydrates, then switches to the OS scheme on the same re-render as the window size. A reader with a dark system setting sees the light theme until hydration ends, which takes seconds on a phone; the next section hides it. The `useColorScheme` hook from `react-native` is **not** hydration-safe: a theme chosen from it stays light in a dark browser.
 
@@ -1814,7 +1814,7 @@ Props:
 
 #### Grid
 
-Equal-width column grid (extends Row).
+Equal-width column grid (extends Row). `columns` and the `span` of a `Grid.Cell` take a number or a breakpoint map. On `@rootnative/web` 0.2.1 and later, a map becomes CSS media queries, so a static export has the correct columns before hydration.
 
 ```tsx
 import { Grid } from '@rootnative/components/layout'
