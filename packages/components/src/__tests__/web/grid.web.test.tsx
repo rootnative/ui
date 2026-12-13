@@ -1,11 +1,10 @@
 /**
  * DOM-level regression net for **Grid on web**.
  *
- * Why this file exists: `Grid` writes its cell geometry as
- * `flexBasis: \`${100 / columns}%\` as unknown as number`. That cast turns
- * TypeScript off, and the native suite asserts on the React prop — so nothing
- * before this file proved react-native-web emits a real `flex-basis: 50%` to
- * the DOM. These tests read the DOM RNW actually produced.
+ * Why this file exists: `Grid` writes its cell geometry as a percentage
+ * `width` string, and the native suite asserts on the React prop — so nothing
+ * before this file proved react-native-web emits a real `width: 50%` to the
+ * DOM. These tests read the DOM RNW actually produced.
  *
  * **What RNW does to the gutter, observed against RNW 0.21 rather than taken
  * on trust.** The cell and row styles are dynamic (`useMemo` objects), so RNW
@@ -27,7 +26,7 @@
  * Styles are read off `node.style` (the inline attribute), not
  * `getComputedStyle`: jsdom returns `''` for shorthand-expanded computed
  * paddings here, while the inline reader sees exactly what RNW wrote.
- * `flex-basis` is additionally read through `getComputedStyle` because it
+ * `width` is additionally read through `getComputedStyle` because it
  * survives both readers and that is the one a browser lays out from.
  */
 import { Dimensions, Text } from 'react-native'
@@ -41,25 +40,25 @@ function renderGrid(ui: Parameters<typeof renderWeb>[0]) {
   return { row, cells: Array.from(row.children) as HTMLElement[] }
 }
 
-describe('cell flex-basis reaches the DOM as a real percentage', () => {
-  it('emits flex-basis: 50% for two columns', () => {
+describe('cell width reaches the DOM as a real percentage', () => {
+  it('emits width: 50% for two columns', () => {
     const { cells } = renderGrid(
       <Grid testID="grid" columns={2}>
         <Text>A</Text>
         <Text>B</Text>
       </Grid>,
     )
-    expect(cells[0].style.flexBasis).toBe('50%')
-    expect(getComputedStyle(cells[0]).flexBasis).toBe('50%')
+    expect(cells[0].style.width).toBe('50%')
+    expect(getComputedStyle(cells[0]).width).toBe('50%')
   })
 
-  it('emits flex-basis: 25% for four columns', () => {
+  it('emits width: 25% for four columns', () => {
     const { cells } = renderGrid(
       <Grid testID="grid" columns={4}>
         <Text>A</Text>
       </Grid>,
     )
-    expect(cells[0].style.flexBasis).toBe('25%')
+    expect(cells[0].style.width).toBe('25%')
   })
 
   it('resolves a breakpoint map against the window width', () => {
@@ -75,7 +74,7 @@ describe('cell flex-basis reaches the DOM as a real percentage', () => {
           <Text>A</Text>
         </Grid>,
       )
-      expect(cells[0].style.flexBasis).toBe('25%')
+      expect(cells[0].style.width).toBe('25%')
     } finally {
       jest.restoreAllMocks()
     }
@@ -83,7 +82,7 @@ describe('cell flex-basis reaches the DOM as a real percentage', () => {
 })
 
 describe('Grid.Cell span reaches the DOM', () => {
-  it('emits the spanned percentage as flex-basis', () => {
+  it('emits the spanned percentage as width', () => {
     const { container } = renderWeb(
       <Grid testID="grid" columns={4}>
         <Grid.Cell testID="wide" span={2}>
@@ -93,8 +92,8 @@ describe('Grid.Cell span reaches the DOM', () => {
       </Grid>,
     )
     const wide = container.querySelector('[data-testid="wide"]') as HTMLElement
-    expect(wide.style.flexBasis).toBe('50%')
-    expect(getComputedStyle(wide).flexBasis).toBe('50%')
+    expect(wide.style.width).toBe('50%')
+    expect(getComputedStyle(wide).width).toBe('50%')
   })
 })
 

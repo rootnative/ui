@@ -39,7 +39,7 @@ A multi-column grid that wraps its children into equal-width columns. It is buil
 
 ## How It Works
 
-Grid wraps each child in a cell with `flexBasis: ${100 / columns}%`, so all columns have the same width. The `gap` prop works as gutters, not as a shrink of the cells: each cell takes half the gap as horizontal padding, and the row cancels the outer half on both edges with a negative margin. `flexBasis` stays exactly `100 / columns%`, so the row takes the full width of its parent, and the outermost cells stay flush with its edges.
+Grid wraps each child in a cell with `width: ${100 / columns}%`, so all columns have the same width. The `gap` prop works as gutters, not as a shrink of the cells: each cell takes half the gap as horizontal padding, and the row cancels the outer half on both edges with a negative margin. The width stays exactly `100 / columns%`, so the row takes the full width of its parent, and the outermost cells stay flush with its edges. The cells take the new width when the window changes size, for example on a rotation.
 
 ## Different Column Counts
 

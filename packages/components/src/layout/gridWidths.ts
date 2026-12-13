@@ -69,31 +69,32 @@ export const useGridWidths: (value: GridValue) => GridWidths = supportsMinWidth
   ? useWidthsOfEachBreakpoint
   : useCurrentWidths
 
-const widthAt = (widths: GridWidths, breakpoint: Breakpoint) =>
+const valueAt = (widths: GridWidths, breakpoint: Breakpoint) =>
   typeof widths === 'number' ? widths : widths[breakpoint]
 
 // An oversized span fills the row instead of overflowing it.
-function basisFor(span: number, columns: number): string {
+function shareOf(span: number, columns: number) {
   const clamped = Math.min(Math.max(span, 1), columns)
-  return `${(100 * clamped) / columns}%`
+  return `${(100 * clamped) / columns}%` as const
 }
 
 /**
- * The style of a grid cell. A breakpoint whose basis differs from the basis
+ * The style of a grid cell. A breakpoint whose width differs from the width
  * below it gets an entry in `unstable_minWidth`. A style with that key is
  * frozen: the web runtime caches a frozen style by identity, and compiles an
  * object with a nested value again on each render.
+ *
+ * The share of the row is a `width`, not a `flexBasis`. Yoga computes a set
+ * `flexBasis` one time and keeps it when the row gets wider or narrower, as
+ * on a rotation. It computes a `width` again on each layout pass.
  */
 export function gridCellStyle(
   span: GridWidths,
   columns: GridWidths,
   halfGap: number,
 ): ViewStyle {
-  const style = {
-    flexBasis: basisFor(
-      widthAt(span, 'compact'),
-      widthAt(columns, 'compact'),
-    ) as unknown as number,
+  const style: ViewStyle = {
+    width: shareOf(valueAt(span, 'compact'), valueAt(columns, 'compact')),
     flexShrink: 1,
     paddingStart: halfGap,
     paddingEnd: halfGap,
@@ -102,18 +103,16 @@ export function gridCellStyle(
 
   const wider: Record<number, ViewStyle> = {}
   let hasWider = false
-  let previous: unknown = style.flexBasis
+  let previous = style.width
   for (const breakpoint of WIDER) {
-    const basis = basisFor(
-      widthAt(span, breakpoint),
-      widthAt(columns, breakpoint),
+    const width = shareOf(
+      valueAt(span, breakpoint),
+      valueAt(columns, breakpoint),
     )
-    if (basis !== previous) {
-      wider[breakpoints[breakpoint]] = {
-        flexBasis: basis as unknown as number,
-      }
+    if (width !== previous) {
+      wider[breakpoints[breakpoint]] = { width }
       hasWider = true
-      previous = basis
+      previous = width
     }
   }
   if (!hasWider) return style

@@ -10,7 +10,7 @@ jest.mock('../layout/supportsMinWidth', () => ({ supportsMinWidth: true }))
 
 type CellStyle = Record<string, unknown>
 
-const basis = (span: number, columns: number) => `${(100 * span) / columns}%`
+const share = (span: number, columns: number) => `${(100 * span) / columns}%`
 
 const mockWidth = (width: number) =>
   jest
@@ -48,34 +48,34 @@ afterEach(() => {
 })
 
 describe('Grid with the unstable_minWidth style key', () => {
-  it('writes a plain number as one basis, with no width key', () => {
+  it('writes a plain number as one width, with no unstable_minWidth key', () => {
     const cell = defaultCell(3)
-    expect(cell.flexBasis).toBe(basis(1, 3))
+    expect(cell.width).toBe(share(1, 3))
     expect(cell).not.toHaveProperty('unstable_minWidth')
   })
 
-  it('writes the basis of each breakpoint from its window width up', () => {
+  it('writes the cell width of each breakpoint from its window width up', () => {
     const cell = defaultCell({ compact: 1, medium: 2, expanded: 4 })
-    expect(cell.flexBasis).toBe('100%')
+    expect(cell.width).toBe('100%')
     expect(cell.unstable_minWidth).toEqual({
-      600: { flexBasis: '50%' },
-      840: { flexBasis: '25%' },
+      600: { width: '50%' },
+      840: { width: '25%' },
     })
   })
 
   it('gives an unset breakpoint the value of the nearest smaller one', () => {
     const cell = defaultCell({ compact: 1, expanded: 3 })
-    expect(cell.flexBasis).toBe('100%')
-    expect(cell.unstable_minWidth).toEqual({ 840: { flexBasis: basis(1, 3) } })
+    expect(cell.width).toBe('100%')
+    expect(cell.unstable_minWidth).toEqual({ 840: { width: share(1, 3) } })
   })
 
-  it('writes no width key for a map with one value', () => {
+  it('writes no unstable_minWidth key for a map with one value', () => {
     const cell = defaultCell({ compact: 2, large: 2 })
-    expect(cell.flexBasis).toBe('50%')
+    expect(cell.width).toBe('50%')
     expect(cell).not.toHaveProperty('unstable_minWidth')
   })
 
-  it('freezes a style with the width key', () => {
+  it('freezes a style with the unstable_minWidth key', () => {
     expect(Object.isFrozen(defaultCell({ compact: 1, medium: 2 }))).toBe(true)
   })
 
@@ -92,29 +92,29 @@ describe('Grid with the unstable_minWidth style key', () => {
 describe('Grid.Cell with the unstable_minWidth style key', () => {
   it('clamps the span to the columns of each breakpoint', () => {
     const cell = spanCell({ compact: 2, expanded: 4 }, 3)
-    expect(cell.flexBasis).toBe('100%')
-    expect(cell.unstable_minWidth).toEqual({ 840: { flexBasis: '75%' } })
+    expect(cell.width).toBe('100%')
+    expect(cell.unstable_minWidth).toEqual({ 840: { width: '75%' } })
   })
 
   it('writes a span map against a plain column count', () => {
     const cell = spanCell(12, { compact: 12, expanded: 7 })
-    expect(cell.flexBasis).toBe('100%')
+    expect(cell.width).toBe('100%')
     expect(cell.unstable_minWidth).toEqual({
-      840: { flexBasis: basis(7, 12) },
+      840: { width: share(7, 12) },
     })
   })
 
-  it('writes a key only where the basis changes', () => {
+  it('writes a key only where the cell width changes', () => {
     const cell = spanCell(
       { compact: 4, medium: 8, expanded: 12 },
       { compact: 4, medium: 4, expanded: 6 },
     )
-    expect(cell.flexBasis).toBe('100%')
-    expect(cell.unstable_minWidth).toEqual({ 600: { flexBasis: '50%' } })
+    expect(cell.width).toBe('100%')
+    expect(cell.unstable_minWidth).toEqual({ 600: { width: '50%' } })
   })
 
   it('keeps a style of the consumer after the cell style', () => {
-    const consumerStyle = { flexBasis: '10%' } as const
+    const consumerStyle = { width: '10%' } as const
     const { toJSON } = renderWithTheme(
       <Grid columns={{ compact: 1, medium: 2 }}>
         <GridCell style={consumerStyle}>

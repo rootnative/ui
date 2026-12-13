@@ -321,7 +321,7 @@ describe('Grid', () => {
     expect(screen.getByText('B')).toBeTruthy()
   })
 
-  it('wraps children in cells with correct flex basis', () => {
+  it('wraps children in cells with the correct width', () => {
     const { toJSON } = renderWithTheme(
       <Grid columns={3}>
         <Text>A</Text>
@@ -335,7 +335,23 @@ describe('Grid', () => {
     expect(cells.length).toBe(3)
     const cellStyle = StyleSheet.flatten(cells[0].props.style)
     // 100 / 3 ≈ 33.333...%
-    expect(cellStyle.flexBasis).toMatch(/^33\.3/)
+    expect(cellStyle.width).toMatch(/^33\.3/)
+  })
+
+  // Yoga computes a set `flexBasis` one time, so a cell sized with it kept
+  // the width of the old orientation after a rotation.
+  it('sizes a cell with width, not flexBasis', () => {
+    renderWithTheme(
+      <Grid columns={2}>
+        <GridCell testID="cell">
+          <Text>A</Text>
+        </GridCell>
+        <Text>B</Text>
+      </Grid>,
+    )
+    const cellStyle = StyleSheet.flatten(screen.getByTestId('cell').props.style)
+    expect(cellStyle.width).toBe('50%')
+    expect(cellStyle).not.toHaveProperty('flexBasis')
   })
 
   it('uses paddingStart/paddingEnd (not paddingLeft/paddingRight) for RTL-safe cell gaps', () => {
@@ -441,7 +457,7 @@ describe('Grid', () => {
       jest.restoreAllMocks()
     })
 
-    const firstCellBasis = (columns: GridProps['columns']) => {
+    const firstCellWidth = (columns: GridProps['columns']) => {
       const { toJSON } = renderWithTheme(
         <Grid columns={columns}>
           <Text>A</Text>
@@ -451,38 +467,38 @@ describe('Grid', () => {
       const cells = childrenOf(rootOf(toJSON())).filter(
         (child) => child.type === 'View',
       )
-      return StyleSheet.flatten(cells[0].props.style).flexBasis
+      return StyleSheet.flatten(cells[0].props.style).width
     }
 
     it('picks the value for the current breakpoint from a map', () => {
       mockWidth(900) // expanded (>= 840)
-      expect(firstCellBasis({ compact: 1, medium: 2, expanded: 4 })).toBe('25%')
+      expect(firstCellWidth({ compact: 1, medium: 2, expanded: 4 })).toBe('25%')
     })
 
     it('uses the compact value below 600dp', () => {
       mockWidth(400) // compact (< 600)
-      expect(firstCellBasis({ compact: 1, medium: 2, expanded: 4 })).toBe(
+      expect(firstCellWidth({ compact: 1, medium: 2, expanded: 4 })).toBe(
         '100%',
       )
     })
 
     it('cascades down to the nearest smaller breakpoint', () => {
       mockWidth(1300) // large (>= 1200), map has no large key
-      expect(firstCellBasis({ compact: 1, medium: 2 })).toBe('50%')
+      expect(firstCellWidth({ compact: 1, medium: 2 })).toBe('50%')
     })
 
     it('keeps a plain number constant across breakpoints', () => {
       mockWidth(400)
-      expect(firstCellBasis(3)).toMatch(/^33\.3/)
+      expect(firstCellWidth(3)).toMatch(/^33\.3/)
       jest.restoreAllMocks()
       mockWidth(1300)
-      expect(firstCellBasis(3)).toMatch(/^33\.3/)
+      expect(firstCellWidth(3)).toMatch(/^33\.3/)
     })
   })
 
   describe('Grid.Cell', () => {
-    const cellBasis = (testID: string) =>
-      StyleSheet.flatten(screen.getByTestId(testID).props.style).flexBasis
+    const cellWidth = (testID: string) =>
+      StyleSheet.flatten(screen.getByTestId(testID).props.style).width
 
     it('is exposed as a namespace property and a named export', () => {
       expect(Grid.Cell).toBe(GridCell)
@@ -499,8 +515,8 @@ describe('Grid', () => {
           </Grid.Cell>
         </Grid>,
       )
-      expect(cellBasis('main')).toMatch(/^66\.6/)
-      expect(cellBasis('aside')).toMatch(/^33\.3/)
+      expect(cellWidth('main')).toMatch(/^66\.6/)
+      expect(cellWidth('aside')).toMatch(/^33\.3/)
     })
 
     it('is not wrapped in a default cell', () => {
@@ -512,7 +528,7 @@ describe('Grid', () => {
         </Grid>,
       )
       // The cell's own View must be a direct child of the row — a wrapper
-      // would pin the cell back to the default single-column basis.
+      // would pin the cell back to the default single-column width.
       const root = rootOf(toJSON())
       expect(childrenOf(root).length).toBe(1)
       expect(childrenOf(root)[0].props.testID).toBe('cell')
@@ -526,7 +542,7 @@ describe('Grid', () => {
           </Grid.Cell>
         </Grid>,
       )
-      expect(cellBasis('cell')).toBe('25%')
+      expect(cellWidth('cell')).toBe('25%')
     })
 
     it('clamps an oversized span to the column count', () => {
@@ -537,7 +553,7 @@ describe('Grid', () => {
           </Grid.Cell>
         </Grid>,
       )
-      expect(cellBasis('cell')).toBe('100%')
+      expect(cellWidth('cell')).toBe('100%')
     })
 
     it('clamps a zero span up to one column', () => {
@@ -548,7 +564,7 @@ describe('Grid', () => {
           </Grid.Cell>
         </Grid>,
       )
-      expect(cellBasis('cell')).toBe('25%')
+      expect(cellWidth('cell')).toBe('25%')
     })
 
     it('takes half the column gap as padding, like a default cell', () => {
@@ -565,7 +581,7 @@ describe('Grid', () => {
       expect(flat.paddingEnd).toBe(8)
     })
 
-    it('mixes with plain children, which keep the default basis', () => {
+    it('mixes with plain children, which keep the default width', () => {
       const { toJSON } = renderWithTheme(
         <Grid columns={4}>
           <Grid.Cell testID="wide" span={2}>
@@ -574,12 +590,12 @@ describe('Grid', () => {
           <Text>plain</Text>
         </Grid>,
       )
-      expect(cellBasis('wide')).toBe('50%')
+      expect(cellWidth('wide')).toBe('50%')
       // The plain child is wrapped in a default single-column cell — the row
       // child that is not the spanned one.
       const root = rootOf(toJSON())
       const wrapper = findChild(root, (child) => child.props.testID !== 'wide')
-      expect(StyleSheet.flatten(wrapper.props.style).flexBasis).toBe('25%')
+      expect(StyleSheet.flatten(wrapper.props.style).width).toBe('25%')
     })
 
     it('resolves a breakpoint-map span against the window width', () => {
@@ -595,7 +611,7 @@ describe('Grid', () => {
           </Grid>,
         )
         // 900dp → expanded → span 2 of 4
-        expect(cellBasis('cell')).toBe('50%')
+        expect(cellWidth('cell')).toBe('50%')
       } finally {
         jest.restoreAllMocks()
       }
@@ -609,7 +625,7 @@ describe('Grid', () => {
             <Text>A</Text>
           </GridCell>,
         )
-        expect(cellBasis('stray')).toBe('100%')
+        expect(cellWidth('stray')).toBe('100%')
         expect(spy).toHaveBeenCalledWith(
           expect.stringContaining('<Grid.Cell> must be a direct child'),
         )
@@ -708,7 +724,7 @@ describe('Grid + Stagger', () => {
     expect(screen.getByText('C')).toBeTruthy()
   })
 
-  it('gives those cells the same flex basis as plain children', () => {
+  it('gives those cells the same width as plain children', () => {
     renderWithTheme(
       <Grid columns={2}>
         <Stagger interval={50}>
@@ -722,7 +738,7 @@ describe('Grid + Stagger', () => {
     expect(cells()).toHaveLength(2)
     for (const cell of cells()) {
       expect(StyleSheet.flatten(cell.props.style)).toMatchObject({
-        flexBasis: '50%',
+        width: '50%',
       })
     }
   })
@@ -757,10 +773,10 @@ describe('Grid + Stagger', () => {
     )
     const [wide, narrow] = cells()
     expect(StyleSheet.flatten(wide.props.style)).toMatchObject({
-      flexBasis: '50%',
+      width: '50%',
     })
     expect(StyleSheet.flatten(narrow.props.style)).toMatchObject({
-      flexBasis: '25%',
+      width: '25%',
     })
   })
 

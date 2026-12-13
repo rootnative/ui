@@ -126,10 +126,10 @@ function loadReactDom() {
   /* eslint-enable @typescript-eslint/no-require-imports */
 }
 
-/** The widest `flexBasis` any cell declares, as a number of percent. */
-function cellBasis(host: HTMLElement): string | undefined {
+/** The `width` of the first cell, as a percentage. */
+function cellWidth(host: HTMLElement): string | undefined {
   const cell = host.querySelector<HTMLElement>('div > div > div')
-  return cell?.style.flexBasis || undefined
+  return cell?.style.width || undefined
 }
 
 it('React 19 keeps a mismatched server attribute and reports nothing', async () => {
@@ -193,7 +193,7 @@ it('Grid hydrates a tablet against compact markup without stranding it', async (
   const host = document.createElement('div')
   host.innerHTML = renderToString(ui)
   document.body.appendChild(host)
-  expect(cellBasis(host)).toBe('100%')
+  expect(cellWidth(host)).toBe('100%')
 
   // The visitor is on a 1280px screen — `expanded`, four columns.
   widenViewportTo(1280)
@@ -210,7 +210,7 @@ it('Grid hydrates a tablet against compact markup without stranding it', async (
   // Without the gate the client renders 25% against 100% markup, React keeps
   // the server value (test one above), and the tablet is stuck at one column.
   expect(errors).toHaveLength(0)
-  expect(cellBasis(host)).toBe('25%')
+  expect(cellWidth(host)).toBe('25%')
 })
 
 /**
