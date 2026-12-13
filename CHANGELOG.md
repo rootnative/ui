@@ -7,6 +7,25 @@ is a single changelog for the repo.
 Versions follow modified semver: a breaking change bumps the middle digit
 (`0.1.0`), and fixes and additions bump the last digit (`0.0.2`).
 
+## 0.0.8 — 2026-12-13
+
+**This release deprecates two theme names, and moves the templates to
+Expo SDK 58.1.** No breaking changes, and no peer range moves. The
+`@rootnative/inertia` floor stays at `0.0.26`.
+
+- **Deprecated: the `Theme` type of `@rootnative/core`.** Use
+  `MaterialTheme`. It's the same type, so you only change the name. Your
+  editor now marks `Theme` as deprecated, and `0.1.0` removes it.
+
+- **Deprecated: the `material` object of `@rootnative/core`.** Import
+  `lightTheme`, `darkTheme` and `defaultTopAppBarTokens` from
+  `@rootnative/core`. They're the same objects as `material.lightTheme`,
+  `material.darkTheme` and `material.defaultTopAppBarTokens`. `0.1.0`
+  removes `material`.
+
+- **Both templates move to Expo SDK 58.1.2 and React Native 0.88.2.**
+  This applies to a new project from `rootnative create`.
+
 ## 0.0.7 — 2026-12-09
 
 **`BottomSheet` stays above the on-screen keyboard.** No breaking changes.
