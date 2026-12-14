@@ -7,6 +7,49 @@ is a single changelog for the repo.
 Versions follow modified semver: a breaking change bumps the middle digit
 (`0.1.0`), and fixes and additions bump the last digit (`0.0.2`).
 
+## 0.1.0 — 2026-12-14
+
+**This release removes two deprecated theme names, and `Grid` has the
+correct columns in a static export.** It has two breaking changes, both in
+`@rootnative/core`. The `@rootnative/core` peer of `components` and
+`icons` is now `~0.1.0`, so update all the packages together. The
+`@rootnative/inertia` floor stays at `0.0.26`.
+
+- **Breaking: `@rootnative/core` no longer exports the `Theme` type.** Use
+  `MaterialTheme`. It's the same type, so you only change the name:
+  replace `import type { Theme }` with `import type { MaterialTheme }`.
+
+- **Breaking: `@rootnative/core` no longer exports the `material`
+  object.** Import `lightTheme`, `darkTheme` and `defaultTopAppBarTokens`
+  from `@rootnative/core`. Replace `material.lightTheme` with
+  `lightTheme`, and do the same for the other two names.
+
+- **`Grid` has the correct columns in a static export on
+  `@rootnative/web` 0.2.1 and later.** A static export renders with no
+  window, so a breakpoint map in `columns` or in the `span` of a
+  `Grid.Cell` gave the `compact` columns in the HTML. A wide window
+  showed them until the script ran, and then the grid changed. Now the
+  grid writes the width of each breakpoint as CSS media queries, so the
+  HTML is correct at each window width. The props don't change. On iOS,
+  on Android, and on `react-native-web`, the grid reads the window width
+  as before. See [Grid](https://rootnative.org/ui/components/grid).
+
+- **Fix: a `Grid` cell has the correct width after a rotation on iOS and
+  Android.** Before, a cell could keep the width of the old orientation
+  until the screen loaded again. A cell now sets its share of the row as
+  a `width`, not as a `flexBasis`. A `flexBasis` in the `style` of a
+  `Grid.Cell` still wins over that width.
+
+- **Both templates move from `@rootnative/web-expo` `~0.0.12` to
+  `~0.2.1`, and they have `@babel/core`.** A new project from
+  `rootnative create` gets the `Grid` columns in its static export. Yarn
+  no longer prints a warning about an unmet `@babel/core` peer at the
+  install.
+
+- **The docs give `@rootnative/web` `>=0.2.1 <0.3.0` as the tested range
+  of the web runtime.** An older version still runs the components, but
+  the tests don't cover it.
+
 ## 0.0.8 — 2026-12-13
 
 **This release deprecates two theme names, and moves the templates to
