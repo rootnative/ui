@@ -7,6 +7,9 @@ is a single changelog for the repo.
 Versions follow modified semver: a breaking change bumps the middle digit
 (`0.1.0`), and fixes and additions bump the last digit (`0.0.2`).
 
+When a release deprecates a name, your editor marks it. A deprecated
+function or object also prints one warning in development mode.
+
 ## 0.1.0 — 2026-12-14
 
 **This release removes two deprecated theme names, and `Grid` has the
