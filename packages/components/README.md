@@ -3,7 +3,7 @@
 
 # @rootnative/components
 
-Material Design 3 UI components for React Native, part of [Root Native UI](https://github.com/rootnative/ui).
+Material Design 3 components for React Native that run in Expo Go. Part of [Root Native UI](https://github.com/rootnative/ui).
 
 ## Install
 
