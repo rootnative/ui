@@ -45,6 +45,7 @@
       "url": "https://u.expo.dev/e13d4a03-0fe8-4f7f-97bb-5092bec13c51"
     },
     "extra": {
+      "supportsRTL": true,
       "router": {
         "sitemap": false
       },

@@ -11,6 +11,7 @@ import { LoupeProbe } from '@rootnative/loupe-probe'
 import { RouteHead } from '@rootnative/seo/expo-router'
 import { SeoProvider } from '@rootnative/seo/react'
 import { isRTLDirection } from '@rootnative/utils'
+import Constants, { ExecutionEnvironment } from 'expo-constants'
 import { Stack, usePathname, useRouter, useSegments } from 'expo-router'
 import { StatusBar } from 'expo-status-bar'
 import * as Updates from 'expo-updates'
@@ -92,6 +93,12 @@ function routeDefaults(pathname: string) {
   return { title: resolveTitle(routeName), url: pathname }
 }
 
+// Expo Go sets the layout direction from `extra.supportsRTL` and
+// `extra.forcesRTL` of the app config on each load, so a `forceRTL` call
+// doesn't survive the reload there.
+const IN_EXPO_GO =
+  Constants.executionEnvironment === ExecutionEnvironment.StoreClient
+
 async function toggleRTL() {
   const nextIsRTL = !isRTLDirection()
 
@@ -102,16 +109,21 @@ async function toggleRTL() {
       // Ignore storage errors
     }
     window.location.reload()
+  } else if (IN_EXPO_GO) {
+    Alert.alert(
+      'RTL needs a build or the web demo',
+      'Expo Go takes the layout direction from the app config each time the app loads, so this button can\'t change it here. To see RTL, open the web demo, use a development build, or set "extra.forcesRTL" to true in app.json and start the app again.',
+    )
   } else {
     I18nManager.allowRTL(true)
     I18nManager.forceRTL(nextIsRTL)
     try {
       await Updates.reloadAsync()
     } catch {
-      // reloadAsync is unavailable in Expo Go / dev builds
+      // A development build has no update to load again.
       Alert.alert(
-        'Restart Required',
-        `Layout direction set to ${nextIsRTL ? 'RTL' : 'LTR'}. Please restart the app to apply.`,
+        'Restart required',
+        `The layout direction is now ${nextIsRTL ? 'RTL' : 'LTR'}. Close the app and open it again to see it.`,
       )
     }
   }
