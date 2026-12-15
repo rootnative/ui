@@ -513,3 +513,22 @@ jobs:
             echo "Publishing $PKG_NAME..."
             (cd "packages/$PKG_DIR" && pnpm publish --provenance --access public --tag ${{ inputs.tag }} --no-git-checks)
           done
+
+      - name: Create GitHub Release
+        run: |
+          VERSION="${{ steps.version.outputs.version }}"
+          TAG="${{ env.version_tag || env.tag }}"
+          PRERELEASE_FLAG=""
+          if [[ "${{ inputs.tag }}" != "latest" ]]; then
+            PRERELEASE_FLAG="--prerelease"
+          fi
+          # The notes are the CHANGELOG section of this version. A version
+          # with no section, such as a prerelease, gets the notes that GitHub
+          # writes.
+          if node scripts/release-notes.mjs "$VERSION" > "$RUNNER_TEMP/release-notes.md"; then
+            gh release create "$TAG" --title "$VERSION" --notes-file "$RUNNER_TEMP/release-notes.md" $PRERELEASE_FLAG
+          else
+            gh release create "$TAG" --title "$VERSION" --generate-notes $PRERELEASE_FLAG
+          fi
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
