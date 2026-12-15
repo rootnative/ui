@@ -20,7 +20,7 @@
     "@react-native-vector-icons/material-design-icons": "^13.1.5",
     "@rootnative/components": "workspace:*",
     "@rootnative/core": "workspace:*",
-    "@rootnative/inertia": "0.0.26",
+    "@rootnative/inertia": "0.1.0",
     "@rootnative/seo": "~0.1.1",
     "@rootnative/utils": "workspace:*",
     "@rootnative/web-expo": "~0.2.1",
@@ -43,7 +43,7 @@
   },
   "devDependencies": {
     "@playwright/test": "1.66.0",
-    "@rootnative/loupe-probe": "0.0.0-alpha.7",
+    "@rootnative/loupe-probe": "0.0.2",
     "@types/react": "~19.3.3",
     "expo-image": "~58.0.19",
     "typescript": "~6.0.3"
