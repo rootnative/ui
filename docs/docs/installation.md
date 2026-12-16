@@ -60,7 +60,7 @@ The example app and the templates pin the same SDK 58 runtime.
 
 ### Peer dependencies
 
-**npm and pnpm install the required peers for you.** Only three entries below are optional, and no package manager installs an optional peer. Yarn classic installs no peers at all, so with Yarn you add the whole list by hand. The simplest path is to install the full list once. Then every component and theming feature works:
+**npm and pnpm install the required peers for you.** Only one entry below is optional, the icon font, and no package manager installs an optional peer. Yarn classic installs no peers at all, so with Yarn you add the whole list by hand. The simplest path is to install the full list once. Then every component and theming feature works:
 
 <PackageManagerTabs cmd="npm install react-native-safe-area-context react-native-svg react-native-reanimated react-native-worklets @react-native-vector-icons/material-design-icons" />
 
@@ -68,20 +68,20 @@ On Expo, prefer `npx expo install` with the same package list, so every version 
 
 On bare React Native, don't install `expo-font`: it needs the Expo runtime. These packages have native code, so run `pod install` in `ios/` and build the app again. The icon font needs one more step on iOS; see [Icons](./icons#bare-react-native).
 
-What each package does, and which three you can leave out:
+What each package does, and which one you can leave out:
 
 | Package | Status | Powers | Skip when |
 |---------|--------|--------|-----------|
-| `react-native-reanimated` | optional | State-layer transitions and gesture-driven components (Slider, Switch) | You only use Typography, Layout, Portal, KeyboardAvoidingWrapper, or Divider, the five components with no animated value |
-| `react-native-worklets` | optional | The worklet runtime of Reanimated 4 | You skip Reanimated |
-| `react-native-safe-area-context` | **required** | Safe-area insets in AppBar, BottomAppBar, Layout, BottomSheet, NavigationBar, NavigationDrawer, SideSheet and Snackbar | Never |
+| `react-native-reanimated` | **required** | `@rootnative/inertia`, and through it `ThemeProvider`, the state-layer transitions, and the gesture-driven components (Slider, Switch) | Never. `ThemeProvider` imports `@rootnative/inertia`, and inertia imports Reanimated, so each app needs it |
+| `react-native-worklets` | **required** | The worklet runtime of Reanimated 4 | Never |
+| `react-native-safe-area-context` | **required** | Safe-area insets in AppBar, BottomAppBar, BottomSheet, Dialog, Layout, Menu, NavigationBar, NavigationDrawer, Portal, SearchView, SideSheet, Snackbar, Toolbar and Tooltip | Never |
 | `@react-native-vector-icons/material-design-icons` | optional | `mdiResolver` from `@rootnative/components/mdi`, the MaterialDesignIcons resolver for string icon names (`leadingIcon="check"`). On Expo it needs `expo-font` to load the font at run time | You pass your own `iconResolver`, or you never pass a string icon name. Only the `mdi` subpath imports the package, so a bundler without Expo needs no alias; see [Web without Expo](./web-without-expo.md#5-choose-an-icon-set) |
 | `react-native-svg` | **required** | CircularProgress and LoadingIndicator | Never |
 | `@rootnative/inertia` | **required** | Every animation in the library: the [motion tokens](./motion), the state layers, and the gesture-driven components | Never. It's a required peer of both `@rootnative/core` and `@rootnative/components`, so npm and pnpm install it for you. Only with Yarn do you add it by hand |
 
 > **Two of these used to be optional, and they are required now.** The library imports `react-native-safe-area-context` and `react-native-svg` **statically**, and you can't skip a static import. A lazy `require()` in a try/catch is the natural shape of an optional peer, but it doesn't survive the build; see the comment in `src/safe-area.tsx`. Metro builds its module graph from the literal import calls, so it fails with `Unable to resolve module` before any runtime fallback can run. The optional status advertised a fallback that never ran. The icon font went the other way. It is optional, because its only import sits behind the `@rootnative/components/mdi` subpath, which the root entry never loads. That import is `@react-native-vector-icons/material-design-icons`, the package Expo recommends in place of `@expo/vector-icons` ([Expo blog](https://expo.dev/blog/moving-away-from-expo-vector-icons)). Don't install both: the two packages register the same font, and the glyphs render as `?`.
 
-> **Do you import from the root entry?** `import { Button } from '@rootnative/components'` loads every component, so you must install all the component peers above. The skip rules apply only when you use subpath imports (`@rootnative/components/button`) and nothing else.
+> **Reanimated and Worklets are optional peers in the `package.json` of `@rootnative/components`, but each app needs them.** `ThemeProvider` uses the `MotionConfig` of `@rootnative/inertia`, and that module imports Reanimated. So an app that shows only Typography needs them too.
 
 [`createMaterialTheme`](./theming#generate-a-theme-from-a-seed-color) needs no extra install. `@rootnative/core` bundles the MD3 color engine (`@material/material-color-utilities`) behind the `@rootnative/core/create-theme` subpath. A project that defines its themes by hand never loads it.
 

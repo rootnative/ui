@@ -3747,8 +3747,10 @@ Pass name directly: \`npx rootnative create my-app\`
 ## Installation (existing project)
 
 \`\`\`bash
-pnpm add @rootnative/core @rootnative/components @react-native-vector-icons/material-design-icons react-native-safe-area-context react-native-reanimated react-native-worklets
+pnpm add @rootnative/core @rootnative/components @rootnative/inertia react-native-safe-area-context react-native-svg react-native-reanimated react-native-worklets @react-native-vector-icons/material-design-icons
 \`\`\`
+
+Each package in this line is required, except the icon font. \`ThemeProvider\` imports \`@rootnative/inertia\`, and inertia imports Reanimated, so each app needs Reanimated and Worklets.
 
 On Expo, add \`expo-font\` too: the icon font loads through it at run time. On bare React Native, don't install \`expo-font\`. Run \`npx rnvi-update-plist package.json ios/<AppName>/Info.plist\` and \`pod install\`, then build the app again: the native build embeds the icon font.
 

@@ -8,11 +8,13 @@ Material Design 3 components for React Native that run in Expo Go. Part of [Root
 ## Install
 
 ```bash
-pnpm add @rootnative/core @rootnative/components @rootnative/inertia react-native-safe-area-context react-native-svg
+pnpm add @rootnative/core @rootnative/components @rootnative/inertia react-native-safe-area-context react-native-svg react-native-reanimated react-native-worklets
 ```
 
 Everything in that line is a **required** peer. `@rootnative/inertia` runs every
-animation in the library. The library imports `react-native-safe-area-context`
+animation in the library, on Reanimated and Worklets. `ThemeProvider` imports
+inertia, so each app needs all three, also an app with no interactive
+component. The library imports `react-native-safe-area-context`
 and `react-native-svg` statically, so the bundle fails to resolve without them,
 however little of the library you use.
 
@@ -23,19 +25,14 @@ string icon names with MaterialDesignIcons. An app with its own `iconResolver`
 never imports it. Expo is retiring `@expo/vector-icons` in favour of this
 package, so the library doesn't use the old one.
 
-> An earlier release marked the last three optional. The library imported them
-> statically all the same, so Metro failed on `Unable to resolve module` before
+> An earlier release marked `@rootnative/inertia`,
+> `react-native-safe-area-context` and `react-native-svg` optional. The library
+> imported them statically all the same, so Metro failed on `Unable to resolve module` before
 > the runtime fallback could apply. A lazy `require` is not a fix here: it
 > doesn't survive `splitting: true`, which `src/safe-area.tsx` explains.
 
 npm and pnpm install the required peers for you. Yarn classic installs no
 peers at all, so add them by hand there.
-
-**Optional**, only for the interactive components:
-
-```bash
-pnpm add react-native-reanimated react-native-worklets
-```
 
 Each release line supports one Expo SDK band. The current line supports Expo
 SDK 58.
