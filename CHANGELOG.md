@@ -10,6 +10,24 @@ Versions follow modified semver: a breaking change bumps the middle digit
 When a release deprecates a name, your editor marks it. A deprecated
 function or object also prints one warning in development mode.
 
+## 0.1.1 — 2026-12-16
+
+**This release accepts `@rootnative/inertia` `0.1.x`, and new projects
+start on it.** No breaking changes. The `@rootnative/inertia` peer of
+`core` and `components` is now `~0.0.26 || ~0.1.0`, so an app can stay on
+`0.0.26` or move to `0.1.x`.
+
+- **`core` and `components` accept `@rootnative/inertia` `0.1.x`.**
+  Before, the peer range ended below `0.1.0`, so a package manager
+  reported a peer conflict for an app on inertia `0.1.0`.
+
+- **Both templates install `@rootnative/inertia` `0.1.0`.** A new project
+  from `rootnative create` gets the current inertia, not `0.0.26`.
+
+- **The npm description and the README of `components` start with one
+  line that says what the library is:** Material Design 3 components for
+  React Native that run in Expo Go.
+
 ## 0.1.0 — 2026-12-14
 
 **This release removes two deprecated theme names, and `Grid` has the
