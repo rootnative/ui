@@ -389,12 +389,6 @@
     "react-native-worklets": ">=0.13.0 <0.14.0"
   },
   "peerDependenciesMeta": {
-    "react-native-reanimated": {
-      "optional": true
-    },
-    "react-native-worklets": {
-      "optional": true
-    },
     "@react-native-vector-icons/material-design-icons": {
       "optional": true
     }
