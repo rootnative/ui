@@ -151,27 +151,56 @@ The library also works on bare React Native, with no Expo. Install the same
 packages with your package manager, and leave out `expo-font`. The
 installation guide has the steps.
 
-Wrap the app in `ThemeProvider`:
+Wrap your app in `ThemeProvider`. With Expo Router, that's the root layout,
+`src/app/_layout.tsx` in a new app:
 
 ```tsx
-import { Button, Typography } from '@rootnative/components'
 import { mdiResolver } from '@rootnative/components/mdi'
 import { ThemeProvider, darkTheme, lightTheme } from '@rootnative/core'
+import { Stack } from 'expo-router'
 
-export default function App() {
+export default function RootLayout() {
   return (
     <ThemeProvider
       theme={{ light: lightTheme, dark: darkTheme }}
       iconResolver={mdiResolver}
     >
-      <Typography variant="headlineSmall">Hello</Typography>
-      <Button variant="filled" leadingIcon="check">
-        Save
-      </Button>
+      <Stack screenOptions={{ headerShown: false }} />
     </ThemeProvider>
   )
 }
 ```
+
+Without Expo Router, wrap your `App` component the same way.
+
+Then use the components on a screen, for example `src/app/index.tsx`:
+
+```tsx
+import { Box, Button, Typography } from '@rootnative/components'
+import { useTheme } from '@rootnative/core'
+
+export default function HomeScreen() {
+  const theme = useTheme()
+
+  return (
+    <Box
+      flex={1}
+      align="center"
+      justify="center"
+      gap="md"
+      bg={theme.colors.surface}
+    >
+      <Typography variant="headlineSmall">Hello</Typography>
+      <Button variant="filled" leadingIcon="check">
+        Save
+      </Button>
+    </Box>
+  )
+}
+```
+
+The screen centres its content, so nothing sits under the status bar. `bg`
+gives it the surface colour of the theme, in light and in dark mode.
 
 > [!IMPORTANT]
 > Each release line supports one Expo SDK band. The current line supports
