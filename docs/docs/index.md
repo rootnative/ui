@@ -24,6 +24,7 @@ It runs on iOS, Android, and the web (on `@rootnative/web` or `react-native-web`
 
 - **New project**: [Quick Start](./quick-start) makes a ready-to-run Expo app with `npx rootnative create`.
 - **Existing project**: [Installation](./installation) adds Root Native UI to your React Native or Expo app.
+- **Coming from React Native Paper**: [Root Native UI vs React Native Paper](./react-native-paper) tells you where each library is the better choice, and gives the name of each component.
 
 ## Components
 

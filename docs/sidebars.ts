@@ -6,6 +6,11 @@ const sidebars: SidebarsConfig = {
     { type: 'doc', id: 'quick-start', label: 'Quick Start' },
     { type: 'doc', id: 'installation', label: 'Installation' },
     {
+      type: 'doc',
+      id: 'react-native-paper',
+      label: 'vs React Native Paper',
+    },
+    {
       type: 'category',
       label: 'Guides',
       collapsed: false,
