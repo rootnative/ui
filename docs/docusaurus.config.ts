@@ -58,8 +58,7 @@ const config: Config = {
   },
 
   title: 'Root Native UI',
-  tagline:
-    'React Native components on a design-system agnostic theme engine. Material Design 3 out of the box.',
+  tagline: 'Material Design 3 components for React Native that run in Expo Go',
   url: 'https://rootnative.org',
   baseUrl,
   onBrokenLinks: 'throw',
