@@ -1,14 +1,14 @@
 ---
 sidebar_position: 3
-description: Install Root Native UI into an existing app — peer dependencies, provider setup, and the Expo SDK 58 runtime the library targets.
+description: Install Root Native UI into an existing app — peer dependencies, provider setup, and the Expo SDK 58 and 59 runtimes the library targets.
 ---
 
 # Installation
 
 ## Prerequisites
 
-- Expo SDK 58 (if you use Expo)
-- React Native `>=0.88.0 <0.89.0` (developed and tested against 0.88.2)
+- Expo SDK 58 or Expo SDK 59 (if you use Expo)
+- React Native `0.88` or `0.89` (the peer range is `~0.88.0 || ~0.89.0`)
 - React `>=19.3.0 <20.0.0`
 
 The library works in an Expo app and in a bare React Native app with no Expo.
@@ -41,18 +41,24 @@ keep the keyboard focus inside, and `hitSlop` has no effect on
 
 ## Supported runtime
 
-The library targets **one SDK band, not a floor.** Expo SDK 58 is the whole
-supported range today, so `SDK 58+` is not correct. The peer ranges stop below
-React Native 0.89 and below Reanimated 4.8, which the next SDK will carry.
+The library names each Expo SDK that it supports. It states no floor, so
+`SDK 58+` is not correct.
 
-The reason: Reanimated and `react-native-worklets` move together, and each pair
-works with one React Native band. Reanimated 4.7 needs worklets 0.13.x and
-React Native 0.86 to 0.88, and React 19.2.3 does not pair with React Native
-0.88. A wider range would let a package manager mix a new Reanimated with an
-old worklets, and that pair can't install. So a second SDK needs a second
-release line, not a wider range.
+| Expo SDK | React Native | Reanimated | worklets | Root Native UI |
+| --- | --- | --- | --- | --- |
+| 59 | 0.89 | 4.8 | 0.14 | `0.1.2` and later, with `@rootnative/inertia` `0.1.2` and later |
+| 58 | 0.88 | 4.7 | 0.13 | `0.0.1` and later |
 
-The example app and the templates pin the same SDK 58 runtime.
+Each peer range has one part for each SDK: `react-native` is
+`~0.88.0 || ~0.89.0`. Reanimated and `react-native-worklets` move together:
+Reanimated 4.7 needs worklets 0.13, and Reanimated 4.8 needs worklets 0.14.
+Keep the three packages on the versions of one SDK. `npx expo install` does
+that for you. A mix, such as Reanimated 4.8 with worklets 0.13, can't install.
+
+On the web, an Expo SDK 59 app uses `@rootnative/web`. Expo SDK 59 installs
+`react-native-web` 0.22, and the library isn't tested on it yet.
+
+The example app and the templates pin the SDK 58 runtime.
 
 ## Install packages
 

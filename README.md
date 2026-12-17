@@ -19,7 +19,7 @@
   <a href="https://github.com/rootnative/ui/actions/workflows/deploy-web.yml"><img src="https://github.com/rootnative/ui/actions/workflows/deploy-web.yml/badge.svg?branch=main" alt="Docs and demo deploy status" /></a>
   <a href="https://github.com/rootnative/ui/actions/workflows/compat.yml"><img src="https://github.com/rootnative/ui/actions/workflows/compat.yml/badge.svg?branch=main" alt="Expo SDK compatibility status" /></a>
   <a href="https://www.npmjs.com/package/@rootnative/components"><img src="https://img.shields.io/npm/v/@rootnative/components?label=npm&logo=npm&color=2563EB" alt="npm version of @rootnative/components" /></a>
-  <img src="https://img.shields.io/badge/Expo_SDK-58-000020?logo=expo&logoColor=white" alt="Expo SDK 58" />
+  <img src="https://img.shields.io/badge/Expo_SDK-58_%7C_59-000020?logo=expo&logoColor=white" alt="Expo SDK 58 and 59" />
   <img src="https://img.shields.io/badge/React_Native-0.88-20232A?logo=react&logoColor=61DAFB" alt="React Native 0.88" />
   <img src="https://img.shields.io/badge/platforms-iOS_%7C_Android_%7C_Web-2563EB" alt="Platforms: iOS, Android, and web" />
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-2563EB" alt="MIT license" /></a>
@@ -203,8 +203,7 @@ The screen centres its content, so nothing sits under the status bar. `bg`
 gives it the surface colour of the theme, in light and in dark mode.
 
 > [!IMPORTANT]
-> Each release line supports one Expo SDK band. The current line supports
-> Expo SDK 58. See [Expo SDK compatibility](#-expo-sdk-compatibility).
+> The current versions support Expo SDK 58 and Expo SDK 59. See [Expo SDK compatibility](#-expo-sdk-compatibility).
 
 > [!TIP]
 > Import from a subpath, such as `@rootnative/components/button`. Then the
@@ -248,8 +247,13 @@ the [motion guide](https://rootnative.org/ui/motion/).
 
 ## 📅 Expo SDK compatibility
 
-Each release line supports one Expo SDK band. The current line supports Expo
-SDK 58. A later SDK gets a release line of its own.
+| Expo SDK | React Native | Root Native UI |
+| --- | --- | --- |
+| 59 | 0.89 | `0.1.2` and later |
+| 58 | 0.88 | `0.0.1` and later |
+
+A new Expo SDK adds a row. The library keeps an SDK for as long as it can. A
+bare React Native app with no Expo works on the same React Native versions.
 
 ## 🤖 Docs for AI agents
 
@@ -283,7 +287,7 @@ reference. The [For AI agents](https://rootnative.org/ui/llms/) page has a
 
 | Layer | Technology |
 | --- | --- |
-| Runtime | React 19.3, React Native 0.88, Expo SDK 58 |
+| Runtime | React 19.3, React Native 0.88 or 0.89, Expo SDK 58 or 59 |
 | Motion | `@rootnative/inertia` on Reanimated 4.7 and Worklets 0.13 |
 | Language | TypeScript 5, strict mode |
 | Build | tsup for the packages, Turborepo for the tasks |

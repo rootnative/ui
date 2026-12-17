@@ -98,6 +98,7 @@ jobs:
     with:
       package: '@rootnative/components'
       tarball-artifact: candidate-components
-      # Enforced. The ranges were narrowed to the SDK 58 band, which is the
-      # widest set that admits no combination npm would reject.
+      # Enforced. Each range names the runtime of each supported Expo SDK,
+      # with one part for each SDK, so it admits no combination that npm
+      # would reject.
       enforce-range: true

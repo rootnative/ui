@@ -10,6 +10,28 @@ Versions follow modified semver: a breaking change bumps the middle digit
 When a release deprecates a name, your editor marks it. A deprecated
 function or object also prints one warning in development mode.
 
+## 0.1.2 — 2026-12-17
+
+**This release accepts the runtime of Expo SDK 59, next to Expo SDK 58.**
+No breaking changes, and no change to a component.
+
+- **`core`, `components` and `icons` accept React Native 0.89.**
+  `components` also accepts Reanimated 4.8 and `react-native-worklets`
+  0.14. The versions of Expo SDK 58 stay in the ranges: React Native 0.88,
+  Reanimated 4.7 and worklets 0.13. Each range has one part for each SDK
+  (`react-native ~0.88.0 || ~0.89.0`), so keep Reanimated and worklets on
+  the versions of one SDK: Reanimated 4.8 needs worklets 0.14.
+
+- **An Expo SDK 59 app needs `@rootnative/inertia` `0.1.2` or later.**
+  That is the first inertia version that accepts React Native 0.89.
+
+- **On the web, an Expo SDK 59 app runs on `@rootnative/web`.** Expo SDK
+  59 installs `react-native-web` 0.22, and the library isn't tested on it
+  yet. `react-native-web` 0.21 stays supported.
+
+- **The templates and the example app stay on Expo SDK 58** until Expo
+  SDK 59 is the stable SDK. `rootnative create` makes an SDK 58 project.
+
 ## 0.1.1 — 2026-12-16
 
 **This release accepts `@rootnative/inertia` `0.1.x`, and new projects

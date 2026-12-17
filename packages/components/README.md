@@ -34,8 +34,8 @@ package, so the library doesn't use the old one.
 npm and pnpm install the required peers for you. Yarn classic installs no
 peers at all, so add them by hand there.
 
-Each release line supports one Expo SDK band. The current line supports Expo
-SDK 58.
+The current versions support Expo SDK 58 (React Native 0.88) and Expo SDK 59
+(React Native 0.89). Keep Reanimated and worklets on the versions of one SDK.
 
 > These two power the state-layer transitions and the gesture-driven components
 > (Slider, Switch). The static components (Typography, Layout, Portal,
