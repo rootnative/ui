@@ -69,7 +69,8 @@ function readJson<T>(rel: string): T {
 
 // --- range arithmetic ------------------------------------------------------
 // Hand-rolled, like check-inertia-pins.ts, so the guard needs no dependency of
-// its own. Only the four range shapes this repo actually writes are supported;
+// its own. Only the four range shapes this repo actually writes are supported,
+// and a union of them (`~0.88.0 || ~0.89.0`, one part for each Expo SDK);
 // anything else is reported rather than guessed at.
 
 type Version = [number, number, number]
@@ -150,17 +151,19 @@ function check(
   because: string,
 ): void {
   const inner = windowOf(templateRange)
-  const outer = windowOf(expected)
+  // A peer range can be a union, with one part for each supported Expo SDK.
+  // A template pins one runtime, so its pin must fit inside one of the parts.
+  const outers = expected.split('||').map((part) => windowOf(part))
 
   if (!inner) {
     problems.push(`${label}: cannot parse the ${dep} pin "${templateRange}"`)
     return
   }
-  if (!outer) {
+  if (outers.some((outer) => !outer)) {
     problems.push(`${label}: cannot parse the ${dep} referent "${expected}"`)
     return
   }
-  if (fitsInside(inner, outer)) return
+  if (outers.some((outer) => outer && fitsInside(inner, outer))) return
 
   problems.push(
     `${label}: ${dep} pinned "${templateRange}" ` +
