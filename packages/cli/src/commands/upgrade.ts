@@ -3,18 +3,21 @@ import chalk from 'chalk'
 import { execa } from 'execa'
 import fs from 'fs-extra'
 import prompts from 'prompts'
+import semver from 'semver'
 import { readConfig, writeConfig } from '../lib/config'
+import {
+  fetchCorePackument,
+  fitsReactNative,
+  getInstalledPackage,
+  getProjectReactNative,
+  lineOf,
+  newestInLine,
+} from '../lib/core-version'
 import { detectProject, getInstallCommand } from '../lib/detector'
 import { createSpinner, logger } from '../lib/logger'
 import { resolveRegistryVersion } from '../lib/registry-version'
 import type { PackageManager } from '../lib/types'
 import { updateCommand } from './update'
-
-interface NpmPackageInfo {
-  version: string
-  peerDependencies?: Record<string, string>
-  peerDependenciesMeta?: Record<string, { optional?: boolean }>
-}
 
 interface PeerDepDiff {
   added: Record<string, string>
@@ -25,45 +28,9 @@ interface PeerDepDiff {
 export interface UpgradeOptions {
   yes?: boolean
   all?: boolean
+  /** Move to the newest line, also across a breaking change. */
+  latest?: boolean
   packageManager?: PackageManager
-}
-
-async function fetchLatestFromNpm(
-  packageName: string,
-): Promise<NpmPackageInfo> {
-  const url = `https://registry.npmjs.org/${packageName}/latest`
-  const response = await fetch(url)
-
-  if (!response.ok) {
-    throw new Error(
-      `Failed to fetch ${packageName} from npm: ${response.status} ${response.statusText}`,
-    )
-  }
-
-  return response.json() as Promise<NpmPackageInfo>
-}
-
-function getInstalledPackageInfo(
-  cwd: string,
-  packageName: string,
-): NpmPackageInfo | null {
-  const pkgPath = path.resolve(
-    cwd,
-    'node_modules',
-    ...packageName.split('/'),
-    'package.json',
-  )
-
-  if (!fs.pathExistsSync(pkgPath)) {
-    return null
-  }
-
-  const pkg = fs.readJSONSync(pkgPath)
-  return {
-    version: pkg.version,
-    peerDependencies: pkg.peerDependencies,
-    peerDependenciesMeta: pkg.peerDependenciesMeta,
-  }
 }
 
 function diffPeerDeps(
@@ -122,16 +89,20 @@ function hasDiffChanges(diff: PeerDepDiff): boolean {
 }
 
 /**
- * Move the project's registry pin forward to the newly published release tag.
+ * Move the project's registry pin to the release tag of `version`, the core
+ * that the project has after the upgrade.
  *
  * `init` pins `registryVersion` so component source is reproducible, which also
  * means a pinned project cannot pick up new component source on its own —
  * `upgrade` is the escape hatch. This has to run BEFORE `update --all`, or the
  * component files would be re-fetched from the tag we just moved off.
  */
-async function repinRegistryVersion(cwd: string): Promise<void> {
+async function repinRegistryVersion(
+  cwd: string,
+  version: string,
+): Promise<void> {
   const config = await readConfig(cwd)
-  const next = await resolveRegistryVersion()
+  const next = await resolveRegistryVersion(version)
 
   // A failed resolve returns `main`, which would move a correctly pinned
   // project backwards onto trunk just because npm was slow. Keep the pin and
@@ -147,6 +118,12 @@ async function repinRegistryVersion(cwd: string): Promise<void> {
 
   await writeConfig(cwd, { ...config, registryVersion: next.version })
   logger.success(`Registry pinned to ${chalk.bold(next.version)}`)
+}
+
+function logNewerLine(version: string): void {
+  logger.info(
+    `${chalk.bold(`v${version}`)} starts a newer line, with breaking changes. Read its CHANGELOG. Then run ${chalk.bold('rootnative upgrade --latest')} to move to it.`,
+  )
 }
 
 export async function upgradeCommand(
@@ -168,7 +145,7 @@ export async function upgradeCommand(
   }
 
   // 2. Check installed @rootnative/core version
-  const installed = getInstalledPackageInfo(cwd, '@rootnative/core')
+  const installed = getInstalledPackage(cwd, '@rootnative/core')
 
   if (!installed) {
     logger.error(
@@ -177,21 +154,41 @@ export async function upgradeCommand(
     process.exit(1)
   }
 
-  // 3. Fetch latest from npm
+  // 3. Fetch the versions on npm
   const fetchSpinner = createSpinner('Checking for updates...')
   fetchSpinner.start()
-  const latest = await fetchLatestFromNpm('@rootnative/core')
+  const packument = await fetchCorePackument()
+  if (!packument?.latest) {
+    fetchSpinner.fail('Could not read @rootnative/core from npm')
+    process.exit(1)
+  }
   fetchSpinner.succeed('Checked npm registry')
 
+  // A newer line can break the API or drop the react-native of the project,
+  // so only `--latest` leaves the line of the installed core.
+  const targetVersion = options.latest
+    ? packument.latest
+    : newestInLine(packument, installed.version)
+  const target = packument.versions[targetVersion] ?? {
+    version: targetVersion,
+  }
+  const newerLine = semver.gt(packument.latest, targetVersion)
+    ? packument.latest
+    : null
+  const crossesLine = lineOf(targetVersion) !== lineOf(installed.version)
+
   // 4. Compare versions
-  if (installed.version === latest.version) {
+  if (installed.version === targetVersion) {
     logger.break()
     logger.success(
-      `Already on the latest version ${chalk.bold(`v${installed.version}`)}`,
+      newerLine
+        ? `Already on the newest ${lineOf(installed.version)}.x version ${chalk.bold(`v${installed.version}`)}`
+        : `Already on the latest version ${chalk.bold(`v${installed.version}`)}`,
     )
+    if (newerLine) logNewerLine(newerLine)
     logger.break()
 
-    await repinRegistryVersion(cwd)
+    await repinRegistryVersion(cwd, installed.version)
 
     if (options.all) {
       logger.info('Updating installed components...')
@@ -203,10 +200,10 @@ export async function upgradeCommand(
 
   logger.break()
   logger.info(`Installed: ${chalk.bold(`v${installed.version}`)}`)
-  logger.info(`Latest:    ${chalk.bold(chalk.green(`v${latest.version}`))}`)
+  logger.info(`Target:    ${chalk.bold(chalk.green(`v${target.version}`))}`)
 
   // 5. Diff peer dependencies
-  const diff = diffPeerDeps(installed.peerDependencies, latest.peerDependencies)
+  const diff = diffPeerDeps(installed.peerDependencies, target.peerDependencies)
 
   if (hasDiffChanges(diff)) {
     logger.break()
@@ -230,8 +227,10 @@ export async function upgradeCommand(
 
   // 6. Determine what needs to be installed
   const projectDeps = getProjectDeps(cwd)
-  const toInstall: string[] = ['@rootnative/core']
-  const optionalMeta = latest.peerDependenciesMeta ?? {}
+  // An exact version: a bare name installs `latest`, maybe of a newer line.
+  const coreSpec = `@rootnative/core@${target.version}`
+  const toInstall: string[] = [coreSpec]
+  const optionalMeta = target.peerDependenciesMeta ?? {}
 
   // Add new required peer deps that aren't in the project
   for (const [pkg] of Object.entries(diff.added)) {
@@ -241,9 +240,9 @@ export async function upgradeCommand(
     }
   }
 
-  // Also check all latest peer deps — user might be missing some
-  const latestPeers = latest.peerDependencies ?? {}
-  for (const [pkg] of Object.entries(latestPeers)) {
+  // Also check all target peer deps — user might be missing some
+  const targetPeers = target.peerDependencies ?? {}
+  for (const [pkg] of Object.entries(targetPeers)) {
     const isOptional = optionalMeta[pkg]?.optional === true
     if (!isOptional && !projectDeps[pkg] && !toInstall.includes(pkg)) {
       toInstall.push(pkg)
@@ -255,10 +254,10 @@ export async function upgradeCommand(
   console.log(chalk.bold('Upgrade plan:'))
   logger.break()
   console.log(
-    `  ${chalk.cyan('upgrade')} @rootnative/core ${chalk.dim(`v${installed.version}`)} → ${chalk.green(`v${latest.version}`)}`,
+    `  ${chalk.cyan('upgrade')} @rootnative/core ${chalk.dim(`v${installed.version}`)} → ${chalk.green(`v${target.version}`)}`,
   )
 
-  const newDeps = toInstall.filter((p) => p !== '@rootnative/core')
+  const newDeps = toInstall.filter((p) => p !== coreSpec)
   if (newDeps.length > 0) {
     for (const pkg of newDeps) {
       console.log(
@@ -269,7 +268,7 @@ export async function upgradeCommand(
 
   // Show optional deps that aren't installed
   const missingOptional: string[] = []
-  for (const [pkg] of Object.entries(latestPeers)) {
+  for (const [pkg] of Object.entries(targetPeers)) {
     const isOptional = optionalMeta[pkg]?.optional === true
     if (isOptional && !projectDeps[pkg]) {
       missingOptional.push(pkg)
@@ -280,6 +279,26 @@ export async function upgradeCommand(
     logger.break()
     logger.info(
       `Optional peer dependencies not installed: ${chalk.dim(missingOptional.join(', '))}`,
+    )
+  }
+
+  if (newerLine) {
+    logger.break()
+    logNewerLine(newerLine)
+  }
+
+  if (crossesLine) {
+    logger.break()
+    logger.warn(
+      `v${target.version} starts a new line, with breaking changes. Read its CHANGELOG before you go on.`,
+    )
+  }
+
+  const reactNative = getProjectReactNative(cwd)
+  if (reactNative && !fitsReactNative(target, reactNative)) {
+    logger.break()
+    logger.warn(
+      `v${target.version} needs react-native ${target.peerDependencies?.['react-native']}, and this project has ${reactNative}. Upgrade React Native (or Expo) first.`,
     )
   }
 
@@ -321,7 +340,7 @@ export async function upgradeCommand(
   }
 
   // 10. Verify new version
-  const updated = getInstalledPackageInfo(cwd, '@rootnative/core')
+  const updated = getInstalledPackage(cwd, '@rootnative/core')
 
   logger.break()
   if (updated) {
@@ -346,7 +365,7 @@ export async function upgradeCommand(
 
   // 11. Re-pin the registry to the tag matching the version just installed,
   // before any component files are re-fetched.
-  await repinRegistryVersion(cwd)
+  await repinRegistryVersion(cwd, updated?.version ?? target.version)
 
   logger.break()
 

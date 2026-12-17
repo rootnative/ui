@@ -148,13 +148,13 @@ that would change the paths in every project that already installed them.
 ### Registry pinning
 
 `rootnative init` pins `registryVersion` in your `rootnative.json` to the
-release tag of the latest published `@rootnative/core`, so `add` and `update`
-fetch reproducible source. It falls back to `main` when npm is unreachable or
+release tag of your `@rootnative/core` (the installed version, or the version
+that `init` installs), so `add` and `update` fetch reproducible source. It falls back to `main` when npm is unreachable or
 when nobody pushed the tag yet.
 
 A pinned project doesn't get new component source on its own. That's the
-point. `rootnative upgrade` moves the pin forward, and it does so before it
-fetches any component file again.
+point. `rootnative upgrade` moves the pin to the version that it installs, and
+it does so before it fetches any component file again.
 
 Without a pin, two people who ran `rootnative add button` a week apart would
 get different code. A version can't describe that, so `init` pins one.

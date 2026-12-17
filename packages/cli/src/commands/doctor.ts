@@ -107,6 +107,16 @@ export async function doctorCommand(cwd: string): Promise<void> {
   if (await fs.pathExists(corePkgPath)) {
     const corePkg = await fs.readJSON(corePkgPath)
     logCheck('pass', `@rootnative/core@${corePkg.version} installed`)
+
+    // `add` and `update` copy the source of the pinned tag. Source of another
+    // version can use APIs that the installed core doesn't export.
+    const coreTag = `v${corePkg.version}`
+    if (config && config.registryVersion !== coreTag) {
+      logCheck(
+        'warn',
+        `rootnative.json pins the registry to ${config.registryVersion}, but @rootnative/core ${corePkg.version} is installed. Run "rootnative upgrade" to pin ${coreTag}.`,
+      )
+    }
   } else {
     logCheck(
       'fail',

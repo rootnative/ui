@@ -3344,7 +3344,7 @@ Creates \`rootnative.json\`:
 }
 \`\`\`
 
-\`init\` pins \`registryVersion\` to the \`v<version>\` git tag of the latest published release, so a project keeps fetching the same component sources until you run \`rootnative upgrade\` (which moves the pin forward). It falls back to \`main\` only when npm is unreachable or when nobody pushed the tag yet.
+\`init\` pins \`registryVersion\` to the \`v<version>\` git tag of the project's \`@rootnative/core\` (the installed version, or the version that \`init\` installs), so a project keeps fetching the same component sources until you run \`rootnative upgrade\` (which moves the pin to the version that it installs). It falls back to \`main\` only when npm is unreachable or when nobody pushed the tag yet.
 
 #### \`rootnative add <components...>\`
 
@@ -3371,7 +3371,7 @@ Options:
 
 #### \`rootnative upgrade\`
 
-Upgrade \`@rootnative/core\` to the latest published version and install any new peer dependencies.
+Upgrade \`@rootnative/core\` to the newest version of its line (the versions with the same first two digits, such as \`0.1.x\`), and install any new peer dependencies. A newer line can have breaking changes, so \`upgrade\` only tells you about it.
 
 \`\`\`bash
 npx rootnative upgrade         # Interactive — shows plan and prompts before installing
@@ -3381,17 +3381,18 @@ npx rootnative upgrade -y      # Non-interactive — skip confirmation
 Options:
 - \`-y, --yes\` — Skip confirmation prompt
 - \`-a, --all\` — Also update the installed component files, not just the package
+- \`--latest\` — Move to the newest line, also across a breaking change
 - \`--package-manager <pm>\` — Package manager to use (\`npm\`, \`yarn\`, \`pnpm\`, \`bun\`)
 
 What it does:
 1. Reads the installed \`@rootnative/core\` version from \`node_modules\`
-2. Fetches the latest version from the npm registry
-3. Compares peer dependencies between the installed and latest versions
+2. Finds the newest version of that line on npm (with \`--latest\`, the newest version), and tells you about a newer line
+3. Compares peer dependencies between the installed and new versions, and warns when the new version needs another React Native version
 4. Shows a plan: version bump, new required peer deps, changed version ranges, removed deps
 5. Upgrades \`@rootnative/core\` and installs any new required peer dependencies in one step
 6. Reports optional peer deps that aren't installed (doesn't auto-install optional deps)
 7. Lists peer deps that are no longer required so you can remove them manually
-8. Moves \`registryVersion\` forward to the new release tag, so later \`add\`/\`update\` calls fetch matching sources
+8. Pins \`registryVersion\` to the release tag of the new version, so later \`add\`/\`update\` calls fetch matching sources
 9. With \`-a, --all\`, also updates the installed component files
 
 #### \`rootnative list\`

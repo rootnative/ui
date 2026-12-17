@@ -153,11 +153,16 @@ If `rootnative.json` already exists, the CLI asks whether to overwrite it.
 **What `init` writes:**
 
 1. `rootnative.json`: your aliases, plus a `registryVersion` pinned to the release tag
-   that matches the latest published `@rootnative/core`.
+   of your `@rootnative/core`: the installed version, or the version that `init` installs.
 2. A `paths` mapping in `tsconfig.json` for your alias prefix, when there is none.
    `add` rewrites every generated import to that alias, so without the mapping
    TypeScript can't resolve any of them. `init` never overwrites an existing mapping.
 3. A pointer to the LLM docs in `CLAUDE.md`, if you accept the prompt.
+
+`init` installs `@rootnative/core` only when your project doesn't have it. It installs
+the newest version whose `react-native` peer range admits your React Native version.
+That's `latest`, unless the newest line dropped your React Native version. An installed
+`@rootnative/core` stays as it is. `rootnative upgrade` updates it.
 
 If `init` can't pin `registryVersion` to a release tag (npm is unreachable, or nobody
 pushed the tag yet), it warns and falls back to `main`. Take that warning seriously.
@@ -214,7 +219,10 @@ npx rootnative update --all
 
 ### `upgrade`
 
-Upgrades `@rootnative/core` to the latest version and installs each new peer dependency.
+Upgrades `@rootnative/core` to the newest version of its line, and installs each new peer
+dependency. A line is the versions with the same first two digits, such as `0.1.x`. A
+newer line can have breaking changes, so `upgrade` only tells you about it. Use
+`--latest` to move to the newest line.
 
 ```bash
 npx rootnative upgrade
@@ -226,6 +234,7 @@ npx rootnative upgrade
 |------|-------------|
 | `-y`, `--yes` | Skip confirmation prompt |
 | `-a`, `--all` | Also update all installed component files |
+| `--latest` | Move to the newest line, also across a breaking change |
 | `--package-manager <pm>` | Package manager to use (npm, yarn, pnpm, bun) |
 
 ### `list`
@@ -267,7 +276,7 @@ The checks:
 | Config | `rootnative.json` exists. Missing is not an error — a project that uses the published packages never needs one | info |
 | Project type | An Expo or bare React Native project was detected | fail |
 | React Native | `react-native` is present in your dependencies (the version is reported, not enforced) | fail |
-| Core package | `@rootnative/core` is installed | fail |
+| Core package | `@rootnative/core` is installed. A `registryVersion` that isn't the `v<version>` tag of the installed version gives a warning | fail |
 | TypeScript | `tsconfig.json` present | warn |
 | Component integrity | Every installed component directory has an `index.ts`. Skipped without a config | warn |
 | Utility barrel | `rootnative-utils.ts` exists. Skipped without a config | warn |
@@ -301,11 +310,11 @@ do, so `doctor` runs and exits with zero on a project straight out of `create`.
 | `registryUrl` | GitHub raw URL | The base URL for the source files |
 | `registryVersion` | the current release tag | The Git ref to fetch from (a tag, a branch name, or a commit hash) |
 
-`init` pins `registryVersion` to the `v<version>` tag that matches the latest
-published `@rootnative/core`, so `add` and `update` fetch reproducible source.
-It falls back to `main` only when npm is unreachable, or when nobody pushed the
-tag yet. A pinned project doesn't get new component source on its own.
-`rootnative upgrade` moves the pin forward. See
+`init` pins `registryVersion` to the `v<version>` tag of your `@rootnative/core`,
+so `add` and `update` fetch reproducible source that matches your installed
+package. It falls back to `main` only when npm is unreachable, or when nobody
+pushed the tag yet. A pinned project doesn't get new component source on its own.
+`rootnative upgrade` moves the pin to the tag of the version that it installs. See
 [API stability](./api-stability#registry-pinning).
 
 ### Path aliases

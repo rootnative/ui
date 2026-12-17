@@ -41,22 +41,30 @@ export interface RegistryVersionResult {
  * silent degrade to trunk is what made the alpha.4 onboarding failure hard to
  * diagnose: the copied source referenced `@rootnative/core` APIs the installed
  * release did not export, and nothing said why. Callers must surface it.
+ *
+ * `version` is the core that the project has or gets. Pass it whenever it is
+ * known: a project on an older line must not get the source of `latest`,
+ * which can use APIs that its core doesn't export.
  */
-export async function resolveRegistryVersion(): Promise<RegistryVersionResult> {
+export async function resolveRegistryVersion(
+  version?: string,
+): Promise<RegistryVersionResult> {
   const fallback = 'main'
 
   try {
-    const res = await fetch(`${NPM_REGISTRY}/@rootnative/core`)
-    if (!res.ok) {
-      return { version: fallback, fallback: { reason: 'npm-unreachable' } }
-    }
-
-    const data = (await res.json()) as {
-      'dist-tags'?: Record<string, string>
-    }
-    const version = data['dist-tags']?.latest
     if (!version) {
-      return { version: fallback, fallback: { reason: 'no-latest-tag' } }
+      const res = await fetch(`${NPM_REGISTRY}/@rootnative/core`)
+      if (!res.ok) {
+        return { version: fallback, fallback: { reason: 'npm-unreachable' } }
+      }
+
+      const data = (await res.json()) as {
+        'dist-tags'?: Record<string, string>
+      }
+      version = data['dist-tags']?.latest
+      if (!version) {
+        return { version: fallback, fallback: { reason: 'no-latest-tag' } }
+      }
     }
 
     const ref = `v${version}`

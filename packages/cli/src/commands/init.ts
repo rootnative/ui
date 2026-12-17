@@ -2,12 +2,73 @@ import chalk from 'chalk'
 import { execa } from 'execa'
 import prompts from 'prompts'
 import { configExists, DEFAULT_CONFIG, writeConfig } from '../lib/config'
+import {
+  fetchCorePackument,
+  fitsReactNative,
+  getInstalledPackage,
+  getProjectReactNative,
+  newestFitting,
+} from '../lib/core-version'
 import { detectProject, getInstallCommand } from '../lib/detector'
 import { ensureLlmDocsPointer } from '../lib/llm-docs'
 import { createSpinner, logger } from '../lib/logger'
 import { resolveRegistryVersion } from '../lib/registry-version'
 import { ensureTsconfigPaths } from '../lib/tsconfig-paths'
 import type { RootNativeConfig, PackageManager } from '../lib/types'
+
+interface CoreChoice {
+  /** The version to pin and install. Absent when npm gave no answer. */
+  version?: string
+  /** The project has this core in `node_modules` already. */
+  installed: boolean
+  /** Why init doesn't take `latest`. */
+  message?: { warn: boolean; text: string }
+}
+
+/**
+ * The core that the project has, or else the newest one whose react-native
+ * peer range admits the project's react-native. After a line drops an Expo
+ * SDK, `latest` doesn't install in an app on that SDK.
+ */
+async function chooseCore(cwd: string): Promise<CoreChoice> {
+  const installed = getInstalledPackage(cwd, '@rootnative/core')
+  if (installed) return { version: installed.version, installed: true }
+
+  const packument = await fetchCorePackument()
+  const latest = packument?.latest
+  if (!packument || !latest) return { installed: false }
+
+  const reactNative = getProjectReactNative(cwd)
+  const latestRelease = packument.versions[latest]
+  if (
+    !reactNative ||
+    !latestRelease ||
+    fitsReactNative(latestRelease, reactNative)
+  ) {
+    return { version: latest, installed: false }
+  }
+
+  const range = latestRelease.peerDependencies?.['react-native']
+  const fitting = newestFitting(packument, reactNative)
+  if (!fitting) {
+    return {
+      version: latest,
+      installed: false,
+      message: {
+        warn: true,
+        text: `@rootnative/core ${latest} needs react-native ${range}, and no version admits react-native ${reactNative}. Init uses ${latest}.`,
+      },
+    }
+  }
+  return {
+    version: fitting,
+    installed: false,
+    message: {
+      warn: false,
+      text: `@rootnative/core ${latest} needs react-native ${range}. This project has react-native ${reactNative}, so init uses ${fitting}, the newest version for it.`,
+    },
+  }
+}
 
 export interface InitOptions {
   yes?: boolean
@@ -112,8 +173,16 @@ export async function initCommand(
   }
 
   // Pin the project to a release tag rather than trunk, so `add` / `update`
-  // pull reproducible component source. Falls back to `main` off-network.
-  const registry = await resolveRegistryVersion()
+  // pull reproducible component source. The tag is that of the core the
+  // project has or gets: the source of a newer line can use APIs that an
+  // older core doesn't export. Falls back to `main` off-network.
+  const core = await chooseCore(cwd)
+  if (core.message) {
+    logger.break()
+    if (core.message.warn) logger.warn(core.message.text)
+    else logger.info(core.message.text)
+  }
+  const registry = await resolveRegistryVersion(core.version)
 
   // Write config
   const config: RootNativeConfig = {
@@ -192,14 +261,22 @@ export async function initCommand(
     }
   }
 
-  // Install @rootnative/core
-  let installCore = options.yes
+  // Install @rootnative/core. An installed core stays: an install with no
+  // version would move it to `latest`, maybe across a breaking change.
+  let installCore = !core.installed && options.yes
+  const coreSpec = core.version
+    ? `@rootnative/core@${core.version}`
+    : '@rootnative/core'
 
-  if (!options.yes) {
+  if (core.installed) {
+    logger.info(
+      `@rootnative/core ${core.version} is installed. Init keeps it. Run ${chalk.bold('rootnative upgrade')} to update it.`,
+    )
+  } else if (!options.yes) {
     const answer = await prompts({
       type: 'confirm',
       name: 'installCore',
-      message: 'Install @rootnative/core?',
+      message: `Install ${coreSpec}?`,
       initial: true,
     })
     installCore = answer.installCore
@@ -207,7 +284,7 @@ export async function initCommand(
 
   if (installCore) {
     const pm = options.packageManager ?? project.packageManager
-    const command = getInstallCommand(pm, ['@rootnative/core'])
+    const command = getInstallCommand(pm, [coreSpec])
     const [cmd, ...args] = command.split(' ')
 
     logger.break()

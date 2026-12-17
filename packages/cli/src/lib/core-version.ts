@@ -1,0 +1,126 @@
+import path from 'node:path'
+import fs from 'fs-extra'
+import semver from 'semver'
+
+const CORE_PACKUMENT_URL = 'https://registry.npmjs.org/@rootnative/core'
+
+export interface PackageRelease {
+  version: string
+  peerDependencies?: Record<string, string>
+  peerDependenciesMeta?: Record<string, { optional?: boolean }>
+}
+
+export interface CorePackument {
+  latest?: string
+  versions: Record<string, PackageRelease>
+}
+
+/**
+ * The versions of `@rootnative/core` on npm, each with its peer ranges, or
+ * null when npm gives no answer.
+ */
+export async function fetchCorePackument(): Promise<CorePackument | null> {
+  try {
+    // The abbreviated document has the peer ranges of each version, and none
+    // of the README text of the full one.
+    const response = await fetch(CORE_PACKUMENT_URL, {
+      headers: { accept: 'application/vnd.npm.install-v1+json' },
+    })
+    if (!response.ok) return null
+    const data = (await response.json()) as {
+      'dist-tags'?: Record<string, string>
+      versions?: Record<string, PackageRelease>
+    }
+    return { latest: data['dist-tags']?.latest, versions: data.versions ?? {} }
+  } catch {
+    return null
+  }
+}
+
+/** The version and peer ranges of a package in the project's `node_modules`. */
+export function getInstalledPackage(
+  cwd: string,
+  packageName: string,
+): PackageRelease | null {
+  const pkgPath = path.resolve(
+    cwd,
+    'node_modules',
+    ...packageName.split('/'),
+    'package.json',
+  )
+
+  if (!fs.pathExistsSync(pkgPath)) return null
+
+  const pkg = fs.readJSONSync(pkgPath)
+  return {
+    version: pkg.version,
+    peerDependencies: pkg.peerDependencies,
+    peerDependenciesMeta: pkg.peerDependenciesMeta,
+  }
+}
+
+/**
+ * The react-native version of the project: the installed one, or else the
+ * lowest version that its `package.json` range admits. Null when neither
+ * exists.
+ */
+export function getProjectReactNative(cwd: string): string | null {
+  const installed = getInstalledPackage(cwd, 'react-native')
+  if (installed?.version) return installed.version
+
+  const pkgPath = path.resolve(cwd, 'package.json')
+  if (!fs.pathExistsSync(pkgPath)) return null
+  const pkg = fs.readJSONSync(pkgPath)
+  const range = pkg.dependencies?.['react-native']
+  if (typeof range !== 'string') return null
+  return semver.validRange(range)
+    ? (semver.minVersion(range)?.version ?? null)
+    : null
+}
+
+/**
+ * The line of a version: its first two digits, such as `0.1` for `0.1.5`. A
+ * breaking change moves to a new line, and a release branch holds one line.
+ */
+export function lineOf(version: string): string {
+  return `${semver.major(version)}.${semver.minor(version)}`
+}
+
+/**
+ * The newest stable version in the line of `installed`, or `installed` when
+ * npm has no newer one.
+ */
+export function newestInLine(
+  packument: CorePackument,
+  installed: string,
+): string {
+  return (
+    semver.maxSatisfying(Object.keys(packument.versions), `~${installed}`) ??
+    installed
+  )
+}
+
+/** Tells if a version admits the react-native version of the project. */
+export function fitsReactNative(
+  release: PackageRelease,
+  reactNative: string,
+): boolean {
+  const range = release.peerDependencies?.['react-native']
+  if (!range) return true
+  return semver.satisfies(reactNative, range, { includePrerelease: true })
+}
+
+/**
+ * The newest stable version, up to `latest`, whose react-native peer range
+ * admits the project's react-native. Null when none does.
+ */
+export function newestFitting(
+  packument: CorePackument,
+  reactNative: string,
+): string | null {
+  const fitting = Object.values(packument.versions)
+    .filter((release) => fitsReactNative(release, reactNative))
+    .map((release) => release.version)
+  const upToLatest = packument.latest ? `<=${packument.latest}` : '*'
+  return semver.maxSatisfying(fitting, upToLatest)
+}

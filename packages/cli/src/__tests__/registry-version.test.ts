@@ -114,6 +114,28 @@ describe('resolveRegistryVersion', () => {
     expect(result.fallback).toBeUndefined()
   })
 
+  it('pins to the version it gets, with no npm lookup', async () => {
+    // A project on an older line pins to its own core, not to `latest`.
+    fetchMock.mockResolvedValueOnce({ ok: true })
+
+    await expect(resolveRegistryVersion('0.1.5')).resolves.toEqual({
+      version: 'v0.1.5',
+    })
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+    expect(fetchMock.mock.calls[0][0]).toBe(
+      `${DEFAULT_CONFIG.registryUrl}/v0.1.5/registry/index.json`,
+    )
+  })
+
+  it('names the version it gets when its tag is missing', async () => {
+    fetchMock.mockResolvedValueOnce({ ok: false, status: 404 })
+
+    await expect(resolveRegistryVersion('0.1.5')).resolves.toEqual({
+      version: 'main',
+      fallback: { reason: 'tag-missing', version: '0.1.5' },
+    })
+  })
+
   it('handles prerelease versions, which is what ships today', async () => {
     fetchMock
       .mockResolvedValueOnce(npmOk('0.0.0-alpha.4'))

@@ -144,6 +144,11 @@ program
   .option('-y, --yes', 'Skip confirmation prompt', false)
   .option('-a, --all', 'Also update all installed component files', false)
   .option(
+    '--latest',
+    'Move to the newest line, also across a breaking change',
+    false,
+  )
+  .option(
     '--package-manager <pm>',
     `Package manager to use (${PACKAGE_MANAGERS.join(', ')})`,
   )
@@ -155,6 +160,7 @@ program
       await upgradeCommand(process.cwd(), {
         yes: options.yes,
         all: options.all,
+        latest: options.latest,
         packageManager: options.packageManager,
       })
     } catch (error) {

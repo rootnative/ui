@@ -144,7 +144,7 @@ The command finds your local changes with a diff against the registry source. If
 
 ### `rootnative upgrade`
 
-Upgrades `@rootnative/core` to the latest published version and installs each new peer dependency.
+Upgrades `@rootnative/core` to the newest version of its line, and installs each new peer dependency. A line is the versions with the same first two digits, such as `0.1.x`. A newer line can have breaking changes, so `upgrade` only tells you about it. Use `--latest` to move to the newest line.
 
 ```bash
 npx rootnative upgrade
@@ -156,18 +156,19 @@ Options:
 |------|-------------|
 | `-y, --yes` | Skip confirmation prompt |
 | `-a, --all` | Also update all installed component files |
+| `--latest` | Move to the newest line, also across a breaking change |
 | `--package-manager <pm>` | Package manager to use (npm, yarn, pnpm, bun) |
 
 The `upgrade` command does this:
 
 1. Detects the installed `@rootnative/core` version from `node_modules`.
-2. Fetches the latest version from the npm registry.
-3. Compares the peer dependencies of the installed and the latest version.
+2. Finds the newest version of that line on npm, or the newest version with `--latest`. It tells you about a newer line.
+3. Compares the peer dependencies of the installed and the new version. It warns when the new version needs another React Native version.
 4. Shows a plan with the version bump, the new required peer deps, the changed ranges, and the removed deps.
 5. Upgrades `@rootnative/core` and installs each new required peer dependency.
 6. Reports the optional peer deps that aren't installed (it doesn't install them).
 7. Lists the peer deps that are no longer required, so you can remove them by hand.
-8. Moves `registryVersion` in `rootnative.json` forward to the new release tag, so later `add` and `update` calls fetch matching sources.
+8. Pins `registryVersion` in `rootnative.json` to the release tag of the new version, so later `add` and `update` calls fetch matching sources.
 9. With `-a, --all`, also updates the installed component files.
 
 Non-interactive mode for CI/automation:
@@ -223,7 +224,7 @@ The checks include:
 | `aliases.components` | The directory where the CLI creates the component folders |
 | `aliases.lib` | The directory where the CLI puts the utility files |
 | `registryUrl` | The base URL for the component source files |
-| `registryVersion` | The Git ref to fetch from (a branch, a tag, or a commit). `init` pins it to the `v<version>` tag of the latest published release. It falls back to `main` only when npm is unreachable, or when nobody pushed the tag yet. `upgrade` moves the pin forward |
+| `registryVersion` | The Git ref to fetch from (a branch, a tag, or a commit). `init` pins it to the `v<version>` tag of your `@rootnative/core`: the installed version, or the version that `init` installs. It falls back to `main` only when npm is unreachable, or when nobody pushed the tag yet. `upgrade` moves the pin to the version that it installs |
 
 ## Output structure
 
