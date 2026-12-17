@@ -49,6 +49,13 @@ The library names each Expo SDK that it supports. It states no floor, so
 | 59 | 0.89 | 4.8 | 0.14 | `0.1.2` and later, with `@rootnative/inertia` `0.1.2` and later |
 | 58 | 0.88 | 4.7 | 0.13 | `0.0.1` and later |
 
+A breaking release starts a new line, such as `0.2.x` after `0.1.x`. When a
+new line drops an Expo SDK, the row of that SDK names the older line. The row
+also gives its install command, such as
+`npm install @rootnative/core@~0.1.0 @rootnative/components@~0.1.0`. That line
+still gets fixes for crashes, security problems, and problems that you report.
+`rootnative upgrade` keeps a project in its line.
+
 Each peer range has one part for each SDK: `react-native` is
 `~0.88.0 || ~0.89.0`. Reanimated and `react-native-worklets` move together:
 Reanimated 4.7 needs worklets 0.13, and Reanimated 4.8 needs worklets 0.14.

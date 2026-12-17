@@ -255,6 +255,13 @@ the [motion guide](https://rootnative.org/ui/motion/).
 A new Expo SDK adds a row. The library keeps an SDK for as long as it can. A
 bare React Native app with no Expo works on the same React Native versions.
 
+A breaking release starts a new line, such as `0.2.x` after `0.1.x`. When a
+new line drops an Expo SDK, the row of that SDK names the older line. The row
+also gives its install command, such as
+`npm install @rootnative/core@~0.1.0 @rootnative/components@~0.1.0`. That line
+still gets fixes for crashes, security problems, and problems that you report.
+`rootnative upgrade` keeps a project in its line.
+
 ## 🤖 Docs for AI agents
 
 Each published package ships an [llms.txt](https://llmstxt.org/) file with the
