@@ -72,8 +72,8 @@ jobs:
       # `release-<major>.<minor>.x`, so a backport never moves `latest`, and
       # the CLI, which reads `latest`, keeps new projects on the newest line.
       # The `tag` input isn't read there. A user installs the old line by its
-      # range: `@~0.1.0`. ci.yml and compat.yml don't run on a release
-      # branch, so the release finds no result to reuse and runs each gate.
+      # range: `@~0.1.0`. ci.yml and compat.yml run on a release branch too,
+      # so a release there reuses their result on this commit, as on main.
       # The REF test stops a tag with a branch name.
       - name: Find the branch and the dist-tag
         id: target
