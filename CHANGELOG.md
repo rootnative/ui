@@ -10,6 +10,37 @@ Versions follow modified semver: a breaking change bumps the middle digit
 When a release deprecates a name, your editor marks it. A deprecated
 function or object also prints one warning in development mode.
 
+## 0.1.3 — 2026-12-18
+
+**This release accepts the runtime of Expo SDK 57 again, next to Expo SDK 58
+and 59.** No breaking changes, and no change to how a component works.
+
+- **`core`, `components` and `icons` accept React 19.2.3 and React Native
+  0.86.** `components` also accepts Reanimated 4.5 and
+  `react-native-worklets` 0.10. Each range has one more part
+  (`react-native ~0.86.0 || ~0.88.0 || ~0.89.0`), so keep Reanimated and
+  worklets on the versions of one SDK: Reanimated 4.5 needs worklets 0.10.
+
+- **An Expo SDK 57 app needs `@rootnative/inertia` `0.1.3` or later.** That
+  is the first inertia version that accepts Expo SDK 57 again. In a
+  development build or a store build, install Reanimated 4.5.3 or later:
+  Reanimated 4.5.0 to 4.5.2 can show a view at its `initial` value after its
+  animation ends. Expo Go 57 runs 4.5.1.
+
+- **On the web, an Expo SDK 57 app uses `react-native-web`.**
+  `react-native-svg` 15.15.4, the version of Expo SDK 57, reads `Touchable`
+  from React Native when it loads, and `@rootnative/web` doesn't have it yet.
+  So on `@rootnative/web`, the web export of an SDK 57 app fails.
+
+- **The ref types of `TextField`, `SearchBar` and `SearchView` name the
+  instance through `ComponentRef`**, such as
+  `ComponentRef<typeof TextInput>`, because React Native 0.86 doesn't export
+  `TextInputInstance`. On React Native 0.88 and 0.89 the type is the same as
+  before.
+
+- **The templates and the example app stay on Expo SDK 58.**
+  `rootnative create` makes an SDK 58 project.
+
 ## 0.1.2 — 2026-12-17
 
 **This release accepts the runtime of Expo SDK 59, next to Expo SDK 58.**

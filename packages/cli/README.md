@@ -29,7 +29,7 @@ The theme system (`@rootnative/core`) stays an npm dependency, so a theme update
 ## Requirements
 
 - Node.js `^22.13.0`, `^24.3.0` or `>=26.0.0`, the range that React Native 0.88 requires
-- Expo SDK 58 or Expo SDK 59: React Native `0.88` or `0.89`, and React `>=19.3.0 <20.0.0`, the versions that the published packages declare
+- Expo SDK 57, 58 or 59: React Native `0.86`, `0.88` or `0.89`, and React `19.2.3` (SDK 57) or `>=19.3.0 <20.0.0`, the versions that the published packages declare
 - A TypeScript project (recommended)
 
 ## Commands

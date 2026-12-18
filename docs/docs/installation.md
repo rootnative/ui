@@ -1,15 +1,17 @@
 ---
 sidebar_position: 3
-description: Install Root Native UI into an existing app — peer dependencies, provider setup, and the Expo SDK 58 and 59 runtimes the library targets.
+description: Install Root Native UI into an existing app — peer dependencies, provider setup, and the Expo SDK 57, 58 and 59 runtimes the library targets.
 ---
 
 # Installation
 
 ## Prerequisites
 
-- Expo SDK 58 or Expo SDK 59 (if you use Expo)
-- React Native `0.88` or `0.89` (the peer range is `~0.88.0 || ~0.89.0`)
-- React `>=19.3.0 <20.0.0`
+- Expo SDK 57, 58 or 59 (if you use Expo)
+- React Native `0.86`, `0.88` or `0.89` (the peer range is
+  `~0.86.0 || ~0.88.0 || ~0.89.0`)
+- React `19.2.3` with React Native 0.86, or `>=19.3.0 <20.0.0` (the peer
+  range is `~19.2.3 || >=19.3.0 <20.0.0`)
 
 The library works in an Expo app and in a bare React Native app with no Expo.
 Each release of `@rootnative/core` and `@rootnative/components` is bundled in
@@ -48,6 +50,7 @@ The library names each Expo SDK that it supports. It states no floor, so
 | --- | --- | --- | --- | --- |
 | 59 | 0.89 | 4.8 | 0.14 | `0.1.2` and later, with `@rootnative/inertia` `0.1.2` and later |
 | 58 | 0.88 | 4.7 | 0.13 | `0.0.1` and later |
+| 57 | 0.86 | 4.5 | 0.10 | `0.1.3` and later, with `@rootnative/inertia` `0.1.3` and later |
 
 A breaking release starts a new line, such as `0.2.x` after `0.1.x`. When a
 new line drops an Expo SDK, the row of that SDK names the older line. The row
@@ -57,13 +60,26 @@ still gets fixes for crashes, security problems, and problems that you report.
 `rootnative upgrade` keeps a project in its line.
 
 Each peer range has one part for each SDK: `react-native` is
-`~0.88.0 || ~0.89.0`. Reanimated and `react-native-worklets` move together:
-Reanimated 4.7 needs worklets 0.13, and Reanimated 4.8 needs worklets 0.14.
+`~0.86.0 || ~0.88.0 || ~0.89.0`. Reanimated and `react-native-worklets` move
+together: Reanimated 4.5 needs worklets 0.10, 4.7 needs 0.13, and 4.8 needs
+0.14.
 Keep the three packages on the versions of one SDK. `npx expo install` does
 that for you. A mix, such as Reanimated 4.8 with worklets 0.13, can't install.
 
 On the web, an Expo SDK 59 app uses `@rootnative/web`. Expo SDK 59 installs
 `react-native-web` 0.22, and the library isn't tested on it yet.
+
+On the web, an Expo SDK 57 app uses `react-native-web`. `react-native-svg`
+15.15.4, the version of SDK 57, reads `Touchable` from React Native when it
+loads, and `@rootnative/web` doesn't have `Touchable` yet. The built output of
+`@rootnative/components` imports `react-native-svg`, so on `@rootnative/web`
+the web export of an SDK 57 app fails.
+
+On Expo SDK 57, install Reanimated 4.5.3 or later in a development build or a
+store build. Reanimated 4.5.0 to 4.5.2 can show a view at its `initial` value
+after its animation ends
+([details](https://rootnative.org/inertia/installation#prerequisites)). Expo
+Go 57 runs 4.5.1.
 
 The example app and the templates pin the SDK 58 runtime.
 
