@@ -265,7 +265,7 @@ describe('a theme that is not an MD3 theme', () => {
       .map(([message]) => String(message))
       .filter((message) => message.includes('not a Material Design 3 theme'))
     expect(warnings).toHaveLength(1)
-    expect(warnings[0]).toContain('theming#custom-design-systems')
+    expect(warnings[0]).toContain('theming/#custom-design-systems')
   })
 
   it('stays quiet with the MD3 theme', () => {

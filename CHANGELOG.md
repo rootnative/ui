@@ -117,7 +117,7 @@ correct columns in a static export.** It has two breaking changes, both in
   grid writes the width of each breakpoint as CSS media queries, so the
   HTML is correct at each window width. The props don't change. On iOS,
   on Android, and on `react-native-web`, the grid reads the window width
-  as before. See [Grid](https://rootnative.org/ui/components/grid).
+  as before. See [Grid](https://rootnative.org/ui/components/grid/).
 
 - **Fix: a `Grid` cell has the correct width after a rotation on iOS and
   Android.** Before, a cell could keep the width of the old orientation
@@ -199,7 +199,7 @@ The peer ranges have a new form, but they allow the same versions. The
 
 - **`@rootnative/seo` no longer releases with these packages.** `0.0.6` is
   its last version from here. Its newer versions and its guide are in the
-  [`@rootnative/web` docs](https://rootnative.org/web/seo/why).
+  [`@rootnative/web` docs](https://rootnative.org/web/seo/why/).
 
 ## 0.0.6 — 2026-12-03
 
