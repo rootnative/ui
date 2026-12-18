@@ -38,6 +38,17 @@ and 59.** No breaking changes, and no change to how a component works.
   `TextInputInstance`. On React Native 0.88 and 0.89 the type is the same as
   before.
 
+- **`rootnative upgrade` stays on the line of your project.** It updates
+  `@rootnative/core` to the newest version with the same first two digits,
+  such as `0.1.x`. A newer line can have breaking changes, so `upgrade` only
+  tells you about it. Pass `--latest` to move to the newest line.
+
+- **`rootnative init` installs a `@rootnative/core` that fits your React
+  Native version.** When the project has none, `init` installs the newest
+  version whose `react-native` peer range admits your React Native version,
+  and pins `registryVersion` to the tag of that version. `rootnative doctor`
+  warns when `registryVersion` isn't the tag of the installed version.
+
 - **The templates and the example app stay on Expo SDK 58.**
   `rootnative create` makes an SDK 58 project.
 
