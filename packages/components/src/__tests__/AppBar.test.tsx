@@ -939,6 +939,55 @@ describe('AppBar', () => {
     )
   })
 
+  // A small bar keeps 64dp, so its text stops growing where the title block
+  // fills the bar: 64 / (28 + 16) and 64 / 28, rounded down.
+  describe('large text', () => {
+    const { titleLarge, labelMedium } = lightTheme.typography
+
+    function maxScaleOf(text: string): number | undefined {
+      return screen.getByText(text).props.maxFontSizeMultiplier
+    }
+
+    it.each(['small', 'center-aligned'] as const)(
+      'caps the title and the subtitle of a %s bar at 1.45',
+      (variant) => {
+        renderWithTheme(
+          <AppBar title="Title" subtitle="Subtitle" variant={variant} />,
+        )
+        expect(maxScaleOf('Title')).toBe(1.45)
+        expect(maxScaleOf('Subtitle')).toBe(1.45)
+        expect(
+          (titleLarge.lineHeight + labelMedium.lineHeight) * 1.45,
+        ).toBeLessThanOrEqual(defaultTopAppBarTokens.smallContainerHeight)
+      },
+    )
+
+    it('caps a title with no subtitle at 2.28', () => {
+      renderWithTheme(<AppBar title="Title" />)
+      expect(maxScaleOf('Title')).toBe(2.28)
+      expect(titleLarge.lineHeight * 2.28).toBeLessThanOrEqual(
+        defaultTopAppBarTokens.smallContainerHeight,
+      )
+    })
+
+    it.each([
+      ['medium', undefined],
+      ['large', undefined],
+      ['medium', scrollOffsetAt(0)],
+    ] as const)("doesn't cap the text of a %s bar", (variant, scrollOffset) => {
+      renderWithTheme(
+        <AppBar
+          title="Title"
+          subtitle="Subtitle"
+          variant={variant}
+          scrollOffset={scrollOffset}
+        />,
+      )
+      expect(maxScaleOf('Title')).toBeUndefined()
+      expect(maxScaleOf('Subtitle')).toBeUndefined()
+    })
+  })
+
   describe('content color in the slots', () => {
     const { colors } = lightTheme
 

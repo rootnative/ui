@@ -294,6 +294,20 @@ scheme's content color.
 `}
 />
 
+## Large Text
+
+The `small` and `center-aligned` bars keep their 64dp height at a large text
+size. Their title and subtitle grow with the user's text size until they fill
+the bar, and then stop:
+
+| Content | Largest text scale |
+|---------|--------------------|
+| Title only | 2.28× |
+| Title and subtitle | 1.45× |
+
+The bar sets `maxFontSizeMultiplier` on both lines, so the text stays whole.
+The `medium` and `large` variants don't cap their text.
+
 ## Collapse on Scroll
 
 The `medium` and `large` variants collapse to the small (64dp) form as the

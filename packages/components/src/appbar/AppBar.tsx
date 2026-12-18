@@ -187,6 +187,18 @@ export function AppBar({
   const hasSubtitle = Boolean(subtitle)
   const isCenterAligned = variant === 'center-aligned'
   const isExpanded = size !== 'small'
+  // A small bar keeps its 64dp height, so at a large text size its title
+  // block stops growing where it fills the bar: smaller than the user's
+  // size, but not clipped. The scale rounds down to two decimals, because
+  // the platform rounds each scaled line height.
+  const smallTextMaxScale = isExpanded
+    ? undefined
+    : Math.floor(
+        (topAppBar.smallContainerHeight /
+          (theme.typography[titleVariant].lineHeight +
+            (hasSubtitle ? theme.typography[subtitleVariant].lineHeight : 0))) *
+          100,
+      ) / 100
   // Same geometry as the Compose Material 3 `TopAppBarLayout`: each side slot
   // and the title carry `horizontalPadding`, so the title starts 16dp from
   // the edge with no leading content and 56dp after a 48dp navigation icon.
@@ -554,6 +566,7 @@ export function AppBar({
     <Typography
       {...APP_BAR_TEXT_PROPS}
       variant={subtitleVariant}
+      maxFontSizeMultiplier={smallTextMaxScale}
       style={[
         styles.title,
         styles.subtitleColor,
@@ -666,6 +679,7 @@ export function AppBar({
         {...APP_BAR_TEXT_PROPS}
         level={titleLevel}
         variant={titleVariant}
+        maxFontSizeMultiplier={smallTextMaxScale}
         style={[styles.title, titleColorStyle, titleAlignStyle, titleStyle]}
       >
         {title}
