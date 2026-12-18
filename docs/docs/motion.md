@@ -29,7 +29,7 @@ export default function App() {
 }
 ```
 
-`@rootnative/inertia` is a **required** peer of both `@rootnative/core` and `@rootnative/components`, so npm and pnpm install it for you. With Yarn classic, add it by hand; see [Installation](./installation#peer-dependencies).
+`@rootnative/inertia` is a **required** peer of both `@rootnative/core` and `@rootnative/components`, so npm and pnpm install it for you. With Yarn classic, add it by hand; see [Installation](./installation.md#peer-dependencies).
 
 ## Motion tokens
 

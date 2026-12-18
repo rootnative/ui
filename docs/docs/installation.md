@@ -95,7 +95,7 @@ The example app and the templates pin the SDK 58 runtime.
 
 On Expo, prefer `npx expo install` with the same package list, so every version matches your SDK. Add `expo-font` to the list when you install the icon font: it loads the font at run time.
 
-On bare React Native, don't install `expo-font`: it needs the Expo runtime. These packages have native code, so run `pod install` in `ios/` and build the app again. The icon font needs one more step on iOS; see [Icons](./icons#bare-react-native).
+On bare React Native, don't install `expo-font`: it needs the Expo runtime. These packages have native code, so run `pod install` in `ios/` and build the app again. The icon font needs one more step on iOS; see [Icons](./icons.md#bare-react-native).
 
 What each package does, and which one you can leave out:
 
@@ -106,21 +106,21 @@ What each package does, and which one you can leave out:
 | `react-native-safe-area-context` | **required** | Safe-area insets in AppBar, BottomAppBar, BottomSheet, Dialog, Layout, Menu, NavigationBar, NavigationDrawer, Portal, SearchView, SideSheet, Snackbar, Toolbar and Tooltip | Never |
 | `@react-native-vector-icons/material-design-icons` | optional | `mdiResolver` from `@rootnative/components/mdi`, the MaterialDesignIcons resolver for string icon names (`leadingIcon="check"`). On Expo it needs `expo-font` to load the font at run time | You pass your own `iconResolver`, or you never pass a string icon name. Only the `mdi` subpath imports the package, so a bundler without Expo needs no alias; see [Web without Expo](./web-without-expo.md#5-choose-an-icon-set) |
 | `react-native-svg` | **required** | CircularProgress and LoadingIndicator | Never |
-| `@rootnative/inertia` | **required** | Every animation in the library: the [motion tokens](./motion), the state layers, and the gesture-driven components | Never. It's a required peer of both `@rootnative/core` and `@rootnative/components`, so npm and pnpm install it for you. Only with Yarn do you add it by hand |
+| `@rootnative/inertia` | **required** | Every animation in the library: the [motion tokens](./motion.md), the state layers, and the gesture-driven components | Never. It's a required peer of both `@rootnative/core` and `@rootnative/components`, so npm and pnpm install it for you. Only with Yarn do you add it by hand |
 
 > **Two of these used to be optional, and they are required now.** The library imports `react-native-safe-area-context` and `react-native-svg` **statically**, and you can't skip a static import. A lazy `require()` in a try/catch is the natural shape of an optional peer, but it doesn't survive the build; see the comment in `src/safe-area.tsx`. Metro builds its module graph from the literal import calls, so it fails with `Unable to resolve module` before any runtime fallback can run. The optional status advertised a fallback that never ran. The icon font went the other way. It is optional, because its only import sits behind the `@rootnative/components/mdi` subpath, which the root entry never loads. That import is `@react-native-vector-icons/material-design-icons`, the package Expo recommends in place of `@expo/vector-icons` ([Expo blog](https://expo.dev/blog/moving-away-from-expo-vector-icons)). Don't install both: the two packages register the same font, and the glyphs render as `?`.
 
 > **Each app needs Reanimated and Worklets, also an app that shows only Typography.** `ThemeProvider` uses the `MotionConfig` of `@rootnative/inertia`, and that module imports Reanimated.
 
-[`createMaterialTheme`](./theming#generate-a-theme-from-a-seed-color) needs no extra install. `@rootnative/core` bundles the MD3 color engine (`@material/material-color-utilities`) behind the `@rootnative/core/create-theme` subpath. A project that defines its themes by hand never loads it.
+[`createMaterialTheme`](./theming.md#generate-a-theme-from-a-seed-color) needs no extra install. `@rootnative/core` bundles the MD3 color engine (`@material/material-color-utilities`) behind the `@rootnative/core/create-theme` subpath. A project that defines its themes by hand never loads it.
 
-`react-native-reanimated` is SDK-vetted, and Expo Go on SDK 58 links it already: its native code ships inside the Expo Go binary, so you need no custom dev client. You still install the JavaScript package yourself, and `npx expo install` picks the version that matches your SDK. Reanimated 4 runs on `react-native-worklets`, and that is why you install the two together. Root Native never calls Reanimated directly. It animates through [`@rootnative/inertia`](./motion), which sits on top of Reanimated.
+`react-native-reanimated` is SDK-vetted, and Expo Go on SDK 58 links it already: its native code ships inside the Expo Go binary, so you need no custom dev client. You still install the JavaScript package yourself, and `npx expo install` picks the version that matches your SDK. Reanimated 4 runs on `react-native-worklets`, and that is why you install the two together. Root Native never calls Reanimated directly. It animates through [`@rootnative/inertia`](./motion.md), which sits on top of Reanimated.
 
 > **Expo SDK 58 bundles the worklets Babel plugin, so there is nothing to configure.** On bare React Native, add `'react-native-worklets/plugin'` to the `plugins` of your `babel.config.js`, as the last entry.
 >
 > **Vite, webpack, Electron and other bundlers without Metro** skip `node_modules` by default, so the plugin never reaches the library and nothing animates. [Web without Expo](./web-without-expo.md) has the include list and the full config.
 
-If you pass **string icon names** (for example `leadingIcon="check"`), register a resolver on `ThemeProvider`. For [`MaterialDesignIcons`](https://pictogrammers.com/library/mdi/) from `@react-native-vector-icons/material-design-icons` (installed above), pass `mdiResolver` from `@rootnative/components/mdi`, as the setup below shows. Without a resolver, a string name renders nothing, and the library logs one warning. See the [Icons guide](./icons) for details.
+If you pass **string icon names** (for example `leadingIcon="check"`), register a resolver on `ThemeProvider`. For [`MaterialDesignIcons`](https://pictogrammers.com/library/mdi/) from `@react-native-vector-icons/material-design-icons` (installed above), pass `mdiResolver` from `@rootnative/components/mdi`, as the setup below shows. Without a resolver, a string name renders nothing, and the library logs one warning. See the [Icons guide](./icons.md) for details.
 
 To use [Lucide](https://lucide.dev), [Phosphor](https://phosphoricons.com), or another vector-icon set as the default, install `@rootnative/icons`. It has the built-in adapter helpers:
 
@@ -128,7 +128,7 @@ To use [Lucide](https://lucide.dev), [Phosphor](https://phosphoricons.com), or a
 
 ## Setup
 
-Wrap your root component in `ThemeProvider`. The `iconResolver` renders string icon names. `mdiResolver` is the MaterialDesignIcons resolver, and the [Icons guide](./icons) shows the others:
+Wrap your root component in `ThemeProvider`. The `iconResolver` renders string icon names. `mdiResolver` is the MaterialDesignIcons resolver, and the [Icons guide](./icons.md) shows the others:
 
 ```tsx
 import { mdiResolver } from '@rootnative/components/mdi'

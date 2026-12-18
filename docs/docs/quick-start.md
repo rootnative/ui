@@ -144,11 +144,11 @@ a new subdirectory. The project name comes from the name of that directory:
 npx rootnative create .
 ```
 
-See the [CLI reference](./cli#create) for every flag, and for what happens when
+See the [CLI reference](./cli.md#create) for every flag, and for what happens when
 the template meets a file that is already there.
 
 ## Next steps
 
-- [Theming](./theming): change the color, typography, and shape tokens
-- [CLI](./cli): add more components with `npx rootnative add`
+- [Theming](./theming.md): change the color, typography, and shape tokens
+- [CLI](./cli.md): add more components with `npx rootnative add`
 - [Components](/introduction#components): see all the components

@@ -16,7 +16,7 @@ from MD3 Expressive. It has two types, which `variant` sets:
 
 :::info A toolbar is not a navigator
 `Toolbar` holds actions for the current screen. For top-level destinations, use
-[NavigationBar](./navigation-bar).
+[NavigationBar](./navigation-bar.mdx).
 :::
 
 ## Usage
@@ -217,7 +217,7 @@ only, and `fab` with `leading` or `trailing` is a type error: Compose has no slo
 ## Docked toolbar
 
 `variant="docked"` gives a full-width bar for the bottom of a screen. MD3 recommends it in place
-of the [bottom app bar](./bottom-app-bar). It's 64dp tall, on the same colors as the floating
+of the [bottom app bar](./bottom-app-bar.mdx). It's 64dp tall, on the same colors as the floating
 toolbar, with 16dp of padding at each end. It has no corner and no shadow.
 
 ```tsx
@@ -281,7 +281,7 @@ const { scrollY, onScroll } = useScroll()
 
 The toolbar moves and the content doesn't, so place the toolbar over the content. On iOS, keep
 `contentInsetAdjustmentBehavior` of the scroll view at `'never'`, as for
-[BottomAppBar](./bottom-app-bar#hide-on-scroll).
+[BottomAppBar](./bottom-app-bar.mdx#hide-on-scroll).
 
 `hideEdge` is floating only. On a docked toolbar it's a type error.
 

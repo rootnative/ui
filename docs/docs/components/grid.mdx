@@ -5,7 +5,7 @@ description: A multi-column grid that wraps children into equal-width columns, b
 
 # Grid
 
-A multi-column grid that wraps its children into equal-width columns. It is built on [Row](./row), so all the Box spacing and alignment props are available.
+A multi-column grid that wraps its children into equal-width columns. It is built on [Row](./row.mdx), so all the Box spacing and alignment props are available.
 
 ## Usage
 
@@ -79,7 +79,7 @@ Grid wraps each child in a cell with `width: ${100 / columns}%`, so all columns 
 
 ## Responsive Columns
 
-`columns` also accepts a map of [window size classes](../responsive). The grid
+`columns` also accepts a map of [window size classes](../responsive.md). The grid
 resolves the count again when the window crosses a breakpoint. A missing
 breakpoint falls back to the nearest smaller one, so you set only the widths
 where the count changes.

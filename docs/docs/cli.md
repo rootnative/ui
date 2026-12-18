@@ -47,7 +47,7 @@ The CLI does this:
 4. Asks where to put the components and the utility files.
 5. Creates a `rootnative.json` config file, pinned to the current release tag.
 6. Adds a `paths` mapping to your `tsconfig.json` when your alias prefix has none.
-7. Offers to point AI agents at the [LLM docs](./llms) from your `CLAUDE.md`.
+7. Offers to point AI agents at the [LLM docs](./llms.md) from your `CLAUDE.md`.
 8. Offers to install `@rootnative/core`.
 
 Steps 7 and 8 are confirmation prompts. `-y` accepts both.
@@ -97,7 +97,7 @@ const mdiResolver: IconResolver = (name, { size, color }) => (
 ```
 
 Install `@react-native-vector-icons/material-design-icons`, and `expo-font` on
-Expo, next to it. See the [Icons guide](./icons) for other icon sets.
+Expo, next to it. See the [Icons guide](./icons.md) for other icon sets.
 
 In a static web export (`web.output: 'static'`), this resolver causes a
 hydration mismatch. The icon set draws the glyph on the server, but on the
@@ -109,7 +109,7 @@ does.
 
 ### `create`
 
-Creates a new project with Root Native UI set up. See [Quick Start](./quick-start) for the full steps.
+Creates a new project with Root Native UI set up. See [Quick Start](./quick-start.md) for the full steps.
 
 ```bash
 npx rootnative create
@@ -315,7 +315,7 @@ so `add` and `update` fetch reproducible source that matches your installed
 package. It falls back to `main` only when npm is unreachable, or when nobody
 pushed the tag yet. A pinned project doesn't get new component source on its own.
 `rootnative upgrade` moves the pin to the tag of the version that it installs. See
-[API stability](./api-stability#registry-pinning).
+[API stability](./api-stability.md#registry-pinning).
 
 ### Path aliases
 
@@ -372,7 +372,7 @@ src/
 
 **Component files.** Each component is a self-contained directory with the same structure as the library source: the component file, the types, the styles, and an index barrel.
 
-**Shared files.** The CLI **copies the hooks and helpers that several components share** (`useStateLayer`, `usePressMorph`, `useBooleanProgress`, `elevationShadow`, `safe-area`) into the directory of each component, not into `lib/`, and rewrites their imports to local paths. So every component directory is self-contained, and you can delete it on its own. The cost is a duplicate file when two components need it: `usePressMorph.ts` above lands in both `button/` and `icon-button/`. These files are library internals, not API; see [API stability](./api-stability#copy-pasted-component-source).
+**Shared files.** The CLI **copies the hooks and helpers that several components share** (`useStateLayer`, `usePressMorph`, `useBooleanProgress`, `elevationShadow`, `safe-area`) into the directory of each component, not into `lib/`, and rewrites their imports to local paths. So every component directory is self-contained, and you can delete it on its own. The cost is a duplicate file when two components need it: `usePressMorph.ts` above lands in both `button/` and `icon-button/`. These files are library internals, not API; see [API stability](./api-stability.md#copy-pasted-component-source).
 
 **Utility files.** Small helper functions that the components depend on. The CLI copies them from `@rootnative/utils` (not published to npm) into your `lib/` directory. It copies only the utilities that your installed components need.
 

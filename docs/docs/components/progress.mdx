@@ -122,7 +122,7 @@ When the duration of an operation is unknown, omit `progress` to show a continuo
 `}
 />
 
-The animations run on the UI thread through [`@rootnative/inertia`](../motion), so they stay smooth while the JS thread is busy.
+The animations run on the UI thread through [`@rootnative/inertia`](../motion.md), so they stay smooth while the JS thread is busy.
 
 They also stop when the OS reduce-motion setting is on. That's the point of the setting, but then an indeterminate indicator no longer says "still working". Prefer a determinate `progress` value wherever you have one. Pair an indeterminate indicator with a text label, so the state survives without the animation.
 

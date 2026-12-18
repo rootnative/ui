@@ -28,7 +28,7 @@ export default function App() {
 `ThemeProvider` also takes `iconResolver`, which renders string icon names
 such as `leadingIcon="check"`. Pass `mdiResolver` from
 `@rootnative/components/mdi` for MaterialDesignIcons, or your own resolver.
-See the [Icons guide](./icons). The examples on this page leave it out
+See the [Icons guide](./icons.md). The examples on this page leave it out
 because they show the theme props only.
 
 ### Dark mode
@@ -360,7 +360,7 @@ single theme. With a single theme, you know which theme you gave, so spread the
 matching navigation theme directly.
 
 To put `NavigationDrawer` items in the `drawerContent` of a navigator drawer,
-see [In a navigator drawer](./components/navigation-drawer#in-a-navigator-drawer).
+see [In a navigator drawer](./components/navigation-drawer.mdx#in-a-navigator-drawer).
 
 ### Nested providers
 
@@ -507,7 +507,7 @@ const { lightTheme, darkTheme } = createMaterialTheme('#006A6A', {
 })
 ```
 
-This is the easiest way to make a branded theme: pick your brand color, and the function makes the whole palette. See the [Fonts](./fonts) guide for how to load and use custom fonts.
+This is the easiest way to make a branded theme: pick your brand color, and the function makes the whole palette. See the [Fonts](./fonts.md) guide for how to load and use custom fonts.
 
 #### Spec-aligned options
 
@@ -719,7 +719,7 @@ const brandTheme = defineTheme<BrandTheme>({
 })
 ```
 
-`ThemeProvider` registers the MD3 [motion](./motion) transition names only
+`ThemeProvider` registers the MD3 [motion](./motion.md) transition names only
 for a theme that has the MD3 spring tokens. A custom theme starts with no
 transition name. To add your own, put a `MotionConfig` from
 `@rootnative/inertia` below the provider.
@@ -793,8 +793,8 @@ Each theme has `colors` and `typography`. The other groups are part of
 | `spacing` | The spacing scale (`xs`, `sm`, `md`, `lg`, `xl`) |
 | `elevation` | The shadow levels `level0` through `level5` |
 | `stateLayer` | The opacity values: `pressedOpacity`, `focusedOpacity`, `hoveredOpacity`, `draggedOpacity`, `disabledOpacity`, `disabledContainerOpacity` |
-| `motion` | The duration, easing, and spring tokens; see [Motion](./motion) |
-| `topAppBar` | MD3 only, optional. The `AppBar` geometry in dp: `horizontalPadding`, `titleStartInset`, `smallContainerHeight`, `mediumContainerHeight`, `largeContainerHeight`, `topRowHeight`, `sideSlotMinHeight`, `iconFrameSize`, `mediumTitleBottomPadding`, `largeTitleBottomPadding`; see [AppBar](./components/appbar#align-with-a-page-gutter) |
+| `motion` | The duration, easing, and spring tokens; see [Motion](./motion.md) |
+| `topAppBar` | MD3 only, optional. The `AppBar` geometry in dp: `horizontalPadding`, `titleStartInset`, `smallContainerHeight`, `mediumContainerHeight`, `largeContainerHeight`, `topRowHeight`, `sideSlotMinHeight`, `iconFrameSize`, `mediumTitleBottomPadding`, `largeTitleBottomPadding`; see [AppBar](./components/appbar.mdx#align-with-a-page-gutter) |
 
 ## Type hierarchy
 
@@ -815,7 +815,7 @@ Each theme has `colors` and `typography`. The other groups are part of
 | No light page for dark readers of a static export | `schemeGuardScript()` and `schemeGuardCss()` in `+html.tsx`; see [The first paint of a static export](#the-first-paint-of-a-static-export) |
 | Override a few MD3 colors | Spread `lightTheme` and override |
 | Branded MD3 theme from one color | `import { createMaterialTheme } from '@rootnative/core/create-theme'` |
-| Custom font | `createMaterialTheme('#color', { fontFamily: 'Inter' })`; see [Fonts](./fonts) |
+| Custom font | `createMaterialTheme('#color', { fontFamily: 'Inter' })`; see [Fonts](./fonts.md) |
 | Switch MD3 variant | `createMaterialTheme('#color', { variant: 'vibrant' })` |
 | High-contrast accessibility | `createMaterialTheme('#color', { contrastLevel: 'high' })` |
 | Spec-legal monochrome | `createMaterialTheme('#color', { variant: 'monochrome' })` |
