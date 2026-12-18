@@ -2,11 +2,11 @@ import type { IconSource } from '@rootnative/utils'
 import type { ReactNode, Ref } from 'react'
 import type {
   StyleProp,
-  TextInputInstance,
   TextInputProps,
   TextStyle,
   ViewStyle,
 } from 'react-native'
+import type { TextInputInstance } from '../internal/rn-types'
 
 /**
  * A step on the Material density scale. Each step below 0 removes 4dp from

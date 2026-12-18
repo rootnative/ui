@@ -10,11 +10,8 @@ import {
   Text,
   View,
 } from 'react-native'
-import type {
-  MeasureInWindowOnSuccessCallback,
-  TextInputInstance,
-  ViewInstance,
-} from 'react-native'
+import type { MeasureInWindowOnSuccessCallback } from 'react-native'
+import type { TextInputInstance, ViewInstance } from '../internal/rn-types'
 import { PortalHost } from '../portal/PortalHost'
 import { SearchView } from '../search-view/SearchView'
 import {

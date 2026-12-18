@@ -3,14 +3,11 @@ import { Motion, Presence } from '@rootnative/inertia'
 import { selectRTL } from '@rootnative/utils'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Platform, Pressable, TextInput, View } from 'react-native'
-import type {
-  TextInputInstance,
-  TextInputProps,
-  ViewInstance,
-} from 'react-native'
+import type { TextInputProps } from 'react-native'
 import { Divider } from '../divider'
 import { IconButton } from '../icon-button'
 import { animatedBoxNone, pointerEvents } from '../internal/pointerEvents'
+import type { TextInputInstance, ViewInstance } from '../internal/rn-types'
 import { searchLandmarkProps } from '../internal/searchLandmark'
 import { startTextAlignStyle } from '../internal/startTextAlign'
 import { useBackHandlerDismiss } from '../internal/useBackHandlerDismiss'

@@ -342,7 +342,10 @@ function trailingContentTransform(): { translateX: number; rotate: string } {
       Array.isArray(candidate.transform) &&
       candidate.transform.some((entry) => 'rotate' in entry),
   )
-  const entries = (style?.transform ?? []) as Record<string, unknown>[]
+  const entries = (style?.transform ?? []) as unknown as Record<
+    string,
+    unknown
+  >[]
   return Object.assign({}, ...entries)
 }
 

@@ -7,10 +7,11 @@ import {
   useRef,
   useState,
 } from 'react'
-import type { LayoutChangeEvent, ViewInstance } from 'react-native'
+import type { LayoutChangeEvent } from 'react-native'
 import { useWindowDimensions } from 'react-native'
 import { SafeAreaInsetsContext } from 'react-native-safe-area-context'
 import type { EdgeInsets } from 'react-native-safe-area-context'
+import type { ViewInstance } from './rn-types'
 
 /** Side of the anchor the overlay prefers to occupy. */
 export type AnchorSide = 'top' | 'bottom'

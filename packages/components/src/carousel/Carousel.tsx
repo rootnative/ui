@@ -23,16 +23,12 @@ import {
   useState,
 } from 'react'
 import type { ReactNode } from 'react'
-import type {
-  LayoutChangeEvent,
-  ScrollViewInstance,
-  StyleProp,
-  ViewStyle,
-} from 'react-native'
+import type { LayoutChangeEvent, StyleProp, ViewStyle } from 'react-native'
 import { Platform, View } from 'react-native'
 import { AnimatedPressable } from '../internal/AnimatedPressable'
 import { webOutlineReset } from '../internal/focusOutline'
 import { pointerEvents } from '../internal/pointerEvents'
+import type { ScrollViewInstance } from '../internal/rn-types'
 import { useMaterialTheme } from '../internal/useMaterialTheme'
 import { useStateLayer } from '../internal/useStateLayer'
 import { buildStrategy, indexAtScroll, placeItem } from './strategy'

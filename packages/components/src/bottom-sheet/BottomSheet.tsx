@@ -18,14 +18,11 @@ import {
   useRef,
   useState,
 } from 'react'
-import type {
-  AccessibilityActionEvent,
-  LayoutChangeEvent,
-  ViewInstance,
-} from 'react-native'
+import type { AccessibilityActionEvent, LayoutChangeEvent } from 'react-native'
 import { Platform, Pressable, View } from 'react-native'
 import { SafeAreaInsetsContext } from 'react-native-safe-area-context'
 import { animatedBoxNone, pointerEvents } from '../internal/pointerEvents'
+import type { ViewInstance } from '../internal/rn-types'
 import { useBackHandlerDismiss } from '../internal/useBackHandlerDismiss'
 import { useFocusTrap } from '../internal/useFocusTrap'
 import { useMaterialTheme } from '../internal/useMaterialTheme'

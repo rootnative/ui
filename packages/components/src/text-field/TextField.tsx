@@ -18,12 +18,9 @@ import {
 } from '@rootnative/utils'
 import { useCallback, useId, useMemo, useRef, useState } from 'react'
 import { Pressable, Text, TextInput, View } from 'react-native'
-import type {
-  NativeSyntheticEvent,
-  TargetedEvent,
-  TextInputInstance,
-} from 'react-native'
+import type { NativeSyntheticEvent, TargetedEvent } from 'react-native'
 import { pointerEvents } from '../internal/pointerEvents'
+import type { TextInputInstance } from '../internal/rn-types'
 import { startTextAlignStyle } from '../internal/startTextAlign'
 import { useMaterialTheme } from '../internal/useMaterialTheme'
 import {

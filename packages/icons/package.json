@@ -51,8 +51,8 @@
     "@rootnative/core": "~0.1.2",
     "lucide-react-native": ">=0.400.0",
     "phosphor-react-native": ">=2.0.0",
-    "react": ">=19.3.0 <20.0.0",
-    "react-native": "~0.88.0 || ~0.89.0"
+    "react": "~19.2.3 || >=19.3.0 <20.0.0",
+    "react-native": "~0.86.0 || ~0.88.0 || ~0.89.0"
   },
   "peerDependenciesMeta": {
     "lucide-react-native": {

@@ -1,12 +1,13 @@
 import { Motion, Presence } from '@rootnative/inertia'
 import { resolveLogicalKey } from '@rootnative/utils'
 import { Children, Fragment, isValidElement, useMemo } from 'react'
-import type { ComponentProps, ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import { Pressable, ScrollView, View } from 'react-native'
 import type { ViewProps } from 'react-native'
 import { IconButton } from '../icon-button'
 import { plainTextOf } from '../internal/plainText'
 import { animatedBoxNone, pointerEvents } from '../internal/pointerEvents'
+import type { ViewRef } from '../internal/rn-types'
 import { useBackHandlerDismiss } from '../internal/useBackHandlerDismiss'
 import { useFocusTrap } from '../internal/useFocusTrap'
 import { useMaterialTheme } from '../internal/useMaterialTheme'
@@ -91,7 +92,7 @@ function DialogBasic({
   styles: ReturnType<typeof createDialogStyles>
   style: DialogProps['style']
   testID?: string
-  surfaceRef: NonNullable<ComponentProps<typeof View>['ref']>
+  surfaceRef: NonNullable<ViewRef>
 }) {
   return (
     <View
@@ -132,7 +133,7 @@ function DialogFullscreen({
   closeIcon: DialogProps['closeIcon']
   closeAccessibilityLabel: string
   onDismiss: () => void
-  surfaceRef: NonNullable<ComponentProps<typeof View>['ref']>
+  surfaceRef: NonNullable<ViewRef>
 }) {
   const theme = useMaterialTheme()
   // Keys resolved on each render, not in a memo, so the header padding

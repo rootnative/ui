@@ -6,11 +6,11 @@ import { Pressable, TextInput, View } from 'react-native'
 import type {
   NativeSyntheticEvent,
   TargetedEvent,
-  TextInputInstance,
   TextInputProps,
 } from 'react-native'
 import { IconButton } from '../icon-button'
 import { pointerEvents } from '../internal/pointerEvents'
+import type { TextInputInstance } from '../internal/rn-types'
 import { searchLandmarkProps } from '../internal/searchLandmark'
 import { startTextAlignStyle } from '../internal/startTextAlign'
 import { useMaterialTheme } from '../internal/useMaterialTheme'

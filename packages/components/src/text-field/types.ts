@@ -1,11 +1,7 @@
 import type { IconSource } from '@rootnative/utils'
 import type { Ref } from 'react'
-import type {
-  StyleProp,
-  TextInputInstance,
-  TextInputProps,
-  TextStyle,
-} from 'react-native'
+import type { StyleProp, TextInputProps, TextStyle } from 'react-native'
+import type { TextInputInstance } from '../internal/rn-types'
 
 /** Visual container style for the text field. */
 export type TextFieldVariant = 'filled' | 'outlined'

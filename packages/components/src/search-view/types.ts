@@ -2,13 +2,12 @@ import type { IconSource } from '@rootnative/utils'
 import type { ReactNode, Ref, RefObject } from 'react'
 import type {
   StyleProp,
-  TextInputInstance,
   TextInputProps,
   TextStyle,
-  ViewInstance,
   ViewProps,
   ViewStyle,
 } from 'react-native'
+import type { TextInputInstance, ViewInstance } from '../internal/rn-types'
 import type { SearchBarAction } from '../search-bar/types'
 
 /**

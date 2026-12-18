@@ -27,6 +27,33 @@ import { join } from 'node:path'
 // workspace pins. Add a column for a new SDK from the
 // `bundledNativeModules.json` file of its `expo` package.
 const PINS = {
+  57: {
+    '@expo/metro-runtime': '~57.0.19',
+    '@react-native/babel-preset': '^0.86.3',
+    '@react-native/jest-preset': '^0.86.3',
+    // Not from Expo: the first inertia version that accepts SDK 57.
+    '@rootnative/inertia': '0.1.3',
+    '@types/react': '~19.2.2',
+    expo: '~57.0.34',
+    'expo-constants': '~57.0.25',
+    'expo-font': '~57.0.4',
+    'expo-image': '~57.0.5',
+    'expo-linking': '~57.0.14',
+    'expo-router': '~57.0.32',
+    'expo-splash-screen': '~57.0.12',
+    'expo-status-bar': '~57.0.1',
+    'expo-updates': '~57.0.29',
+    react: '19.2.3',
+    'react-dom': '19.2.3',
+    'react-native': '0.86.3',
+    'react-native-reanimated': '4.5.1',
+    'react-native-safe-area-context': '~5.7.0',
+    'react-native-screens': '~4.26.0',
+    'react-native-svg': '15.15.4',
+    'react-native-worklets': '0.10.1',
+    // Not from Expo: the test renderer must match `react` exactly.
+    'react-test-renderer': '19.2.3',
+  },
   58: {
     '@expo/metro-runtime': '~58.0.19',
     '@react-native/babel-preset': '^0.88.2',

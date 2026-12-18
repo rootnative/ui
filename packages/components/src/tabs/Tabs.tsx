@@ -7,15 +7,11 @@ import type { SharedValue } from '@rootnative/inertia'
 import { Animated, useAnimatedStyle } from '@rootnative/inertia/reanimated'
 import { isRTLDirection, swapsLeftAndRight } from '@rootnative/utils'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import type {
-  LayoutChangeEvent,
-  ScrollViewInstance,
-  StyleProp,
-  ViewStyle,
-} from 'react-native'
+import type { LayoutChangeEvent, StyleProp, ViewStyle } from 'react-native'
 import { Platform, ScrollView, View } from 'react-native'
 import { Divider } from '../divider'
 import { pointerEvents } from '../internal/pointerEvents'
+import type { ScrollViewInstance } from '../internal/rn-types'
 import { useMaterialTheme } from '../internal/useMaterialTheme'
 import {
   PRIMARY_INDICATOR_MIN_WIDTH,

@@ -1,6 +1,6 @@
 import { swapsLeftAndRight } from '@rootnative/utils'
 import { useContext, useMemo } from 'react'
-import type { ComponentProps, ComponentType, ReactNode } from 'react'
+import type { ComponentRef, ComponentType, ReactNode, Ref } from 'react'
 import { Platform, StyleSheet, View } from 'react-native'
 import type { ViewProps } from 'react-native'
 import {
@@ -21,7 +21,7 @@ type Edge = 'top' | 'right' | 'bottom' | 'left'
 // (`pointerEvents`, `testID`, accessibility props) type-errors at call sites.
 interface SafeAreaViewProps extends ViewProps {
   edges?: Edge[]
-  ref?: ComponentProps<typeof View>['ref']
+  ref?: Ref<ComponentRef<typeof View>>
 }
 
 // The import above is **static on purpose**. A lazy `require()` in a try/catch
