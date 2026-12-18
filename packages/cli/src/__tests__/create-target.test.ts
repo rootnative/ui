@@ -4,6 +4,7 @@ import fs from 'fs-extra'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import {
   findConflicts,
+  projectReadme,
   resolveProjectTarget,
   templateFiles,
 } from '../commands/create'
@@ -143,5 +144,32 @@ describe('templateFiles', () => {
         'metro.config.js',
       ]),
     )
+  })
+})
+
+describe('projectReadme', () => {
+  const template = [
+    '# Root Native Quickstart',
+    '',
+    'An Expo app.',
+    '',
+    '# Second title',
+    '',
+  ].join('\n')
+
+  it('puts the display name in the first title only', () => {
+    expect(projectReadme(template, 'Tide Log')).toBe(
+      ['# Tide Log', '', 'An Expo app.', '', '# Second title', ''].join('\n'),
+    )
+  })
+
+  it('writes a $ in the name as it is', () => {
+    expect(projectReadme(template, 'Cash $& Co').split('\n')[0]).toBe(
+      '# Cash $& Co',
+    )
+  })
+
+  it('leaves a README with no title unchanged', () => {
+    expect(projectReadme('No title here.\n', 'My App')).toBe('No title here.\n')
   })
 })

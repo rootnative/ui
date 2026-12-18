@@ -211,6 +211,18 @@ export async function findConflicts(
   return conflicts
 }
 
+/**
+ * Puts the project's display name in the first `# ` title of the template
+ * README. The rest of the README stays as the template writes it.
+ *
+ * The template keeps its own title, because `create` fetches the template of
+ * the latest release, and an older CLI must still get a usable README.
+ */
+export function projectReadme(readme: string, displayName: string): string {
+  // A function, so a `$` in the name isn't read as a replacement pattern.
+  return readme.replace(/^# .*$/m, () => `# ${displayName}`)
+}
+
 function toDisplayName(slug: string): string {
   return slug
     .split('-')
@@ -486,7 +498,10 @@ export async function createCommand(
     for (const file of TEMPLATE_OPTIONAL_TEXT_FILES) {
       const content = await fetchTextOptional(`${templateBaseUrl}/${file}`)
       if (content !== null) {
-        await fs.outputFile(path.join(targetDir, file), content)
+        await fs.outputFile(
+          path.join(targetDir, file),
+          file === 'README.md' ? projectReadme(content, displayName) : content,
+        )
       }
     }
 

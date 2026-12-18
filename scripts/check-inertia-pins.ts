@@ -219,8 +219,12 @@ for (const rel of [
   notes.push(`${rel}: peer ${range}, dev ${dev ?? '—'}`)
 }
 
-// 2. Exact pins that must satisfy the peer floor. The templates are the
-//    dangerous ones: nothing fails locally when they lag.
+// 2. Pins that must satisfy the peer floor. The templates are the
+//    dangerous ones: nothing fails locally when they lag. A template pins
+//    `~x.y.z`, so a new project installs the newest patch of that minor. An
+//    exact template pin stayed on 0.1.0 after 0.1.3 shipped. `cmp` reads a
+//    `~` as NaN and passes, so the floor and the bound of a range are read
+//    apart here.
 for (const rel of [
   'example/package.json',
   'templates/blank/package.json',
@@ -233,10 +237,22 @@ for (const rel of [
     problems.push(`${rel}: no ${PKG} dependency`)
     continue
   }
-  if (cmp(pin, floor) < 0) {
+  if (!/^~?\d+\.\d+\.\d+$/.test(pin)) {
+    problems.push(`${rel}: can't read the pin "${pin}" — write x.y.z or ~x.y.z`)
+    continue
+  }
+  const pinFloor = floorOf(pin)
+  if (cmp(pinFloor, floor) < 0) {
     problems.push(
       `${rel}: pins ${pin}, below the components peer floor ${floor} — ` +
         'every scaffolded project would install an unsatisfying version',
+    )
+  }
+  const pinUpper = upperOf(pin)
+  if (pinUpper && peerUpper && cmp(pinUpper, peerUpper) > 0) {
+    problems.push(
+      `${rel}: pins ${pin}, which admits versions above the components ` +
+        `peer range ${peerRange}`,
     )
   }
   notes.push(`${rel}: ${pin}`)

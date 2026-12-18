@@ -4,20 +4,14 @@ A ready-to-use Expo project with [Root Native UI](https://github.com/rootnative/
 
 ## Getting Started
 
-The recommended way to create this project is via the CLI:
+1. If you skipped the install in `npx rootnative create --template with-router`, or copied this template by hand, install the dependencies. For example, run `npm install`.
+2. Start the app:
 
-```bash
-npx rootnative create --template with-router
-```
+   ```bash
+   npx expo start
+   ```
 
-Or if you cloned this template directly:
-
-```bash
-npm install
-npx expo start
-```
-
-Then press `i` for iOS, `a` for Android, or `w` for web.
+3. Press `i` for iOS, `a` for Android, or `w` for web.
 
 ## What's Included
 
