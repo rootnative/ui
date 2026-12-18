@@ -44,6 +44,7 @@ import {
 } from 'react-native'
 import { matchesQuery, sections, totalComponents } from '../src/catalog'
 import { pageMetadata } from '../src/metadata'
+import { SHOWCASE_PATH } from '../src/showcase'
 import { site } from '../src/site'
 import { useHydrated } from '../src/use-hydrated'
 
@@ -970,7 +971,7 @@ export default function HomeScreen() {
                   ))}
                 </Grid>
               )}
-              <Link href="/showcase" asChild>
+              <Link href={SHOWCASE_PATH} asChild>
                 <Button variant="text" trailingIcon="arrow-right">
                   Showcase: patterns built from several components
                 </Button>

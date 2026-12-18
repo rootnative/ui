@@ -16,7 +16,11 @@ import { useMemo } from 'react'
 import { ScrollView, StyleSheet } from 'react-native'
 import { findEntry } from '../../src/catalog'
 import { pageMetadata } from '../../src/metadata'
-import { findShowcase, showcaseEntries } from '../../src/showcase'
+import {
+  findShowcase,
+  SHOWCASE_PATH,
+  showcaseEntries,
+} from '../../src/showcase'
 import type { ShowcaseEntry } from '../../src/showcase'
 import { site } from '../../src/site'
 
@@ -51,7 +55,7 @@ function showcaseMeta(entry: ShowcaseEntry | undefined): PageMeta {
     jsonLd: [
       breadcrumbList([
         { name: 'Home', url: resolveUrl(site, '/') },
-        { name: 'Showcase', url: resolveUrl(site, '/showcase') },
+        { name: 'Showcase', url: resolveUrl(site, SHOWCASE_PATH) },
         { name: entry.title, url: resolveUrl(site, url) },
       ]),
     ],
@@ -85,7 +89,7 @@ export default function ShowcaseScreen() {
           <Typography level={2} variant="headlineSmall">
             Showcase not found
           </Typography>
-          <Link href="/showcase" replace asChild>
+          <Link href={SHOWCASE_PATH} replace asChild>
             <Button variant="filled" leadingIcon="arrow-left">
               All showcases
             </Button>
@@ -136,7 +140,7 @@ export default function ShowcaseScreen() {
             })}
           </Row>
         </Column>
-        <Link href="/showcase" asChild>
+        <Link href={SHOWCASE_PATH} asChild>
           <Button variant="text" leadingIcon="arrow-left">
             All showcases
           </Button>

@@ -6,7 +6,7 @@ import { Link } from 'expo-router'
 import { useMemo } from 'react'
 import { ScrollView, StyleSheet } from 'react-native'
 import { pageMetadata } from '../../src/metadata'
-import { showcaseEntries } from '../../src/showcase'
+import { SHOWCASE_PATH, showcaseEntries } from '../../src/showcase'
 
 const DESCRIPTION =
   'Patterns built from several components, one page each. The pages come from a seeded list through generateStaticParams.'
@@ -14,7 +14,7 @@ const DESCRIPTION =
 const SHOWCASE_META: PageMeta = {
   title: 'Showcase',
   description: DESCRIPTION,
-  url: '/showcase',
+  url: SHOWCASE_PATH,
 }
 
 export function generateMetadata() {

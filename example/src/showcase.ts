@@ -15,6 +15,14 @@ export interface ShowcaseEntry {
   components: string[]
 }
 
+/**
+ * The address of the showcase list, with the final slash. The export writes
+ * that route as `showcase/index.html`, and GitHub Pages sends `/showcase`
+ * there with a 301. The canonical link, the breadcrumb and the links must
+ * name the final address.
+ */
+export const SHOWCASE_PATH = '/showcase/'
+
 export const showcaseEntries: ShowcaseEntry[] = data
 
 export function findShowcase(slug: string | undefined) {
