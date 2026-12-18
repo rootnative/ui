@@ -11,7 +11,7 @@ Root Native UI (`@rootnative`) is a React Native component library with a plugga
 - `@rootnative/components`: the UI components (AppBar, Avatar, Badge, BottomAppBar, BottomSheet, Button, ButtonGroup, Card, Carousel, Checkbox, Chip, Dialog, Divider, FAB, Icon, IconButton, KeyboardAvoidingWrapper, Layout with Box / Row / Column / Grid / Container, List, LoadingIndicator, Menu, NavigationBar, NavigationDrawer, NavigationRail, Portal, Progress, Radio, SearchBar, SearchView, SideSheet, Skeleton, Slider, Snackbar, SplitButton, Switch, Tabs, TextField, Toolbar, Tooltip, Typography)
 - `@rootnative/inertia`: the animation engine. A required peer of `core` and `components`. Every animation in the library routes through it, and it obeys the OS reduce-motion setting by default. Docs: https://rootnative.org/inertia/
 - `@rootnative/icons`: icon-library adapters: `createLucideResolver`, `createPhosphorResolver`, `createVectorIconsResolver`, `withLegacyMdiFallback`. Lucide and Phosphor are optional peer deps. `createVectorIconsResolver` takes any `@react-native-vector-icons/*` set.
-- `@rootnative/seo`: what a crawler reads from a web export: `defineSite` + `PageHead` for the head of each page, JSON-LD builders under `/schema`, `Heading` for the outline, `shellTags` for `+html.tsx`, and `writeSitemap` / `writeRobots` / `writeManifest` under `/node`. The core has no dependency. It releases with `@rootnative/web`. Docs: https://rootnative.org/web/seo/why
+- `@rootnative/seo`: what a crawler reads from a web export: `defineSite` + `PageHead` for the head of each page, JSON-LD builders under `/schema`, `Heading` for the outline, `shellTags` for `+html.tsx`, and `writeSitemap` / `writeRobots` / `writeManifest` under `/node`. The core has no dependency. It releases with `@rootnative/web`. Docs: https://rootnative.org/web/seo/why/
 
 ## Quick start
 
@@ -79,15 +79,15 @@ Reanimated 4 runs on `react-native-worklets` (installed above). Expo SDK 58 bund
 ## Docs
 
 - Full docs: https://rootnative.org/ui/
-- For AI agents (all LLM-doc locations + the CLAUDE.md snippet): https://rootnative.org/ui/llms
-- Installation: https://rootnative.org/ui/installation
-- Root Native UI vs React Native Paper (where each one is the better choice, and the Root Native UI name of each Paper component): https://rootnative.org/ui/react-native-paper
-- Theming: https://rootnative.org/ui/theming
-- Motion & reduced motion: https://rootnative.org/ui/motion
-- Responsive (`useBreakpoint`, `useBreakpointValue`, MD3 window size classes): https://rootnative.org/ui/responsive
-- Accessibility (aria on both platforms, the labels you must supply, web focus containment): https://rootnative.org/ui/accessibility
-- SEO for the web export (the checklist, the API, the limits): https://rootnative.org/web/seo/checklist
-- Components: https://rootnative.org/ui/components/button
+- For AI agents (all LLM-doc locations + the CLAUDE.md snippet): https://rootnative.org/ui/llms/
+- Installation: https://rootnative.org/ui/installation/
+- Root Native UI vs React Native Paper (where each one is the better choice, and the Root Native UI name of each Paper component): https://rootnative.org/ui/react-native-paper/
+- Theming: https://rootnative.org/ui/theming/
+- Motion & reduced motion: https://rootnative.org/ui/motion/
+- Responsive (`useBreakpoint`, `useBreakpointValue`, MD3 window size classes): https://rootnative.org/ui/responsive/
+- Accessibility (aria on both platforms, the labels you must supply, web focus containment): https://rootnative.org/ui/accessibility/
+- SEO for the web export (the checklist, the API, the limits): https://rootnative.org/web/seo/checklist/
+- Components: https://rootnative.org/ui/components/button/
 
 ## CLI
 

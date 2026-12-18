@@ -3710,7 +3710,7 @@ ${iconsContent()}`
 function seoContent(): string {
   return `## SEO for the web export
 
-\`@rootnative/seo\` writes what a crawler reads from a web export: the head of each page, the JSON-LD, the sitemap, and \`robots.txt\`. Its guide and its API are in the docs of \`@rootnative/web\`: https://rootnative.org/web/seo/why. Its \`llms.txt\` ships in \`node_modules/@rootnative/seo/llms.txt\`.
+\`@rootnative/seo\` writes what a crawler reads from a web export: the head of each page, the JSON-LD, the sitemap, and \`robots.txt\`. Its guide and its API are in the docs of \`@rootnative/web\`: https://rootnative.org/web/seo/why/. Its \`llms.txt\` ships in \`node_modules/@rootnative/seo/llms.txt\`.
 
 In a Root Native UI app, pass \`level\` to \`Typography\` for a heading, in place of \`Heading\` from \`@rootnative/seo/react\`, and pass \`titleLevel\` to \`AppBar\` when another heading is the page heading.`
 }
