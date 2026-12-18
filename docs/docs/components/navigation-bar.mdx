@@ -189,6 +189,9 @@ Compose.
   ("Main navigation").
 - The screen-reader name of a destination falls back to its label, also when `labelVisibility`
   hides the visible label. Set `accessibilityLabel` on the item to override it.
+- A label grows with the user's text size up to 1.3×, then keeps that size. It's one line in
+  a narrow item, so a larger size would cut most labels. The screen reader still reads the
+  whole label.
 - A disabled destination exposes `accessibilityState.disabled` and stops responding.
 - On the web, a destination shows a keyboard focus ring (`secondary`, 3dp) around the indicator
   pill, driven by the same focus-visible state as the rest of the library.

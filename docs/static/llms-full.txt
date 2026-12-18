@@ -2729,7 +2729,7 @@ One destination. `value` is what `onValueChange` reports and what `value` / `def
 
 Props:
 - `value: string` — Stable identifier used for selection state and the change callback.
-- `label: string` — Text label under the icon. One line — a label that doesn't fit is truncated. Also the destination's screen-reader name, so it stays required even when `labelVisibility` hides it.
+- `label: string` — Text label under the icon. One line — a label that doesn't fit is truncated. It grows with the user's text size up to 1.3x, then stops. Also the destination's screen-reader name, so it stays required even when `labelVisibility` hides it.
 - `icon: IconSource` — Icon at 24dp. Accepts a string name (resolved via the theme's `iconResolver`), a pre-rendered element, or a render function.
 - `selectedIcon?: IconSource` — Icon shown while the destination is active — MD3 pairs an outlined resting icon with its filled counterpart. Falls back to `icon`.
 - `badge?: boolean | number | string` — Badge on the icon. `true` renders a small dot. A number or a short string renders a large badge with that content, capped at `999+`. The badge is decorative: put the count in `accessibilityLabel` so a screen reader announces it.

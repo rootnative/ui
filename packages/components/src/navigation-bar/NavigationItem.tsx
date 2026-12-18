@@ -16,6 +16,7 @@ import {
   NAV_INDICATOR_LABEL_GAP,
   NAV_INDICATOR_WIDTH,
   NAV_ITEM_ICON_SIZE,
+  NAV_LABEL_MAX_FONT_SCALE,
   createNavigationItemStyles,
 } from './styles'
 import type { NavigationBarColors, NavigationItemPlacement } from './styles'
@@ -207,12 +208,20 @@ export function NavigationItem({
           ) : null}
         </View>
         {labelVisibility === 'always' ? (
-          <Text style={resolvedLabelStyle} numberOfLines={1}>
+          <Text
+            style={resolvedLabelStyle}
+            numberOfLines={1}
+            maxFontSizeMultiplier={NAV_LABEL_MAX_FONT_SCALE}
+          >
             {item.label}
           </Text>
         ) : null}
         {labelVisibility === 'selected' ? (
-          <Animated.Text style={fadingLabelStyle} numberOfLines={1}>
+          <Animated.Text
+            style={fadingLabelStyle}
+            numberOfLines={1}
+            maxFontSizeMultiplier={NAV_LABEL_MAX_FONT_SCALE}
+          >
             {item.label}
           </Animated.Text>
         ) : null}

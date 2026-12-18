@@ -32,6 +32,14 @@ export const NAV_INDICATOR_LABEL_GAP = 4
 export const NAV_ITEM_HORIZONTAL_PADDING = 8
 
 /**
+ * The largest text scale of a destination label. A label is one line in an
+ * equal part of the bar, or in the 80dp of a rail, so at a larger scale most
+ * labels end in "…". 1.3 is Android's "Largest" text size, close to the
+ * largest standard text size of iOS. Above it, the label keeps this size.
+ */
+export const NAV_LABEL_MAX_FONT_SCALE = 1.3
+
+/**
  * MD3 navigation rail item metrics, for the same `NavigationItem` placed in a
  * rail. Source: androidx.compose.material3 NavigationRailTokens +
  * NavigationRail.kt — `ContainerWidth = 80.dp` (also the item width),

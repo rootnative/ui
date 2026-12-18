@@ -179,6 +179,18 @@ describe('NavigationBar — label visibility', () => {
     renderBar({ labelVisibility: 'never' })
     expect(screen.getByRole('tab', { name: 'Home' })).toBeTruthy()
   })
+
+  // A one-line label in a fifth of the bar ends in "…" at a large text
+  // size, so its scale stops at 1.3.
+  it.each(['always', 'selected'] as const)(
+    'caps the text scale of each label at 1.3 (%s)',
+    (labelVisibility) => {
+      renderBar({ labelVisibility })
+      for (const label of ['Home', 'Search', 'Library']) {
+        expect(screen.getByText(label).props.maxFontSizeMultiplier).toBe(1.3)
+      }
+    },
+  )
 })
 
 describe('NavigationBar — tokens', () => {

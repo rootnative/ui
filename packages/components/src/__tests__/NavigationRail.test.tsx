@@ -140,6 +140,18 @@ describe('NavigationRail — label visibility', () => {
       StyleSheet.flatten(screen.getByText('Search').props.style).opacity,
     ).toBe(0)
   })
+
+  // The rail's 80dp item is as narrow as a bar item, so its labels take
+  // the same 1.3 cap on their text scale.
+  it.each(['always', 'selected'] as const)(
+    'caps the text scale of each label at 1.3 (%s)',
+    (labelVisibility) => {
+      renderRail({ labelVisibility })
+      for (const label of ['Home', 'Search', 'Library']) {
+        expect(screen.getByText(label).props.maxFontSizeMultiplier).toBe(1.3)
+      }
+    },
+  )
 })
 
 describe('NavigationRail — tokens', () => {

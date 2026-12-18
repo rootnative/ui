@@ -14,8 +14,9 @@ export interface NavigationBarItem {
   value: string
   /**
    * Text label under the icon. One line — a label that doesn't fit is
-   * truncated. Also the destination's screen-reader name, so it stays
-   * required even when `labelVisibility` hides it.
+   * truncated. It grows with the user's text size up to 1.3x, then stops.
+   * Also the destination's screen-reader name, so it stays required even
+   * when `labelVisibility` hides it.
    */
   label: string
   /**
