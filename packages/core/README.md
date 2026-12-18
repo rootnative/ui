@@ -178,7 +178,7 @@ theme. It takes the icon resolver of its parent when it gets no
 `setMode()` sets the mode of the parent. An overlay (`Dialog`, `Menu`, ...)
 renders its content at the `PortalHost`, so the components inside it take the
 theme of the provider above the host. The
-[theming guide](https://rootnative.org/ui/theming#nested-providers)
+[theming guide](https://rootnative.org/ui/theming/#nested-providers)
 shows the two fixes.
 
 ### Static export: the dark first paint

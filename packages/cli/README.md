@@ -341,7 +341,7 @@ export default function App() {
 
 ## Docs
 
-Full docs: https://rootnative.org/ui/cli
+Full docs: https://rootnative.org/ui/cli/
 
 LLM-optimized reference: https://rootnative.org/ui/llms-full.txt. Or read `node_modules/@rootnative/cli/llms.txt` for the exact installed version.
 

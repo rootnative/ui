@@ -43,7 +43,7 @@ CLAUDE.md             # Points AI agents at the Root Native LLM docs
 
 ## Learn More
 
-- [Quick Start Guide](https://rootnative.org/ui/quick-start)
-- [Root Native Docs](https://rootnative.org/ui)
+- [Quick Start Guide](https://rootnative.org/ui/quick-start/)
+- [Root Native Docs](https://rootnative.org/ui/)
 - [Component API Reference](https://rootnative.org/ui/llms-full.txt)
 - [GitHub](https://github.com/rootnative/ui)

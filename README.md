@@ -57,7 +57,7 @@
 | **Any icon set** | One `iconResolver` prop renders each string icon name. Use MaterialDesignIcons, Lucide, Phosphor, SF Symbols, or your own SVGs. |
 | **Accessible** | Each component sets its role, its label, and its state. On the web, dialogs, menus, and sheets keep the keyboard focus inside. |
 | **Right to left** | Layouts mirror for right-to-left languages, on native and on the web. |
-| **Ready for search engines** | [`@rootnative/seo`](https://rootnative.org/web/seo/why) writes the head tags, the JSON-LD, the sitemap, and the robots file of a static web export. |
+| **Ready for search engines** | [`@rootnative/seo`](https://rootnative.org/web/seo/why/) writes the head tags, the JSON-LD, the sitemap, and the robots file of a static web export. |
 | **Your own copy** | `npx rootnative add button` copies the source of a component into your project, with your import aliases. |
 | **Docs for AI agents** | Each package ships an `llms.txt` file with the exact API of its version. |
 
@@ -257,7 +257,7 @@ A new Expo SDK adds a row. The library keeps an SDK for as long as it can. A
 bare React Native app with no Expo works on the same React Native versions.
 An Expo SDK 57 app needs `@rootnative/inertia` `0.1.3` or later, and runs on
 `react-native-web` on the web. See
-[Installation](https://rootnative.org/ui/installation#supported-runtime).
+[Installation](https://rootnative.org/ui/installation/#supported-runtime).
 
 A breaking release starts a new line, such as `0.2.x` after `0.1.x`. When a
 new line drops an Expo SDK, the row of that SDK names the older line. The row
@@ -290,7 +290,7 @@ reference. The [For AI agents](https://rootnative.org/ui/llms/) page has a
 | [Responsive](https://rootnative.org/ui/responsive/) | Change a layout with the window width |
 | [Accessibility](https://rootnative.org/ui/accessibility/) | Learn the roles, the labels, and what is different on the web |
 | [Web without Expo](https://rootnative.org/ui/web-without-expo/) | Use the library with Vite, webpack, or Electron |
-| [SEO](https://rootnative.org/web/seo/why) | Make a web export that a search engine can read |
+| [SEO](https://rootnative.org/web/seo/why/) | Make a web export that a search engine can read |
 | [CLI](https://rootnative.org/ui/cli/) | Learn each command of the `rootnative` CLI |
 | [API stability](https://rootnative.org/ui/api-stability/) | Learn which exports semver covers |
 
