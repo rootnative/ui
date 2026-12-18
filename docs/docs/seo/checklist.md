@@ -7,4 +7,4 @@ description: The eight steps that make an Expo Router web export indexable moved
 # The checklist
 
 This page moved to the docs of `@rootnative/web`:
-[The checklist](https://rootnative.org/web/seo/checklist).
+[The checklist](https://rootnative.org/web/seo/checklist/).

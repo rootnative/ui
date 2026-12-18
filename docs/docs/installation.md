@@ -30,7 +30,7 @@ For the web, install `react-dom` and one of the two web runtimes:
 
 - `@rootnative/web`, which we recommend: install `react-dom` and
   `@rootnative/web-expo`, then wrap your Metro config with `withRootNative`.
-  The [Expo page](https://rootnative.org/web/expo) of `@rootnative/web`
+  The [Expo page](https://rootnative.org/web/expo/) of `@rootnative/web`
   has the steps.
 - `react-native-web`, the default of Expo:
   `npx expo install react-dom react-native-web`.
@@ -78,7 +78,7 @@ the web export of an SDK 57 app fails.
 On Expo SDK 57, install Reanimated 4.5.3 or later in a development build or a
 store build. Reanimated 4.5.0 to 4.5.2 can show a view at its `initial` value
 after its animation ends
-([details](https://rootnative.org/inertia/installation#prerequisites)). Expo
+([details](https://rootnative.org/inertia/installation/#prerequisites)). Expo
 Go 57 runs 4.5.1.
 
 The example app and the templates pin the SDK 58 runtime.

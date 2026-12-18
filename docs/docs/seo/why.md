@@ -9,10 +9,10 @@ description: The guide of @rootnative/seo moved to the docs of @rootnative/web, 
 The guide of `@rootnative/seo` moved to the docs of `@rootnative/web`, where
 the package lives now:
 
-- [Why a web app is invisible](https://rootnative.org/web/seo/why)
-- [The checklist](https://rootnative.org/web/seo/checklist)
-- [API reference](https://rootnative.org/web/seo/api)
-- [Limits](https://rootnative.org/web/seo/limits)
+- [Why a web app is invisible](https://rootnative.org/web/seo/why/)
+- [The checklist](https://rootnative.org/web/seo/checklist/)
+- [API reference](https://rootnative.org/web/seo/api/)
+- [Limits](https://rootnative.org/web/seo/limits/)
 
 The package works on both web runtimes, so these steps don't change for a
 Root Native UI app. Four tips are specific to the components:
