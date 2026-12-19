@@ -116,8 +116,13 @@ export function trailingGapStyle(
 }
 
 /**
- * The `bottomOffset` that clears an element of `height` sitting at the bottom
- * edge — usually a FAB. Pass `FAB_SIZES[size]` from `@rootnative/components`.
+ * The `bottomOffset` that clears an element of `height` that sits 16dp above
+ * the bottom edge — usually a FAB. Pass `FAB_SIZES[size]` from
+ * `@rootnative/components`.
+ *
+ * Not for a bar that sits on the edge: the 16dp would make a 32dp gap. Pass
+ * the height of the bar to `useSnackbarOffset` as it is, for example
+ * `NAVIGATION_BAR_HEIGHT`.
  *
  * Exists because the alternative is a magic number. The layer already adds
  * `SNACKBAR_MARGIN` and the safe-area inset itself, so a consumer working the
@@ -128,8 +133,8 @@ export function trailingGapStyle(
  * Takes a raw height rather than a `FABSize` on purpose. Importing `FAB_SIZES`
  * here would make `fab` a component dependency of `snackbar`, so every
  * `rootnative add snackbar` would copy the whole FAB component in for four
- * numbers. It also keeps the helper usable for a bottom bar or any other
- * bottom-anchored element.
+ * numbers. It also keeps the helper usable for any other element that sits
+ * 16dp above the edge.
  */
 export function snackbarOffsetFor(height: number): number {
   return height + SNACKBAR_MARGIN

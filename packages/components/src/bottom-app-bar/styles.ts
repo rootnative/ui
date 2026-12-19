@@ -14,6 +14,12 @@ import type { ViewStyle } from 'react-native'
  * `bottomAppBarFabElevation()`, which is 0 in every state, and
  * `FabSecondaryTokens.ContainerColor`.
  */
+
+/**
+ * The height of the bottom app bar in dp, without the bottom inset. Pass it to
+ * `useSnackbarOffset` where you render the bar, so a snackbar shows above the
+ * bar and not on it: `useSnackbarOffset(BOTTOM_APP_BAR_HEIGHT)`.
+ */
 export const BOTTOM_APP_BAR_HEIGHT = 80
 export const BOTTOM_APP_BAR_HORIZONTAL_PADDING = 4
 export const BOTTOM_APP_BAR_FAB_END_PADDING = 16

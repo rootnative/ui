@@ -1184,6 +1184,7 @@ import {
   useSnackbarOffset,
 } from '@rootnative/components/snackbar'
 import { FAB_SIZES } from '@rootnative/components/fab'
+import { NAVIGATION_BAR_HEIGHT } from '@rootnative/components/navigation-bar'
 
 // Mount once, inside <ThemeProvider> and inside <PortalHost>.
 // \`bottomOffset\` is the app-wide default. Use it when every screen has the
@@ -1201,6 +1202,14 @@ import { FAB_SIZES } from '@rootnative/components/fab'
 function ComposeScreen() {
   useSnackbarOffset(snackbarOffsetFor(FAB_SIZES.medium))   // 56 + 16 = 72
   return <FAB icon="plus" accessibilityLabel="Compose" onPress={compose} />
+}
+
+// A bar sits on the bottom edge, so its height is the offset as it is. Not
+// through snackbarOffsetFor: that adds a FAB's 16dp margin (a 32dp gap).
+// BOTTOM_APP_BAR_HEIGHT does the same for a BottomAppBar.
+function BottomNav() {
+  useSnackbarOffset(NAVIGATION_BAR_HEIGHT)                    // 80
+  return <NavigationBar items={destinations} value={tab} onValueChange={setTab} />
 }
 
 // Imperative only: there is no <Snackbar visible> component.
@@ -2796,7 +2805,10 @@ Why that order:
   the snackbar's own 16dp margin, so the offset covers only what sits on top of
   those. A screen with a FAB should call \`useSnackbarOffset(snackbarOffsetFor(
   FAB_SIZES.medium))\` instead, which applies while that screen is mounted and
-  reverts on unmount. Compute the number rather than hard-coding one — a literal
+  reverts on unmount. Where you render a \`NavigationBar\` or a \`BottomAppBar\`,
+  call \`useSnackbarOffset(NAVIGATION_BAR_HEIGHT)\` or
+  \`useSnackbarOffset(BOTTOM_APP_BAR_HEIGHT)\`, or the snackbar covers the bar.
+  Compute the number rather than hard-coding one — a literal
   \`88\` double-counts the 16dp margin the layer already added.
 
 **No gesture-handler setup is required.** \`react-native-gesture-handler\` isn't a

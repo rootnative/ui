@@ -296,6 +296,8 @@ const NOT_COMPONENTS = new Set([
   'useAppBarContentColor',
   'FAB_SIZES',
   'FAB_ICON_SIZES',
+  'NAVIGATION_BAR_HEIGHT',
+  'BOTTOM_APP_BAR_HEIGHT',
   'BADGE_MAX_DEFAULT',
   'elevationBoxShadow',
   'elevationShadowConfig',

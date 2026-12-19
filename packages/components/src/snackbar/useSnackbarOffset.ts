@@ -19,6 +19,10 @@ import { SnackbarContext } from './context'
  * }
  * ```
  *
+ * A bar sits on the bottom edge, so its height is the offset as it is:
+ * `useSnackbarOffset(NAVIGATION_BAR_HEIGHT)`. A FAB above a bar needs both:
+ * `NAVIGATION_BAR_HEIGHT + snackbarOffsetFor(FAB_SIZES.medium)`.
+ *
  * While any caller is mounted its offset wins over the provider's prop. With
  * several mounted — which happens during a navigation transition, when the
  * outgoing screen has not unmounted yet — the largest applies, so the snackbar

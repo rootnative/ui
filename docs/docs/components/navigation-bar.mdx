@@ -148,6 +148,20 @@ through that padding, so in landscape the bar stays full-bleed and the destinati
 clear of the notch. Pass `insetSides={false}` for a bar nested inside content, where the
 pulled-out background would show beyond its container.
 
+## With a snackbar
+
+A snackbar doesn't know about the bar, so with no offset it shows on top of the bar. Raise
+it by the height of the bar, where you render the bar:
+
+```tsx
+import { NAVIGATION_BAR_HEIGHT, useSnackbarOffset } from '@rootnative/components'
+
+useSnackbarOffset(NAVIGATION_BAR_HEIGHT)
+```
+
+The height doesn't include the bottom inset, because the snackbar adds the inset itself. See
+[Above a bottom bar](./snackbar.mdx#above-a-bottom-bar).
+
 ## Overrides
 
 | Prop | Target |

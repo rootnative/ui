@@ -24,6 +24,12 @@ import { StyleSheet } from 'react-native'
  * Expressive-updated (56dp pill, `secondary` label), and Expressive wins per
  * the audit convention.
  */
+
+/**
+ * The height of the navigation bar in dp, without the bottom inset. Pass it to
+ * `useSnackbarOffset` where you render the bar, so a snackbar shows above the
+ * bar and not on it: `useSnackbarOffset(NAVIGATION_BAR_HEIGHT)`.
+ */
 export const NAVIGATION_BAR_HEIGHT = 80
 export const NAV_ITEM_ICON_SIZE = 24
 export const NAV_INDICATOR_WIDTH = 56

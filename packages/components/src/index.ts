@@ -59,7 +59,7 @@ export type {
   AppBarVariant,
 } from './appbar'
 
-export { BottomAppBar } from './bottom-app-bar'
+export { BOTTOM_APP_BAR_HEIGHT, BottomAppBar } from './bottom-app-bar'
 export type {
   BottomAppBarAction,
   BottomAppBarFab,
@@ -180,7 +180,7 @@ export type {
   CarouselVariant,
 } from './carousel'
 
-export { NavigationBar } from './navigation-bar'
+export { NAVIGATION_BAR_HEIGHT, NavigationBar } from './navigation-bar'
 export type {
   NavigationBarItem,
   NavigationBarLabelVisibility,

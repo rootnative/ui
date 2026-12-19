@@ -150,7 +150,7 @@ The snackbar anchors to the bottom of the screen with 16dp margins, and it obeys
 safe-area bottom inset. The layer itself applies both, so an offset you pass covers only
 what sits **on top** of them: a FAB or a bottom navigation bar.
 
-`snackbarOffsetFor(height)` does that arithmetic, and `FAB_SIZES` gives the height:
+For a FAB, `snackbarOffsetFor(height)` does that arithmetic, and `FAB_SIZES` gives the height:
 
 ```tsx
 import { FAB_SIZES, snackbarOffsetFor } from '@rootnative/components'
@@ -160,6 +160,25 @@ snackbarOffsetFor(FAB_SIZES.medium) // 56 + 16 = 72
 
 A hard-coded number is the trap this replaces. A literal `88` counts the 16dp margin
 twice, because the layer already added it, and pushes the snackbar 32dp too high.
+
+### Above a bottom bar
+
+A `NavigationBar` or a `BottomAppBar` sits on the bottom edge, with no margin of its own, so
+its height is the offset as it is. Don't pass it through `snackbarOffsetFor`: that adds the
+16dp margin of a FAB and leaves a 32dp gap. Raise the offset where you render the bar:
+
+```tsx
+import { NAVIGATION_BAR_HEIGHT, NavigationBar, useSnackbarOffset } from '@rootnative/components'
+
+function BottomNav() {
+  useSnackbarOffset(NAVIGATION_BAR_HEIGHT)
+  return <NavigationBar items={destinations} value={tab} onValueChange={setTab} />
+}
+```
+
+`BOTTOM_APP_BAR_HEIGHT` does the same for a `BottomAppBar`. Neither height includes the
+bottom inset, because the layer adds the inset itself. A FAB above the bar needs both
+numbers: `NAVIGATION_BAR_HEIGHT + snackbarOffsetFor(FAB_SIZES.medium)`.
 
 ### App-wide vs per-screen
 
@@ -190,6 +209,10 @@ A mounted `useSnackbarOffset` wins over the prop of the provider. With several m
 which happens during a navigation transition while the outgoing screen has not unmounted
 yet, the largest applies, so the snackbar clears every FAB on screen. `0` has a meaning:
 it overrides the prop down to zero for that screen.
+
+React Navigation and Expo Router keep a screen mounted under a screen that you push on top,
+so its offset stays in effect there too. When the new screen has no bar or FAB, pass `0`
+while the old one is out of focus: `useSnackbarOffset(useIsFocused() ? NAVIGATION_BAR_HEIGHT : 0)`.
 
 The layer is `pointerEvents="box-none"`, so a visible snackbar never blocks the UI behind it.
 
