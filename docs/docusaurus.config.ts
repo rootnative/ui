@@ -23,6 +23,11 @@ function readWorkspacePackage(dir: string): WorkspacePackage {
 // from the same constant rather than hard-coded.
 const baseUrl = '/ui/'
 
+// The demo is a separate app, so the client router shows a 404 for it.
+// `_top` makes Docusaurus render a plain link that loads the page in the
+// same tab.
+const demoLink = { href: '/demo/', target: '_top' }
+
 const componentsPkg = readWorkspacePackage('components')
 
 // Snack encodes dependencies as a comma-separated `name@spec` list, so every
@@ -200,11 +205,7 @@ const config: Config = {
           position: 'left',
         },
         {
-          // The demo is a separate app, so the client router shows a 404
-          // for it. `_top` makes Docusaurus render a plain link that loads
-          // the page in the same tab.
-          href: '/demo/',
-          target: '_top',
+          ...demoLink,
           label: 'Demo',
           position: 'right',
         },
@@ -242,10 +243,7 @@ const config: Config = {
           items: [
             { label: 'CLI', to: '/cli' },
             { label: 'For AI Agents', to: '/llms' },
-            {
-              label: 'Live Demo',
-              href: 'https://rootnative.org/ui/demo/',
-            },
+            { label: 'Live Demo', ...demoLink },
             { label: 'GitHub', href: 'https://github.com/rootnative/ui' },
           ],
         },
