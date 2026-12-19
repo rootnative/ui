@@ -64,6 +64,12 @@ No breaking changes, and no change to a component.
   (`react-native ~0.88.0 || ~0.89.0`), so keep Reanimated and worklets on
   the versions of one SDK: Reanimated 4.8 needs worklets 0.14.
 
+- **Reanimated and `react-native-worklets` are required peers of
+  `components`.** Before, its `package.json` marked them as optional, but
+  no app runs without them: the `ThemeProvider` of `core` reads the
+  motion settings of `@rootnative/inertia`, and inertia imports
+  Reanimated. The ranges didn't change, so an app that works has both.
+
 - **An Expo SDK 59 app needs `@rootnative/inertia` `0.1.2` or later.**
   That is the first inertia version that accepts React Native 0.89.
 
