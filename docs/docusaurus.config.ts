@@ -2,6 +2,7 @@ import fs from 'fs'
 import path from 'path'
 import type * as Preset from '@docusaurus/preset-classic'
 import type { Config } from '@docusaurus/types'
+import { analyticsScript } from './analytics'
 
 interface WorkspacePackage {
   version: string
@@ -107,6 +108,11 @@ const config: Config = {
         rel: 'stylesheet',
         href: 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap',
       },
+    },
+    {
+      tagName: 'script',
+      attributes: {},
+      innerHTML: analyticsScript,
     },
   ],
 

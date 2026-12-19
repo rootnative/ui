@@ -9,6 +9,7 @@ import {
   useServerDocumentContext,
 } from 'expo-router/html'
 import type { PropsWithChildren } from 'react'
+import { analyticsScript } from '../src/analytics'
 
 const SCHEME_GUARD_CSS = schemeGuardCss({
   background: darkTheme.colors.background,
@@ -65,6 +66,7 @@ export default function Root({ children }: PropsWithChildren) {
           the page has no head tags and does not hydrate.
         */}
         {headNodes}
+        <script dangerouslySetInnerHTML={{ __html: analyticsScript }} />
       </head>
       <body {...bodyAttributes}>
         {children}
