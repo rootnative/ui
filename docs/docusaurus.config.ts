@@ -200,7 +200,11 @@ const config: Config = {
           position: 'left',
         },
         {
-          href: 'https://rootnative.org/ui/demo/',
+          // The demo is a separate app, so the client router shows a 404
+          // for it. `_top` makes Docusaurus render a plain link that loads
+          // the page in the same tab.
+          href: '/demo/',
+          target: '_top',
           label: 'Demo',
           position: 'right',
         },
