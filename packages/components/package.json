@@ -369,7 +369,15 @@
     "material-design-3",
     "ui-components",
     "md3",
-    "material-you"
+    "material-you",
+    "material-design",
+    "material",
+    "components",
+    "ui",
+    "ui-kit",
+    "design-system",
+    "expo",
+    "web"
   ],
   "scripts": {
     "build": "NODE_OPTIONS=--max-old-space-size=8192 tsup",
