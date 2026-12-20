@@ -2,6 +2,7 @@ import { lightTheme } from '@rootnative/core'
 import { renderSettled, renderWithTheme } from '@rootnative/utils/test'
 import { fireEvent, screen } from '@testing-library/react-native'
 import { StyleSheet, Text } from 'react-native'
+import type { ViewStyle } from 'react-native'
 import { NavigationRail } from '../navigation-rail'
 import type { NavigationRailItem } from '../navigation-rail'
 
@@ -17,6 +18,34 @@ function renderRail(
   return renderWithTheme(
     <NavigationRail items={ITEMS} testID="rail" {...props} />,
   )
+}
+
+function itemStyleOf(name: string): ViewStyle {
+  return StyleSheet.flatten(screen.getByRole('tab', { name }).props.style)
+}
+
+function hostStylesIn(name: string): ViewStyle[] {
+  return screen
+    .getByRole('tab', { name })
+    .findAll((node) => typeof node.type === 'string')
+    .map((node) => StyleSheet.flatten(node.props.style) ?? {})
+}
+
+// The pill is the 56dp-wide box in the flow; the indicator inside it is
+// absolute.
+function pillHeightOf(name: string): number {
+  const pill = hostStylesIn(name).find(
+    (style) => style.width === 56 && style.position !== 'absolute',
+  )
+  return Number(pill?.height)
+}
+
+function shiftOf(name: string): number | undefined {
+  const content = hostStylesIn(name).find((style) =>
+    Array.isArray(style.transform),
+  )
+  const [move] = (content?.transform ?? []) as Array<{ translateY?: number }>
+  return move?.translateY
 }
 
 describe('NavigationRail', () => {
@@ -164,11 +193,46 @@ describe('NavigationRail — tokens', () => {
 
   it('sizes each destination as an 80dp block at least 56dp tall', () => {
     renderRail()
-    const item = StyleSheet.flatten(
-      screen.getByRole('tab', { name: 'Home' }).props.style,
-    )
+    const item = itemStyleOf('Home')
     expect(item.width).toBe(80)
     expect(item.minHeight).toBe(56)
+  })
+
+  // Compose `NavigationRailItem` puts the indicator of a labelled item at its
+  // top edge and 4dp under the label: 32 + 4 + 16 + 4 = 56dp. Padding at both
+  // ends made it 60dp.
+  it.each(['always', 'selected'] as const)(
+    'makes a labelled destination 56dp tall (%s)',
+    (labelVisibility) => {
+      renderRail({ labelVisibility })
+      const item = itemStyleOf('Search')
+      expect(item.paddingVertical).toBeUndefined()
+      expect(item.paddingTop).toBeUndefined()
+      expect(pillHeightOf('Search')).toBe(32)
+      expect(item.paddingBottom).toBe(4)
+    },
+  )
+
+  // With no label, the item is its 56dp indicator circle. Padding made it
+  // 64dp.
+  it('makes a destination with no label 56dp tall', () => {
+    renderRail({ labelVisibility: 'never' })
+    const item = itemStyleOf('Search')
+    expect(item.paddingVertical).toBeUndefined()
+    expect(item.paddingTop).toBeUndefined()
+    expect(item.paddingBottom).toBe(0)
+    expect(pillHeightOf('Search')).toBe(56)
+  })
+
+  // An inactive destination in 'selected' mode centres its pill in the 56dp
+  // item: (56 - 32) / 2 = 12dp down from the top edge.
+  it('centres the pill of an inactive destination in "selected" mode', () => {
+    const { flush } = renderSettled(
+      <NavigationRail items={ITEMS} testID="rail" labelVisibility="selected" />,
+    )
+    flush()
+    expect(shiftOf('Search')).toBe(12)
+    expect(shiftOf('Home')).toBe(0)
   })
 
   it('applies the MD3 colors', () => {

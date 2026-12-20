@@ -49,9 +49,15 @@ export const NAV_LABEL_MAX_FONT_SCALE = 1.3
  * MD3 navigation rail item metrics, for the same `NavigationItem` placed in a
  * rail. Source: androidx.compose.material3 NavigationRailTokens +
  * NavigationRail.kt — `ContainerWidth = 80.dp` (also the item width),
- * `NoLabelActiveIndicatorHeight = 56.dp` (the item height, and the indicator
- * size when labels are hidden), `NavigationRailItemVerticalPadding = 4.dp`.
+ * `NavigationRailItemHeight = 56.dp` (the item's minimum height),
+ * `NoLabelActiveIndicatorHeight = 56.dp` (the indicator size when labels are
+ * hidden), `NavigationRailItemVerticalPadding = 4.dp` (under the label).
  * The indicator, icon, and label tokens are the ones above.
+ *
+ * Compose places a labelled item's indicator at its top edge, so a
+ * `labelMedium` label gives 32 + 4 + 16 + 4 = 56dp, and an item with no
+ * label is its 56dp indicator. Padding at both ends made the items 60dp and
+ * 64dp, and a phone in landscape lost a destination to the bottom inset.
  */
 export const NAV_RAIL_ITEM_WIDTH = 80
 export const NAV_RAIL_ITEM_HEIGHT = 56
@@ -126,14 +132,15 @@ export function createNavigationItemStyles(
   return StyleSheet.create({
     // In the bar, `ItemBetweenSpace` is 0: destinations split the row equally
     // and meet edge to edge, so the whole 80dp band is pressable. In the rail
-    // each destination is an 80dp-wide block, at least 56dp tall.
+    // each destination is an 80dp-wide block, 56dp tall, with its padding
+    // under the label only.
     container: inRail
       ? {
           width: NAV_RAIL_ITEM_WIDTH,
           minHeight: NAV_RAIL_ITEM_HEIGHT,
           alignItems: 'center',
           justifyContent: 'center',
-          paddingVertical: NAV_RAIL_ITEM_VERTICAL_PADDING,
+          paddingBottom: labelVisible ? NAV_RAIL_ITEM_VERTICAL_PADDING : 0,
         }
       : {
           flexGrow: 1,

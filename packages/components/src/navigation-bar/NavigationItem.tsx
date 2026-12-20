@@ -17,6 +17,7 @@ import {
   NAV_INDICATOR_WIDTH,
   NAV_ITEM_ICON_SIZE,
   NAV_LABEL_MAX_FONT_SCALE,
+  NAV_RAIL_ITEM_VERTICAL_PADDING,
   createNavigationItemStyles,
 } from './styles'
 import type { NavigationBarColors, NavigationItemPlacement } from './styles'
@@ -101,12 +102,14 @@ export function NavigationItem({
 
   // In 'selected' mode an inactive destination has no visible label, so its
   // icon block sits centred as if unlabeled: the whole column shifts down by
-  // half the label block while the label fades. Both collapse to a snap under
+  // half the label block while the label fades. In the rail the label block
+  // includes the padding under the label. Both collapse to a snap under
   // reduced motion because the driving progress does. Hand-rolled for the
   // one-sided clamp: the shift overshoots past rest but not past centred.
   const labelBlockShift =
     (NAV_INDICATOR_LABEL_GAP +
-      (theme.typography.labelMedium.lineHeight ?? 16)) /
+      (theme.typography.labelMedium.lineHeight ?? 16) +
+      (placement === 'rail' ? NAV_RAIL_ITEM_VERTICAL_PADDING : 0)) /
     2
   const animatedShiftStyle = useAnimatedStyle(() => {
     'worklet'
