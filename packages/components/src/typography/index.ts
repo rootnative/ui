@@ -1,3 +1,3 @@
 export { Typography } from './Typography'
 export type { TypographyProps } from './Typography'
-export type { TypographyVariant } from './types'
+export type { TypographyColor, TypographyVariant } from './types'

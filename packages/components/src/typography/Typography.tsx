@@ -1,10 +1,11 @@
+import type { Colors } from '@rootnative/core'
 import { useMemo } from 'react'
 import type { ComponentType, ReactNode } from 'react'
 import type { StyleProp, TextProps, TextStyle } from 'react-native'
 import { Platform, StyleSheet, Text } from 'react-native'
 import { useMaterialTheme } from '../internal/useMaterialTheme'
 import { createStyles } from './styles'
-import type { TypographyVariant } from './types'
+import type { TypographyColor, TypographyVariant } from './types'
 
 // Read from the name, not from a list: a list of the six plain names missed
 // the `*Emphasized` variants, which are headings too.
@@ -20,8 +21,13 @@ export interface TypographyProps extends Omit<TextProps, 'children' | 'style'> {
    * @default 'bodyMedium'
    */
   variant?: TypographyVariant
-  /** Override the text color. Takes priority over `style.color`. Defaults to the theme's `onSurface` color. */
-  color?: string
+  /**
+   * Override the text color: an MD3 color role of the theme, such as
+   * `'onSurfaceVariant'` for supporting text, or any color string. A role
+   * follows a light or dark theme. Takes priority over `style.color`. Defaults
+   * to the theme's `onSurface` color.
+   */
+  color?: TypographyColor
   /** Additional text styles. Can override the default theme color via `style.color` when no `color` prop is set. */
   style?: StyleProp<TextStyle>
   /**
@@ -74,10 +80,14 @@ export function Typography({
     return { lineHeight: Math.ceil(flat.fontSize * ratio) }
   }, [style, typographyStyle.fontSize, typographyStyle.lineHeight])
 
-  const colorOverride = useMemo(
-    () => (color != null ? { color } : undefined),
-    [color],
-  )
+  // An own key only: `in` also matches the keys of `Object.prototype`, so
+  // `color="toString"` would read a function.
+  const colors = theme.colors
+  const colorOverride = useMemo(() => {
+    if (color == null) return undefined
+    const isRole = Object.prototype.hasOwnProperty.call(colors, color)
+    return { color: isRole ? colors[color as keyof Colors] : color }
+  }, [color, colors])
 
   return (
     <Component

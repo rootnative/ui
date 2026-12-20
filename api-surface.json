@@ -318,6 +318,7 @@
         "TooltipSide",
         "TooltipVariant",
         "Typography",
+        "TypographyColor",
         "TypographyProps",
         "TypographyVariant",
         "elevationBoxShadow",

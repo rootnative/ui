@@ -1,4 +1,4 @@
-import { lightTheme } from '@rootnative/core'
+import { darkTheme, lightTheme } from '@rootnative/core'
 import { renderWithTheme } from '@rootnative/utils/test'
 import { screen } from '@testing-library/react-native'
 import { StyleSheet } from 'react-native'
@@ -90,6 +90,48 @@ describe('Typography', () => {
       const flatStyle = StyleSheet.flatten(text.props.style)
       expect(flatStyle.color).toBe('#00FF00')
     })
+  })
+
+  // `color` takes an MD3 role of the theme, so supporting text needs no theme
+  // hook in the app.
+  describe('color role', () => {
+    function colorOf(text: string) {
+      return StyleSheet.flatten(screen.getByText(text).props.style).color
+    }
+
+    it('resolves a role name from the theme', () => {
+      renderWithTheme(
+        <Typography color="onSurfaceVariant">Supporting text</Typography>,
+      )
+      expect(colorOf('Supporting text')).toBe(
+        lightTheme.colors.onSurfaceVariant,
+      )
+    })
+
+    it('follows a dark theme', () => {
+      renderWithTheme(<Typography color="primary">Accent</Typography>, {
+        theme: 'dark',
+      })
+      expect(colorOf('Accent')).toBe(darkTheme.colors.primary)
+      expect(darkTheme.colors.primary).not.toBe(lightTheme.colors.primary)
+    })
+
+    it('takes priority over style.color', () => {
+      renderWithTheme(
+        <Typography color="error" style={{ color: '#00FF00' }}>
+          Error text
+        </Typography>,
+      )
+      expect(colorOf('Error text')).toBe(lightTheme.colors.error)
+    })
+
+    it.each(['red', 'rgb(1, 2, 3)', 'toString', 'constructor'])(
+      'passes %s on as a color, not a role',
+      (color) => {
+        renderWithTheme(<Typography color={color}>Plain</Typography>)
+        expect(colorOf('Plain')).toBe(color)
+      },
+    )
   })
 
   // TypographyVariant is `keyof Typography`. It used to be a hand-written union

@@ -1,5 +1,9 @@
 export { Typography } from './typography'
-export type { TypographyProps, TypographyVariant } from './typography'
+export type {
+  TypographyColor,
+  TypographyProps,
+  TypographyVariant,
+} from './typography'
 
 export { Layout, Box, Column, Container, Grid, GridCell, Row } from './layout'
 export type {

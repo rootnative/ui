@@ -1,4 +1,4 @@
-import type { Typography } from '@rootnative/core'
+import type { Colors, Typography } from '@rootnative/core'
 
 /**
  * Material Design 3 type scale role.
@@ -9,3 +9,13 @@ import type { Typography } from '@rootnative/core'
  * with no second edit.
  */
 export type TypographyVariant = keyof Typography
+
+/**
+ * The color of a `Typography`: an MD3 color role of the theme, such as
+ * `'onSurfaceVariant'`, or any color string, such as `'#6750A4'`.
+ *
+ * A role name follows the theme, so the text changes color with a light or
+ * dark theme. `(string & {})` keeps the role names in the editor's
+ * suggestions and still takes any string.
+ */
+export type TypographyColor = keyof Colors | (string & {})
