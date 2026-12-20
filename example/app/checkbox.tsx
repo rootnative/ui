@@ -164,7 +164,7 @@ export default function CheckboxScreen() {
               checkIcon="star"
               accessibilityLabel="Custom check icon"
             />
-            <Typography variant="bodyMedium">
+            <Typography variant="bodyMedium" style={styles.shrink}>
               checkIcon — for resolvers that don&apos;t map the default
               &quot;check&quot; name
             </Typography>
@@ -182,5 +182,9 @@ const styles = StyleSheet.create({
   },
   indent: {
     paddingStart: 32,
+  },
+  // A Text in a row doesn't shrink by default, so a long one runs past the row.
+  shrink: {
+    flexShrink: 1,
   },
 })

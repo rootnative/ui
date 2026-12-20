@@ -70,7 +70,7 @@ function IconScreenContent() {
             <Column p="md" gap="sm">
               <Row gap="md" align="center">
                 <Icon source="check-circle-outline" />
-                <Typography variant="bodyMedium">
+                <Typography variant="bodyMedium" style={styles.shrink}>
                   Decorative, next to text that carries the meaning
                 </Typography>
               </Row>
@@ -79,7 +79,7 @@ function IconScreenContent() {
                   source="wifi-strength-4"
                   accessibilityLabel="Wi-Fi connected"
                 />
-                <Typography variant="bodyMedium">
+                <Typography variant="bodyMedium" style={styles.shrink}>
                   Labelled, announced as &quot;Wi-Fi connected&quot;
                 </Typography>
               </Row>
@@ -102,7 +102,10 @@ function IconScreenContent() {
                   </Typography>
                 )}
               />
-              <Typography variant="bodySmall" style={mutedText}>
+              <Typography
+                variant="bodySmall"
+                style={[mutedText, styles.shrink]}
+              >
                 A render function receives the resolved size and color.
               </Typography>
             </Row>
@@ -125,5 +128,9 @@ export default function IconScreen() {
 const styles = StyleSheet.create({
   scroll: {
     flexGrow: 1,
+  },
+  // A Text in a row doesn't shrink by default, so a long one runs past the row.
+  shrink: {
+    flexShrink: 1,
   },
 })

@@ -71,7 +71,12 @@ export function ScreenIntro() {
     () => ({ backgroundColor: theme.colors.surfaceContainerHigh }),
     [theme.colors.surfaceContainerHigh],
   )
-  const commandTextStyle = useMemo(() => ({ fontFamily: monoFontFamily }), [])
+  // A Text in a row doesn't shrink by default. This one must, so the copy
+  // button stays in the pill.
+  const commandTextStyle = useMemo(
+    () => ({ fontFamily: monoFontFamily, flexShrink: 1 }),
+    [],
+  )
 
   if (!entry) {
     return null
