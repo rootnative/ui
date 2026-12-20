@@ -3765,7 +3765,7 @@ pnpm add @rootnative/core @rootnative/components @rootnative/inertia react-nativ
 
 Each package in this line is required, except the icon font. \`ThemeProvider\` imports \`@rootnative/inertia\`, and inertia imports Reanimated, so each app needs Reanimated and Worklets.
 
-On Expo, add \`expo-font\` too: the icon font loads through it at run time. On bare React Native, don't install \`expo-font\`. Run \`npx rnvi-update-plist package.json ios/<AppName>/Info.plist\` and \`pod install\`, then build the app again: the native build embeds the icon font.
+On Expo, add \`expo-font\` too: the icon font loads through it at run time. On the web, an app whose \`main\` is \`expo/AppEntry.js\` also needs \`import 'expo-font'\` once in \`App.tsx\`, or each icon draws as an empty box. On bare React Native, don't install \`expo-font\`. Run \`npx rnvi-update-plist package.json ios/<AppName>/Info.plist\` and \`pod install\`, then build the app again: the native build embeds the icon font.
 
 Reanimated 4 runs on \`react-native-worklets\` (installed above). Expo SDK ${EXPO_SDK} bundles its Babel plugin — nothing to configure. On bare React Native, add \`'react-native-worklets/plugin'\` last in \`babel.config.js\` plugins.
 

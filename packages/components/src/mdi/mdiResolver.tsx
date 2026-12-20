@@ -63,9 +63,13 @@ function MdiIcon({ name, size, color }: MdiIconProps) {
  * ```
  *
  * The root import loads the font at run time through `expo-font` when an Expo
- * runtime is present, so it works in Expo Go and on web. A development build
- * can embed the font instead: pass the `/static` export of the package to
- * `createVectorIconsResolver` from `@rootnative/icons`.
+ * runtime is present, so it works in Expo Go and on web. On the web, an app
+ * whose `main` is `expo/AppEntry.js` must `import 'expo-font'` once, for
+ * example in `App.tsx`: that entry doesn't load the Expo runtime before the
+ * icon package, so each icon draws as an empty box. Expo Router and an entry
+ * that imports `registerRootComponent` from `expo` need no import. A
+ * development build can embed the font instead: pass the `/static` export of
+ * the package to `createVectorIconsResolver` from `@rootnative/icons`.
  *
  * In a static web export the icons are empty in the HTML and draw after
  * hydration, when the font loads.

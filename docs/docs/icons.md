@@ -47,7 +47,7 @@ import { ThemeProvider } from '@rootnative/core'
 
 `@rootnative/components/mdi` is the only module in the library that imports `@react-native-vector-icons/material-design-icons`, and the root entry never loads it. So the package is an optional peer. An app that passes another resolver, or no string icon names, doesn't install it, and a bundler without Expo needs no alias for it.
 
-The package is the one Expo recommends in place of `@expo/vector-icons` ([Expo blog](https://expo.dev/blog/moving-away-from-expo-vector-icons)). The root import loads the font at run time through `expo-font`, which works in Expo Go, in a development build and on the web. A development build can embed the font instead: pass the `/static` export to `createVectorIconsResolver` from `@rootnative/icons`, and add the package to the `plugins` array of `app.json`. Don't keep `@expo/vector-icons` installed next to it: both register the same font, and the glyphs render as `?` or as empty squares. `npx @react-native-vector-icons/codemod` rewrites app code that still imports the old package.
+The package is the one Expo recommends in place of `@expo/vector-icons` ([Expo blog](https://expo.dev/blog/moving-away-from-expo-vector-icons)). The root import loads the font at run time through `expo-font`, which works in Expo Go, in a development build and on the web. On the web, one entry file needs one more line: see [The web with `expo/AppEntry.js`](#the-web-with-expoappentryjs). A development build can embed the font instead: pass the `/static` export to `createVectorIconsResolver` from `@rootnative/icons`, and add the package to the `plugins` array of `app.json`. Don't keep `@expo/vector-icons` installed next to it: both register the same font, and the glyphs render as `?` or as empty squares. `npx @react-native-vector-icons/codemod` rewrites app code that still imports the old package.
 
 ```tsx
 import { MaterialDesignIcons } from '@react-native-vector-icons/material-design-icons/static'
@@ -55,6 +55,18 @@ import { createVectorIconsResolver } from '@rootnative/icons'
 
 const resolver = createVectorIconsResolver({ IconSet: MaterialDesignIcons })
 ```
+
+### The web with `expo/AppEntry.js`
+
+On the web, the icon package loads `expo-font` only when the Expo runtime is already in the bundle. Expo Router loads it first, and so does an entry file that imports `registerRootComponent` from `expo`, as the Expo templates do. An app whose `main` is `expo/AppEntry.js` doesn't load it. There, each icon draws as an empty box on the web, with no error or warning.
+
+Import `expo-font` once, in `App.tsx` or in your entry file:
+
+```tsx title="App.tsx"
+import 'expo-font'
+```
+
+Or move `main` to an `index.ts` that calls `registerRootComponent` from `expo`, as the Expo templates do. Android and iOS need neither change.
 
 ### Bare React Native
 
