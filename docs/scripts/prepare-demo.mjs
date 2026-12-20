@@ -19,7 +19,7 @@ if (!force && existsSync(outDir)) {
 }
 
 console.log('[prepare-demo] exporting example app for web…')
-execSync('npx expo export --platform web', {
+execSync('npx expo export --platform web --source-maps', {
   cwd: exampleDir,
   stdio: 'inherit',
 })

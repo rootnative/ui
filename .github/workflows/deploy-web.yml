@@ -37,6 +37,10 @@ jobs:
   build:
     name: Build the docs site
     runs-on: ubuntu-latest
+    # The OIDC token is for the upload of the demo source maps to PostHog.
+    permissions:
+      contents: read
+      id-token: write
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -68,6 +72,25 @@ jobs:
         run: |
           SCRIPT='<script>(function(){var p=window.location.pathname;if(p.startsWith("/ui/demo/")){var r=p.slice("/ui/demo/".length);sessionStorage.setItem("spa-redirect",r+window.location.search);window.location.replace("/ui/demo/")}})();</script>'
           sed -i "s|</head>|${SCRIPT}</head>|" _site/404.html
+
+      # PostHog error tracking: prepare-demo.mjs exports the demo with a
+      # source map next to each bundle. This step writes a chunk id into each
+      # demo bundle and its map, uploads the maps, then deletes them and their
+      # `sourceMappingURL` lines, so Pages serves the changed bundles and no
+      # map. It logs in with the job's OIDC token. PostHog accepts the token
+      # only after `hog ci setup --scope error_tracking:write`, run one time;
+      # posthog.json names the project. A failed upload must not stop the
+      # deploy: the bundles still run, and only the stack traces stay
+      # minified. `hog-sha256` pins the hog binary of the linux-x64 runner.
+      - name: Upload the demo source maps to PostHog
+        uses: PostHog/upload-source-maps@742c5aad95d8e6393f7df012ff28e24b25e6a905 # v3.0.1
+        continue-on-error: true
+        with:
+          directory: _site/demo
+          hog-version: 1.3.4
+          hog-sha256: 3317cd6594995044719d79beb50a6dd5fa0464a0a5f0eaf20f1ed2751240c4ca
+          release-name: ui-demo
+          delete-after-upload: true
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
