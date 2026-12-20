@@ -1,16 +1,5 @@
 {
   "$schema": "https://context7.com/schema/context7.json",
   "url": "https://context7.com/rootnative/ui",
-  "public_key": "pk_oqlIeDoUdiIjK1KEjhKWv",
-  "projectTitle": "Root Native UI",
-  "description": "Material Design 3 components for React Native that run in Expo Go. The npm packages are @rootnative/components (the components) and @rootnative/core (the theme and ThemeProvider).",
-  "folders": ["docs/docs", "packages"],
-  "excludeFiles": ["CHANGELOG.md", "llms.txt", "llms-full.txt"],
-  "rules": [
-    "Wrap the app root in ThemeProvider from @rootnative/core.",
-    "Install react-native-reanimated and react-native-worklets with the components, and keep both on the versions of one Expo SDK.",
-    "With Yarn classic, add the required peers @rootnative/core and @rootnative/inertia by hand. npm and pnpm install them.",
-    "Import each component from its subpath, for example @rootnative/components/button, so the bundler can drop the rest.",
-    "For icons, use the @react-native-vector-icons/* packages, not @expo/vector-icons. Don't install both: the glyphs render as '?'."
-  ]
+  "public_key": "pk_oqlIeDoUdiIjK1KEjhKWv"
 }
