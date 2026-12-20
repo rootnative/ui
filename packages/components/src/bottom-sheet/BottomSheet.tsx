@@ -21,6 +21,7 @@ import {
 import type { AccessibilityActionEvent, LayoutChangeEvent } from 'react-native'
 import { Platform, Pressable, View } from 'react-native'
 import { SafeAreaInsetsContext } from 'react-native-safe-area-context'
+import { webOutlineReset } from '../internal/focusOutline'
 import { animatedBoxNone, pointerEvents } from '../internal/pointerEvents'
 import type { ViewInstance } from '../internal/rn-types'
 import { useBackHandlerDismiss } from '../internal/useBackHandlerDismiss'
@@ -305,9 +306,13 @@ export function BottomSheet({
   // touches and tab stops through to the content behind it by design, so
   // trapping focus there would be wrong. Arrow keys stay with the drag
   // handle's own snap navigation rather than moving between tab stops.
+  // Entry focuses the sheet itself, not the drag handle: Safari takes a
+  // script focus after a tap as visible, so the handle showed a ring that the
+  // user never asked for. Tab reaches the handle next.
   const surfaceRef = useFocusTrap({
     active: open && isModal,
     onEscape: dismissable ? onDismiss : undefined,
+    focusSurface: true,
   })
 
   useBackHandlerDismiss(open && isModal && dismissable, onDismiss)
@@ -489,6 +494,9 @@ export function BottomSheet({
                   heightStyle,
                   drag.animatedStyle,
                   entered ? null : styles.surfaceUnmeasured,
+                  // The sheet takes focus only so a screen reader reads it,
+                  // so it draws no ring. Its controls keep theirs.
+                  webOutlineReset,
                   style,
                   // Invisible until measured, so it must not swallow touches
                   // during that frame either.

@@ -17,7 +17,8 @@ import { Platform } from 'react-native'
  * Three behaviours, all of which a modal surface is expected to have:
  *
  *   - **Entry.** Focus moves into the surface when it opens — the first
- *     focusable descendant, or the surface itself when it has none.
+ *     focusable descendant, or the surface itself when it has none or when
+ *     `focusSurface` asks for it.
  *   - **Containment.** Tab and Shift-Tab cycle within the surface instead of
  *     escaping it. With `arrowNavigation`, Arrow Down/Up move between the same
  *     elements, which is what `role="menu"` expects.
@@ -96,6 +97,15 @@ export interface FocusTrapOptions {
    * object is enough.
    */
   initialFocus?: RefObject<{ focus(options?: FocusOptions): void } | null>
+  /**
+   * Focus the surface itself on entry, not its first focusable descendant.
+   * For a surface whose first control isn't where a user starts: a
+   * BottomSheet starts with its drag handle, a slider. A screen reader then
+   * reads the dialog, and Tab still reaches the first control. Give the
+   * surface `webOutlineReset`: Safari takes a script focus after a tap as
+   * visible and draws its ring on the whole surface.
+   */
+  focusSurface?: boolean
 }
 
 /**
@@ -108,6 +118,7 @@ export function useFocusTrap({
   onEscape,
   arrowNavigation = false,
   initialFocus,
+  focusSurface = false,
 }: FocusTrapOptions) {
   // The node is tracked in state, not a ref, because these surfaces render
   // through `Portal` — the host mounts them in a later commit, so an effect
@@ -144,11 +155,12 @@ export function useFocusTrap({
     const [first] = focusableWithin(surface)
     if (preferred) {
       preferred.focus(IN_PLACE)
-    } else if (first !== undefined) {
+    } else if (first !== undefined && !focusSurface) {
       first.focus(IN_PLACE)
     } else {
       // A surface with nothing focusable inside still has to take focus, or
-      // the screen reader stays parked on the trigger behind it.
+      // the screen reader stays parked on the trigger behind it. `-1` keeps
+      // the surface itself out of the Tab cycle.
       surface.setAttribute('tabindex', '-1')
       surface.focus(IN_PLACE)
     }

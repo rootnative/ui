@@ -279,9 +279,49 @@ describe('a focus trap moves the focus without a scroll', () => {
 
     rerender(<Host visible />)
 
-    const handle = screen.getByLabelText('Drag handle')
-    expect(document.activeElement).toBe(handle)
-    expect(focusOptionsOf(handle)).toEqual([{ preventScroll: true }])
+    const sheet = screen.getByRole('dialog')
+    expect(document.activeElement).toBe(sheet)
+    expect(focusOptionsOf(sheet)).toEqual([{ preventScroll: true }])
+  })
+})
+
+// The sheet takes the focus itself, not its drag handle. Safari takes a script
+// focus after a tap as visible, so the handle, the first focusable element,
+// showed a focus ring after a plain tap that opened the sheet.
+describe('BottomSheet focus on entry', () => {
+  function Sheet() {
+    return (
+      <PortalHost>
+        <BottomSheet visible onDismiss={() => {}}>
+          <Button>Apply</Button>
+        </BottomSheet>
+      </PortalHost>
+    )
+  }
+
+  it('moves to the sheet, not to its drag handle', () => {
+    renderWeb(<Sheet />)
+
+    const sheet = screen.getByRole('dialog')
+    expect(document.activeElement).toBe(sheet)
+    expect(sheet.getAttribute('tabindex')).toBe('-1')
+  })
+
+  it('draws no browser outline on the sheet', () => {
+    renderWeb(<Sheet />)
+
+    expect(getComputedStyle(screen.getByRole('dialog')).outlineStyle).toBe(
+      'none',
+    )
+  })
+
+  it('reaches the drag handle with Tab, then the content', () => {
+    renderWeb(<Sheet />)
+
+    press('Tab')
+    expect(document.activeElement).toBe(screen.getByLabelText('Drag handle'))
+    press('Tab')
+    expect(document.activeElement?.textContent).toBe('Apply')
   })
 })
 

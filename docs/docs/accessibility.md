@@ -138,7 +138,9 @@ a focus boundary. So `Dialog`, `Menu` and the modal `BottomSheet` keep the
 focus inside themselves:
 
 - Focus moves into the surface when it opens: to the first focusable element
-  inside it, or to the surface itself when it has none.
+  inside it, or to the surface itself when it has none. A modal `BottomSheet`
+  always takes the focus itself. Its first control is the drag handle, and
+  Safari draws a focus ring on a control that gets the focus after a tap.
 - Tab and Shift-Tab cycle inside the surface. In a `Menu`, Arrow Down and
   Arrow Up also move between the items, which is what `role="menu"` promises.
 - **Escape** dismisses. A `Dialog` with `dismissable={false}` and a

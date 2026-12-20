@@ -8,6 +8,7 @@
     "packages/components/src/bottom-sheet/styles.ts",
     "packages/components/src/bottom-sheet/types.ts",
     "packages/components/src/bottom-sheet/useKeyboardTop.ts",
+    "packages/components/src/internal/focusOutline.ts",
     "packages/components/src/internal/pointerEvents.ts",
     "packages/components/src/internal/rn-types.ts",
     "packages/components/src/internal/useBackHandlerDismiss.ts",
