@@ -6,3 +6,6 @@ contact_links:
   - name: Questions
     url: https://github.com/rootnative/ui/discussions/categories/q-a
     about: Ask how to use a component or set up a theme.
+  - name: Chat
+    url: https://discord.gg/T8VuYTk2Qs
+    about: Talk with the maintainers and other users on Discord.
