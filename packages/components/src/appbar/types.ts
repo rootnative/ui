@@ -90,15 +90,15 @@ interface AppBarCommonProps extends Omit<ViewProps, 'children'> {
    * `onSurfaceVariant`, or the scheme's content color on the `'primary'` and
    * `'primaryContainer'` schemes.
    *
-   * A `'small'` or `'center-aligned'` bar keeps its 64dp height, and at a
-   * large text size it caps the title and subtitle at 1.45x, so both lines
-   * fit. A `'medium'` bar grows by 24dp and a `'large'` bar by 32dp. A bar that
-   * collapses with `scrollOffset` takes the subtitle to `labelMedium` with
-   * the title.
+   * At a large text size, each variant caps the title and subtitle at 1.45x,
+   * so both lines fit the 64dp of a small or collapsed bar. A `'medium'` bar
+   * grows by 24dp and a `'large'` bar by 32dp. A bar that collapses with
+   * `scrollOffset` takes the subtitle to `labelMedium` with the title.
    */
   subtitle?: string
   /**
-   * Layout variant.
+   * Layout variant. At a large text size, a `'medium'` or `'large'` bar grows
+   * past its MD3 height, so its title stays under the icons of the top row.
    * @default 'small'
    */
   variant?: AppBarVariant

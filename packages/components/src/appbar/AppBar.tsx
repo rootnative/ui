@@ -1,4 +1,4 @@
-import { defaultTopAppBarTokens } from '@rootnative/core'
+import { defaultTopAppBarTokens, useWindowDimensions } from '@rootnative/core'
 import {
   cubicBezier,
   useAnimation,
@@ -161,6 +161,7 @@ export function AppBar({
 }: AppBarProps) {
   const theme = useMaterialTheme()
   const topAppBar = theme.topAppBar ?? defaultTopAppBarTokens
+  const { fontScale } = useWindowDimensions()
   const hasPortalHost = useContext(PortalContext) !== null
   const schemeColors = useMemo(
     () => getColorSchemeColors(theme, colorScheme),
@@ -187,18 +188,23 @@ export function AppBar({
   const hasSubtitle = Boolean(subtitle)
   const isCenterAligned = variant === 'center-aligned'
   const isExpanded = size !== 'small'
-  // A small bar keeps its 64dp height, so at a large text size its title
-  // block stops growing where it fills the bar: smaller than the user's
-  // size, but not clipped. The scale rounds down to two decimals, because
-  // the platform rounds each scaled line height.
-  const smallTextMaxScale = isExpanded
-    ? undefined
-    : Math.floor(
-        (topAppBar.smallContainerHeight /
-          (theme.typography[titleVariant].lineHeight +
-            (hasSubtitle ? theme.typography[subtitleVariant].lineHeight : 0))) *
-          100,
-      ) / 100
+  const collapsedTitleType = theme.typography.titleLarge
+  const collapsedSubtitleType = theme.typography.labelMedium
+  const collapsedTitleLines =
+    collapsedTitleType.lineHeight +
+    (hasSubtitle ? collapsedSubtitleType.lineHeight : 0)
+  // Each bar is 64dp high when it is small or collapsed, so at a large text
+  // size its title block stops growing where it fills the 64dp: smaller than
+  // the user's size, but not clipped. The scale rounds down to two decimals,
+  // because the platform rounds each scaled line height.
+  const textMaxScale =
+    Math.floor((topAppBar.smallContainerHeight / collapsedTitleLines) * 100) /
+    100
+  // The scale of the text on the screen. The height of an expanded bar and
+  // the box of a collapsing title follow it. Android 14 and later scale a
+  // large font by less than `fontScale`, so there the bar can be a few dp
+  // taller than its title needs, but it never clips the title.
+  const textScale = Math.min(fontScale, textMaxScale)
   // Same geometry as the Compose Material 3 `TopAppBarLayout`: each side slot
   // and the title carry `horizontalPadding`, so the title starts 16dp from
   // the edge with no leading content and 56dp after a 48dp navigation icon.
@@ -265,11 +271,30 @@ export function AppBar({
   // (headlineSmall/headlineMedium → titleLarge). Everything is derived from
   // `scrollOffset` on the UI thread — no JS-side scroll listener needed.
   const collapsible = isExpanded && scrollOffset != null
-  const expandedHeight =
+  const expandedTitleType = theme.typography[titleVariant]
+  const expandedSubtitleType = theme.typography[subtitleVariant]
+  const expandedTitleBlockHeight =
+    (expandedTitleType.lineHeight +
+      (hasSubtitle ? expandedSubtitleType.lineHeight : 0)) *
+    textScale
+  const collapsedTitleBlockHeight = collapsedTitleLines * textScale
+  const titleBottomPadding =
+    size === 'large'
+      ? topAppBar.largeTitleBottomPadding
+      : topAppBar.mediumTitleBottomPadding
+  // The expanded title rises to the bottom edge of the 48dp side slots, 56dp
+  // from the top, and no higher. At a large text size the bar grows instead,
+  // so the title never covers an icon of the top row. At the default size
+  // the token height is at least this tall, so the bar keeps its MD3 height.
+  const sideSlotBottom =
+    (topAppBar.topRowHeight + topAppBar.sideSlotMinHeight) / 2
+  const expandedHeight = Math.max(
     (size === 'large'
       ? topAppBar.largeContainerHeight
       : topAppBar.mediumContainerHeight) +
-    (hasSubtitle ? subtitleExtraHeightBySize[size] : 0)
+      (hasSubtitle ? subtitleExtraHeightBySize[size] : 0),
+    Math.ceil(sideSlotBottom + expandedTitleBlockHeight + titleBottomPadding),
+  )
   const expandedContainerStyle = useMemo<ViewStyle>(
     () => ({ height: expandedHeight }),
     [expandedHeight],
@@ -288,24 +313,11 @@ export function AppBar({
     [0, 1],
   )
 
-  const expandedTitleType = theme.typography[titleVariant]
-  const collapsedTitleType = theme.typography.titleLarge
-  const expandedSubtitleType = theme.typography[subtitleVariant]
-  const collapsedSubtitleType = theme.typography.labelMedium
-  const expandedTitleBlockHeight =
-    expandedTitleType.lineHeight +
-    (hasSubtitle ? expandedSubtitleType.lineHeight : 0)
-  const collapsedTitleBlockHeight =
-    collapsedTitleType.lineHeight +
-    (hasSubtitle ? collapsedSubtitleType.lineHeight : 0)
   // Rest geometry of the expanded title block, the title and the subtitle
   // (bottom-aligned with the variant's bottom padding), and the collapsed
   // target (centered in the 64dp top row, matching the small variant's
-  // overlay title exactly).
-  const titleBottomPadding =
-    size === 'large'
-      ? topAppBar.largeTitleBottomPadding
-      : topAppBar.mediumTitleBottomPadding
+  // overlay title exactly). Both blocks take the text scale, so the block
+  // keeps the scaled text centered.
   const expandedTitleTop =
     expandedHeight - titleBottomPadding - expandedTitleBlockHeight
   const collapsedTitleTop =
@@ -566,7 +578,7 @@ export function AppBar({
     <Typography
       {...APP_BAR_TEXT_PROPS}
       variant={subtitleVariant}
-      maxFontSizeMultiplier={smallTextMaxScale}
+      maxFontSizeMultiplier={textMaxScale}
       style={[
         styles.title,
         styles.subtitleColor,
@@ -605,6 +617,7 @@ export function AppBar({
             {...APP_BAR_TEXT_PROPS}
             accessibilityRole="header"
             aria-level={titleLevel}
+            maxFontSizeMultiplier={textMaxScale}
             style={[
               expandedTitleType,
               styles.title,
@@ -619,6 +632,7 @@ export function AppBar({
           {hasSubtitle ? (
             <Animated.Text
               {...APP_BAR_TEXT_PROPS}
+              maxFontSizeMultiplier={textMaxScale}
               style={[
                 expandedSubtitleType,
                 styles.title,
@@ -649,6 +663,7 @@ export function AppBar({
             {...APP_BAR_TEXT_PROPS}
             level={titleLevel}
             variant={titleVariant}
+            maxFontSizeMultiplier={textMaxScale}
             style={[
               styles.title,
               titleColorStyle,
@@ -679,7 +694,7 @@ export function AppBar({
         {...APP_BAR_TEXT_PROPS}
         level={titleLevel}
         variant={titleVariant}
-        maxFontSizeMultiplier={smallTextMaxScale}
+        maxFontSizeMultiplier={textMaxScale}
         style={[styles.title, titleColorStyle, titleAlignStyle, titleStyle]}
       >
         {title}

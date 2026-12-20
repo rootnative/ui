@@ -3,7 +3,7 @@ import type { SharedValue } from '@rootnative/inertia'
 import { alphaColor } from '@rootnative/utils'
 import { renderWithTheme } from '@rootnative/utils/test'
 import { screen, fireEvent, within } from '@testing-library/react-native'
-import { StyleSheet, Text } from 'react-native'
+import { Dimensions, StyleSheet, Text } from 'react-native'
 import type { TextStyle, ViewStyle } from 'react-native'
 import { AppBar, useAppBarContentColor } from '../appbar'
 import { IconButton } from '../icon-button'
@@ -18,6 +18,22 @@ function scrollOffsetAt(value: number): SharedValue<number> {
   return { value } as SharedValue<number>
 }
 
+// The Jest preset of React Native reports a text scale of 2. Each test starts
+// at 1, the default text size, and a large-text test sets its own scale.
+function mockFontScale(fontScale: number) {
+  jest
+    .spyOn(Dimensions, 'get')
+    .mockReturnValue({ width: 390, height: 844, scale: 3, fontScale })
+}
+
+beforeEach(() => {
+  mockFontScale(1)
+})
+
+afterEach(() => {
+  jest.restoreAllMocks()
+})
+
 function collectFlattenedStyles(
   node: RenderedNode | RenderedNode[] | null,
 ): Array<ViewStyle & TextStyle> {
@@ -29,6 +45,23 @@ function collectFlattenedStyles(
     ? [StyleSheet.flatten(node.props.style) as ViewStyle & TextStyle]
     : []
   return [...own, ...collectFlattenedStyles(childrenOf(node))]
+}
+
+function heightsOf(node: RenderedNode) {
+  return collectFlattenedStyles(node).map((s) => s.height)
+}
+
+// The collapsing title block is the absolute layer whose start, top, height
+// and end the scroll drives.
+function collapsingBlock(node: RenderedNode) {
+  const block = collectFlattenedStyles(node).find(
+    (s) =>
+      s.position === 'absolute' &&
+      s.top !== undefined &&
+      s.height !== undefined,
+  )
+  if (!block) throw new Error('no collapsing title block rendered')
+  return { top: Number(block.top), height: Number(block.height) }
 }
 
 function findSideSlots(node: RenderedNode): RenderedNode[] {
@@ -775,23 +808,6 @@ describe('AppBar', () => {
       expect(style.letterSpacing).toBe(typography[role].letterSpacing)
     }
 
-    function heightsOf(node: RenderedNode) {
-      return collectFlattenedStyles(node).map((s) => s.height)
-    }
-
-    // The collapsing title block is the absolute layer whose start, top,
-    // height and end the scroll drives.
-    function collapsingBlock(node: RenderedNode) {
-      const block = collectFlattenedStyles(node).find(
-        (s) =>
-          s.position === 'absolute' &&
-          s.top !== undefined &&
-          s.height !== undefined,
-      )
-      if (!block) throw new Error('no collapsing title block rendered')
-      return { top: block.top, height: block.height }
-    }
-
     it('puts a labelMedium line under a small title and keeps 64dp', () => {
       const { toJSON } = renderWithTheme(
         <AppBar title="Inbox" subtitle="3 unread" />,
@@ -939,8 +955,9 @@ describe('AppBar', () => {
     )
   })
 
-  // A small bar keeps 64dp, so its text stops growing where the title block
-  // fills the bar: 64 / (28 + 16) and 64 / 28, rounded down.
+  // A bar is 64dp high when it is small or collapsed, so its text stops
+  // growing where the small title block fills the bar: 64 / (28 + 16) and
+  // 64 / 28, rounded down.
   describe('large text', () => {
     const { titleLarge, labelMedium } = lightTheme.typography
 
@@ -971,20 +988,102 @@ describe('AppBar', () => {
     })
 
     it.each([
-      ['medium', undefined],
-      ['large', undefined],
-      ['medium', scrollOffsetAt(0)],
-    ] as const)("doesn't cap the text of a %s bar", (variant, scrollOffset) => {
-      renderWithTheme(
+      ['a medium', 'medium', undefined],
+      ['a large', 'large', undefined],
+      ['a collapsible medium', 'medium', scrollOffsetAt(0)],
+      ['a collapsible large', 'large', scrollOffsetAt(0)],
+    ] as const)(
+      'caps the text of %s bar as a small bar',
+      (_, variant, scrollOffset) => {
+        renderWithTheme(
+          <AppBar
+            title="Alone"
+            variant={variant}
+            scrollOffset={scrollOffset}
+          />,
+        )
+        expect(maxScaleOf('Alone')).toBe(2.28)
+
+        renderWithTheme(
+          <AppBar
+            title="Title"
+            subtitle="Subtitle"
+            variant={variant}
+            scrollOffset={scrollOffset}
+          />,
+        )
+        expect(maxScaleOf('Title')).toBe(1.45)
+        expect(maxScaleOf('Subtitle')).toBe(1.45)
+      },
+    )
+
+    // The expanded title rises no higher than the bottom edge of the 48dp
+    // side slots, 56dp from the top. A larger title grows the bar to 56 +
+    // the scaled lines + the bottom padding, rounded up.
+    it.each([
+      // 56 + 32 × 2 + 24
+      ['medium', undefined, 2, 144],
+      // 56 + (32 + 20) × 1.45 + 24: the cap with a subtitle is 1.45
+      ['medium', 'Subtitle', 2, 156],
+      // 56 + 36 × 1.5 + 28 = 138: the 152dp token is taller
+      ['large', undefined, 1.5, 152],
+      // 56 + 36 × 2.28 + 28: the cap is 2.28
+      ['large', undefined, 3, 167],
+    ] as const)(
+      'makes a %s bar with the subtitle %s at a text scale of %s %sdp high',
+      (variant, subtitle, fontScale, height) => {
+        mockFontScale(fontScale)
+        const { toJSON } = renderWithTheme(
+          <AppBar title="Title" subtitle={subtitle} variant={variant} />,
+        )
+        expect(heightsOf(rootOf(toJSON()))).toContain(height)
+      },
+    )
+
+    it('sizes the title box of a collapsible bar for the scaled text', () => {
+      mockFontScale(2)
+      const resting = renderWithTheme(
+        <AppBar
+          title="Title"
+          variant="medium"
+          scrollOffset={scrollOffsetAt(0)}
+        />,
+      )
+      let root = rootOf(resting.toJSON())
+      expect(heightsOf(root)).toContain(144)
+      // 144 - 24 bottom padding - 32 × 2 = 56dp, the bottom edge of the slots.
+      expect(collapsingBlock(root)).toEqual({ top: 56, height: 64 })
+      resting.unmount()
+
+      const collapsed = renderWithTheme(
+        <AppBar
+          title="Title"
+          variant="medium"
+          scrollOffset={scrollOffsetAt(500)}
+        />,
+      )
+      root = rootOf(collapsed.toJSON())
+      expect(heightsOf(root)).toContain(64)
+      // (64 - 28 × 2) / 2 = 4dp.
+      expect(collapsingBlock(root)).toEqual({ top: 4, height: 56 })
+    })
+
+    it('fits a collapsed title and subtitle in 64dp at the cap', () => {
+      mockFontScale(3)
+      const { toJSON } = renderWithTheme(
         <AppBar
           title="Title"
           subtitle="Subtitle"
-          variant={variant}
-          scrollOffset={scrollOffset}
+          variant="large"
+          scrollOffset={scrollOffsetAt(500)}
         />,
       )
-      expect(maxScaleOf('Title')).toBeUndefined()
-      expect(maxScaleOf('Subtitle')).toBeUndefined()
+      const root = rootOf(toJSON())
+      expect(heightsOf(root)).toContain(64)
+      // (28 + 16) × 1.45 = 63.8dp, centred in the 64dp bar.
+      const block = collapsingBlock(root)
+      expect(block.height).toBeCloseTo(63.8)
+      expect(block.top).toBeCloseTo(0.1)
     })
   })
 
