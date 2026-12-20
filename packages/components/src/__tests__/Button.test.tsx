@@ -50,6 +50,18 @@ describe('Button', () => {
     ).toBeTruthy()
   })
 
+  it('lets a long label shrink beside an icon', () => {
+    renderWithTheme(
+      <Button trailingIcon="arrow-right">
+        Showcase: patterns built from several components
+      </Button>,
+    )
+    const label = screen.getByText(
+      'Showcase: patterns built from several components',
+    )
+    expect(StyleSheet.flatten(label.props.style).flexShrink).toBe(1)
+  })
+
   describe('icon sources', () => {
     it('accepts a pre-rendered ReactElement as leadingIcon', () => {
       renderWithTheme(

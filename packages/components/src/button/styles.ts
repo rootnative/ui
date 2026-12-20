@@ -440,6 +440,9 @@ export function createStyles(
       fontWeight: labelStyle.fontWeight,
       letterSpacing: labelStyle.letterSpacing,
       color: colors.textColor,
+      // A text in a row doesn't shrink on native, nor on @rootnative/web
+      // 0.3.0: a long label took the full width and pushed the icon out.
+      flexShrink: 1,
     },
     // Button.tsx gives each icon slot a box of the icon size. On the web, a
     // glyph from an icon font can be 1 px taller than its font size
