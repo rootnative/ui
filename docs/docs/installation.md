@@ -23,7 +23,7 @@ both before it's published.
 | --- | --- |
 | iOS | Supported |
 | Android | Supported |
-| Web | Supported on [`@rootnative/web`](https://rootnative.org/web/) `>=0.2.1 <0.3.0`, which we recommend, and on `react-native-web` 0.21. Without Expo, see [Web without Expo](./web-without-expo.md), which uses `react-native-web` |
+| Web | Supported on [`@rootnative/web`](https://rootnative.org/web/) `>=0.2.1 <0.4.0`, which we recommend, and on `react-native-web` 0.21. Without Expo, see [Web without Expo](./web-without-expo.md), which uses `react-native-web` |
 | Electron, macOS, Windows, other hosts | Not tested. An Electron renderer runs the [Web without Expo](./web-without-expo.md#electron) recipe; that page lists the remaining checks |
 
 For the web, install `react-dom` and one of the two web runtimes:
