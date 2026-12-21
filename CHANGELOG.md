@@ -10,6 +10,73 @@ Versions follow modified semver: a breaking change bumps the middle digit
 When a release deprecates a name, your editor marks it. A deprecated
 function or object also prints one warning in development mode.
 
+## 0.1.4 — 2026-12-21
+
+**This release fixes large text in the app bars and the navigation
+components, and exports the bar heights for the snackbar offset.** No
+breaking changes.
+
+- **`Typography` takes an MD3 color role in `color`**, such as
+  `color="onSurfaceVariant"`. A role follows the light or dark theme, so you
+  don't need a theme hook. `color` still takes any color string, and it still
+  wins over `style.color`. The new `TypographyColor` type names both forms.
+
+- **`components` exports `NAVIGATION_BAR_HEIGHT` and
+  `BOTTOM_APP_BAR_HEIGHT`.** Pass one to `useSnackbarOffset` where you render
+  the bar, so a snackbar shows above the bar and not on it. Neither height
+  includes the bottom inset, because the snackbar adds the inset itself.
+  Don't pass them through `snackbarOffsetFor`: it adds the 16dp margin of a
+  FAB. See
+  [Snackbar](https://rootnative.org/ui/components/snackbar/#above-a-bottom-bar).
+
+- **Fix: `AppBar` no longer cuts its title and subtitle at a large text
+  size.** Each variant caps both lines at the size that fits a 64dp bar:
+  2.28× for a title only, and 1.45× with a subtitle. A `medium` or `large`
+  bar has the same cap, because it's 64dp high when it collapses.
+
+- **Fix: a `medium` or `large` `AppBar` grows at a large text size**, so its
+  title stays under the icons of the top row. Before, the title could reach
+  the icons. A collapsing bar scrolls the extra height away. At the default
+  text size, each bar keeps its MD3 height.
+
+- **Fix: a label of `NavigationBar` and `NavigationRail` stops growing at a
+  1.3× text scale.** A label is one line in a narrow item, so a larger size
+  cut most labels to "…". The screen reader still reads the whole label.
+
+- **Fix: each `NavigationRail` destination is 56dp tall, as in MD3.** Before,
+  padding at both ends made a destination 60dp, or 64dp with no label. On a
+  phone in landscape, the last destination could go under the bottom inset.
+  The indicator now sits at the top edge, with 4dp under the label. A larger
+  text size still makes a destination taller.
+
+- **Fix: on the web, a modal `BottomSheet` takes the focus itself when it
+  opens.** Before, the focus went to the drag handle, and Safari drew a focus
+  ring on it after a tap. Now a screen reader reads the sheet, and the first
+  Tab goes to the drag handle.
+
+- **Fix: a long `Button` label wraps beside its icon.** Before, the label
+  took the full width and pushed the icon out of the button, on iOS, on
+  Android and on `@rootnative/web` 0.3.0. Now the label wraps, and the button
+  grows taller.
+
+- **Both templates install `@rootnative/inertia` `~0.1.3`**, so a new project
+  from `rootnative create` gets the newest inertia patch. Before, they pinned
+  `0.1.0`. The README of the new project has the project name as its title.
+
+- **Both templates move from `@rootnative/web-expo` `~0.2.1` to `~0.3.0`.**
+  A new project from `rootnative create` gets `@rootnative/web` 0.3.0 on the
+  web. The template code doesn't need a change.
+
+- **The docs give `@rootnative/web` `>=0.2.1 <0.4.0` as the tested range of
+  the web runtime.** An app on 0.2.x can stay there. To move to 0.3.0, read
+  the breaking changes in the
+  [changelog of `@rootnative/web`](https://github.com/rootnative/web/blob/main/packages/web/CHANGELOG.md).
+
+- **The docs say how to load the icon font on the web with
+  `expo/AppEntry.js`.** With that entry, each icon draws as an empty box on
+  the web, with no error. Add `import 'expo-font'` once in `App.tsx`. See
+  [Icons](https://rootnative.org/ui/icons/#the-web-with-expoappentryjs).
+
 ## 0.1.3 — 2026-12-18
 
 **This release accepts the runtime of Expo SDK 57 again, next to Expo SDK 58
