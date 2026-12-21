@@ -1,12 +1,17 @@
 import { useWindowDimensions as useMeasuredWindowDimensions } from 'react-native'
-import type { ScaledSize } from 'react-native'
 import { useIsHydrating } from '../internal/useIsHydrating'
+
+/**
+ * The type that the `react-native` hook returns. React Native 0.88 deprecates
+ * `ScaledSize`, its name for this type, and 0.86 has no other name.
+ */
+type WindowDimensions = ReturnType<typeof useMeasuredWindowDimensions>
 
 /**
  * The window react-native-web's `Dimensions` reports on a server with no DOM
  * (`dist/exports/Dimensions/index.js`). Hydration must reproduce it exactly.
  */
-const SERVER_WINDOW: ScaledSize = Object.freeze({
+const SERVER_WINDOW: WindowDimensions = Object.freeze({
   width: 0,
   height: 0,
   scale: 1,
@@ -39,7 +44,7 @@ const SERVER_WINDOW: ScaledSize = Object.freeze({
  * const { width } = useWindowDimensions()
  * const heroHeight = width * 0.56
  */
-export function useWindowDimensions(): ScaledSize {
+export function useWindowDimensions(): WindowDimensions {
   const measured = useMeasuredWindowDimensions()
   return useIsHydrating() ? SERVER_WINDOW : measured
 }

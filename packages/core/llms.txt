@@ -364,7 +364,7 @@ const { width } = useWindowDimensions()
 const heroHeight = width * 0.56
 ```
 
-Type: `useWindowDimensions(): ScaledSize`
+Type: `useWindowDimensions(): { width: number; height: number; scale: number; fontScale: number }`, the same type as the `react-native` hook
 
 ### Breakpoints and static export (web)
 
