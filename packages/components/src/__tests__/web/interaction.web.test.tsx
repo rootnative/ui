@@ -18,7 +18,7 @@
  * Reanimated mock, so it inherits the staleness documented in CLAUDE.md: the
  * render that commits an interaction runs the `useAnimatedStyle` worklet before
  * its own effect writes the new shared value. An assertion taken directly after
- * `fireEvent.mouseEnter` reads the *rest* background and passes for entirely the
+ * `hover` reads the *rest* background and passes for entirely the
  * wrong reason — a false green that looks identical to a real one. Hence
  * `renderWebSettled` and the explicit `flush()` after every event.
  */
@@ -42,7 +42,7 @@ import { Slider } from '../../slider'
 import { Switch } from '../../switch'
 import { Tooltip } from '../../tooltip'
 import { PLAIN_TOOLTIP_DURATION } from '../../tooltip/styles'
-import { renderWeb, renderWebSettled } from './render-web'
+import { hover, renderWeb, renderWebSettled, unhover } from './render-web'
 
 /**
  * The modality store in `focus-visible.ts` is module-level and shared across
@@ -86,7 +86,7 @@ describe('hover paints a state layer', () => {
     const { flush } = renderWebSettled(ui)
     const rest = background(role)
 
-    fireEvent.mouseEnter(screen.getByRole(role))
+    hover(screen.getByRole(role))
     flush()
 
     expect(background(role)).not.toBe(rest)
@@ -96,11 +96,11 @@ describe('hover paints a state layer', () => {
     const { flush } = renderWebSettled(<Button>Save</Button>)
     const rest = background('button')
 
-    fireEvent.mouseEnter(screen.getByRole('button'))
+    hover(screen.getByRole('button'))
     flush()
     expect(background('button')).not.toBe(rest)
 
-    fireEvent.mouseLeave(screen.getByRole('button'))
+    unhover(screen.getByRole('button'))
     flush()
     expect(background('button')).toBe(rest)
   })
@@ -109,7 +109,7 @@ describe('hover paints a state layer', () => {
     const { flush } = renderWebSettled(<Button disabled>Save</Button>)
     const rest = background('button')
 
-    fireEvent.mouseEnter(screen.getByRole('button'))
+    hover(screen.getByRole('button'))
     flush()
 
     expect(background('button')).toBe(rest)
@@ -127,7 +127,7 @@ describe('hover paints a state layer', () => {
     )
     expect(background('button')).toBe('rgb(0, 128, 0)')
 
-    fireEvent.mouseEnter(screen.getByRole('button'))
+    hover(screen.getByRole('button'))
     flush()
 
     const hovered = background('button')
@@ -165,7 +165,7 @@ describe('hover paints a state layer', () => {
     const { flush } = renderWebSettled(<PrimaryBar />)
     const share = screen.getByRole('button', { name: 'Share' })
 
-    fireEvent.mouseEnter(share)
+    hover(share)
     flush()
 
     expect(share.style.backgroundColor).toBe(
@@ -210,7 +210,7 @@ describe('selection controls hover through a halo, not a background', () => {
     const { container, flush } = renderWebSettled(ui)
     expect(opacities(container).every((value) => value === '0')).toBe(true)
 
-    fireEvent.mouseEnter(screen.getByRole(role))
+    hover(screen.getByRole(role))
     flush()
 
     // The theme's hovered opacity, reached from 0.
@@ -559,7 +559,7 @@ describe('SearchBar state layer', () => {
     const { flush } = renderWebSettled(<SearchBar placeholder="Search" />)
     const rest = parts().pill.style.backgroundColor
 
-    fireEvent.mouseEnter(parts().wrapper)
+    hover(parts().wrapper)
     flush()
 
     expect(parts().pill.style.backgroundColor).not.toBe(rest)
@@ -571,7 +571,7 @@ describe('SearchBar state layer', () => {
     )
     const rest = parts().pill.style.backgroundColor
 
-    fireEvent.mouseEnter(parts().wrapper)
+    hover(parts().wrapper)
     flush()
 
     expect(parts().pill.style.backgroundColor).toBe(rest)
@@ -656,21 +656,22 @@ describe('Tooltip on web', () => {
   }
 
   // A browser sends all the events of one pointer move before React renders,
-  // so each move is one `act`. jsdom has no `PointerEvent`, so RNW listens to
-  // the mouse events here, and React reads the pointer events.
+  // so each move is one `act`. react-native-web reads the enter and leave
+  // events of `hover` and `unhover`, and React reads `pointerover` and
+  // `pointerout`.
   function movePointerOnto(anchor: HTMLElement) {
     act(() => {
       fireEvent.pointerOver(anchor)
-      fireEvent.mouseEnter(wrapperOf(anchor))
-      fireEvent.mouseEnter(anchor)
+      hover(wrapperOf(anchor))
+      hover(anchor)
     })
   }
 
   function movePointerOff(anchor: HTMLElement) {
     act(() => {
       fireEvent.pointerOut(anchor)
-      fireEvent.mouseLeave(anchor)
-      fireEvent.mouseLeave(wrapperOf(anchor))
+      unhover(anchor)
+      unhover(wrapperOf(anchor))
     })
   }
 

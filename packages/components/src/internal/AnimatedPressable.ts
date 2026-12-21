@@ -14,7 +14,7 @@ const AnimatedPressableBase: ComponentType<AnimatedProps<PressableProps>> =
  * classes for one base component. One shared instance keeps the wrapper cost
  * at one class and gives every component the same element type.
  *
- * On web it also presses on Space for the roles that react-native-web
+ * On web it also presses on Space for the roles that react-native-web 0.21
  * presses on Enter only: see `pressOnSpace`. Each animated control renders
  * through here, so the rule also covers a role that the consumer passes. A
  * control on a plain `Pressable` calls `pressOnSpace` itself.

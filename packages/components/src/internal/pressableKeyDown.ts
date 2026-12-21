@@ -25,10 +25,11 @@ declare module 'react-native' {
 /**
  * The roles that the WAI-ARIA patterns press with Space, other than `button`.
  *
- * react-native-web presses a `Pressable` on Enter for each role, but on Space
- * only for the `button` role (`isValidKeyPress` in
+ * react-native-web 0.21 presses a `Pressable` on Enter for each role, but on
+ * Space only for the `button` role (`isValidKeyPress` in
  * `modules/usePressEvents/PressResponder.js`, 0.21.4). Space is the key that
  * a user tries first on a checkbox, a switch, a radio and a tab.
+ * react-native-web 0.22 presses these roles itself.
  */
 const SPACE_PRESS_ROLES = new Set(['checkbox', 'switch', 'radio', 'tab'])
 
@@ -37,8 +38,9 @@ const SPACE_PRESS_ROLES = new Set(['checkbox', 'switch', 'radio', 'tab'])
  * the `SPACE_PRESS_ROLES`. It reads the role from the element, so a role that
  * the consumer passes, such as `role="checkbox"` on a `Card`, counts too.
  *
- * `onKeyDown` runs first. When it calls `preventDefault`, Space does not
- * press, so an app that handles Space itself does not press twice.
+ * A key down that is claimed does not press. react-native-web 0.22 claims
+ * the key down before this handler runs, and presses on the key up, so a
+ * press here is a second press. Keep the `defaultPrevented` check.
  */
 export function pressOnSpace(
   onPress: ((event: GestureResponderEvent) => void) | null | undefined,

@@ -1,6 +1,6 @@
 import { ThemeProvider } from '@rootnative/core'
 import { testMdiResolver } from '@rootnative/utils/test'
-import { act, render } from '@testing-library/react'
+import { act, createEvent, fireEvent, render } from '@testing-library/react'
 import { cloneElement, type ReactElement, type ReactNode } from 'react'
 
 /**
@@ -16,10 +16,30 @@ export function renderWeb(ui: ReactElement) {
   return render(ui, { wrapper })
 }
 
+/**
+ * Moves the pointer onto an element. A browser sends `pointerenter` and then
+ * `mouseenter`, and the event that react-native-web reads depends on its
+ * version: 0.22 reads the pointer event, and 0.21 reads the mouse event when
+ * the window has no `PointerEvent`, as in jsdom 20.
+ *
+ * The pointer event is dispatched as it is. `fireEvent.pointerEnter` adds a
+ * `pointerover`, which opens a `Tooltip`.
+ */
+export function hover(element: Element) {
+  fireEvent(element, createEvent.pointerEnter(element))
+  fireEvent.mouseEnter(element)
+}
+
+/** Moves the pointer off an element: the opposite of `hover`. */
+export function unhover(element: Element) {
+  fireEvent(element, createEvent.pointerLeave(element))
+  fireEvent.mouseLeave(element)
+}
+
 export interface RenderWebSettledResult extends ReturnType<typeof renderWeb> {
   /**
    * Flush pending animations to their settled values. Call after any
-   * interaction — `fireEvent.mouseEnter`, `fireEvent.focus`, a fired timer.
+   * interaction — `hover`, `fireEvent.focus`, a fired timer.
    */
   flush: () => void
 }
@@ -30,7 +50,7 @@ export interface RenderWebSettledResult extends ReturnType<typeof renderWeb> {
  * The web project shares the native suite's Reanimated mock, so it inherits the
  * same staleness: `useAnimatedStyle` runs its worklet once per render, and the
  * render that commits an interaction runs that worklet *before* its own effect
- * writes the new shared value. So the pass that delivers a `mouseEnter` still
+ * writes the new shared value. So the pass that delivers a hover still
  * paints the rest color, and an assertion taken right after the event reads the
  * pre-hover background and passes for the wrong reason.
  *
@@ -54,7 +74,7 @@ export interface RenderWebSettledResult extends ReturnType<typeof renderWeb> {
  *
  * @example
  * const { flush } = renderWebSettled(<Button>Save</Button>)
- * fireEvent.mouseEnter(screen.getByRole('button'))
+ * hover(screen.getByRole('button'))
  * flush()
  * // now the hover state layer is on the node
  */

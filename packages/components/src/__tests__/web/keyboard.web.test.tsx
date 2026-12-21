@@ -2,12 +2,16 @@
  * Space presses a control whose role is `checkbox`, `switch`, `radio` or
  * `tab` on web.
  *
- * react-native-web presses a `Pressable` on Enter for each role, but on Space
- * only for the `button` role. Each control here renders a `div` with one of
- * the other four roles, so a keyboard user pressed Space and nothing changed,
- * while a screen reader announced a checkbox. The native project cannot see
- * this: native has no key events on a `Pressable`, and the rule lives in the
- * react-native-web press responder.
+ * react-native-web 0.21 presses a `Pressable` on Enter for each role, but on
+ * Space only for the `button` role. Each control here renders a `div` with
+ * one of the other four roles, so a keyboard user pressed Space and nothing
+ * changed, while a screen reader announced a checkbox. The native project
+ * cannot see this: native has no key events on a `Pressable`, and the rule
+ * lives in the react-native-web press responder.
+ *
+ * react-native-web 0.22 presses these four roles itself, on the key up. So
+ * each test sends the key down and the key up, and passes on both versions:
+ * one press, from the library on 0.21 and from react-native-web on 0.22.
  */
 import { fireEvent, screen } from '@testing-library/react'
 import type { ReactElement } from 'react'
@@ -26,8 +30,15 @@ import { Tabs } from '../../tabs'
 import { renderWeb } from './render-web'
 
 /** `false` when a handler called `preventDefault`, as `fireEvent` reports. */
-function space(element: Element, init?: KeyboardEventInit) {
+function spaceDown(element: Element, init?: KeyboardEventInit) {
   return fireEvent.keyDown(element, { key: ' ', ...init })
+}
+
+/** One press of the key. It returns the result of the key down. */
+function space(element: Element) {
+  const unclaimed = spaceDown(element)
+  fireEvent.keyUp(element, { key: ' ' })
+  return unclaimed
 }
 
 const TAB_ITEMS = [
@@ -136,9 +147,10 @@ describe('Space presses a control whose role is not button', () => {
     renderWeb(<Checkbox onValueChange={onChange} />)
     const checkbox = screen.getByRole('checkbox')
 
-    space(checkbox)
-    expect(space(checkbox, { repeat: true })).toBe(false)
-    expect(space(checkbox, { repeat: true })).toBe(false)
+    spaceDown(checkbox)
+    expect(spaceDown(checkbox, { repeat: true })).toBe(false)
+    expect(spaceDown(checkbox, { repeat: true })).toBe(false)
+    fireEvent.keyUp(checkbox, { key: ' ' })
 
     expect(onChange).toHaveBeenCalledTimes(1)
   })
@@ -173,17 +185,19 @@ describe('Space presses a control whose role is not button', () => {
   })
 
   /**
-   * An app that handles Space itself, as a workaround for this defect, calls
-   * `preventDefault`. A second press would undo its toggle.
+   * react-native-web 0.22 claims the key down and presses on the key up, so
+   * a press from the library on a claimed key down is a second press. On
+   * 0.21 only an `onKeyDown` of the consumer can claim the key, so the test
+   * claims it there. It sends no key up: 0.22 presses on it.
    */
-  it('does not press when an onKeyDown of the consumer claimed the key', () => {
+  it('does not press on a key down that is claimed', () => {
     const onChange = jest.fn()
     const onKeyDown = jest.fn((event: { preventDefault?: () => void }) =>
       event.preventDefault?.(),
     )
     renderWeb(<Checkbox onValueChange={onChange} onKeyDown={onKeyDown} />)
 
-    space(screen.getByRole('checkbox'))
+    spaceDown(screen.getByRole('checkbox'))
 
     expect(onKeyDown).toHaveBeenCalledTimes(1)
     expect(onChange).not.toHaveBeenCalled()

@@ -15,7 +15,7 @@
  *
  * `react-native-web` has no pin here on purpose. The `web` Jest project runs
  * on 0.21 in both runtimes: 0.22, the version of Expo SDK 59, is ESM only,
- * and its hover and key handling need work in the tests first.
+ * and the `web` project has no transform rule for it yet.
  *
  * Usage: node scripts/use-sdk.mjs <sdk>
  */

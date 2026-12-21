@@ -235,11 +235,14 @@ say. A held key presses once, and Space does not scroll the page.
 A role that you pass counts too, for example `role="checkbox"` with
 `aria-checked` on a pressable `Card`, or `role="switch"` on a pressable
 `ListItem` that holds a passive `Switch`. A key from a focused element inside
-the control, such as a link in a card, does not press the control. When your
-own `onKeyDown` calls `preventDefault`, Space does not press.
+the control, such as a link in a card, does not press the control.
 
-react-native-web presses a `Pressable` on Space only for the `button` role.
-A `Pressable` of your own with one of the other roles answers Enter only.
+Let the control handle Space. If your own `onKeyDown` also changes the value
+on Space, the value can change twice.
+
+A `Pressable` of your own answers Space for the same roles on
+react-native-web 0.22. On 0.21 it answers Space only with the `button` role,
+and Enter with the other roles.
 
 ## Focus rings on the web
 
