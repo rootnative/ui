@@ -274,6 +274,12 @@ export function BottomSheet({
   useEffect(() => {
     if (!open || enteredRef.current) return
     if (offsets === null || sheetHeight === null) return
+    if (!isControlled) {
+      // The snap of the last open stays in the ref. Start again at the
+      // default, and report it, so a consumer that mirrors the index doesn't
+      // keep the old one.
+      settleAtIndex(clampIndex(defaultSnapIndex, offsets.length))
+    }
     const index = clampIndex(
       isControlled ? snapIndex : currentIndexRef.current,
       offsets.length,
@@ -284,7 +290,17 @@ export function BottomSheet({
     animate(dragY, offsets[index], 'spring-default-spatial')
     enteredRef.current = true
     setEntered(true)
-  }, [open, offsets, sheetHeight, isControlled, snapIndex, animate, dragY])
+  }, [
+    open,
+    offsets,
+    sheetHeight,
+    isControlled,
+    snapIndex,
+    defaultSnapIndex,
+    settleAtIndex,
+    animate,
+    dragY,
+  ])
 
   // Re-settle when the geometry moves under an open sheet (content resize,
   // rotation, snap-point change) or the controlled `snapIndex` changes.

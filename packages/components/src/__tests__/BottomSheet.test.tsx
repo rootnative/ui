@@ -296,6 +296,38 @@ describe('BottomSheet', () => {
       ).toEqual({ min: 0, max: 1, now: 1 })
     })
 
+    it('opens at defaultSnapIndex again after the user moved it', async () => {
+      const onSnapIndexChange = jest.fn()
+      const sheet = (visible: boolean) => (
+        <PortalHost>
+          <BottomSheet
+            visible={visible}
+            onDismiss={jest.fn()}
+            testID="sheet"
+            snapPoints={[200, 400]}
+            onSnapIndexChange={onSnapIndexChange}
+          >
+            <Text>Sheet body</Text>
+          </BottomSheet>
+        </PortalHost>
+      )
+      const { rerender } = renderWithTheme(sheet(true))
+      measureSheet(400)
+      fireEvent(screen.getByLabelText('Drag handle'), 'accessibilityAction', {
+        nativeEvent: { actionName: 'increment' },
+      })
+      expect(onSnapIndexChange).toHaveBeenLastCalledWith(1)
+
+      rerender(sheet(false))
+      rerender(sheet(true))
+      measureSheet(400)
+
+      expect(
+        (await screen.findByLabelText('Drag handle')).props.accessibilityValue,
+      ).toEqual({ min: 0, max: 1, now: 0 })
+      expect(onSnapIndexChange).toHaveBeenLastCalledWith(0)
+    })
+
     it('follows a controlled snapIndex', async () => {
       const { rerender } = renderSheet(
         <BottomSheet
