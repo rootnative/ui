@@ -362,6 +362,34 @@ const svgResolver: IconResolver = (name, { size, color }) => {
 </ThemeProvider>
 ```
 
+### SVGs from a URL
+
+To load the SVG files from a server, return `SvgUri` from `react-native-svg`. React Native's `Image` can't show an SVG on iOS or Android.
+
+```tsx
+import { ThemeProvider } from '@rootnative/core'
+import type { IconResolver } from '@rootnative/core'
+import { SvgUri } from 'react-native-svg'
+
+const urlResolver: IconResolver = (name, { size, color }) => (
+  <SvgUri
+    uri={`https://cdn.example.com/icons/${name}.svg`}
+    width={size}
+    height={size}
+    color={color}
+  />
+)
+
+<ThemeProvider iconResolver={urlResolver}>
+  {/* String names load SVGs from your server */}
+</ThemeProvider>
+```
+
+- The theme `color` changes the icon only when the file uses `currentColor` for its `fill` or `stroke`. A fixed color in the file stays.
+- The icon is empty until the file loads. Pass `fallback` to show an element when the load fails.
+- `SvgUri` has no cache of its own, so each icon fetches its file when it mounts. For many icons, fetch each file one time and render the text with `SvgXml`.
+- If the file styles its shapes in a `<style>` element, import `SvgCssUri` from `react-native-svg/css` in place of `SvgUri`.
+
 ## Mixing forms
 
 A per-call element or function always wins over the resolver. You can register a resolver for the common case and still pass a one-off icon:
