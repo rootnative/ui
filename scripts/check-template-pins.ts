@@ -83,9 +83,11 @@ function parseVersion(input: string): Version | null {
 }
 
 function cmp(a: Version, b: Version): number {
-  for (let i = 0; i < 3; i++) {
-    if (a[i] !== b[i]) return a[i] - b[i]
-  }
+  const [aMajor, aMinor, aPatch] = a
+  const [bMajor, bMinor, bPatch] = b
+  if (aMajor !== bMajor) return aMajor - bMajor
+  if (aMinor !== bMinor) return aMinor - bMinor
+  if (aPatch !== bPatch) return aPatch - bPatch
   return 0
 }
 
@@ -107,7 +109,7 @@ function windowOf(range: string): Window | null {
   // `>=a <b` and `>=a`
   if (r.startsWith('>=')) {
     const parts = r.split(/\s+/)
-    const min = parseVersion(parts[0].slice(2))
+    const min = parseVersion(parts[0]!.slice(2))
     if (!min) return null
     const capPart = parts.find((p) => p.startsWith('<'))
     if (!capPart) return { min, max: null }

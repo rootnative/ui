@@ -68,7 +68,7 @@ type Pkg = {
 function floorOf(range: string): string {
   return range
     .trim()
-    .split(/\s+/)[0]
+    .split(/\s+/)[0]!
     .replace(/^(>=|~|\^)/, '')
 }
 

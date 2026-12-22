@@ -59,8 +59,8 @@ function readFaces(name: string): Record<string, string> {
     return {}
   }
   const faces: Record<string, string> = {}
-  for (const m of block[1].matchAll(/(\w+):\s*'(#[0-9a-fA-F]{3,8})'/g)) {
-    faces[m[1]] = m[2].toLowerCase()
+  for (const m of block[1]!.matchAll(/(\w+):\s*'(#[0-9a-fA-F]{3,8})'/g)) {
+    faces[m[1]!] = m[2]!.toLowerCase()
   }
   return faces
 }
@@ -87,7 +87,7 @@ const darkCss = darkIdx === -1 ? '' : cssSrc.slice(darkIdx)
 
 function readToken(css: string, token: string): string | null {
   const m = css.match(new RegExp(`--${token}:\\s*(#[0-9a-fA-F]{3,8})\\s*;`))
-  return m ? m[1].toLowerCase() : null
+  return m ? m[1]!.toLowerCase() : null
 }
 
 // --- compare ----------------------------------------------------------------

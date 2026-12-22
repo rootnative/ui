@@ -114,7 +114,7 @@ const EXPO_SDK: string = (() => {
 
   return (
     JSON.parse(fs.readFileSync(expoPkg, 'utf-8')).version as string
-  ).split('.')[0]
+  ).split('.')[0]!
 })()
 
 // ============================================================
@@ -219,11 +219,11 @@ function parseTypeSource(content: string): ParseResult {
 
   function collectJsDoc(): JsDoc {
     let j = i - 1
-    while (j >= 0 && lines[j].trim() === '') j--
-    if (j >= 0 && lines[j].trim().endsWith('*/')) {
+    while (j >= 0 && lines[j]!.trim() === '') j--
+    if (j >= 0 && lines[j]!.trim().endsWith('*/')) {
       let start = j
-      while (start > 0 && !lines[start].trim().startsWith('/**')) start--
-      if (lines[start].trim().startsWith('/**')) {
+      while (start > 0 && !lines[start]!.trim().startsWith('/**')) start--
+      if (lines[start]!.trim().startsWith('/**')) {
         return parseJsDoc(lines.slice(start, j + 1).join('\n'))
       }
     }
@@ -231,27 +231,27 @@ function parseTypeSource(content: string): ParseResult {
   }
 
   while (i < lines.length) {
-    const line = lines[i]
+    const line = lines[i]!
 
     // --- Type alias ---
     const typeMatch = line.match(/^export type (\w+)\s*=\s*(.*)/)
     if (typeMatch) {
       const jsDoc = collectJsDoc()
-      const name = typeMatch[1]
-      let typeValue = typeMatch[2].trim()
+      const name = typeMatch[1]!
+      let typeValue = typeMatch[2]!.trim()
 
       // Prettier 3.10 puts a union that fits in 80 columns on the next line,
       // with no leading `|`. Read that line as the type.
       if (!typeValue && /^\s+[^\s|]/.test(lines[i + 1] ?? '')) {
         i++
-        typeValue = lines[i].trim()
+        typeValue = lines[i]!.trim()
       }
 
       if (!typeValue) {
         i++
         const typeLines: string[] = []
-        while (i < lines.length && lines[i].match(/^\s+\|/)) {
-          typeLines.push(lines[i].trim())
+        while (i < lines.length && lines[i]!.match(/^\s+\|/)) {
+          typeLines.push(lines[i]!.trim())
           i++
         }
         typeValue = typeLines.map((l) => l.replace(/^\|\s*/, '')).join(' | ')
@@ -262,8 +262,8 @@ function parseTypeSource(content: string): ParseResult {
         let depth = angleDepth(typeValue)
         i++
         while (depth > 0 && i < lines.length) {
-          typeValue += ' ' + lines[i].trim()
-          depth += angleDepth(lines[i])
+          typeValue += ' ' + lines[i]!.trim()
+          depth += angleDepth(lines[i]!)
           i++
         }
         typeValue = typeValue
@@ -293,14 +293,14 @@ function parseTypeSource(content: string): ParseResult {
 
       // Collect full declaration up to opening brace
       let declText = ''
-      while (i < lines.length && !lines[i].includes('{')) {
+      while (i < lines.length && !lines[i]!.includes('{')) {
         declText += lines[i] + ' '
         i++
       }
       declText += lines[i]
 
       const nameMatch = declText.match(/(?:export )?interface (\w+)/)
-      const name = nameMatch![1]
+      const name = nameMatch![1]!
 
       // Parse extends clause
       const extendsArr: string[] = []
@@ -309,7 +309,7 @@ function parseTypeSource(content: string): ParseResult {
         // Prettier breaks a long `extends Omit<…>` over several lines. Joined,
         // that reads `Omit< TextProps, … >`, which `formatInheritsNote` does
         // not match, and the Inherits line is dropped with no error.
-        const normalized = extendsMatch[1]
+        const normalized = extendsMatch[1]!
           .replace(/\s+/g, ' ')
           .replace(/<\s/g, '<')
           .replace(/,?\s>/g, '>')
@@ -326,7 +326,7 @@ function parseTypeSource(content: string): ParseResult {
       let pendingJsDoc: JsDoc = { comment: '' }
 
       while (i < lines.length && braceDepth > 0) {
-        const memberLine = lines[i].trim()
+        const memberLine = lines[i]!.trim()
 
         for (const ch of memberLine) {
           if (ch === '{') braceDepth++
@@ -349,7 +349,7 @@ function parseTypeSource(content: string): ParseResult {
           if (!memberLine.endsWith('*/')) {
             while (
               i + 1 < lines.length &&
-              !lines[i + 1].trim().endsWith('*/')
+              !lines[i + 1]!.trim().endsWith('*/')
             ) {
               i++
               jsDocLines.push(lines[i])
@@ -370,14 +370,14 @@ function parseTypeSource(content: string): ParseResult {
         // so anyone reading the docs concluded the prop did not exist.
         const propMatch = memberLine.match(/^(\w+)(\?)?:\s*(.*)$/)
         if (propMatch) {
-          let type = propMatch[3].trim()
+          let type = propMatch[3]!.trim()
 
           // Continuation lines are the wrapped union arms. Stop at the next
           // member, JSDoc, or the interface's closing brace.
           if (!type || type.endsWith('|')) {
             const parts = type ? [type.replace(/\|$/, '').trim()] : []
             while (i + 1 < lines.length) {
-              const next = lines[i + 1].trim()
+              const next = lines[i + 1]!.trim()
               if (!next.startsWith('|')) break
               parts.push(next.replace(/^\|\s*/, ''))
               i++
@@ -386,7 +386,7 @@ function parseTypeSource(content: string): ParseResult {
           }
 
           members.push({
-            name: propMatch[1],
+            name: propMatch[1]!,
             optional: !!propMatch[2],
             type: simplifyType(type),
             comment: pendingJsDoc.comment,
@@ -456,7 +456,7 @@ function coreTypeKeys(typeName: string): string[] | null {
     new RegExp(`export type ${typeName} = \\{([\\s\\S]*?)\\n\\}`),
   )
   if (!decl) return null
-  const keys = [...decl[1].matchAll(/^\s{2}(\w+)[?]?:/gm)].map((m) => m[1])
+  const keys = [...decl[1]!.matchAll(/^\s{2}(\w+)[?]?:/gm)].map((m) => m[1]!)
   return keys.length > 0 ? keys : null
 }
 
@@ -466,7 +466,7 @@ function resolveTypeAlias(type: string, aliases: TypeAliasInfo[]): string {
 
   const keyofMatch = resolved.match(/^keyof (\w+)$/)
   if (keyofMatch) {
-    const keys = coreTypeKeys(keyofMatch[1])
+    const keys = coreTypeKeys(keyofMatch[1]!)
     if (keys) return keys.map((k) => `'${k}'`).join(' | ')
   }
 
@@ -478,7 +478,7 @@ function formatInheritsNote(ext: string): string | null {
     const match = ext.match(/Omit<(\w+), (.+)>/)
     if (match) {
       const base = match[1]
-      const omitted = match[2]
+      const omitted = match[2]!
         .split('|')
         .map((s) => s.trim().replace(/['"]/g, ''))
         .join('`, `')
@@ -2644,12 +2644,9 @@ Disabled state always uses standard MD3 disabled treatment (38% onSurface) regar
 
 `
 
-  for (let idx = 0; idx < COMPONENT_ORDER.length; idx++) {
-    output += generateComponentSection(COMPONENT_ORDER[idx])
-    if (idx < COMPONENT_ORDER.length - 1) {
-      output += '\n---\n\n'
-    }
-  }
+  output += COMPONENT_ORDER.map((name) => generateComponentSection(name)).join(
+    '\n---\n\n',
+  )
 
   return output
 }

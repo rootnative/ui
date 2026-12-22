@@ -95,7 +95,8 @@ function cliCommands(): Command[] {
 
   let match: RegExpExecArray | null
   while ((match = token.exec(source)) !== null) {
-    const [, kind, , value] = match
+    const kind = match[1]
+    const value = match[3]!
     if (kind === 'command') {
       commands.push({ name: value, flags: new Set() })
       continue
@@ -104,7 +105,7 @@ function cliCommands(): Command[] {
     if (!current) continue
     // '-d, --dry-run <x>' → '-d', '--dry-run'
     for (const part of value.split(',')) {
-      const flag = part.trim().split(/\s+/)[0]
+      const flag = part.trim().split(/\s+/)[0]!
       if (flag.startsWith('-')) current.flags.add(flag)
     }
   }
@@ -135,7 +136,7 @@ function documentedFlags(section: string): Set<string> {
     if (!row.startsWith('|')) continue
     const cell = row.split('|')[1] ?? ''
     for (const spelling of cell.matchAll(/`(--?[a-z][\w-]*)/g)) {
-      flags.add(spelling[1])
+      flags.add(spelling[1]!)
     }
   }
   return flags
@@ -194,7 +195,7 @@ function componentTable(doc: string): Map<string, string> {
   const rows = new Map<string, string>()
   for (const row of section.split('\n')) {
     const match = /^\|\s*`([a-z-]+)`\s*\|([^|]*)\|/.exec(row)
-    if (match) rows.set(match[1], match[2].trim())
+    if (match) rows.set(match[1]!, match[2]!.trim())
   }
   return rows
 }
@@ -375,7 +376,7 @@ function tagAttributes(text: string, start: number): string[] | null {
   let i = start
 
   while (i < text.length) {
-    const char = text[i]
+    const char = text[i]!
 
     if (char === '>') return attributes
     if (char === '/' && text[i + 1] === '>') return attributes
@@ -393,10 +394,10 @@ function tagAttributes(text: string, start: number): string[] | null {
       i += identifier.length
       // Skip to the value, if there is one.
       let j = i
-      while (j < text.length && /\s/.test(text[j])) j++
+      while (j < text.length && /\s/.test(text[j]!)) j++
       if (text[j] === '=') {
         j++
-        while (j < text.length && /\s/.test(text[j])) j++
+        while (j < text.length && /\s/.test(text[j]!)) j++
         if (text[j] === '{') j = skipBraces(text, j)
         else if (text[j] === '"' || text[j] === "'") j = skipString(text, j)
         i = j
@@ -472,7 +473,7 @@ function checkComponentProps() {
     for (const match of text.matchAll(
       /<([A-Z][\w]*(?:\.[A-Z][\w]*)?)[\s/>]/g,
     )) {
-      const tag = match[1]
+      const tag = match[1]!
       const allowed = props.get(tag.replace('.', ''))
       if (!allowed) continue // not a Root Native component
 
@@ -612,7 +613,7 @@ function declaredProps(): Map<string, Set<string>> {
 function documentedProps(text: string): Set<string> {
   const names = new Set<string>()
   for (const match of text.matchAll(/^- `([A-Za-z_][\w]*)\??(?::|`)/gm)) {
-    names.add(match[1])
+    names.add(match[1]!)
   }
   return names
 }
