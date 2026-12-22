@@ -22,6 +22,7 @@ const variants = [
 const sizes = [
   { label: 'Small', value: 'small' },
   { label: 'Baseline', value: 'baseline' },
+  { label: 'Medium', value: 'medium' },
   { label: 'Large', value: 'large' },
 ] as const
 
@@ -77,6 +78,13 @@ export default function FABScreen() {
               variant="tertiary"
             />
             <FAB icon="pencil-outline" label="Edit" variant="surface" />
+            <FAB icon="share-variant-outline" label="Share" size="medium" />
+            <FAB
+              icon="calendar-plus"
+              label="New event"
+              size="large"
+              variant="secondary"
+            />
           </Column>
         </Column>
 

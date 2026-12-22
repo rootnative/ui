@@ -157,12 +157,15 @@ describe('every control clears the 48dp touch target', () => {
     },
   )
 
-  it.each(['small', 'baseline', 'large'] as const)('FAB — size %s', (size) => {
-    renderWithTheme(<FAB icon="plus" size={size} accessibilityLabel="Add" />)
-    const { height, width } = target('button')
-    expect(height).toBeGreaterThanOrEqual(MIN_TOUCH_TARGET)
-    expect(width).toBeGreaterThanOrEqual(MIN_TOUCH_TARGET)
-  })
+  it.each(['small', 'baseline', 'medium', 'large'] as const)(
+    'FAB — size %s',
+    (size) => {
+      renderWithTheme(<FAB icon="plus" size={size} accessibilityLabel="Add" />)
+      const { height, width } = target('button')
+      expect(height).toBeGreaterThanOrEqual(MIN_TOUCH_TARGET)
+      expect(width).toBeGreaterThanOrEqual(MIN_TOUCH_TARGET)
+    },
+  )
 })
 
 /**

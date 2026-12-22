@@ -19,12 +19,15 @@ import { splitLayoutStyle } from '../internal/splitLayoutStyle'
 import { useBooleanProgress } from '../internal/useBooleanProgress'
 import { useMaterialTheme } from '../internal/useMaterialTheme'
 import { useStateLayer } from '../internal/useStateLayer'
-import { warnDeprecatedOnce } from '../internal/warnOnce'
 import {
+  cornerStyles,
+  createExtendedStyles,
   createStyles,
   extendedIconGapStyle,
   extendedIconInsetStyle,
   extendedLabelSlotWidth,
+  extendedLayout,
+  fabCorner,
   getFABIconPixelSize,
   getFABSizeStyle,
   getResolvedFABColors,
@@ -36,28 +39,6 @@ import type { FABProps, FABSize } from './types'
  * plain layout. The spring overshoots by less than 0.2% of the slot.
  */
 const FULLY_OPEN = 0.999
-
-function getFocusRingSizeStyle(
-  styles: ReturnType<typeof createStyles>,
-  size: FABSize,
-  isExtended: boolean,
-) {
-  if (isExtended) return styles.focusRingBaseline
-  if (size === 'small') return styles.focusRingSmall
-  if (size === 'large') return styles.focusRingLarge
-  return styles.focusRingBaseline
-}
-
-function getElevationLayerRadiusStyle(
-  styles: ReturnType<typeof createStyles>,
-  size: FABSize,
-  isExtended: boolean,
-) {
-  if (isExtended) return styles.elevationLayerRadiusBaseline
-  if (size === 'small') return styles.elevationLayerRadiusSmall
-  if (size === 'large') return styles.elevationLayerRadiusLarge
-  return styles.elevationLayerRadiusBaseline
-}
 
 export function FAB({
   icon,
@@ -77,21 +58,25 @@ export function FAB({
   ...rest
 }: FABProps) {
   const isExtended = typeof label === 'string'
-  if (sizeProp === 'medium') {
-    warnDeprecatedOnce(
-      'fab-size-medium',
-      'FAB: size="medium" changes from 56dp to 80dp in 0.2.0, to match the ' +
-        'MD3 Medium FAB. Pass size="baseline" to keep 56dp.',
-    )
-  }
-  const size: FABSize = isExtended ? 'baseline' : (sizeProp ?? 'baseline')
+  const requestedSize: FABSize = sizeProp ?? 'baseline'
+  // An extended FAB has no 40dp form: `small` is the 56dp one.
+  const size: FABSize =
+    isExtended && requestedSize === 'small' ? 'baseline' : requestedSize
   // MD3 minimum 48dp touch target — small FAB (40dp) needs 4dp hit slop.
-  const resolvedHitSlop =
-    hitSlop ?? (size === 'small' && !isExtended ? 4 : undefined)
+  const resolvedHitSlop = hitSlop ?? (size === 'small' ? 4 : undefined)
 
   const theme = useMaterialTheme()
   const iconResolver = useIconResolver()
   const styles = useMemo(() => createStyles(theme), [theme])
+  const layout = useMemo(
+    () => extendedLayout(theme, size === 'small' ? 'baseline' : size),
+    [theme, size],
+  )
+  const extendedStyles = useMemo(() => createExtendedStyles(layout), [layout])
+  const corners = useMemo(
+    () => cornerStyles(fabCorner(theme, size)),
+    [theme, size],
+  )
   const isDisabled = Boolean(disabled)
 
   const colors = useMemo(
@@ -105,12 +90,12 @@ export function FAB({
   const paddingEndKey = resolveLogicalKey('paddingEnd')
   const marginEndKey = resolveLogicalKey('marginEnd')
   const extendedIconInset = useMemo(
-    () => extendedIconInsetStyle(theme, paddingStartKey, paddingEndKey),
-    [theme, paddingStartKey, paddingEndKey],
+    () => extendedIconInsetStyle(layout, paddingStartKey, paddingEndKey),
+    [layout, paddingStartKey, paddingEndKey],
   )
   const extendedIconGap = useMemo(
-    () => extendedIconGapStyle(theme, marginEndKey),
-    [theme, marginEndKey],
+    () => extendedIconGapStyle(layout, marginEndKey),
+    [layout, marginEndKey],
   )
 
   // An extended FAB with an icon can collapse to the icon. At rest and open
@@ -133,10 +118,10 @@ export function FAB({
   const handleLabelLayout = useCallback(
     (event: LayoutChangeEvent) => {
       setSlotWidth(
-        extendedLabelSlotWidth(theme, event.nativeEvent.layout.width),
+        extendedLabelSlotWidth(layout, event.nativeEvent.layout.width),
       )
     },
-    [theme],
+    [layout],
   )
   const handleSlotLayout = useCallback((event: LayoutChangeEvent) => {
     const { width } = event.nativeEvent.layout
@@ -201,8 +186,12 @@ export function FAB({
   )
 
   const labelTextStyle = useMemo(
-    () => [styles.label, { color: resolvedContentColor }, labelStyleOverride],
-    [styles.label, resolvedContentColor, labelStyleOverride],
+    () => [
+      extendedStyles.label,
+      { color: resolvedContentColor },
+      labelStyleOverride,
+    ],
+    [extendedStyles.label, resolvedContentColor, labelStyleOverride],
   )
 
   const disabledOverride = isDisabled
@@ -224,7 +213,7 @@ export function FAB({
         <Animated.View
           style={[
             styles.focusRing,
-            getFocusRingSizeStyle(styles, size, isExtended),
+            corners.focusRing,
             animatedFocusRingStyle,
             pointerEvents.none,
           ]}
@@ -233,7 +222,7 @@ export function FAB({
           <Animated.View
             style={[
               styles.elevationLayer,
-              getElevationLayerRadiusStyle(styles, size, isExtended),
+              corners.elevationLayer,
               elevationLayerColorStyle,
               elevationShadowStyle,
               pointerEvents.none,
@@ -254,9 +243,9 @@ export function FAB({
             webOutlineReset,
             isExtended
               ? [
-                  styles.extended,
+                  extendedStyles.extended,
                   clipped
-                    ? styles.extendedCollapsible
+                    ? extendedStyles.collapsible
                     : icon
                       ? extendedIconInset
                       : undefined,
@@ -293,10 +282,13 @@ export function FAB({
               style={[styles.labelClip, slotClipStyle, labelFadeStyle]}
             >
               <View style={[styles.labelTrack, trackAnchor]}>
-                <View style={styles.labelSlot} onLayout={handleSlotLayout}>
-                  <View style={styles.labelGap} />
+                <View
+                  style={extendedStyles.labelSlot}
+                  onLayout={handleSlotLayout}
+                >
+                  <View style={extendedStyles.labelGap} />
                   <Text style={labelTextStyle}>{label}</Text>
-                  <View style={styles.labelEnd} />
+                  <View style={extendedStyles.labelEnd} />
                 </View>
               </View>
             </Animated.View>

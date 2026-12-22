@@ -548,10 +548,11 @@ describe('snackbar bottom offset', () => {
   })
 
   it('snackbarOffsetFor adds the snackbar margin to a height', () => {
-    expect(snackbarOffsetFor(FAB_SIZES.medium)).toBe(72)
+    expect(snackbarOffsetFor(FAB_SIZES.baseline)).toBe(72)
     expect(snackbarOffsetFor(FAB_SIZES.small)).toBe(56)
+    expect(snackbarOffsetFor(FAB_SIZES.medium)).toBe(96)
     expect(snackbarOffsetFor(FAB_SIZES.large)).toBe(112)
-    // The extended FAB is 56dp whatever its `size` prop says.
+    // The extended FAB at `small` and `baseline` is 56dp.
     expect(snackbarOffsetFor(FAB_SIZES.extended)).toBe(72)
   })
 
@@ -564,7 +565,7 @@ describe('snackbar bottom offset', () => {
     expect(FAB_SIZES).toEqual({
       small: 40,
       baseline: 56,
-      medium: 56,
+      medium: 80,
       large: 96,
       extended: 56,
     })
@@ -573,7 +574,7 @@ describe('snackbar bottom offset', () => {
   it('FAB renders at the height its token claims', () => {
     // Guards the other direction from the literals above: that the token is
     // what the component actually lays out with, not a parallel constant.
-    for (const size of ['small', 'baseline', 'large'] as const) {
+    for (const size of ['small', 'baseline', 'medium', 'large'] as const) {
       renderWithTheme(<FAB icon="plus" size={size} accessibilityLabel={size} />)
       const style = StyleSheet.flatten(screen.getByLabelText(size).props.style)
       expect(style.height).toBe(FAB_SIZES[size])
@@ -581,11 +582,19 @@ describe('snackbar bottom offset', () => {
     }
   })
 
-  it('an extended FAB is 56dp whatever its size prop says', () => {
-    renderWithTheme(
-      <FAB icon="plus" label="Compose" size="large" accessibilityLabel="c" />,
-    )
-    const style = StyleSheet.flatten(screen.getByLabelText('c').props.style)
-    expect(style.height).toBe(FAB_SIZES.extended)
+  it('an extended FAB is as tall as the FAB of its size, 56dp at small', () => {
+    for (const [size, height] of [
+      ['small', FAB_SIZES.extended],
+      ['baseline', FAB_SIZES.extended],
+      ['medium', FAB_SIZES.medium],
+      ['large', FAB_SIZES.large],
+    ] as const) {
+      renderWithTheme(
+        <FAB icon="plus" label="Compose" size={size} accessibilityLabel="c" />,
+      )
+      const style = StyleSheet.flatten(screen.getByLabelText('c').props.style)
+      expect(style.height).toBe(height)
+      screen.unmount()
+    }
   })
 })

@@ -66,6 +66,7 @@ The `icon` prop accepts three forms: a string name (resolved through the `iconRe
           <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 16 }}>
             <FAB icon="plus" size="small" accessibilityLabel="Add (small)" onPress={() => {}} />
             <FAB icon="plus" size="baseline" accessibilityLabel="Add (baseline)" onPress={() => {}} />
+            <FAB icon="plus" size="medium" accessibilityLabel="Add (medium)" onPress={() => {}} />
             <FAB icon="plus" size="large" accessibilityLabel="Add (large)" onPress={() => {}} />
           </View>
         </ThemeProvider>
@@ -79,13 +80,20 @@ The `icon` prop accepts three forms: a string name (resolved through the `iconRe
 |------|-----------|------|-------|
 | `small` | 40 × 40 | 24dp | `cornerMedium` (12) |
 | `baseline` (default) | 56 × 56 | 24dp | `cornerLarge` (16) |
+| `medium` | 80 × 80 | 28dp | 20, 1.25 × `cornerLarge` |
 | `large` | 96 × 96 | 36dp | `cornerExtraLarge` (28) |
 
-`medium` is 56dp, the same as `baseline`, and it prints a warning in development mode. In 0.2.0, `medium` becomes the 80dp Medium FAB of MD3, and `FAB_SIZES.medium` changes to 80. Use `baseline` (or no `size`) and `FAB_SIZES.baseline` for the 56dp FAB.
+`FAB_SIZES` holds these heights, for example to raise a `SnackbarProvider` above a FAB. See [Snackbar](./snackbar.mdx).
 
 ## Extended
 
-Pass a `label` to render an extended FAB. An extended FAB is always 56dp tall, so the `size` prop is not available.
+Pass a `label` to render an extended FAB. It's as tall as its `size`:
+
+| Size | Height | Icon | Label | Sides | Shape |
+|------|--------|------|-------|-------|-------|
+| `small`, `baseline` (default) | 56 | 24dp | `labelLarge` | 16 on the icon side, 20 on the label side | `cornerLarge` (16) |
+| `medium` | 80 | 28dp | `titleLarge` | 26 | 20, 1.25 × `cornerLarge` |
+| `large` | 96 | 36dp | `headlineSmall` | 28 | `cornerExtraLarge` (28) |
 
 <SnackExample
   name="Root Native FAB — Extended"
@@ -103,6 +111,8 @@ Pass a `label` to render an extended FAB. An extended FAB is always 56dp tall, s
           <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 12 }}>
             <FAB icon="plus" label="Compose" onPress={() => {}} />
             <FAB icon="pencil-outline" label="Edit" variant="surface" onPress={() => {}} />
+            <FAB icon="pencil-outline" label="Edit" size="medium" onPress={() => {}} />
+            <FAB icon="pencil-outline" label="Edit" size="large" variant="tertiary" onPress={() => {}} />
           </View>
         </ThemeProvider>
       </SafeAreaProvider>
@@ -115,7 +125,7 @@ The label is also the accessible name, so `accessibilityLabel` is optional in ex
 
 ### Collapse to the icon
 
-Set `expanded={false}` to collapse an extended FAB to its icon, a 56dp FAB. The width and the label animate, and the label stays the accessible name. A common use: collapse the FAB while the user scrolls a list, and expand it again at the top.
+Set `expanded={false}` to collapse an extended FAB to its icon: the FAB of the same height. The width and the label animate, and the label stays the accessible name. A common use: collapse the FAB while the user scrolls a list, and expand it again at the top.
 
 <SnackExample
   name="Root Native FAB — Collapse on scroll"

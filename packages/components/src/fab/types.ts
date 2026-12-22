@@ -10,12 +10,9 @@ import type {
 export type FABVariant = 'primary' | 'secondary' | 'tertiary' | 'surface'
 
 /**
- * Physical size of the FAB: `small` 40dp, `baseline` 56dp, `large` 96dp.
- * Ignored when `label` is set — extended FABs are always 56dp tall.
- *
- * `medium` is 56dp, the same as `baseline`, and warns one time in
- * development. In 0.2.0 it becomes the 80dp Medium FAB of MD3. Pass
- * `baseline` to keep 56dp.
+ * Physical size of the FAB, per MD3: `small` 40dp, `baseline` 56dp, `medium`
+ * 80dp, `large` 96dp. An extended FAB (with a `label`) is 56dp at `small` and
+ * `baseline`, 80dp at `medium` and 96dp at `large`.
  */
 export type FABSize = 'small' | 'baseline' | 'medium' | 'large'
 
@@ -30,15 +27,15 @@ export interface FABProps extends Omit<
    */
   icon: IconSource
   /**
-   * Optional text label. When provided, renders an extended FAB (56dp tall)
-   * and `size` is ignored. The label is also used as the accessible name
-   * unless `accessibilityLabel` is also set.
+   * Optional text label. When provided, renders an extended FAB, as tall as
+   * its `size`. The label is also used as the accessible name unless
+   * `accessibilityLabel` is also set.
    */
   label?: string
   /**
-   * Extended FAB only. `false` collapses it to its icon, a 56dp FAB, for
-   * example while the user scrolls a list. The width and the label animate.
-   * The label stays the accessible name.
+   * Extended FAB only. `false` collapses it to its icon, the FAB of the same
+   * height, for example while the user scrolls a list. The width and the
+   * label animate. The label stays the accessible name.
    * @default true
    */
   expanded?: boolean
@@ -48,8 +45,8 @@ export interface FABProps extends Omit<
    */
   variant?: FABVariant
   /**
-   * Physical size. Ignored when `label` is set. `medium` changes from 56dp
-   * to 80dp in 0.2.0: pass `baseline` for 56dp.
+   * Physical size: `small` 40dp, `baseline` 56dp, `medium` 80dp, `large`
+   * 96dp. An extended FAB has no 40dp form: `small` gives 56dp.
    * @default 'baseline'
    */
   size?: FABSize

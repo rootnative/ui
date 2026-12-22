@@ -3,7 +3,6 @@ import { renderSettled, renderWithTheme } from '@rootnative/utils/test'
 import { fireEvent, screen } from '@testing-library/react-native'
 import { StyleSheet, Text } from 'react-native'
 import { FAB } from '../fab/FAB'
-import { __resetWarnOnceForTests } from '../internal/warnOnce'
 
 describe('FAB', () => {
   it('renders with the button accessibility role', () => {
@@ -70,15 +69,11 @@ describe('FAB', () => {
   describe('sizes', () => {
     const box = (label: string) =>
       StyleSheet.flatten(screen.getByLabelText(label).props.style)
+    const iconSize = (name: string) =>
+      screen.getByText(name, { includeHiddenElements: true }).props.size
+    const { cornerMedium, cornerLarge, cornerExtraLarge } = lightTheme.shape
 
-    let warn: jest.SpyInstance
-    beforeEach(() => {
-      __resetWarnOnceForTests()
-      warn = jest.spyOn(console, 'warn').mockImplementation(() => {})
-    })
-    afterEach(() => warn.mockRestore())
-
-    it('is the 56dp baseline FAB with no size, and does not warn', () => {
+    it('is the 56dp baseline FAB with no size', () => {
       renderWithTheme(
         <>
           <FAB icon="plus" accessibilityLabel="default" />
@@ -89,26 +84,80 @@ describe('FAB', () => {
         expect(box(label)).toMatchObject({
           width: 56,
           height: 56,
-          borderRadius: lightTheme.shape.cornerLarge,
+          borderRadius: cornerLarge,
         })
       }
-      expect(warn).not.toHaveBeenCalled()
     })
 
-    it('keeps medium at 56dp and warns once that it changes in 0.2.0', () => {
-      renderWithTheme(
-        <>
-          <FAB icon="plus" size="medium" accessibilityLabel="one" />
-          <FAB icon="plus" size="medium" accessibilityLabel="two" />
-          <FAB icon="plus" label="Compose" size="medium" />
-        </>,
-      )
-      expect(box('one')).toMatchObject({ width: 56, height: 56 })
-      expect(box('Compose').height).toBe(56)
-      expect(warn).toHaveBeenCalledTimes(1)
-      expect(warn.mock.calls[0][0]).toContain('0.2.0')
-      expect(warn.mock.calls[0][0]).toContain('size="baseline"')
-    })
+    // FabSmallTokens, FabMediumTokens and FabLargeTokens (41.1.19).
+    it.each([
+      { size: 'small', box: 40, corner: cornerMedium, icon: 24 },
+      { size: 'medium', box: 80, corner: cornerLarge * 1.25, icon: 28 },
+      { size: 'large', box: 96, corner: cornerExtraLarge, icon: 36 },
+    ] as const)(
+      'is $box dp with a $corner dp corner and a $icon dp icon at $size',
+      ({ size, box: side, corner, icon }) => {
+        renderWithTheme(
+          <FAB icon="star" size={size} accessibilityLabel={size} />,
+        )
+        expect(box(size)).toMatchObject({
+          width: side,
+          height: side,
+          borderRadius: corner,
+        })
+        expect(iconSize('star')).toBe(icon)
+      },
+    )
+
+    // ExtendedFabMediumTokens and ExtendedFabLargeTokens (41.1.19). The
+    // 56dp extended FAB keeps the M3 layout: 16 / 20 sides, `labelLarge`.
+    it.each([
+      {
+        size: 'small',
+        height: 56,
+        corner: cornerLarge,
+        start: 16,
+        end: 20,
+        minWidth: 80,
+        type: lightTheme.typography.labelLarge,
+      },
+      {
+        size: 'medium',
+        height: 80,
+        corner: cornerLarge * 1.25,
+        start: 26,
+        end: 26,
+        minWidth: 80,
+        type: lightTheme.typography.titleLarge,
+      },
+      {
+        size: 'large',
+        height: 96,
+        corner: cornerExtraLarge,
+        start: 28,
+        end: 28,
+        minWidth: 96,
+        type: lightTheme.typography.headlineSmall,
+      },
+    ] as const)(
+      'gives an extended FAB at $size a height of $height dp',
+      ({ size, height, corner, start, end, minWidth, type }) => {
+        renderWithTheme(<FAB icon="star" label="Compose" size={size} />)
+        expect(box('Compose')).toMatchObject({
+          height,
+          borderRadius: corner,
+          minWidth,
+          paddingStart: start,
+          paddingEnd: end,
+        })
+        expect(
+          StyleSheet.flatten(screen.getByText('Compose').props.style),
+        ).toMatchObject({
+          fontSize: type.fontSize,
+          lineHeight: type.lineHeight,
+        })
+      },
+    )
   })
 
   describe('expanded', () => {
@@ -156,17 +205,45 @@ describe('FAB', () => {
       )
     })
 
-    it('starts the collapse from the measured open width', () => {
-      const { rerender } = renderWithTheme(ui(true))
-      // 12 gap + 60 label + 4 of the end padding.
-      layOut(screen.getByText('Compose'), 60)
-      // The commit pass still reads the open progress, so the clip starts
-      // at the open width and the FAB doesn't jump.
-      rerender(ui(false))
-      expect(labelClip()?.width).toBe(76)
-      rerender(ui(false))
-      expect(labelClip()?.width).toBe(0)
-    })
+    // The slot holds the gap, the label and the rest of the label-side
+    // padding: 12 + 60 + 4 at baseline, 12 + 60 at medium, 16 + 60 at large.
+    it.each([
+      { size: 'baseline', open: 76 },
+      { size: 'medium', open: 72 },
+      { size: 'large', open: 76 },
+    ] as const)(
+      'starts the collapse at $size from the measured open width',
+      ({ size, open }) => {
+        const sized = (expanded: boolean) => (
+          <FAB icon="plus" label="Compose" size={size} expanded={expanded} />
+        )
+        const { rerender } = renderWithTheme(sized(true))
+        layOut(screen.getByText('Compose'), 60)
+        // The commit pass still reads the open progress, so the clip starts
+        // at the open width and the FAB doesn't jump.
+        rerender(sized(false))
+        expect(labelClip()?.width).toBe(open)
+        rerender(sized(false))
+        expect(labelClip()?.width).toBe(0)
+      },
+    )
+
+    it.each([
+      { size: 'medium', side: 80, padding: 26 },
+      { size: 'large', side: 96, padding: 28 },
+    ] as const)(
+      'collapses a $size extended FAB to the $side dp FAB',
+      ({ size, side, padding }) => {
+        renderSettled(
+          <FAB icon="plus" label="Compose" size={size} expanded={false} />,
+        )
+        expect(container()).toMatchObject({
+          height: side,
+          minWidth: side,
+          paddingHorizontal: padding,
+        })
+      },
+    )
 
     it('goes back to the plain layout once it is fully open', () => {
       const { rerender } = renderSettled(ui(false))

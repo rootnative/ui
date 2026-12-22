@@ -1111,14 +1111,15 @@ Props:
 ```tsx
 import { FAB } from '@rootnative/components/fab'
 
-// Icon-only: accessibilityLabel is required
+// Icon-only: accessibilityLabel is required. Sizes: small 40, baseline 56 (default), medium 80, large 96
 <FAB icon="plus" accessibilityLabel="Add" onPress={handleAdd} />
 <FAB icon="plus" size="large" variant="tertiary" accessibilityLabel="Add" onPress={handleAdd} />
 
-// Extended: the label is also the accessible name
+// Extended: the label is also the accessible name. 56dp at small and baseline, 80 at medium, 96 at large
 <FAB icon="pencil-outline" label="Edit" variant="surface" onPress={handleEdit} />
+<FAB icon="pencil-outline" label="Edit" size="medium" onPress={handleEdit} />
 
-// Collapses to the icon (56dp) while false, for example while a list scrolls
+// Collapses to the icon, the FAB of the same height, while false, for example while a list scrolls
 <FAB icon="pencil-outline" label="Compose" expanded={atTop} onPress={handleCompose} />
 
 // Flat: no shadow and no lift on hover, as MD3 places it in a bottom app bar
@@ -1127,10 +1128,10 @@ import { FAB } from '@rootnative/components/fab'
 
 Props:
 - `icon: IconSource` — Icon to display. Accepts a string name (resolved via the theme's `iconResolver`, for example `mdiResolver`), a pre-rendered element, or a render function that receives `{ size, color }`.
-- `label?: string` — Optional text label. When provided, renders an extended FAB (56dp tall) and `size` is ignored. The label is also used as the accessible name unless `accessibilityLabel` is also set.
-- `expanded?: boolean` — Default: `true`. Extended FAB only. `false` collapses it to its icon, a 56dp FAB, for example while the user scrolls a list. The width and the label animate. The label stays the accessible name.
+- `label?: string` — Optional text label. When provided, renders an extended FAB, as tall as its `size`. The label is also used as the accessible name unless `accessibilityLabel` is also set.
+- `expanded?: boolean` — Default: `true`. Extended FAB only. `false` collapses it to its icon, the FAB of the same height, for example while the user scrolls a list. The width and the label animate. The label stays the accessible name.
 - `variant?: 'primary' | 'secondary' | 'tertiary' | 'surface'` — Default: `'primary'`. Color variant. Controls container and content colors.
-- `size?: 'small' | 'baseline' | 'medium' | 'large'` — Default: `'baseline'`. Physical size. Ignored when `label` is set. `medium` changes from 56dp to 80dp in 0.2.0: pass `baseline` for 56dp.
+- `size?: 'small' | 'baseline' | 'medium' | 'large'` — Default: `'baseline'`. Physical size: `small` 40dp, `baseline` 56dp, `medium` 80dp, `large` 96dp. An extended FAB has no 40dp form: `small` gives 56dp.
 - `containerColor?: string` — Override the container (background) color. State-layer colors (hover, press) are derived automatically.
 - `contentColor?: string` — Override the content (icon + label) color. State-layer colors are derived automatically when no `containerColor` is set.
 - `labelStyle?: StyleProp<TextStyle>` — Style applied to the label text. Only used when `label` is set.

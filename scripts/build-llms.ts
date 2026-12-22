@@ -758,14 +758,15 @@ import { Icon } from '@rootnative/components/icon'
   fab: `\`\`\`tsx
 import { FAB } from '@rootnative/components/fab'
 
-// Icon-only: accessibilityLabel is required
+// Icon-only: accessibilityLabel is required. Sizes: small 40, baseline 56 (default), medium 80, large 96
 <FAB icon="plus" accessibilityLabel="Add" onPress={handleAdd} />
 <FAB icon="plus" size="large" variant="tertiary" accessibilityLabel="Add" onPress={handleAdd} />
 
-// Extended: the label is also the accessible name
+// Extended: the label is also the accessible name. 56dp at small and baseline, 80 at medium, 96 at large
 <FAB icon="pencil-outline" label="Edit" variant="surface" onPress={handleEdit} />
+<FAB icon="pencil-outline" label="Edit" size="medium" onPress={handleEdit} />
 
-// Collapses to the icon (56dp) while false, for example while a list scrolls
+// Collapses to the icon, the FAB of the same height, while false, for example while a list scrolls
 <FAB icon="pencil-outline" label="Compose" expanded={atTop} onPress={handleCompose} />
 
 // Flat: no shadow and no lift on hover, as MD3 places it in a bottom app bar
