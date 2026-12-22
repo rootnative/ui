@@ -398,6 +398,8 @@
 .controlCard {
   display: flex;
   flex-direction: column;
+  /* A grid item can't shrink below its longest code line without this. */
+  min-width: 0;
   padding: 1.75rem;
   border-radius: 16px;
   background: var(--rn-surface);
