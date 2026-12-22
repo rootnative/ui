@@ -2,6 +2,8 @@ import {
   Motion,
   Presence,
   useAnimator,
+  useInterpolatedStyle,
+  useMotionValue,
   useShouldReduceMotion,
 } from '@rootnative/inertia'
 import { Animated } from '@rootnative/inertia/reanimated'
@@ -255,8 +257,15 @@ export function BottomSheet({
   const isControlled = snapIndex !== undefined
   const open = visible
 
-  // Hide the surface on each fresh open until its layout is known — computed
-  // during render so the first open frame never paints the sheet at rest.
+  // The surface shows only when the enter has placed it. Its opacity is a
+  // shared value, as `dragY` is, so both change in the same UI frame. With the
+  // opacity in React state, a commit could paint the surface for a frame at
+  // the snap of the last open, before `dragY` moved.
+  const revealed = useMotionValue(0)
+  const revealStyle = useInterpolatedStyle(revealed, { opacity: [0, 1] })
+
+  // The surface takes no touch until the enter. Computed during render, so
+  // the first frame of an open takes none.
   const [entered, setEntered] = useState(false)
   const [prevOpen, setPrevOpen] = useState(open)
   if (open !== prevOpen) {
@@ -288,6 +297,7 @@ export function BottomSheet({
     setCurrentIndex(index)
     dragY.value = sheetHeight
     animate(dragY, offsets[index], 'spring-default-spatial')
+    revealed.value = 1
     enteredRef.current = true
     setEntered(true)
   }, [
@@ -300,6 +310,7 @@ export function BottomSheet({
     settleAtIndex,
     animate,
     dragY,
+    revealed,
   ])
 
   // Re-settle when the geometry moves under an open sheet (content resize,
@@ -330,6 +341,17 @@ export function BottomSheet({
     onEscape: dismissable ? onDismiss : undefined,
     focusSurface: true,
   })
+  // `revealed` outlives the surface, which unmounts after each exit. Hide the
+  // surface when it unmounts, so that the next open starts hidden. A surface
+  // that mounts again while the sheet is open (a new host, or the extra ref
+  // call of StrictMode) gets no enter, so it shows at once.
+  const setSurfaceRef = useCallback(
+    (node: unknown) => {
+      surfaceRef(node)
+      revealed.value = node !== null && enteredRef.current ? 1 : 0
+    },
+    [surfaceRef, revealed],
+  )
 
   useBackHandlerDismiss(open && isModal && dismissable, onDismiss)
 
@@ -503,18 +525,18 @@ export function BottomSheet({
             >
               <Animated.View
                 {...rest}
-                ref={surfaceRef}
+                ref={setSurfaceRef}
                 testID={testID}
                 style={[
                   styles.surface,
                   heightStyle,
                   drag.animatedStyle,
-                  entered ? null : styles.surfaceUnmeasured,
+                  revealStyle,
                   // The sheet takes focus only so a screen reader reads it,
                   // so it draws no ring. Its controls keep theirs.
                   webOutlineReset,
                   style,
-                  // Invisible until measured, so it must not swallow touches
+                  // Invisible until the enter, so it must not swallow touches
                   // during that frame either.
                   entered ? pointerEvents.auto : pointerEvents.none,
                 ]}

@@ -113,6 +113,55 @@ describe('BottomSheet', () => {
     expect(StyleSheet.flatten(measured.props.style).pointerEvents).toBe('auto')
   })
 
+  describe('a new surface', () => {
+    function sheetIn(props: {
+      visible: boolean
+      hostName?: string
+      snapPoints?: BottomSheetSnapPoint[]
+    }) {
+      return (
+        <PortalHost>
+          <PortalHost name="other" />
+          <BottomSheet onDismiss={jest.fn()} testID="sheet" {...props}>
+            <Text>Sheet body</Text>
+          </BottomSheet>
+        </PortalHost>
+      )
+    }
+
+    it('stays hidden after a close until the next open enters', async () => {
+      const { rerender } = renderWithTheme(sheetIn({ visible: true }))
+      await screen.findByTestId('sheet')
+      measureSheet()
+      // The test renderer never ends an exit, so the closed surface leaves
+      // through a move to another host.
+      rerender(sheetIn({ visible: false, hostName: 'other' }))
+      expect(screen.queryByTestId('sheet')).toBeNull()
+
+      // A percentage snap waits for the layout of the layer, so the enter
+      // waits too.
+      rerender(
+        sheetIn({ visible: true, hostName: 'other', snapPoints: ['50%'] }),
+      )
+      expect(getStyle(await screen.findByTestId('sheet')).opacity).toBe(0)
+
+      layOutLayer()
+      expect(getStyle(screen.getByTestId('sheet')).opacity).toBe(1)
+    })
+
+    it('shows at once when it mounts while the sheet is open', async () => {
+      const { rerender, flush } = renderSettled(sheetIn({ visible: true }))
+      await screen.findByTestId('sheet')
+      measureSheet()
+      flush()
+      expect(getStyle(screen.getByTestId('sheet')).opacity).toBe(1)
+
+      // The enter ran already, so the surface in the new host gets none.
+      rerender(sheetIn({ visible: true, hostName: 'other' }))
+      expect(getStyle(screen.getByTestId('sheet')).opacity).toBe(1)
+    })
+  })
+
   it('reports itself as a modal dialog', async () => {
     renderSheet(
       <BottomSheet visible onDismiss={jest.fn()} testID="sheet">

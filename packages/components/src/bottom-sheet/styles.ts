@@ -64,12 +64,6 @@ export function createBottomSheetStyles(
       backgroundColor: surfaceColor,
       ...elevationStyle(theme.elevation.level1),
     },
-    // Hides the surface between mount and its first layout pass — the sheet
-    // has to be measured before the enter slide knows its travel, and it
-    // would otherwise flash fully open for a frame.
-    surfaceUnmeasured: {
-      opacity: 0,
-    },
     overdragCover: {
       position: 'absolute',
       top: '100%',
