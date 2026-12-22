@@ -93,7 +93,8 @@ const manifest = await writeManifest({
   outDir: dirname(sitemap),
   name: 'Root Native UI',
   shortName: 'Root Native',
-  description: 'Material Design 3 components for React Native, in the browser.',
+  description:
+    'React Native components in your design, Material Design 3 by default.',
   themeColor: '#2563eb',
   backgroundColor: '#ffffff',
   icons: [{ src: './favicon.ico', sizes: '48x48' }],

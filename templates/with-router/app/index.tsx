@@ -21,7 +21,7 @@ export default function HomeScreen() {
             variant="bodyLarge"
             style={{ color: theme.colors.onSurfaceVariant }}
           >
-            Material Design 3 components for React Native
+            React Native components in your design
           </Typography>
         </Column>
 

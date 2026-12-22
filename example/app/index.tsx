@@ -51,7 +51,7 @@ import { useHydrated } from '../src/use-hydrated'
 const HOME_META: PageMeta = {
   title: site.name,
   description:
-    'Material Design 3 components for React Native — copy, paste, ship. Browse every component of Root Native UI in the browser.',
+    'React Native components in your design, Material Design 3 by default. Browse every component of Root Native UI in the browser.',
   url: '/',
   jsonLd: [webSite({ name: site.name, url: site.url })],
 }
@@ -927,15 +927,15 @@ export default function HomeScreen() {
                   aria-hidden
                 />
                 <Typography variant="labelLarge" style={eyebrowStyle}>
-                  Material Design 3
+                  Material Design 3 by default
                 </Typography>
               </Row>
               <Typography level={2} variant={heroVariant}>
                 Root Native UI
               </Typography>
               <Typography variant={taglineVariant} style={captionStyle}>
-                Beautiful Material Design 3 components for React Native — copy,
-                paste, ship.
+                React Native components in your design. Change the theme, one
+                component, or its source code.
               </Typography>
               {statsInline ? (
                 <Row gap="md" align="center" style={styles.statsRow}>
