@@ -10,6 +10,24 @@ Versions follow modified semver: a breaking change bumps the middle digit
 When a release deprecates a name, your editor marks it. A deprecated
 function or object also prints one warning in development mode.
 
+## 0.1.6 — 2026-12-23
+
+**This release adds the collapsed state of the extended FAB, and the
+`baseline` FAB size.** No breaking changes.
+
+- **An extended FAB collapses to its icon with `expanded={false}`.** It
+  becomes a 56dp FAB. The width and the label animate, and the label stays
+  the accessible name. Use it to collapse the FAB while the user scrolls a
+  list. See
+  [FAB](https://rootnative.org/ui/components/fab/#collapse-to-the-icon).
+
+- **Deprecated: `size="medium"` on `FAB`.** In 0.2.0, `medium` becomes the
+  80dp Medium FAB of MD3 Expressive, and `FAB_SIZES.medium` changes to 80.
+  The new `size="baseline"` is the 56dp FAB, and it's now the default. To
+  keep 56dp, pass `size="baseline"` or no `size`, and read
+  `FAB_SIZES.baseline`. Your editor doesn't mark a deprecated prop value,
+  so `size="medium"` prints one warning in development mode.
+
 ## 0.1.5 — 2026-12-22
 
 **This release fixes two `BottomSheet` bugs that show when the sheet opens
