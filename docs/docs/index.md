@@ -1,12 +1,16 @@
 ---
 slug: /introduction
 sidebar_position: 1
-description: React Native components on a design-system agnostic theme engine. Material Design 3 out of the box.
+description: React Native components in your design. Material Design 3 is the default look, and you can change the theme, one component, or its source code.
 ---
 
 # Root Native UI
 
-Root Native UI gives you Material Design 3 components for React Native, on a design-system agnostic theme engine. You restyle each component through the theme.
+Root Native UI gives you React Native components in your design. Material Design 3 is the default look, not the only one. You can change it at three levels, at any time:
+
+- **The theme**: one brand color makes a full light and dark theme. Set your fonts and corners, or change any color role. See [Theming](./theming.md).
+- **One component**: set `containerColor`, `contentColor`, or `style` on one component. The rest of the app keeps the theme. See the [Button props](./components/button.mdx#props).
+- **The source code**: `npx rootnative add button` copies the source of a component into your app. You change it as you want, and `npx rootnative update` pulls an update only when you ask. See the [CLI](./cli.md#add).
 
 It runs on iOS, Android, and the web (on `@rootnative/web` or `react-native-web`), on the Expo SDK 57, 58 and 59 runtimes. See [Installation](./installation.md#platforms) for the platform table.
 

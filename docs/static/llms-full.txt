@@ -1,6 +1,6 @@
 # Root Native UI — Full API Reference
 
-> React Native components on a design-system agnostic theme engine. Material Design 3 out of the box.
+> React Native components in your design. Material Design 3 is the default look, and you can change the theme, one component, or its source code.
 > Versions: `@rootnative/core` 0.1.5 · `@rootnative/components` 0.1.5 · `@rootnative/icons` 0.1.5 · `@rootnative/cli` 0.1.5
 > Requirements: react-native ~0.86.0 || ~0.88.0 || ~0.89.0, react ~19.2.3 || >=19.3.0 <20.0.0, Expo SDK 58
 > Platforms: iOS, Android, and web on `@rootnative/web` (recommended) or `react-native-web` (web also needs `react-dom`). Web without Expo (Vite, webpack, Electron) needs the config in the "Web without Expo" section below. Electron, macOS, Windows, and other React Native hosts are not tested.

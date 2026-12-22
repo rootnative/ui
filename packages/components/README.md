@@ -3,7 +3,7 @@
 
 # @rootnative/components
 
-Material Design 3 components for React Native that run in Expo Go. Part of [Root Native UI](https://github.com/rootnative/ui).
+React Native components in your design. They run in Expo Go, on iOS, Android, and the web. Material Design 3 is the default look, not the only one. Change the theme, one component, or its source code at any time. Part of [Root Native UI](https://github.com/rootnative/ui).
 
 ## Install
 

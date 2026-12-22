@@ -64,7 +64,8 @@ const config: Config = {
   },
 
   title: 'Root Native UI',
-  tagline: 'Material Design 3 components for React Native that run in Expo Go',
+  tagline:
+    'React Native components in your design. Material Design 3 is the default, and you can change the theme, a component, or its source.',
   url: 'https://rootnative.org',
   baseUrl,
   // GitHub Pages serves a page at its address with a final slash and sends

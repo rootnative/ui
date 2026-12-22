@@ -10,8 +10,8 @@
 <h1 align="center">Root Native UI</h1>
 
 <p align="center">
-  Material Design 3 components for React Native that run in Expo Go.<br />
-  A theme engine takes your own design, and one codebase runs on iOS, Android, and the web.
+  React Native components in your design. They run in Expo Go, on iOS, Android, and the web.<br />
+  Material Design 3 is the default look, not the only one. Change the theme, one component, or its source code at any time.
 </p>
 
 <p align="center">

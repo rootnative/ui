@@ -1,8 +1,8 @@
 # Root Native UI
 
-> Material Design 3 components for React Native that run in Expo Go.
+> React Native components in your design. They run in Expo Go. Material Design 3 is the default look, and you can change the theme, one component, or its source code.
 
-Root Native UI (`@rootnative`) is a React Native component library with a pluggable theme engine. Material Design 3 is the default design system. A custom design system goes through `BaseTheme`, `ThemeProvider`, and `defineTheme`.
+Root Native UI (`@rootnative`) is a React Native component library with a pluggable theme engine. Material Design 3 is the default design system. A custom design system goes through `BaseTheme`, `ThemeProvider`, and `defineTheme`. To change one component, set its `containerColor`, `contentColor`, or `style`. To own the code of a component, copy its source into the app with `npx rootnative add`.
 
 ## Packages
 

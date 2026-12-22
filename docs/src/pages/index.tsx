@@ -111,6 +111,31 @@ const IconCopy = stroke(
   </>,
 )
 
+const IconDevices = stroke(
+  <>
+    <rect x="2.5" y="4.5" width="12" height="9" rx="1.5" />
+    <path d="M6 19h5" />
+    <path d="M8.5 13.5V19" />
+    <rect x="16.5" y="8.5" width="5" height="11" rx="1.2" />
+  </>,
+)
+
+const IconContrast = stroke(
+  <>
+    <circle cx="12" cy="12" r="9" />
+    <path d="M12 3a9 9 0 0 0 0 18Z" fill="currentColor" />
+  </>,
+)
+
+const IconDirection = stroke(
+  <>
+    <path d="M4 8h14" />
+    <path d="m15 5 3 3-3 3" />
+    <path d="M20 16H6" />
+    <path d="m9 13-3 3 3 3" />
+  </>,
+)
+
 const IconCheck = stroke(<path d="m4 12 5 5L20 6" />)
 
 /* ------------------------------ copy command ------------------------------ */
@@ -158,17 +183,16 @@ function Hero() {
         <div className={styles.heroContent}>
           <span className={styles.eyebrow}>
             <span className={styles.eyebrowDot} aria-hidden="true" />
-            Material Design 3 · React Native
+            React Native · iOS, Android, web
           </span>
           <h1 className={styles.heroTitle}>
             Beautiful React Native apps,{' '}
-            <span className={styles.heroHighlight}>out of the box.</span>
+            <span className={styles.heroHighlight}>in your design.</span>
           </h1>
           <p className={styles.heroTagline}>
-            Material Design 3 components on a design-system agnostic theme
-            engine. Restyle every component through the theme, add your own
-            tokens, and ship to iOS, Android, and the web, with Expo or bare
-            React Native.
+            Material Design 3 is the default look, not the only one. Change the
+            theme, one component, or its source code at any time. Ship to iOS,
+            Android, and the web, with Expo or bare React Native.
           </p>
           <div className={styles.heroCtas}>
             <Link className={styles.ctaPrimary} to="/introduction">
@@ -211,7 +235,7 @@ function Hero() {
 /* --------------------------------- stats ---------------------------------- */
 
 const stats = [
-  { value: '28', label: 'Components' },
+  { value: '35+', label: 'Components' },
   { value: '100%', label: 'TypeScript' },
   { value: '0', label: 'Config theming' },
   { value: 'MIT', label: 'Licensed' },
@@ -232,20 +256,103 @@ function Stats() {
   )
 }
 
+/* ------------------------------ full control ------------------------------ */
+
+const levels = [
+  {
+    level: '01 · Theme',
+    title: 'Your brand in one line',
+    description:
+      'One brand color makes a full light and dark theme. Set your fonts and corners, or change any color role.',
+    code: `const { lightTheme, darkTheme } =
+  createMaterialTheme('#B4532A', {
+    fontFamily: 'Inter',
+    roundness: 0.5,
+  })`,
+    link: { to: '/theming', label: 'Theming guide' },
+    Icon: IconTheme,
+  },
+  {
+    level: '02 · Component',
+    title: 'Restyle one component',
+    description:
+      'Set the colors and the style of one component. Its hover and press colors follow, and the rest of the app keeps the theme.',
+    code: `<Button
+  containerColor="#1F2937"
+  contentColor="#F9FAFB"
+  style={styles.cta}
+>
+  Book now
+</Button>`,
+    link: { to: '/components/button#props', label: 'Button props' },
+    Icon: IconCustomize,
+  },
+  {
+    level: '03 · Source',
+    title: 'Own the code',
+    description:
+      'Copy the source of a component into your app. Change the styles and the behavior, and pull an update only when you want it.',
+    code: `# Copy the source into your app
+npx rootnative add button
+
+# Pull an update when you want it
+npx rootnative update button`,
+    link: { to: '/cli#add', label: 'CLI guide' },
+    Icon: IconTerminal,
+  },
+]
+
+function FullControl() {
+  return (
+    <section className={styles.control}>
+      <div className={styles.sectionInner}>
+        <span className={styles.sectionEyebrow}>Full control</span>
+        <h2 className={styles.sectionTitle}>
+          Material Design 3 is one option. Make it yours.
+        </h2>
+        <p className={styles.sectionLead}>
+          Change as little or as much as you want, at any time. You don&apos;t
+          need to fork the library.
+        </p>
+        <div className={styles.controlGrid}>
+          {levels.map(({ level, title, description, code, link, Icon }) => (
+            <div key={level} className={styles.controlCard}>
+              <div className={styles.controlHead}>
+                <div className={styles.featureIcon}>
+                  <Icon className={styles.featureGlyph} />
+                </div>
+                <span className={styles.controlLevel}>{level}</span>
+              </div>
+              <h3 className={styles.featureTitle}>{title}</h3>
+              <p className={styles.featureDescription}>{description}</p>
+              <pre className={styles.controlCode}>
+                <code>{code}</code>
+              </pre>
+              <Link className={styles.controlLink} to={link.to}>
+                {link.label} →
+              </Link>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  )
+}
+
 /* -------------------------------- features -------------------------------- */
 
 const features = [
   {
-    title: 'Design-system agnostic theme',
+    title: 'iOS, Android, and the web',
     description:
-      'The components read the Material Design 3 roles. Give those roles your own values, add your own tokens beside them, or define a theme type for your own components.',
-    Icon: IconTheme,
+      'One codebase runs on all three. Try each component in Expo Go, with no native build.',
+    Icon: IconDevices,
   },
   {
-    title: 'Tree-shakeable',
+    title: 'Light and dark',
     description:
-      'Every component has its own subpath export. Import only what you use — your bundle stays lean.',
-    Icon: IconPackage,
+      'Give ThemeProvider a light and a dark theme. It follows the system, and useThemeMode lets the user choose.',
+    Icon: IconContrast,
   },
   {
     title: 'Accessible by default',
@@ -254,22 +361,22 @@ const features = [
     Icon: IconAccessible,
   },
   {
+    title: 'Right to left',
+    description:
+      'Layouts mirror for right-to-left languages, on native and on the web.',
+    Icon: IconDirection,
+  },
+  {
     title: 'TypeScript first',
     description:
       'Strict types, full IntelliSense, and autocomplete for every prop, theme token, and style override.',
     Icon: IconTypeScript,
   },
   {
-    title: 'Customizable at every level',
+    title: 'Tree-shakeable',
     description:
-      'Override colors, styles, and variants across theme defaults, component props, or direct style overrides.',
-    Icon: IconCustomize,
-  },
-  {
-    title: 'CLI scaffolding',
-    description:
-      'Copy components directly into your project with the rootnative CLI. Own your code, customize freely.',
-    Icon: IconTerminal,
+      'Every component has its own subpath export. Import only what you use — your bundle stays lean.',
+    Icon: IconPackage,
   },
 ]
 
@@ -448,6 +555,7 @@ export default function Home(): React.ReactNode {
       <Hero />
       <main>
         <Stats />
+        <FullControl />
         <Features />
         <HowItWorks />
         <CodePreview />

@@ -3730,7 +3730,7 @@ In a Root Native UI app, pass \`level\` to \`Typography\` for a heading, in plac
 function generateFullLlms(): string {
   return `# Root Native UI — Full API Reference
 
-> React Native components on a design-system agnostic theme engine. Material Design 3 out of the box.
+> React Native components in your design. Material Design 3 is the default look, and you can change the theme, one component, or its source code.
 > Versions: \`@rootnative/core\` ${CORE_VERSION} · \`@rootnative/components\` ${COMPONENTS_VERSION} · \`@rootnative/icons\` ${ICONS_VERSION} · \`@rootnative/cli\` ${CLI_VERSION}
 > Requirements: react-native ${COMPONENTS_RN}, react ${COMPONENTS_REACT}, Expo SDK ${EXPO_SDK}
 > Platforms: iOS, Android, and web on \`@rootnative/web\` (recommended) or \`react-native-web\` (web also needs \`react-dom\`). Web without Expo (Vite, webpack, Electron) needs the config in the "Web without Expo" section below. Electron, macOS, Windows, and other React Native hosts are not tested.

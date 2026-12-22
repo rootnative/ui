@@ -1,7 +1,7 @@
 {
   "name": "@rootnative/components",
   "version": "0.1.5",
-  "description": "Material Design 3 components for React Native that run in Expo Go. Part of Root Native UI.",
+  "description": "React Native components in your design. They run in Expo Go. Material Design 3 is the default look, not the only one. Part of Root Native UI.",
   "private": false,
   "type": "module",
   "sideEffects": false,
