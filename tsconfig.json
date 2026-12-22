@@ -7,7 +7,12 @@
     "exactOptionalPropertyTypes": false,
     "noImplicitReturns": true,
     "noFallthroughCasesInSwitch": true,
-    "forceConsistentCasingInFileNames": true
+    "forceConsistentCasingInFileNames": true,
+    "types": ["node"]
   },
-  "extends": "expo/tsconfig.base"
+  "extends": "expo/tsconfig.base",
+  // The packages, the example and the docs have their own tsconfig. Without
+  // this list, allowJs makes tsc read each build output, and it runs out of
+  // memory.
+  "include": ["scripts"]
 }
