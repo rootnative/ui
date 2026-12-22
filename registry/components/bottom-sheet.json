@@ -20,7 +20,7 @@
   "utils": ["color", "elevation", "rtl"],
   "componentDependencies": ["portal"],
   "dependencies": {
-    "@rootnative/core": "~0.1.5",
+    "@rootnative/core": "~0.1.6",
     "react-native-safe-area-context": ">=4.0.0",
     "@rootnative/inertia": ">=0.0.26",
     "react-native-reanimated": "~4.5.0 || ~4.7.0 || ~4.8.0",
