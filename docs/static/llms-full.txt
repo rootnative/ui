@@ -1144,6 +1144,69 @@ Props:
 
 ---
 
+### FABMenu
+
+```tsx
+import { FABMenu } from '@rootnative/components/fab-menu'
+
+// The MD3 Expressive FAB menu: the FAB opens a list of actions above it and
+// turns into a close button. Place it at the bottom end of the screen.
+<FABMenu
+  icon="plus"
+  accessibilityLabel="Actions"
+  style={{ position: 'absolute', end: 16, bottom: 16 }}
+>
+  <FABMenu.Item icon="message-reply-outline" label="Reply" onPress={reply} />
+  <FABMenu.Item icon="forward" label="Forward" onPress={forward} />
+  <FABMenu.Item icon="archive-outline" label="Archive" onPress={archive} />
+</FABMenu>
+
+// Controlled, 80dp, tertiary colors
+<FABMenu
+  icon="pencil-outline"
+  accessibilityLabel="Create"
+  size="medium"
+  variant="tertiary"
+  open={open}
+  onOpenChange={setOpen}
+>
+  <FABMenu.Item icon="note-outline" label="Note" onPress={newNote} />
+</FABMenu>
+```
+
+Props:
+- `icon: IconSource` — Icon of the FAB while the menu is closed.
+- `closeIcon?: IconSource` — Default: `'close'`. Icon of the close button while the menu is open.
+- `accessibilityLabel: string` — Accessible name of the FAB that opens and closes the menu, for example "Actions". The FAB also reports whether the menu is open.
+- `open?: boolean` — Controlled open state. Pass it with `onOpenChange`.
+- `defaultOpen?: boolean` — Default: `false`. The open state of an uncontrolled menu on mount.
+- `onOpenChange?: (open: boolean) => void` — Called with the next open state when the FAB is pressed, when an item is pressed (the menu closes), on Escape on the web, and on the Android back button while the menu is open.
+- `size?: 'baseline' | 'medium' | 'large'` — Default: `'baseline'`. Size of the FAB while the menu is closed.
+- `variant?: 'primary' | 'secondary' | 'tertiary'` — Default: `'primary'`. Color set of the FAB, the close button and the items.
+- `align?: 'start' | 'end'` — Default: `'end'`. The edge that the items and the close button line up with. Place the menu at the same edge of the screen.
+- `containerColor?: string` — Container color of the FAB and of the close button. With it, the color stays the same while the menu opens. State-layer colors are derived.
+- `contentColor?: string` — Icon color of the FAB and of the close button.
+- `style?: StyleProp<ViewStyle>` — Style of the menu. Place it with `position`, the insets and the margins, for example at the bottom end of the screen.
+- `children?: ReactNode` — The `FABMenu.Item` elements, top to bottom. MD3 shows up to six. They count when they are direct children, in an array, or in a fragment.
+- Inherits `ViewProps` (except `children`, `style`)
+
+#### FABMenu.Item
+
+One action: a 56dp pill with an icon and a `titleMedium` label. Pressing it runs `onPress`, then closes the menu. The items show one by one from the FAB up, and hide from the top down.
+
+Props:
+- `icon: IconSource` — Icon in front of the label.
+- `label: string` — The label, also the accessible name unless `accessibilityLabel` is set.
+- `onPress?: () => void` — Called on press. Then the menu closes.
+- `containerColor?: string` — Override the container color of the item. State-layer colors are derived.
+- `contentColor?: string` — Override the color of the icon and the label.
+- `labelStyle?: StyleProp<TextStyle>` — Text-specific overrides on the label. Doesn't affect the icon.
+- `style?: StyleProp<ViewStyle>` — Style of the item. Static form only: the item animates its width and its background.
+- `accessibilityLabel?: string` — Accessible name. Defaults to `label`.
+- Inherits `PressableProps` (except `children`, `onPress`, `style`, `accessibilityLabel`, `disabled`)
+
+---
+
 ### AppBar
 
 ```tsx

@@ -217,6 +217,11 @@
       "react-native": "./dist/fab/index.js",
       "default": "./dist/fab/index.js"
     },
+    "./fab-menu": {
+      "types": "./dist/fab-menu/index.d.ts",
+      "react-native": "./dist/fab-menu/index.js",
+      "default": "./dist/fab-menu/index.js"
+    },
     "./mdi": {
       "types": "./dist/mdi/index.d.ts",
       "react-native": "./dist/mdi/index.js",
@@ -344,6 +349,9 @@
       ],
       "fab": [
         "dist/fab/index.d.ts"
+      ],
+      "fab-menu": [
+        "dist/fab-menu/index.d.ts"
       ],
       "mdi": [
         "dist/mdi/index.d.ts"

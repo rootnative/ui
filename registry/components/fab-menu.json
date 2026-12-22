@@ -1,0 +1,33 @@
+{
+  "name": "fab-menu",
+  "description": "MD3 Expressive FAB menu: a FAB that opens a list of actions above it and turns into a close button, in three sizes and three color sets",
+  "files": [
+    "packages/components/src/fab-menu/FABMenu.tsx",
+    "packages/components/src/fab-menu/FABMenuItem.tsx",
+    "packages/components/src/fab-menu/context.ts",
+    "packages/components/src/fab-menu/index.ts",
+    "packages/components/src/fab-menu/styles.ts",
+    "packages/components/src/fab-menu/types.ts",
+    "packages/components/src/internal/AnimatedPressable.ts",
+    "packages/components/src/internal/composeHandlers.ts",
+    "packages/components/src/internal/focusOutline.ts",
+    "packages/components/src/internal/focusRing.ts",
+    "packages/components/src/internal/pointerEvents.ts",
+    "packages/components/src/internal/pressableKeyDown.ts",
+    "packages/components/src/internal/rn-types.ts",
+    "packages/components/src/internal/useBackHandlerDismiss.ts",
+    "packages/components/src/internal/useBooleanProgress.ts",
+    "packages/components/src/internal/useMaterialTheme.ts",
+    "packages/components/src/internal/useStateLayer.ts",
+    "packages/components/src/internal/warnOnce.ts"
+  ],
+  "utils": ["color", "elevation", "render-icon", "rtl"],
+  "componentDependencies": ["fab"],
+  "dependencies": {
+    "@rootnative/core": "~0.1.6",
+    "@rootnative/inertia": ">=0.0.26",
+    "react-native-reanimated": "~4.5.0 || ~4.7.0 || ~4.8.0",
+    "react-native-worklets": "~0.10.0 || ~0.13.0 || ~0.14.0"
+  },
+  "optionalDependencies": {}
+}

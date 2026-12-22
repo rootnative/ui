@@ -44,6 +44,7 @@ export default defineConfig({
     'src/loading-indicator/index.ts',
     'src/skeleton/index.ts',
     'src/fab/index.ts',
+    'src/fab-menu/index.ts',
     'src/mdi/index.ts',
   ],
   // `@rootnative/utils` is private/unpublished and bundled into the JS via

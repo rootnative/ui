@@ -26,6 +26,7 @@ import {
   elevationShadowConfig,
 } from '../../elevation-shadow'
 import { FAB } from '../../fab'
+import { FABMenu } from '../../fab-menu'
 import { IconButton } from '../../icon-button'
 import { Menu } from '../../menu'
 import { NavigationBar } from '../../navigation-bar'
@@ -115,6 +116,16 @@ it.each([
   {
     name: 'FAB',
     ui: <FAB icon="plus" accessibilityLabel="Add" />,
+    shadow: /^0px 4px 8px 0px rgba\(0, 0, 0, 0\.24\d*\)$/,
+  },
+  {
+    // The FAB of the menu, open: its items rest at level 0.
+    name: 'FABMenu',
+    ui: (
+      <FABMenu icon="plus" accessibilityLabel="Actions" defaultOpen>
+        <FABMenu.Item icon="reply" label="Reply" />
+      </FABMenu>
+    ),
     shadow: /^0px 4px 8px 0px rgba\(0, 0, 0, 0\.24\d*\)$/,
   },
 ])('renders the $name elevation as a CSS box-shadow', ({ ui, shadow }) => {

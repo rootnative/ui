@@ -78,6 +78,7 @@ const PACKAGES: PackageSpec[] = [
       'NavigationDrawerContext',
       'AppBarContentColorContext',
       'ToolbarSelectedColorsContext',
+      'FABMenuItemContext',
       'LayoutEdgesContext',
     ],
   },

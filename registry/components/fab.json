@@ -1,6 +1,6 @@
 {
   "name": "fab",
-  "description": "Floating action button with 4 color variants (primary, secondary, tertiary, surface), 3 sizes (small, medium, large), and optional extended label.",
+  "description": "Floating action button with 4 color variants (primary, secondary, tertiary, surface), 4 sizes (small, baseline, medium, large), and an extended form with a label that can collapse to its icon.",
   "files": [
     "packages/components/src/fab/FAB.tsx",
     "packages/components/src/fab/index.ts",

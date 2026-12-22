@@ -36,6 +36,7 @@ import { Card } from '../../card'
 import { Checkbox } from '../../checkbox'
 import { Chip } from '../../chip'
 import { FAB } from '../../fab'
+import { FABMenu } from '../../fab-menu'
 import { IconButton } from '../../icon-button'
 import { ListItem } from '../../list'
 import { Menu } from '../../menu'
@@ -270,6 +271,19 @@ describe('cursor on the surfaces that are not a plain container', () => {
         screen.getByText('Edit').closest('[tabindex]') as HTMLElement,
       ).cursor,
     ).toBe('pointer')
+  })
+
+  it("FABMenu's FAB and its items", () => {
+    renderWeb(
+      <FABMenu icon="plus" accessibilityLabel="Actions" defaultOpen>
+        <FABMenu.Item icon="reply" label="Reply" />
+      </FABMenu>,
+    )
+    for (const name of ['Actions', 'Reply']) {
+      expect(
+        getComputedStyle(screen.getByRole('button', { name })).cursor,
+      ).toBe('pointer')
+    }
   })
 
   it('a disabled Menu.Item', () => {

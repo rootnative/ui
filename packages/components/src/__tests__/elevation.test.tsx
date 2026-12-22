@@ -39,6 +39,7 @@ import {
   elevationShadowConfig,
 } from '../elevation-shadow'
 import { FAB } from '../fab'
+import { FABMenu } from '../fab-menu'
 import { IconButton } from '../icon-button'
 import { Menu } from '../menu'
 import { NavigationBar } from '../navigation-bar'
@@ -92,6 +93,15 @@ const CASES = [
   {
     name: 'FAB',
     ui: <FAB icon="plus" accessibilityLabel="Add" />,
+    rest: lightTheme.elevation.level3,
+  },
+  {
+    name: 'FABMenu',
+    ui: (
+      <FABMenu icon="plus" accessibilityLabel="Actions" defaultOpen>
+        <FABMenu.Item icon="reply" label="Reply" />
+      </FABMenu>
+    ),
     rest: lightTheme.elevation.level3,
   },
 ] as const

@@ -423,7 +423,8 @@ what `npx rootnative list` prints, because both read the same registry.
 | `chip` | — | Input chip with 4 variants (assist, filter, input, suggestion) and icon/avatar support |
 | `dialog` | icon-button, portal | Basic and full-screen modal dialogs with Icon / Title / Content / Actions slots, scrim, and Android back handling |
 | `divider` | — | Horizontal or vertical 1dp rule with optional leading/trailing insets and thickness/color overrides |
-| `fab` | — | Floating action button with 4 color variants (primary, secondary, tertiary, surface), 3 sizes (small, medium, large), and optional extended label |
+| `fab` | — | Floating action button with 4 color variants (primary, secondary, tertiary, surface), 4 sizes (small, baseline, medium, large), and an extended form with a label that can collapse to its icon |
+| `fab-menu` | fab | MD3 Expressive FAB menu: a FAB that opens a list of actions above it and turns into a close button, in three sizes and three color sets |
 | `icon` | — | Any IconSource (name, element, or render function) rendered through the theme's iconResolver, decorative or labelled |
 | `icon-button` | — | Icon-only button with 4 variants (filled, tonal, outlined, standard) and toggle support |
 | `keyboard-avoiding-wrapper` | — | Zero-config keyboard-aware wrapper with platform-specific behavior for form layouts |

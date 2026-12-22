@@ -550,6 +550,7 @@ const COMPONENT_ORDER = [
   'icon-button',
   'icon',
   'fab',
+  'fab-menu',
   'appbar',
   'bottom-app-bar',
   'toolbar',
@@ -593,6 +594,7 @@ const COMPONENT_NAMES: Record<string, string> = {
   'icon-button': 'IconButton',
   icon: 'Icon',
   fab: 'FAB',
+  'fab-menu': 'FABMenu',
   appbar: 'AppBar',
   'bottom-app-bar': 'BottomAppBar',
   toolbar: 'Toolbar',
@@ -753,6 +755,34 @@ import { Icon } from '@rootnative/components/icon'
 // An element renders as is; a render function receives { size, color }.
 <Icon source={<MySvg width={24} height={24} />} />
 <Icon size={32} source={({ size, color }) => <MySvg width={size} height={size} fill={color} />} />
+\`\`\``,
+
+  'fab-menu': `\`\`\`tsx
+import { FABMenu } from '@rootnative/components/fab-menu'
+
+// The MD3 Expressive FAB menu: the FAB opens a list of actions above it and
+// turns into a close button. Place it at the bottom end of the screen.
+<FABMenu
+  icon="plus"
+  accessibilityLabel="Actions"
+  style={{ position: 'absolute', end: 16, bottom: 16 }}
+>
+  <FABMenu.Item icon="message-reply-outline" label="Reply" onPress={reply} />
+  <FABMenu.Item icon="forward" label="Forward" onPress={forward} />
+  <FABMenu.Item icon="archive-outline" label="Archive" onPress={archive} />
+</FABMenu>
+
+// Controlled, 80dp, tertiary colors
+<FABMenu
+  icon="pencil-outline"
+  accessibilityLabel="Create"
+  size="medium"
+  variant="tertiary"
+  open={open}
+  onOpenChange={setOpen}
+>
+  <FABMenu.Item icon="note-outline" label="Note" onPress={newNote} />
+</FABMenu>
 \`\`\``,
 
   fab: `\`\`\`tsx
@@ -2416,6 +2446,30 @@ import { Grid } from '@rootnative/components/layout'
   }
 
   // --- Menu: surface props + Menu.Item ---
+  if (dirName === 'fab-menu') {
+    let output = `### ${displayName}\n\n${example}\n\n`
+
+    const propsIface = interfaces.find((i) => i.name === 'FABMenuProps')
+    if (propsIface) {
+      output += formatPropsSection(propsIface, typeAliases)
+      output += '\n'
+    }
+
+    const itemIface = interfaces.find((i) => i.name === 'FABMenuItemProps')
+    if (itemIface) {
+      output += formatSubInterface(
+        itemIface,
+        typeAliases,
+        '#### FABMenu.Item',
+        'One action: a 56dp pill with an icon and a `titleMedium` label. ' +
+          'Pressing it runs `onPress`, then closes the menu. The items show ' +
+          'one by one from the FAB up, and hide from the top down.',
+      )
+    }
+
+    return output
+  }
+
   if (dirName === 'menu') {
     let output = `### ${displayName}\n\n${example}\n\n`
 

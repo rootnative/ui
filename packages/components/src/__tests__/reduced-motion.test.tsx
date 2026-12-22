@@ -17,6 +17,7 @@ import { Checkbox } from '../checkbox'
 import { Chip } from '../chip'
 import { Dialog } from '../dialog'
 import { FAB } from '../fab'
+import { FABMenu } from '../fab-menu'
 import { IconButton } from '../icon-button'
 import { ListItem } from '../list'
 import { LoadingIndicator } from '../loading-indicator'
@@ -214,6 +215,18 @@ const CASES: readonly ReducedMotionCase[] = [
     name: 'FAB',
     render: () => <FAB icon="plus" accessibilityLabel="Add" testID="rm-fab" />,
     settle: pressIn('rm-fab'),
+  },
+  {
+    name: 'FABMenu',
+    render: () => (
+      <FABMenu icon="plus" accessibilityLabel="rm-fab-menu">
+        <FABMenu.Item icon="reply" label="Reply" />
+        <FABMenu.Item icon="archive" label="Archive" />
+      </FABMenu>
+    ),
+    settle: () => {
+      fireEvent.press(screen.getByLabelText('rm-fab-menu'))
+    },
   },
   {
     name: 'FAB (extended, collapse)',

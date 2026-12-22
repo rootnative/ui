@@ -269,4 +269,13 @@ export type { SkeletonProps, SkeletonShape } from './skeleton'
 export { FAB, FAB_ICON_SIZES, FAB_SIZES } from './fab'
 export type { FABProps, FABSize, FABVariant } from './fab'
 
+export { FABMenu, FABMenuItem } from './fab-menu'
+export type {
+  FABMenuProps,
+  FABMenuItemProps,
+  FABMenuSize,
+  FABMenuVariant,
+  FABMenuAlign,
+} from './fab-menu'
+
 export { elevationBoxShadow, elevationShadowConfig } from './elevation-shadow'
