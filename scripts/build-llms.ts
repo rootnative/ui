@@ -1200,7 +1200,7 @@ import { NAVIGATION_BAR_HEIGHT } from '@rootnative/components/navigation-bar'
 // owns it instead. It applies while that screen is mounted and reverts on
 // unmount, so the constant lives next to the component that determines it.
 function ComposeScreen() {
-  useSnackbarOffset(snackbarOffsetFor(FAB_SIZES.medium))   // 56 + 16 = 72
+  useSnackbarOffset(snackbarOffsetFor(FAB_SIZES.baseline))   // 56 + 16 = 72
   return <FAB icon="plus" accessibilityLabel="Compose" onPress={compose} />
 }
 
@@ -2801,7 +2801,7 @@ Why that order:
   bottom furniture: the provider already applies the bottom safe-area inset **and**
   the snackbar's own 16dp margin, so the offset covers only what sits on top of
   those. A screen with a FAB should call \`useSnackbarOffset(snackbarOffsetFor(
-  FAB_SIZES.medium))\` instead, which applies while that screen is mounted and
+  FAB_SIZES.baseline))\` instead, which applies while that screen is mounted and
   reverts on unmount. Where you render a \`NavigationBar\` or a \`BottomAppBar\`,
   call \`useSnackbarOffset(NAVIGATION_BAR_HEIGHT)\` or
   \`useSnackbarOffset(BOTTOM_APP_BAR_HEIGHT)\`, or the snackbar covers the bar.

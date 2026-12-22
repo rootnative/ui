@@ -14,14 +14,14 @@ import { SnackbarContext } from './context'
  * import { FAB, FAB_SIZES, snackbarOffsetFor, useSnackbarOffset } from '@rootnative/components'
  *
  * function Screen() {
- *   useSnackbarOffset(snackbarOffsetFor(FAB_SIZES.medium))
+ *   useSnackbarOffset(snackbarOffsetFor(FAB_SIZES.baseline))
  *   return <FAB icon="plus" accessibilityLabel="Add" onPress={add} />
  * }
  * ```
  *
  * A bar sits on the bottom edge, so its height is the offset as it is:
  * `useSnackbarOffset(NAVIGATION_BAR_HEIGHT)`. A FAB above a bar needs both:
- * `NAVIGATION_BAR_HEIGHT + snackbarOffsetFor(FAB_SIZES.medium)`.
+ * `NAVIGATION_BAR_HEIGHT + snackbarOffsetFor(FAB_SIZES.baseline)`.
  *
  * While any caller is mounted its offset wins over the provider's prop. With
  * several mounted — which happens during a navigation transition, when the

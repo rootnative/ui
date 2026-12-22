@@ -155,7 +155,7 @@ For a FAB, `snackbarOffsetFor(height)` does that arithmetic, and `FAB_SIZES` giv
 ```tsx
 import { FAB_SIZES, snackbarOffsetFor } from '@rootnative/components'
 
-snackbarOffsetFor(FAB_SIZES.medium) // 56 + 16 = 72
+snackbarOffsetFor(FAB_SIZES.baseline) // 56 + 16 = 72
 ```
 
 A hard-coded number is the trap this replaces. A literal `88` counts the 16dp margin
@@ -178,7 +178,7 @@ function BottomNav() {
 
 `BOTTOM_APP_BAR_HEIGHT` does the same for a `BottomAppBar`. Neither height includes the
 bottom inset, because the layer adds the inset itself. A FAB above the bar needs both
-numbers: `NAVIGATION_BAR_HEIGHT + snackbarOffsetFor(FAB_SIZES.medium)`.
+numbers: `NAVIGATION_BAR_HEIGHT + snackbarOffsetFor(FAB_SIZES.baseline)`.
 
 ### App-wide vs per-screen
 
@@ -186,7 +186,7 @@ Use the `bottomOffset` prop of the provider when every screen has the same contr
 bottom:
 
 ```tsx
-<SnackbarProvider bottomOffset={snackbarOffsetFor(FAB_SIZES.medium)}>
+<SnackbarProvider bottomOffset={snackbarOffsetFor(FAB_SIZES.baseline)}>
   {children}
 </SnackbarProvider>
 ```
@@ -200,7 +200,7 @@ files away:
 import { FAB, FAB_SIZES, snackbarOffsetFor, useSnackbarOffset } from '@rootnative/components'
 
 function ComposeScreen() {
-  useSnackbarOffset(snackbarOffsetFor(FAB_SIZES.medium))
+  useSnackbarOffset(snackbarOffsetFor(FAB_SIZES.baseline))
   return <FAB icon="plus" accessibilityLabel="Compose" onPress={compose} />
 }
 ```

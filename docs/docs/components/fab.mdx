@@ -65,7 +65,7 @@ The `icon` prop accepts three forms: a string name (resolved through the `iconRe
         <ThemeProvider iconResolver={mdiResolver}>
           <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 16 }}>
             <FAB icon="plus" size="small" accessibilityLabel="Add (small)" onPress={() => {}} />
-            <FAB icon="plus" size="medium" accessibilityLabel="Add (medium)" onPress={() => {}} />
+            <FAB icon="plus" size="baseline" accessibilityLabel="Add (baseline)" onPress={() => {}} />
             <FAB icon="plus" size="large" accessibilityLabel="Add (large)" onPress={() => {}} />
           </View>
         </ThemeProvider>
@@ -78,8 +78,10 @@ The `icon` prop accepts three forms: a string name (resolved through the `iconRe
 | Size | Container | Icon | Shape |
 |------|-----------|------|-------|
 | `small` | 40 × 40 | 24dp | `cornerMedium` (12) |
-| `medium` (default) | 56 × 56 | 24dp | `cornerLarge` (16) |
+| `baseline` (default) | 56 × 56 | 24dp | `cornerLarge` (16) |
 | `large` | 96 × 96 | 36dp | `cornerExtraLarge` (28) |
+
+`medium` is 56dp, the same as `baseline`, and it prints a warning in development mode. In 0.2.0, `medium` becomes the 80dp Medium FAB of MD3, and `FAB_SIZES.medium` changes to 80. Use `baseline` (or no `size`) and `FAB_SIZES.baseline` for the 56dp FAB.
 
 ## Extended
 

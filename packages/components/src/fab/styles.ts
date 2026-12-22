@@ -15,9 +15,12 @@ export const FAB_FOCUS_RING_WIDTH = 3
  * one that silently goes stale when a size changes. See `snackbarOffsetForFAB`.
  *
  * `extended` is the label form, which is always 56dp and ignores `size`.
+ * `medium` is 56dp, the same as `baseline`. In 0.2.0 it becomes 80dp, so
+ * read `baseline` for the 56dp FAB.
  */
 export const FAB_SIZES = {
   small: 40,
+  baseline: 56,
   medium: 56,
   large: 96,
   extended: 56,
@@ -26,6 +29,7 @@ export const FAB_SIZES = {
 /** Icon size in dp for each FAB size. `large` is the only one that differs. */
 export const FAB_ICON_SIZES = {
   small: 24,
+  baseline: 24,
   medium: 24,
   large: 36,
   extended: 24,
@@ -101,7 +105,7 @@ export function getFABSizeStyle(
 ) {
   if (size === 'small') return styles.sizeSmall
   if (size === 'large') return styles.sizeLarge
-  return styles.sizeMedium
+  return styles.sizeBaseline
 }
 
 export function getFABIconPixelSize(size: FABSize): number {
@@ -140,7 +144,7 @@ export function createStyles(theme: MaterialTheme) {
     elevationLayerRadiusSmall: {
       borderRadius: theme.shape.cornerMedium,
     },
-    elevationLayerRadiusMedium: {
+    elevationLayerRadiusBaseline: {
       borderRadius: theme.shape.cornerLarge,
     },
     elevationLayerRadiusLarge: {
@@ -151,9 +155,9 @@ export function createStyles(theme: MaterialTheme) {
       height: FAB_SIZES.small,
       borderRadius: theme.shape.cornerMedium,
     },
-    sizeMedium: {
-      width: FAB_SIZES.medium,
-      height: FAB_SIZES.medium,
+    sizeBaseline: {
+      width: FAB_SIZES.baseline,
+      height: FAB_SIZES.baseline,
       borderRadius: theme.shape.cornerLarge,
     },
     sizeLarge: {
@@ -187,7 +191,7 @@ export function createStyles(theme: MaterialTheme) {
     focusRingSmall: {
       borderRadius: theme.shape.cornerMedium + ringOutset,
     },
-    focusRingMedium: {
+    focusRingBaseline: {
       borderRadius: theme.shape.cornerLarge + ringOutset,
     },
     focusRingLarge: {

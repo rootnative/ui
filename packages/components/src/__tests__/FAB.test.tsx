@@ -1,7 +1,9 @@
+import { lightTheme } from '@rootnative/core'
 import { renderWithTheme } from '@rootnative/utils/test'
 import { fireEvent, screen } from '@testing-library/react-native'
 import { StyleSheet, Text } from 'react-native'
 import { FAB } from '../fab/FAB'
+import { __resetWarnOnceForTests } from '../internal/warnOnce'
 
 describe('FAB', () => {
   it('renders with the button accessibility role', () => {
@@ -65,15 +67,59 @@ describe('FAB', () => {
     })
   })
 
+  describe('sizes', () => {
+    const box = (label: string) =>
+      StyleSheet.flatten(screen.getByLabelText(label).props.style)
+
+    let warn: jest.SpyInstance
+    beforeEach(() => {
+      __resetWarnOnceForTests()
+      warn = jest.spyOn(console, 'warn').mockImplementation(() => {})
+    })
+    afterEach(() => warn.mockRestore())
+
+    it('is the 56dp baseline FAB with no size, and does not warn', () => {
+      renderWithTheme(
+        <>
+          <FAB icon="plus" accessibilityLabel="default" />
+          <FAB icon="plus" size="baseline" accessibilityLabel="baseline" />
+        </>,
+      )
+      for (const label of ['default', 'baseline']) {
+        expect(box(label)).toMatchObject({
+          width: 56,
+          height: 56,
+          borderRadius: lightTheme.shape.cornerLarge,
+        })
+      }
+      expect(warn).not.toHaveBeenCalled()
+    })
+
+    it('keeps medium at 56dp and warns once that it changes in 0.2.0', () => {
+      renderWithTheme(
+        <>
+          <FAB icon="plus" size="medium" accessibilityLabel="one" />
+          <FAB icon="plus" size="medium" accessibilityLabel="two" />
+          <FAB icon="plus" label="Compose" size="medium" />
+        </>,
+      )
+      expect(box('one')).toMatchObject({ width: 56, height: 56 })
+      expect(box('Compose').height).toBe(56)
+      expect(warn).toHaveBeenCalledTimes(1)
+      expect(warn.mock.calls[0][0]).toContain('0.2.0')
+      expect(warn.mock.calls[0][0]).toContain('size="baseline"')
+    })
+  })
+
   describe('touch target', () => {
     it('applies a 4dp hitSlop on small FABs to meet the 48dp minimum', () => {
       renderWithTheme(<FAB icon="plus" size="small" accessibilityLabel="Add" />)
       expect(screen.getByRole('button').props.hitSlop).toBe(4)
     })
 
-    it('does not apply a hitSlop on medium or large FABs', () => {
+    it('does not apply a hitSlop on baseline or large FABs', () => {
       renderWithTheme(
-        <FAB icon="plus" size="medium" accessibilityLabel="Add" />,
+        <FAB icon="plus" size="baseline" accessibilityLabel="Add" />,
       )
       expect(screen.getByRole('button').props.hitSlop).toBeUndefined()
     })

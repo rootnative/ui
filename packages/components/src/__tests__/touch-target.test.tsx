@@ -157,7 +157,7 @@ describe('every control clears the 48dp touch target', () => {
     },
   )
 
-  it.each(['small', 'medium', 'large'] as const)('FAB — size %s', (size) => {
+  it.each(['small', 'baseline', 'large'] as const)('FAB — size %s', (size) => {
     renderWithTheme(<FAB icon="plus" size={size} accessibilityLabel="Add" />)
     const { height, width } = target('button')
     expect(height).toBeGreaterThanOrEqual(MIN_TOUCH_TARGET)

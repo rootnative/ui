@@ -12,6 +12,7 @@ import { pointerEvents } from '../internal/pointerEvents'
 import { splitLayoutStyle } from '../internal/splitLayoutStyle'
 import { useMaterialTheme } from '../internal/useMaterialTheme'
 import { useStateLayer } from '../internal/useStateLayer'
+import { warnDeprecatedOnce } from '../internal/warnOnce'
 import {
   createStyles,
   extendedIconGapStyle,
@@ -27,10 +28,10 @@ function getFocusRingSizeStyle(
   size: FABSize,
   isExtended: boolean,
 ) {
-  if (isExtended) return styles.focusRingMedium
+  if (isExtended) return styles.focusRingBaseline
   if (size === 'small') return styles.focusRingSmall
   if (size === 'large') return styles.focusRingLarge
-  return styles.focusRingMedium
+  return styles.focusRingBaseline
 }
 
 function getElevationLayerRadiusStyle(
@@ -38,10 +39,10 @@ function getElevationLayerRadiusStyle(
   size: FABSize,
   isExtended: boolean,
 ) {
-  if (isExtended) return styles.elevationLayerRadiusMedium
+  if (isExtended) return styles.elevationLayerRadiusBaseline
   if (size === 'small') return styles.elevationLayerRadiusSmall
   if (size === 'large') return styles.elevationLayerRadiusLarge
-  return styles.elevationLayerRadiusMedium
+  return styles.elevationLayerRadiusBaseline
 }
 
 export function FAB({
@@ -61,7 +62,14 @@ export function FAB({
   ...rest
 }: FABProps) {
   const isExtended = typeof label === 'string'
-  const size: FABSize = isExtended ? 'medium' : (sizeProp ?? 'medium')
+  if (sizeProp === 'medium') {
+    warnDeprecatedOnce(
+      'fab-size-medium',
+      'FAB: size="medium" changes from 56dp to 80dp in 0.2.0, to match the ' +
+        'MD3 Medium FAB. Pass size="baseline" to keep 56dp.',
+    )
+  }
+  const size: FABSize = isExtended ? 'baseline' : (sizeProp ?? 'baseline')
   // MD3 minimum 48dp touch target — small FAB (40dp) needs 4dp hit slop.
   const resolvedHitSlop =
     hitSlop ?? (size === 'small' && !isExtended ? 4 : undefined)

@@ -10,10 +10,14 @@ import type {
 export type FABVariant = 'primary' | 'secondary' | 'tertiary' | 'surface'
 
 /**
- * Physical size of the FAB. Ignored when `label` is set — extended FABs are
- * always 56dp tall.
+ * Physical size of the FAB: `small` 40dp, `baseline` 56dp, `large` 96dp.
+ * Ignored when `label` is set — extended FABs are always 56dp tall.
+ *
+ * `medium` is 56dp, the same as `baseline`, and warns one time in
+ * development. In 0.2.0 it becomes the 80dp Medium FAB of MD3. Pass
+ * `baseline` to keep 56dp.
  */
-export type FABSize = 'small' | 'medium' | 'large'
+export type FABSize = 'small' | 'baseline' | 'medium' | 'large'
 
 export interface FABProps extends Omit<
   PressableProps,
@@ -37,8 +41,9 @@ export interface FABProps extends Omit<
    */
   variant?: FABVariant
   /**
-   * Physical size. Ignored when `label` is set.
-   * @default 'medium'
+   * Physical size. Ignored when `label` is set. `medium` changes from 56dp
+   * to 80dp in 0.2.0: pass `baseline` for 56dp.
+   * @default 'baseline'
    */
   size?: FABSize
   /**

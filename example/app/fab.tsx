@@ -13,7 +13,7 @@ const variants = [
 
 const sizes = [
   { label: 'Small', value: 'small' },
-  { label: 'Medium', value: 'medium' },
+  { label: 'Baseline', value: 'baseline' },
   { label: 'Large', value: 'large' },
 ] as const
 

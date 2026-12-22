@@ -32,6 +32,18 @@ export function warnOnce(key: string, message: string): void {
   console.error(message)
 }
 
+/**
+ * The same once-per-`key` guard for a deprecation. It uses `console.warn`,
+ * because the CHANGELOG promises a warning, not an error, for a deprecated
+ * API that still works.
+ */
+export function warnDeprecatedOnce(key: string, message: string): void {
+  if (!__DEV__) return
+  if (warned.has(key)) return
+  warned.add(key)
+  console.warn(message)
+}
+
 /** @internal — test-only hook to reset the once-per-key state. */
 export function __resetWarnOnceForTests(): void {
   warned.clear()

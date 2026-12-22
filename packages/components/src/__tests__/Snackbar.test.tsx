@@ -563,6 +563,7 @@ describe('snackbar bottom offset', () => {
   it('FAB_SIZES holds the MD3 container heights', () => {
     expect(FAB_SIZES).toEqual({
       small: 40,
+      baseline: 56,
       medium: 56,
       large: 96,
       extended: 56,
@@ -572,7 +573,7 @@ describe('snackbar bottom offset', () => {
   it('FAB renders at the height its token claims', () => {
     // Guards the other direction from the literals above: that the token is
     // what the component actually lays out with, not a parallel constant.
-    for (const size of ['small', 'medium', 'large'] as const) {
+    for (const size of ['small', 'baseline', 'large'] as const) {
       renderWithTheme(<FAB icon="plus" size={size} accessibilityLabel={size} />)
       const style = StyleSheet.flatten(screen.getByLabelText(size).props.style)
       expect(style.height).toBe(FAB_SIZES[size])

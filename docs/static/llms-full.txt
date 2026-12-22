@@ -105,7 +105,7 @@ Why that order:
   bottom furniture: the provider already applies the bottom safe-area inset **and**
   the snackbar's own 16dp margin, so the offset covers only what sits on top of
   those. A screen with a FAB should call `useSnackbarOffset(snackbarOffsetFor(
-  FAB_SIZES.medium))` instead, which applies while that screen is mounted and
+  FAB_SIZES.baseline))` instead, which applies while that screen is mounted and
   reverts on unmount. Where you render a `NavigationBar` or a `BottomAppBar`,
   call `useSnackbarOffset(NAVIGATION_BAR_HEIGHT)` or
   `useSnackbarOffset(BOTTOM_APP_BAR_HEIGHT)`, or the snackbar covers the bar.
@@ -1126,7 +1126,7 @@ Props:
 - `icon: IconSource` — Icon to display. Accepts a string name (resolved via the theme's `iconResolver`, for example `mdiResolver`), a pre-rendered element, or a render function that receives `{ size, color }`.
 - `label?: string` — Optional text label. When provided, renders an extended FAB (56dp tall) and `size` is ignored. The label is also used as the accessible name unless `accessibilityLabel` is also set.
 - `variant?: 'primary' | 'secondary' | 'tertiary' | 'surface'` — Default: `'primary'`. Color variant. Controls container and content colors.
-- `size?: 'small' | 'medium' | 'large'` — Default: `'medium'`. Physical size. Ignored when `label` is set.
+- `size?: 'small' | 'baseline' | 'medium' | 'large'` — Default: `'baseline'`. Physical size. Ignored when `label` is set. `medium` changes from 56dp to 80dp in 0.2.0: pass `baseline` for 56dp.
 - `containerColor?: string` — Override the container (background) color. State-layer colors (hover, press) are derived automatically.
 - `contentColor?: string` — Override the content (icon + label) color. State-layer colors are derived automatically when no `containerColor` is set.
 - `labelStyle?: StyleProp<TextStyle>` — Style applied to the label text. Only used when `label` is set.
@@ -2273,7 +2273,7 @@ import { NAVIGATION_BAR_HEIGHT } from '@rootnative/components/navigation-bar'
 // owns it instead. It applies while that screen is mounted and reverts on
 // unmount, so the constant lives next to the component that determines it.
 function ComposeScreen() {
-  useSnackbarOffset(snackbarOffsetFor(FAB_SIZES.medium))   // 56 + 16 = 72
+  useSnackbarOffset(snackbarOffsetFor(FAB_SIZES.baseline))   // 56 + 16 = 72
   return <FAB icon="plus" accessibilityLabel="Compose" onPress={compose} />
 }
 
