@@ -1,4 +1,12 @@
-import { Column, Container, FAB, Row, Typography } from '@rootnative/components'
+import {
+  Button,
+  Column,
+  Container,
+  FAB,
+  Row,
+  Typography,
+} from '@rootnative/components'
+import { useState } from 'react'
 import { ScrollView, StyleSheet } from 'react-native'
 import { catalogMetadata } from '../src/metadata'
 import { ScreenIntro } from '../src/ScreenIntro'
@@ -22,6 +30,7 @@ export function generateMetadata() {
 }
 
 export default function FABScreen() {
+  const [expanded, setExpanded] = useState(true)
   return (
     <ScrollView style={styles.container}>
       <Container width="expanded" p="lg" gap={20}>
@@ -68,6 +77,25 @@ export default function FABScreen() {
               variant="tertiary"
             />
             <FAB icon="pencil-outline" label="Edit" variant="surface" />
+          </Column>
+        </Column>
+
+        <Column gap="sm">
+          <Typography variant="titleSmall">Collapse</Typography>
+          <Column gap="md" align="flex-start">
+            <Button
+              variant="tonal"
+              onPress={() => setExpanded((current) => !current)}
+            >
+              {expanded ? 'Collapse' : 'Expand'}
+            </Button>
+            <FAB icon="reply" label="Reply" expanded={expanded} />
+            <FAB
+              icon="navigation-variant-outline"
+              label="Start trip"
+              variant="tertiary"
+              expanded={expanded}
+            />
           </Column>
         </Column>
 

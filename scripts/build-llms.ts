@@ -765,6 +765,9 @@ import { FAB } from '@rootnative/components/fab'
 // Extended: the label is also the accessible name
 <FAB icon="pencil-outline" label="Edit" variant="surface" onPress={handleEdit} />
 
+// Collapses to the icon (56dp) while false, for example while a list scrolls
+<FAB icon="pencil-outline" label="Compose" expanded={atTop} onPress={handleCompose} />
+
 // Flat: no shadow and no lift on hover, as MD3 places it in a bottom app bar
 <FAB icon="plus" variant="secondary" elevated={false} accessibilityLabel="Add" onPress={handleAdd} />
 \`\`\``,

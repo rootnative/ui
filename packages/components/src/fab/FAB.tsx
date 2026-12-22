@@ -1,15 +1,22 @@
 import { useIconResolver } from '@rootnative/core'
-import { useShadow } from '@rootnative/inertia'
+import {
+  useInterpolatedStyle,
+  useShadow,
+  useTransform,
+  useValueChange,
+} from '@rootnative/inertia'
 import { Animated } from '@rootnative/inertia/reanimated'
 import { renderIcon, resolveLogicalKey } from '@rootnative/utils'
-import { useMemo } from 'react'
+import { useCallback, useMemo, useState } from 'react'
 import { Text, View } from 'react-native'
+import type { LayoutChangeEvent } from 'react-native'
 import { elevationShadowConfig } from '../elevation-shadow'
 import { AnimatedPressable } from '../internal/AnimatedPressable'
 import { composeHandlers } from '../internal/composeHandlers'
 import { webOutlineReset } from '../internal/focusOutline'
 import { pointerEvents } from '../internal/pointerEvents'
 import { splitLayoutStyle } from '../internal/splitLayoutStyle'
+import { useBooleanProgress } from '../internal/useBooleanProgress'
 import { useMaterialTheme } from '../internal/useMaterialTheme'
 import { useStateLayer } from '../internal/useStateLayer'
 import { warnDeprecatedOnce } from '../internal/warnOnce'
@@ -17,11 +24,18 @@ import {
   createStyles,
   extendedIconGapStyle,
   extendedIconInsetStyle,
+  extendedLabelSlotWidth,
   getFABIconPixelSize,
   getFABSizeStyle,
   getResolvedFABColors,
 } from './styles'
 import type { FABProps, FABSize } from './types'
+
+/**
+ * The width progress at which a collapsible extended FAB goes back to the
+ * plain layout. The spring overshoots by less than 0.2% of the slot.
+ */
+const FULLY_OPEN = 0.999
 
 function getFocusRingSizeStyle(
   styles: ReturnType<typeof createStyles>,
@@ -48,6 +62,7 @@ function getElevationLayerRadiusStyle(
 export function FAB({
   icon,
   label,
+  expanded = true,
   variant = 'primary',
   size: sizeProp,
   containerColor,
@@ -97,6 +112,46 @@ export function FAB({
     () => extendedIconGapStyle(theme, marginEndKey),
     [theme, marginEndKey],
   )
+
+  // An extended FAB with an icon can collapse to the icon. At rest and open
+  // it keeps the plain layout: no clip, no measure needed for the first
+  // frame, and a consumer padding or minWidth applies as before. While it
+  // collapses, stays collapsed or expands, the label rides in a clipped slot.
+  const collapsible = isExtended && icon != null
+  const open = !collapsible || expanded
+  const slotProgress = useBooleanProgress(open, 'spring-fast-spatial')
+  const labelFade = useBooleanProgress(open, 'spring-fast-effects')
+  const fullyOpen = useTransform(() => {
+    'worklet'
+    return slotProgress.value >= FULLY_OPEN ? 1 : 0
+  })
+  const [restsOpen, setRestsOpen] = useState(open)
+  useValueChange(fullyOpen, (current) => setRestsOpen(current === 1))
+  const clipped = collapsible && !(open && restsOpen)
+
+  const [slotWidth, setSlotWidth] = useState(0)
+  const handleLabelLayout = useCallback(
+    (event: LayoutChangeEvent) => {
+      setSlotWidth(
+        extendedLabelSlotWidth(theme, event.nativeEvent.layout.width),
+      )
+    },
+    [theme],
+  )
+  const handleSlotLayout = useCallback((event: LayoutChangeEvent) => {
+    const { width } = event.nativeEvent.layout
+    // A slot that has not laid out yet reports 0. The last width stays.
+    if (width > 0) setSlotWidth(width)
+  }, [])
+  const slotClipStyle = useInterpolatedStyle(slotProgress, {
+    width: [0, slotWidth],
+  })
+  const labelFadeStyle = useInterpolatedStyle(labelFade, { opacity: [0, 1] })
+  // The track holds the label at the start edge of the slot, so the clip
+  // cuts it from the end, toward the icon. The key is resolved on each
+  // render for a runtime change of the document `dir` on the web.
+  const trackStartKey = resolveLogicalKey('start')
+  const trackAnchor = useMemo(() => ({ [trackStartKey]: 0 }), [trackStartKey])
 
   const resolvedContentColor = isDisabled
     ? colors.disabledContentColor
@@ -198,7 +253,14 @@ export function FAB({
             styles.container,
             webOutlineReset,
             isExtended
-              ? [styles.extended, icon ? extendedIconInset : undefined]
+              ? [
+                  styles.extended,
+                  clipped
+                    ? styles.extendedCollapsible
+                    : icon
+                      ? extendedIconInset
+                      : undefined,
+                ]
               : getFABSizeStyle(styles, size),
             // The gesture-layer style owns backgroundColor, also while
             // disabled: removing an animated style leaves its last value on
@@ -215,7 +277,10 @@ export function FAB({
           ]}
         >
           {icon ? (
-            <View aria-hidden style={isExtended ? extendedIconGap : undefined}>
+            <View
+              aria-hidden
+              style={isExtended && !clipped ? extendedIconGap : undefined}
+            >
               {renderIcon(
                 icon,
                 { size: iconPixelSize, color: resolvedContentColor },
@@ -223,7 +288,27 @@ export function FAB({
               )}
             </View>
           ) : null}
-          {isExtended ? <Text style={labelTextStyle}>{label}</Text> : null}
+          {isExtended && clipped ? (
+            <Animated.View
+              style={[styles.labelClip, slotClipStyle, labelFadeStyle]}
+            >
+              <View style={[styles.labelTrack, trackAnchor]}>
+                <View style={styles.labelSlot} onLayout={handleSlotLayout}>
+                  <View style={styles.labelGap} />
+                  <Text style={labelTextStyle}>{label}</Text>
+                  <View style={styles.labelEnd} />
+                </View>
+              </View>
+            </Animated.View>
+          ) : null}
+          {isExtended && !clipped ? (
+            <Text
+              style={labelTextStyle}
+              onLayout={collapsible ? handleLabelLayout : undefined}
+            >
+              {label}
+            </Text>
+          ) : null}
         </AnimatedPressable>
       </View>
     </View>

@@ -1118,6 +1118,9 @@ import { FAB } from '@rootnative/components/fab'
 // Extended: the label is also the accessible name
 <FAB icon="pencil-outline" label="Edit" variant="surface" onPress={handleEdit} />
 
+// Collapses to the icon (56dp) while false, for example while a list scrolls
+<FAB icon="pencil-outline" label="Compose" expanded={atTop} onPress={handleCompose} />
+
 // Flat: no shadow and no lift on hover, as MD3 places it in a bottom app bar
 <FAB icon="plus" variant="secondary" elevated={false} accessibilityLabel="Add" onPress={handleAdd} />
 ```
@@ -1125,6 +1128,7 @@ import { FAB } from '@rootnative/components/fab'
 Props:
 - `icon: IconSource` — Icon to display. Accepts a string name (resolved via the theme's `iconResolver`, for example `mdiResolver`), a pre-rendered element, or a render function that receives `{ size, color }`.
 - `label?: string` — Optional text label. When provided, renders an extended FAB (56dp tall) and `size` is ignored. The label is also used as the accessible name unless `accessibilityLabel` is also set.
+- `expanded?: boolean` — Default: `true`. Extended FAB only. `false` collapses it to its icon, a 56dp FAB, for example while the user scrolls a list. The width and the label animate. The label stays the accessible name.
 - `variant?: 'primary' | 'secondary' | 'tertiary' | 'surface'` — Default: `'primary'`. Color variant. Controls container and content colors.
 - `size?: 'small' | 'baseline' | 'medium' | 'large'` — Default: `'baseline'`. Physical size. Ignored when `label` is set. `medium` changes from 56dp to 80dp in 0.2.0: pass `baseline` for 56dp.
 - `containerColor?: string` — Override the container (background) color. State-layer colors (hover, press) are derived automatically.

@@ -1,5 +1,5 @@
 import { lightTheme } from '@rootnative/core'
-import { renderWithTheme } from '@rootnative/utils/test'
+import { renderSettled, renderWithTheme } from '@rootnative/utils/test'
 import { fireEvent, screen } from '@testing-library/react-native'
 import { StyleSheet, Text } from 'react-native'
 import { FAB } from '../fab/FAB'
@@ -108,6 +108,80 @@ describe('FAB', () => {
       expect(warn).toHaveBeenCalledTimes(1)
       expect(warn.mock.calls[0][0]).toContain('0.2.0')
       expect(warn.mock.calls[0][0]).toContain('size="baseline"')
+    })
+  })
+
+  describe('expanded', () => {
+    const ui = (expanded?: boolean) => (
+      <FAB icon="plus" label="Compose" expanded={expanded} />
+    )
+    const container = () =>
+      StyleSheet.flatten(screen.getByLabelText('Compose').props.style)
+    const layOut = (node: ReturnType<typeof screen.getByText>, width: number) =>
+      fireEvent(node, 'layout', {
+        nativeEvent: { layout: { x: 0, y: 0, width, height: 20 } },
+      })
+    // The first view above the label that clips: the label slot, or none.
+    const labelClip = () => {
+      let node = screen.getByText('Compose').parent
+      while (node) {
+        const style = StyleSheet.flatten(node.props.style)
+        if (typeof node.type === 'string' && style?.overflow === 'hidden') {
+          return style
+        }
+        node = node.parent
+      }
+      return undefined
+    }
+
+    it('keeps the plain extended layout while expanded', () => {
+      renderSettled(ui())
+      expect(container()).toMatchObject({
+        minWidth: 80,
+        paddingStart: 16,
+        paddingEnd: 20,
+      })
+      expect(labelClip()).toBeUndefined()
+    })
+
+    it('collapses to the 56dp FAB and keeps the label as the name', () => {
+      renderSettled(ui(false))
+      expect(container()).toMatchObject({
+        minWidth: 56,
+        paddingHorizontal: 16,
+      })
+      expect(labelClip()).toMatchObject({ width: 0, opacity: 0 })
+      expect(screen.getByRole('button').props.accessibilityLabel).toBe(
+        'Compose',
+      )
+    })
+
+    it('starts the collapse from the measured open width', () => {
+      const { rerender } = renderWithTheme(ui(true))
+      // 12 gap + 60 label + 4 of the end padding.
+      layOut(screen.getByText('Compose'), 60)
+      // The commit pass still reads the open progress, so the clip starts
+      // at the open width and the FAB doesn't jump.
+      rerender(ui(false))
+      expect(labelClip()?.width).toBe(76)
+      rerender(ui(false))
+      expect(labelClip()?.width).toBe(0)
+    })
+
+    it('goes back to the plain layout once it is fully open', () => {
+      const { rerender } = renderSettled(ui(false))
+      rerender(ui(true))
+      expect(labelClip()).toBeUndefined()
+      expect(container().minWidth).toBe(80)
+    })
+
+    it('ignores expanded on an icon FAB', () => {
+      renderSettled(
+        <FAB icon="plus" accessibilityLabel="Add" expanded={false} />,
+      )
+      expect(
+        StyleSheet.flatten(screen.getByLabelText('Add').props.style),
+      ).toMatchObject({ width: 56, height: 56 })
     })
   })
 

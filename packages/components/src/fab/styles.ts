@@ -35,6 +35,16 @@ export const FAB_ICON_SIZES = {
   extended: 24,
 } as const
 
+/** The text-side padding and the minimum width of an extended FAB, per MD3. */
+const EXTENDED_TEXT_PADDING = 20
+const EXTENDED_MIN_WIDTH = 80
+
+/**
+ * The inner track of the label slot is this wide, so the label lays out at
+ * its own width while the clip around it is narrower.
+ */
+const LABEL_TRACK_WIDTH = 2048
+
 export interface FABColors {
   backgroundColor: string
   contentColor: string
@@ -168,10 +178,46 @@ export function createStyles(theme: MaterialTheme) {
     extended: {
       flexDirection: 'row',
       height: FAB_SIZES.extended,
-      minWidth: 80,
+      minWidth: EXTENDED_MIN_WIDTH,
       // MD3 spec: 20dp horizontal padding (no token in theme.spacing).
-      paddingHorizontal: 20,
+      paddingHorizontal: EXTENDED_TEXT_PADDING,
       borderRadius: theme.shape.cornerLarge,
+    },
+    // While an extended FAB collapses, stays collapsed, or expands, as the
+    // Compose `ExtendedFloatingActionButton(expanded)` does. The container is
+    // the 56dp FAB with the icon centred. The 12dp gap, the label and the
+    // last 4dp of the 20dp end padding ride in one slot that a clip shrinks
+    // toward the icon. The slot is at least 24dp wide, so a fully open slot
+    // gives the same width as the plain extended layout, 80dp at least.
+    extendedCollapsible: {
+      paddingHorizontal: theme.spacing.md,
+      minWidth: FAB_SIZES.baseline,
+    },
+    labelClip: {
+      alignSelf: 'stretch',
+      overflow: 'hidden',
+    },
+    labelTrack: {
+      position: 'absolute',
+      top: 0,
+      bottom: 0,
+      width: LABEL_TRACK_WIDTH,
+      flexDirection: 'row',
+      alignItems: 'center',
+    },
+    labelSlot: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      minWidth: Math.max(
+        0,
+        EXTENDED_MIN_WIDTH - 2 * theme.spacing.md - FAB_ICON_SIZES.extended,
+      ),
+    },
+    labelGap: {
+      width: theme.spacing.sm + theme.spacing.xs,
+    },
+    labelEnd: {
+      width: Math.max(0, EXTENDED_TEXT_PADDING - theme.spacing.md),
     },
     label: {
       fontFamily: labelStyle.fontFamily,
@@ -217,8 +263,25 @@ export function extendedIconInsetStyle(
   endKey: string,
 ): ViewStyle {
   return StyleSheet.create({
-    inset: { [startKey]: theme.spacing.md, [endKey]: 20 },
+    inset: { [startKey]: theme.spacing.md, [endKey]: EXTENDED_TEXT_PADDING },
   }).inset
+}
+
+/**
+ * The open width of the label slot of a collapsible extended FAB, from the
+ * width of its label. It matches the `labelSlot` style.
+ */
+export function extendedLabelSlotWidth(
+  theme: MaterialTheme,
+  labelWidth: number,
+): number {
+  return Math.max(
+    EXTENDED_MIN_WIDTH - 2 * theme.spacing.md - FAB_ICON_SIZES.extended,
+    theme.spacing.sm +
+      theme.spacing.xs +
+      labelWidth +
+      Math.max(0, EXTENDED_TEXT_PADDING - theme.spacing.md),
+  )
 }
 
 /** The 12dp gap between the icon and the label of an extended FAB. */

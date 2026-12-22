@@ -88,6 +88,16 @@ function AppBarElevationToggle() {
   )
 }
 
+function FABCollapseToggle() {
+  const [expanded, setExpanded] = useState(true)
+  return (
+    <>
+      <FAB icon="plus" label="Compose" expanded={expanded} />
+      <Pressable testID="rm-fab-collapse" onPress={() => setExpanded(false)} />
+    </>
+  )
+}
+
 function ToolbarExpandToggle() {
   const [expanded, setExpanded] = useState(false)
   return (
@@ -204,6 +214,13 @@ const CASES: readonly ReducedMotionCase[] = [
     name: 'FAB',
     render: () => <FAB icon="plus" accessibilityLabel="Add" testID="rm-fab" />,
     settle: pressIn('rm-fab'),
+  },
+  {
+    name: 'FAB (extended, collapse)',
+    render: () => <FABCollapseToggle />,
+    settle: () => {
+      fireEvent.press(screen.getByTestId('rm-fab-collapse'))
+    },
   },
   {
     name: 'Card',

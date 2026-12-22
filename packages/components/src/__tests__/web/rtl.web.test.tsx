@@ -1352,6 +1352,25 @@ describe('FAB places its one-sided styles for the document direction', () => {
     expect(padding()).toEqual({ left: '20px', right: '16px' })
     expect(iconGap().left).toBe('12px')
   })
+
+  // A collapsed FAB clips its label toward the icon. The track holds the
+  // label at the start edge of the slot: the right side under dir="rtl".
+  it.each([
+    { dir: 'ltr', side: 'left', other: 'right' },
+    { dir: 'rtl', side: 'right', other: 'left' },
+  ])(
+    'anchors the label of a collapsed FAB at the $side under dir="$dir"',
+    ({ dir, side, other }) => {
+      document.documentElement.setAttribute('dir', dir)
+      renderWeb(
+        <FAB icon="pencil" label="Compose" expanded={false} testID="fab" />,
+      )
+      const track = screen.getByText('Compose').parentElement?.parentElement
+      if (!(track instanceof HTMLElement)) throw new Error('no label track')
+      expect(track.style.getPropertyValue(side)).toBe('0px')
+      expect(track.style.getPropertyValue(other)).toBe('')
+    },
+  )
 })
 
 // A chip pads 8dp on a side with content and 16dp otherwise, keeps 8dp between

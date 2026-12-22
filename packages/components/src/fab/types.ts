@@ -36,6 +36,13 @@ export interface FABProps extends Omit<
    */
   label?: string
   /**
+   * Extended FAB only. `false` collapses it to its icon, a 56dp FAB, for
+   * example while the user scrolls a list. The width and the label animate.
+   * The label stays the accessible name.
+   * @default true
+   */
+  expanded?: boolean
+  /**
    * Color variant. Controls container and content colors.
    * @default 'primary'
    */

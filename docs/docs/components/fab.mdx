@@ -113,6 +113,49 @@ Pass a `label` to render an extended FAB. An extended FAB is always 56dp tall, s
 
 The label is also the accessible name, so `accessibilityLabel` is optional in extended mode. Override it when a screen reader needs a more descriptive name.
 
+### Collapse to the icon
+
+Set `expanded={false}` to collapse an extended FAB to its icon, a 56dp FAB. The width and the label animate, and the label stays the accessible name. A common use: collapse the FAB while the user scrolls a list, and expand it again at the top.
+
+<SnackExample
+  name="Root Native FAB — Collapse on scroll"
+  code={`
+  import { useState } from 'react'
+  import { FAB } from '@rootnative/components'
+  import { mdiResolver } from '@rootnative/components/mdi'
+  import { ThemeProvider } from '@rootnative/core'
+  import { SafeAreaProvider } from 'react-native-safe-area-context'
+  import { ScrollView, Text, View } from 'react-native'
+
+  export default function App() {
+    const [atTop, setAtTop] = useState(true)
+    return (
+      <SafeAreaProvider>
+        <ThemeProvider iconResolver={mdiResolver}>
+          <View style={{ flex: 1 }}>
+            <ScrollView
+              scrollEventThrottle={16}
+              onScroll={(event) => setAtTop(event.nativeEvent.contentOffset.y <= 0)}
+            >
+              {Array.from({ length: 40 }, (_, index) => (
+                <Text key={index} style={{ padding: 16 }}>Message {index + 1}</Text>
+              ))}
+            </ScrollView>
+            <FAB
+              icon="pencil-outline"
+              label="Compose"
+              expanded={atTop}
+              onPress={() => {}}
+              style={{ position: 'absolute', right: 16, bottom: 16 }}
+            />
+          </View>
+        </ThemeProvider>
+      </SafeAreaProvider>
+    )
+  }
+`}
+/>
+
 ## Bring your own icon library
 
 ```tsx
