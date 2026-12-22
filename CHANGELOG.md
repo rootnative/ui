@@ -10,6 +10,38 @@ Versions follow modified semver: a breaking change bumps the middle digit
 When a release deprecates a name, your editor marks it. A deprecated
 function or object also prints one warning in development mode.
 
+## 0.1.5 — 2026-12-22
+
+**This release fixes two `BottomSheet` bugs that show when the sheet opens
+again.** No breaking changes.
+
+- **Fix: an uncontrolled `BottomSheet` opens at `defaultSnapIndex` each
+  time.** Before, a sheet with no `snapIndex` opened again at the snap point
+  where the user left it. When that index isn't the default, the open also
+  calls `onSnapIndexChange` with the default, so a state that mirrors the
+  index stays correct.
+
+- **Fix: a `BottomSheet` no longer shows for one frame before it slides
+  in.** When the sheet opened again, one frame could show it at the snap
+  point of its last open, with no scrim. Now the sheet changes its opacity
+  and its position in the same frame. Don't set `opacity` in the `style` of
+  the sheet: the sheet animates it, as it animates `transform`.
+
+- **`useWindowDimensions` from `core` no longer names the `ScaledSize`
+  type, which React Native 0.88 deprecates.** The return type has the same
+  fields: `width`, `height`, `scale` and `fontScale`.
+
+- **The docs show how to load icon SVGs from a URL.** Return `SvgUri` from
+  `react-native-svg` in your icon resolver. See
+  [Icons](https://rootnative.org/ui/icons/#svgs-from-a-url).
+
+- **The accessibility docs drop the tip to call `preventDefault` in your
+  own `onKeyDown` to stop a Space press.** Let the control handle Space: if
+  your `onKeyDown` also changes the value on Space, the value can change
+  twice. A `Pressable` of your own answers Space for the `checkbox`,
+  `switch`, `radio` and `tab` roles on react-native-web 0.22, and only for
+  `button` on 0.21.
+
 ## 0.1.4 — 2026-12-21
 
 **This release fixes large text in the app bars and the navigation
