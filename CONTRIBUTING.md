@@ -35,12 +35,18 @@ pnpm run build
 | Command | Description |
 | --- | --- |
 | `pnpm run build` | Builds all packages. |
+| `pnpm run check` | Runs the lint and the type check. |
 | `pnpm run typecheck` | Type-checks all packages. |
 | `pnpm run test` | Runs all tests. |
 | `pnpm run lint` | Lints all packages. |
 | `pnpm run format` | Formats the code with Prettier. |
+| `pnpm run example` | Starts the Expo dev server of the example app. |
+| `pnpm run docs:dev` | Starts the docs site. The first run exports the example app for the demo on the home page. |
+| `pnpm run clean` | Removes the build output. |
 | `pnpm --filter @rootnative/core build` | Builds only the core package. |
 | `pnpm --filter @rootnative/components build` | Builds only the components package. |
+
+To start the example app on one platform, run `pnpm --filter example ios`, `android`, or `web`.
 
 ## Code Style
 

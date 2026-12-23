@@ -255,12 +255,8 @@ An Expo SDK 57 app needs `@rootnative/inertia` `0.1.3` or later, and runs on
 `react-native-web` on the web. See
 [Installation](https://rootnative.org/ui/installation/#supported-runtime).
 
-A breaking release starts a new line, such as `0.2.x` after `0.1.x`. When a
-new line drops an Expo SDK, the row of that SDK names the older line. The row
-also gives its install command, such as
-`npm install @rootnative/core@~0.1.0 @rootnative/components@~0.1.0`. That line
-still gets fixes for crashes, security problems, and problems that you report.
-`rootnative upgrade` keeps a project in its line.
+When a new version drops an Expo SDK, the row of that SDK names the version to
+install.
 
 ## 🤖 Docs for AI agents
 
@@ -278,17 +274,11 @@ reference. The [For AI agents](https://rootnative.org/ui/llms/) page has a
 | --- | --- |
 | [Introduction](https://rootnative.org/ui/introduction/) | See each component and what the library covers |
 | [Installation](https://rootnative.org/ui/installation/) | Add the packages and their peers to an app, and set up `ThemeProvider` |
-| [Quick start](https://rootnative.org/ui/quick-start/) | Make a new app with the CLI, and choose a template |
 | [Theming](https://rootnative.org/ui/theming/) | Change the tokens, make a theme from one colour, or define your own design system |
-| [Motion](https://rootnative.org/ui/motion/) | Learn the spring tokens and how the components animate |
-| [Icons](https://rootnative.org/ui/icons/) | Use MaterialDesignIcons, Lucide, Phosphor, SF Symbols, or your own SVGs |
-| [Fonts](https://rootnative.org/ui/fonts/) | Load your own fonts and use them in a theme |
-| [Responsive](https://rootnative.org/ui/responsive/) | Change a layout with the window width |
-| [Accessibility](https://rootnative.org/ui/accessibility/) | Learn the roles, the labels, and what is different on the web |
-| [Web without Expo](https://rootnative.org/ui/web-without-expo/) | Use the library with Vite, webpack, or Electron |
-| [SEO](https://rootnative.org/web/seo/why/) | Make a web export that a search engine can read |
 | [CLI](https://rootnative.org/ui/cli/) | Learn each command of the `rootnative` CLI |
 | [API stability](https://rootnative.org/ui/api-stability/) | Learn which exports semver covers |
+
+The [docs site](https://rootnative.org/ui/) has all the guides.
 
 ## 🔧 Development
 
@@ -300,18 +290,8 @@ cd ui
 pnpm install
 ```
 
-| Command | What it does |
-| --- | --- |
-| `pnpm run build` | Builds each package with Turborepo |
-| `pnpm run check` | Runs the lint and the type check |
-| `pnpm run test` | Runs the tests of each package |
-| `pnpm run format` | Formats the code with Prettier |
-| `pnpm run example` | Starts the Expo dev server of the example app |
-| `pnpm run docs:dev` | Starts the docs site. The first run exports the example app for the demo on the home page. |
-| `pnpm run clean` | Removes the build output |
-
-To start the example app on one platform, run
-`pnpm --filter example ios`, `android`, or `web`.
+To start the example app, run `pnpm run example`. The other commands are in
+[CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## 🤝 Contributing
 
