@@ -8,8 +8,8 @@ import {
   cloneElement,
   isValidElement,
   useCallback,
-  useId,
   useMemo,
+  useRef,
   useState,
 } from 'react'
 import type { ReactElement, ReactNode } from 'react'
@@ -19,6 +19,7 @@ import { AnimatedPressable } from '../internal/AnimatedPressable'
 import { webOutlineReset } from '../internal/focusOutline'
 import { pointerEvents } from '../internal/pointerEvents'
 import type { PressableKeyDownEvent } from '../internal/pressableKeyDown'
+import type { ViewInstance } from '../internal/rn-types'
 import { useBackHandlerDismiss } from '../internal/useBackHandlerDismiss'
 import { useBooleanProgress } from '../internal/useBooleanProgress'
 import { useMaterialTheme } from '../internal/useMaterialTheme'
@@ -99,15 +100,19 @@ export function FABMenu({
     [isControlled, onOpenChange],
   )
 
-  // react-native-web renders `nativeID` as the DOM id. The shared animated
-  // Pressable takes no ref, so the FAB is found by its id to take the focus.
-  const toggleId = useId()
+  // The shared animated Pressable takes no ref, so its box finds the FAB. An
+  // id can't: after a static export, the DOM keeps the `useId` value of the
+  // server, and the browser can compute another one.
+  const toggleBoxRef = useRef<ViewInstance>(null)
   const close = useCallback(() => {
     setOpen(false)
     // The item that held the focus leaves the tree, so the focus goes back
     // to the FAB rather than to the document.
-    if (Platform.OS === 'web') document.getElementById(toggleId)?.focus()
-  }, [setOpen, toggleId])
+    if (Platform.OS === 'web') {
+      const box = toggleBoxRef.current as unknown as HTMLElement | null
+      box?.querySelector<HTMLElement>('[role="button"]')?.focus()
+    }
+  }, [setOpen])
   const handleKeyDown = useCallback(
     (event: PressableKeyDownEvent) => {
       if (!open || event.nativeEvent.key !== 'Escape') return
@@ -227,7 +232,7 @@ export function FABMenu({
       onAccessibilityEscape={open ? close : rest.onAccessibilityEscape}
       style={[styles.root, alignStyle, style]}
     >
-      <View style={[styles.toggleBox, alignStyle, boxStyle]}>
+      <View ref={toggleBoxRef} style={[styles.toggleBox, alignStyle, boxStyle]}>
         <Animated.View style={[styles.toggleFrame, frameStyle]}>
           <Animated.View
             style={[
@@ -247,7 +252,6 @@ export function FABMenu({
             ]}
           />
           <AnimatedPressable
-            nativeID={toggleId}
             accessibilityRole="button"
             accessibilityLabel={accessibilityLabel}
             aria-expanded={open}

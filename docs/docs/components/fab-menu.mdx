@@ -1,0 +1,179 @@
+---
+sidebar_position: 4
+description: A FAB menu opens from a floating action button and shows two to six related actions.
+---
+
+# FAB Menu
+
+A FAB menu opens from a [FAB](./fab.mdx) and shows the related actions of a screen. The FAB changes
+to a close button, and the items appear above it. The component follows the
+[Material Design 3 FAB menu](https://m3.material.io/components/fab-menu/overview) specification,
+from MD3 Expressive.
+
+## Usage
+
+Put the `FABMenu.Item` elements inside `FABMenu`, top to bottom. Each item needs an `icon` and a
+`label`. The FAB has no text, so `accessibilityLabel` is required.
+
+<SnackExample
+  name="Root Native FABMenu — Usage"
+  code={`
+  import { FABMenu } from '@rootnative/components'
+  import { mdiResolver } from '@rootnative/components/mdi'
+  import { ThemeProvider } from '@rootnative/core'
+  import { SafeAreaProvider } from 'react-native-safe-area-context'
+  import { View } from 'react-native'
+
+  export default function App() {
+    return (
+      <SafeAreaProvider>
+        <ThemeProvider iconResolver={mdiResolver}>
+          <View style={{ flex: 1, alignItems: 'flex-end', justifyContent: 'flex-end', padding: 16 }}>
+            <FABMenu icon="pencil-outline" accessibilityLabel="Message actions">
+              <FABMenu.Item icon="reply" label="Reply" onPress={() => console.log('Reply')} />
+              <FABMenu.Item icon="share" label="Forward" onPress={() => console.log('Forward')} />
+              <FABMenu.Item icon="archive-outline" label="Archive" onPress={() => console.log('Archive')} />
+            </FABMenu>
+          </View>
+        </ThemeProvider>
+      </SafeAreaProvider>
+    )
+  }
+`}
+/>
+
+An item calls its `onPress`, and then the menu closes. MD3 shows two to six items. For a longer
+list, use a [Menu](./menu.mdx).
+
+## Place it over a screen
+
+The menu renders where you put it, with no portal and no scrim. To keep it above the content, put
+it last in the screen, in a `View` that covers the bottom edge. `box-none` lets a press between
+the items reach the content behind them.
+
+```tsx
+<View style={{ flex: 1 }}>
+  <ScrollView>{/* The content of the screen */}</ScrollView>
+  <View
+    style={{
+      position: 'absolute',
+      left: 0,
+      right: 0,
+      bottom: 0,
+      padding: 16,
+      alignItems: 'flex-end',
+      pointerEvents: 'box-none',
+    }}
+  >
+    <FABMenu icon="plus" accessibilityLabel="Add">
+      <FABMenu.Item icon="image-outline" label="Photo" />
+      <FABMenu.Item icon="file-outline" label="File" />
+    </FABMenu>
+  </View>
+</View>
+```
+
+The menu doesn't scroll. Check that all the items fit in landscape.
+
+## The open state
+
+The menu holds its own open state. `defaultOpen` sets the first one. To control it, pass `open` and
+`onOpenChange`:
+
+```tsx
+const [open, setOpen] = useState(false)
+
+<FABMenu
+  icon="plus"
+  accessibilityLabel="Add"
+  open={open}
+  onOpenChange={setOpen}
+>
+  <FABMenu.Item icon="image-outline" label="Photo" />
+  <FABMenu.Item icon="file-outline" label="File" />
+</FABMenu>
+```
+
+These close an open menu: a press on the close button or on an item, Escape on the web, the back
+button on Android, and the escape gesture of VoiceOver on iOS. A press outside the menu doesn't
+close it.
+
+## Variants
+
+`variant` sets the colors of the FAB, the close button and the items:
+
+| Variant | FAB and items | Close button |
+|---------|---------------|--------------|
+| `primary` (default) | `primaryContainer` | `primary` |
+| `secondary` | `secondaryContainer` | `secondary` |
+| `tertiary` | `tertiaryContainer` | `tertiary` |
+
+## Sizes
+
+`size` sets the FAB of the closed menu. Open, each size changes to the same 56dp close button.
+
+| Size | FAB | Icon |
+|------|-----|------|
+| `baseline` (default) | 56 × 56 | 24dp |
+| `medium` | 80 × 80 | 28dp |
+| `large` | 96 × 96 | 36dp |
+
+## Alignment
+
+`align` is the edge that the items and the close button line up with: `end` (default) or `start`.
+Put the menu at the same edge of the screen. In a right-to-left layout, both edges mirror.
+
+## Icons
+
+`icon`, `closeIcon` and the `icon` of an item accept three forms: a string name, a pre-rendered
+element, or a render function that receives `{ size, color }`. See the
+[Icons guide](../icons.md). `closeIcon` defaults to `close`.
+
+## Custom colors
+
+On `FABMenu`, `containerColor` and `contentColor` apply to the FAB and to the close button, so the
+color doesn't change when the menu opens. Set the colors of each item on the item. The component
+derives the hover and press colors.
+
+```tsx
+<FABMenu
+  icon="palette-outline"
+  accessibilityLabel="Theme actions"
+  containerColor="#4A148C"
+  contentColor="#FFFFFF"
+>
+  <FABMenu.Item
+    icon="brush-outline"
+    label="Paint"
+    containerColor="#E8DEF8"
+    contentColor="#4A148C"
+  />
+</FABMenu>
+```
+
+## Motion
+
+- The FAB changes its size, corners, color and icon to become the close button.
+- The items appear one after the other, from the bottom up. They leave from the top down.
+
+With reduced motion on, each change has no animation.
+
+## Accessibility
+
+- The FAB reports `role="button"` and its open state through `aria-expanded`. Its name stays the
+  same while the menu is open, so choose one that fits both states, for example "Message actions".
+- Each item reports `role="button"`, with its `label` as the name. Pass `accessibilityLabel` to
+  replace it.
+- The focus stays on the FAB when the menu opens. The next Tab goes to the first item, then down.
+- On the web, the focus goes back to the FAB when an item or Escape closes the menu.
+- The items of a closed menu are hidden from a screen reader and from the keyboard.
+
+## Props
+
+### FABMenu
+
+<PropTable name="FABMenu" />
+
+### FABMenu.Item
+
+<PropTable name="FABMenuItem" />

@@ -12,6 +12,7 @@ import {
   Container,
   Divider,
   FAB,
+  FABMenu,
   Grid,
   Icon,
   IconButton,
@@ -174,6 +175,12 @@ function Preview({ label, theme }: { label: string; theme: MaterialTheme }) {
           <FAB icon="plus" accessibilityLabel="Add" />
           <FAB icon="pencil-outline" label="Edit" />
         </Row>
+      )
+    case 'FABMenu':
+      return (
+        <FABMenu icon="plus" accessibilityLabel="Add" defaultOpen>
+          <FABMenu.Item icon="image-outline" label="Photo" />
+        </FABMenu>
       )
     case 'Chip':
       return (

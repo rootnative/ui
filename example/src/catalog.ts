@@ -134,6 +134,14 @@ export const sections: CatalogSection[] = [
         keywords: 'floating action button extended primary',
       },
       {
+        label: 'FABMenu',
+        route: '/fab-menu',
+        description: 'A FAB that opens a menu of two to six related actions',
+        add: 'fab-menu',
+        docs: 'components/fab-menu',
+        keywords: 'floating action button speed dial menu expressive',
+      },
+      {
         label: 'Chip',
         route: '/chip',
         description: 'Compact elements for filters and selections',

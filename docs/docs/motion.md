@@ -122,7 +122,7 @@ Every component that references `springDefaultSpatial` picks up the new value. Y
 
 ## Elevation on hover
 
-Four components raise their shadow by one MD3 elevation level while hovered. They interpolate between the two levels, and don't swap them:
+Five components raise their shadow by one MD3 elevation level while hovered. They interpolate between the two levels, and don't swap them:
 
 | Component | Rest → hover | Applies when |
 |-----------|--------------|--------------|
@@ -130,6 +130,7 @@ Four components raise their shadow by one MD3 elevation level while hovered. The
 | `Button` | `level1` → `level2` | `variant="elevated"`, not disabled |
 | `Chip` | `level1` → `level2` | `elevated`, on any variant except `input`, not disabled |
 | `FAB` | `level3` → `level4` | Always (a FAB is elevated by definition), not disabled |
+| `FABMenu` | `level3` → `level4` | Always, on the FAB and the close button. The items are flat |
 
 This is hover, so in practice it's the web, a trackpad, or a tablet with a pointer. Touch has no hover state, and nothing changes on a phone. A disabled surface stays flat at its rest level. The raise is interaction feedback, and a control that you can't interact with shouldn't offer it.
 

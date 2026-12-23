@@ -52,6 +52,17 @@ describe('FABMenu in the DOM', () => {
     expect(document.activeElement).toBe(fab())
   })
 
+  // A static export keeps the ids of the server in the DOM, and `useId` can
+  // give another value in the browser.
+  it('gives the focus back when the FAB has the id of the server', () => {
+    renderWeb(menu({ defaultOpen: true }))
+    fab().id = 'server-id'
+    const item = screen.getByRole('button', { name: 'Reply' })
+    act(() => item.focus())
+    fireEvent.click(item)
+    expect(document.activeElement).toBe(fab())
+  })
+
   it('leaves Escape alone while the menu is closed', () => {
     const onOpenChange = jest.fn()
     renderWeb(menu({ onOpenChange }))

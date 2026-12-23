@@ -19,7 +19,8 @@
     "packages/components/src/internal/useBooleanProgress.ts",
     "packages/components/src/internal/useMaterialTheme.ts",
     "packages/components/src/internal/useStateLayer.ts",
-    "packages/components/src/internal/warnOnce.ts"
+    "packages/components/src/internal/warnOnce.ts",
+    "packages/components/src/elevation-shadow.ts"
   ],
   "utils": ["color", "elevation", "render-icon", "rtl"],
   "componentDependencies": ["fab"],

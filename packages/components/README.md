@@ -73,7 +73,8 @@ import { Button, Card } from '@rootnative/components'
 | Icon | `./icon` | name, element, or render function · through the theme's `iconResolver` · decorative or labelled |
 | Button | `./button` | filled, elevated, outlined, text, tonal |
 | IconButton | `./icon-button` | filled, tonal, outlined, standard |
-| FAB | `./fab` | primary, secondary, tertiary, surface · small, medium, large · optional extended label |
+| FAB | `./fab` | primary, secondary, tertiary, surface · small, baseline, medium, large · optional extended label |
+| FABMenu | `./fab-menu` | primary, secondary, tertiary · baseline, medium, large · `FABMenu.Item` actions |
 | ButtonGroup | `./button-group` | standard, connected · single or multi-select toggle |
 | SplitButton | `./split-button` | filled, tonal, elevated, outlined · 5 sizes · a trailing button that opens a menu |
 | AppBar | `./appbar` | small, center-aligned, medium, large |

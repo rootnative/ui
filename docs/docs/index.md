@@ -51,6 +51,7 @@ It runs on iOS, Android, and the web (on `@rootnative/web` or `react-native-web`
 | [Checkbox](./components/checkbox.mdx) | Selection controls for multiple choices |
 | [Chip](./components/chip.mdx) | Compact elements for filters and selections |
 | [FAB](./components/fab.mdx) | A floating action button for the primary action of the screen |
+| [FABMenu](./components/fab-menu.mdx) | A FAB that opens a menu of related actions |
 | [IconButton](./components/icon-button.mdx) | Icon-only actions |
 | [Radio](./components/radio.mdx) | Selection controls for one choice |
 | [SearchBar](./components/search-bar.mdx) | An MD3 search bar with a clear button and trailing actions |

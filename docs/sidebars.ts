@@ -60,6 +60,7 @@ const sidebars: SidebarsConfig = {
         'components/checkbox',
         'components/chip',
         'components/fab',
+        'components/fab-menu',
         'components/icon-button',
         'components/radio',
         'components/search-bar',

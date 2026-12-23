@@ -16,6 +16,7 @@ const ROUTES = [
   'dialog',
   'divider',
   'fab',
+  'fab-menu',
   'i18n',
   'de/i18n',
   'icon',
