@@ -83,6 +83,22 @@ Go 57 runs 4.5.1.
 
 The example app and the templates pin the SDK 58 runtime.
 
+### Inertia versions
+
+Root Native UI and `@rootnative/inertia` have separate version numbers. The
+table shows which versions work together:
+
+| Root Native UI | `@rootnative/inertia` |
+| --- | --- |
+| `0.1.1` and later | `0.1.x`, or `0.0.26` and later `0.0.x` |
+| `0.0.1` to `0.1.0` | `0.0.26` and later `0.0.x` |
+
+Expo SDK 57 and 59 need a newer inertia; see the table in
+[Supported runtime](#supported-runtime).
+
+To check your project, run `npx rootnative doctor`. When the versions don't
+match, it prints the install command that fixes them.
+
 ## Install packages
 
 <PackageManagerTabs cmd="npm install @rootnative/core @rootnative/components" />
