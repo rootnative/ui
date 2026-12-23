@@ -35,7 +35,7 @@ const componentsPkg = readWorkspacePackage('components')
 // inertia peer range (`~x.y.z`) allows. It is always published, always
 // compatible, and always atomic.
 const inertiaPeer =
-  componentsPkg.peerDependencies?.['@rootnative/inertia'] ?? '0.0.26'
+  componentsPkg.peerDependencies?.['@rootnative/inertia'] ?? '0.1.0'
 const inertiaVersion = inertiaPeer.trim().split(/\s+/)[0].replace(/^\D+/, '')
 
 // Snack runs a sample on its own default SDK unless the URL names one, and

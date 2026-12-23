@@ -90,7 +90,8 @@ table shows which versions work together:
 
 | Root Native UI | `@rootnative/inertia` |
 | --- | --- |
-| `0.1.1` and later | `0.1.x`, or `0.0.26` and later `0.0.x` |
+| `0.2.0` and later | `0.1.x` |
+| `0.1.1` and later `0.1.x` | `0.1.x`, or `0.0.26` and later `0.0.x` |
 | `0.0.1` to `0.1.0` | `0.0.26` and later `0.0.x` |
 
 Expo SDK 57 and 59 need a newer inertia; see the table in
