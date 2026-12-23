@@ -10,6 +10,61 @@ Versions follow modified semver: a breaking change bumps the middle digit
 When a release deprecates a name, your editor marks it. A deprecated
 function or object also prints one warning in development mode.
 
+## 0.2.0 — 2026-12-23
+
+**This release adds `FABMenu`, and gives `FAB` the sizes of MD3
+Expressive.** It has three breaking changes: two in the sizes of `FAB`, and
+one in the `@rootnative/inertia` range. The `@rootnative/core` peer of
+`components` and `icons` is now `~0.2.0`, so update all the packages
+together:
+
+```bash
+npm install @rootnative/core@~0.2.0 @rootnative/components@~0.2.0 @rootnative/inertia@~0.1.0
+```
+
+If you use `@rootnative/icons`, add `@rootnative/icons@~0.2.0`. If you copy
+the components with the CLI, run
+`npx rootnative@latest upgrade --latest --all` instead. It replaces the
+copied files, so commit your own changes to them first.
+
+- **Breaking: `size="medium"` on `FAB` is the 80dp Medium FAB.** It was
+  56dp. The icon is 28dp, and the corner is 20dp. To keep 56dp, pass
+  `size="baseline"` or no `size`. `FAB_SIZES.medium` is now 80, and
+  `FAB_ICON_SIZES.medium` is 28: read `FAB_SIZES.baseline` and
+  `FAB_ICON_SIZES.baseline` for the 56dp FAB. The development warning on
+  `size="medium"` from 0.1.6 is gone.
+
+- **Breaking: an extended FAB follows `size`.** Before, it ignored `size`
+  and was always 56dp high. Now `medium` is 80dp high with a `titleLarge`
+  label, and `large` is 96dp high with a `headlineSmall` label. `small` and
+  `baseline` stay at 56dp. To keep 56dp, remove `size` from the extended
+  FAB. See [FAB](https://rootnative.org/ui/components/fab/#extended).
+
+- **Breaking: `@rootnative/inertia` 0.0.x is no longer supported.** The
+  peer range is now `~0.1.0`. Update inertia and each of its adapters, such
+  as `@rootnative/inertia-svg`, at the same time:
+  `npm install @rootnative/inertia@~0.1.0`. If you use `MotionPath`, read
+  the [0.1.0 notes of `inertia-svg`](https://github.com/rootnative/inertia/blob/main/packages/svg/CHANGELOG.md)
+  first: a path with no `fill` changes its color. The
+  [installation page](https://rootnative.org/ui/installation/#inertia-versions)
+  has a table of the versions that work together.
+
+- **New: `FABMenu`, the FAB menu of MD3 Expressive.** A FAB opens a menu of
+  two to six related actions, and changes to a close button. It has three
+  color variants and three sizes. It works controlled or uncontrolled.
+  Escape on the web and the back button on Android close it. See
+  [FAB Menu](https://rootnative.org/ui/components/fab-menu/).
+
+- **`rootnative upgrade` moves `@rootnative/inertia` too.** When the new
+  version needs another inertia, the same install updates inertia and its
+  adapters. Before, `upgrade` only printed the new range. When inertia is
+  missing, `upgrade` now installs a version that `core` accepts, not the
+  latest one.
+
+- **`rootnative doctor` fails when `@rootnative/inertia` is outside the
+  range of your `@rootnative/core`.** It prints the install command that
+  fixes it. Before, it passed any version.
+
 ## 0.1.6 — 2026-12-23
 
 **This release adds the collapsed state of the extended FAB, and the
