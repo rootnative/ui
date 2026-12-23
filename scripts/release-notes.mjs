@@ -5,7 +5,7 @@
 //   node scripts/release-notes.mjs 0.1.0 > notes.md
 //
 // It exits with code 1 when CHANGELOG.md has no section for the version, as
-// for a prerelease. The release workflows then let GitHub write the notes.
+// for a prerelease. The release workflow then lets GitHub write the notes.
 //
 // The CHANGELOG wraps its lines. A GitHub Release shows each line break as a
 // break, so the script joins the lines of each paragraph and list item. A

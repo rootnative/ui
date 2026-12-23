@@ -98,7 +98,7 @@ jobs:
     uses: rootnative/sdk-compat/.github/workflows/compat.yml@main
     with:
       # A release branch names the cells of its line in `fixtures` here, and
-      # in the compat job of each release workflow, when it is cut. With no
+      # in the compat job of the release workflow, when it is cut. With no
       # `fixtures`, the matrix runs the cells of main.
       package: '@rootnative/components'
       tarball-artifact: candidate-components

@@ -40,8 +40,13 @@ on:
           - beta
           - rc
 
-# One release at a time, shared with release.yml. No `cancel-in-progress`: a
-# cancelled run can leave a version on npm with no tag.
+# npm accepts a publish only from this file: the trusted publisher of each
+# package names `release-manual.yml`. Before you rename this file or add another
+# release workflow, change the trusted publishers on npm. If you don't, the run
+# pushes the version commit and the tags, and then npm answers with a 404.
+#
+# One release at a time. No `cancel-in-progress`: a cancelled run can leave a
+# version on npm with no tag.
 concurrency:
   group: release
   cancel-in-progress: false
@@ -52,8 +57,7 @@ jobs:
   # running them again took about six of the eight minutes of a release. A
   # failed run stops the release. A missing run, or a matrix result older
   # than a day, makes the release do that work itself in the `gates`,
-  # `browser-tests`, `pack` and `compat` jobs. Keep the `verify` step "Find
-  # the CI and matrix results" the same in release.yml.
+  # `browser-tests`, `pack` and `compat` jobs.
   verify:
     name: Checks on this commit
     runs-on: ubuntu-latest
@@ -160,12 +164,9 @@ jobs:
           # runs, so an old result can miss a new fixture or a new peer release.
           result_of compat.yml compat 24
 
-  # This workflow publishes a hand-picked subset of packages, which makes it
-  # the *more* dangerous path, not the safer one — so it runs the same gates
-  # as ci.yml and release.yml rather than fewer. It previously ran none of
-  # them, not even lint or test, so a one-package hotfix could publish code
-  # that no check had ever seen. This job runs them when ci.yml has no
-  # result on this commit to reuse.
+  # The gates of ci.yml, for a commit with no CI result on it to reuse. A
+  # release of one package runs them too: without them, a hotfix could publish
+  # code that no check had ever seen.
   gates:
     name: Gates
     needs: verify
@@ -204,8 +205,10 @@ jobs:
       - name: Docs check
         run: pnpm run docs:check
 
-      # The release job regenerates the registry without a report. This check
-      # stops the release first, the same as in release.yml. Needs no build.
+      # The release job regenerates the registry without a report, so this
+      # check stops the release first. `rootnative add` copies the files that
+      # the registry lists: a stale list gives a project a component with a
+      # missing import. Needs no build.
       - name: Registry drift check
         run: pnpm run registry:check
 
@@ -410,10 +413,11 @@ jobs:
       - name: Build
         run: pnpm run build
 
-      # Read the built output — see the note in release.yml for why these
-      # checks cannot be skipped on a publishing path. They run on this build
-      # every time, also when the release reuses the CI result. Keep in sync
-      # with ci.yml.
+      # These checks read the built output, the only place where their faults
+      # show. They run on this build every time, also when the release reuses
+      # the CI result: alpha.10 and alpha.11 shipped with every animated
+      # component dead on native, because the worklet check ran only in CI.
+      # Keep this list in sync with ci.yml.
       - name: API surface
         run: npx tsx scripts/build-api-surface.ts --check
 
@@ -455,7 +459,7 @@ jobs:
           done
 
           # The range stops before the next breaking core version. The script
-          # holds the rule, for release.yml and build-registry.ts too.
+          # holds the rule, for build-registry.ts too.
           if [ "$CORE_BUMPED" = true ]; then
             CORE_VERSION=$(node -p "require('./packages/core/package.json').version")
             npx tsx scripts/core-peer-range.ts "$CORE_VERSION" ${{ steps.packages.outputs.packages }}
@@ -475,9 +479,10 @@ jobs:
       - name: Regenerate LLM docs with new versions
         run: npx tsx scripts/build-llms.ts
 
-      # See the note in release.yml — the registry's `@rootnative/core` floor is
-      # derived from the components peer range, so it goes stale on every bump
-      # unless regenerated and staged here.
+      # The registry's `@rootnative/core` floor is derived from the components
+      # peer range, so it goes stale on every bump unless regenerated and staged
+      # here. The CLI reads `registry/index.json` from the release tag, so a
+      # stale floor reaches every new project.
       - name: Regenerate registry with new versions
         run: npx tsx scripts/build-registry.ts
 

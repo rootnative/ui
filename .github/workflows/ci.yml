@@ -199,7 +199,7 @@ jobs:
   # `example/metro.config.js`. Each export runs in Chromium, Firefox, and
   # WebKit.
   #
-  # Both release workflows have a copy of this job, for a commit with no CI
+  # The release workflow has a copy of this job, for a commit with no CI
   # result. Keep the steps the same there.
   browser-tests:
     name: Browser tests (${{ matrix.runtime }})

@@ -10,7 +10,7 @@
  * comparator of a peer range: from `>=0.0.6 <0.1.0` it asks npm for `0.1.0`,
  * a version that doesn't exist yet, and the bundle of the package fails.
  *
- * Both release workflows run this file to write the range:
+ * The release workflow runs this file to write the range:
  *
  *   npx tsx scripts/core-peer-range.ts <core version> [package dir...]
  *
