@@ -165,7 +165,7 @@ The `upgrade` command does this:
 2. Finds the newest version of that line on npm, or the newest version with `--latest`. It tells you about a newer line.
 3. Compares the peer dependencies of the installed and the new version. It warns when the new version needs another React Native version.
 4. Shows a plan with the version bump, the new required peer deps, the changed ranges, and the removed deps.
-5. Upgrades `@rootnative/core` and installs each new required peer dependency.
+5. Upgrades `@rootnative/core` and installs each new required peer dependency. When the new version needs another `@rootnative/inertia`, the same install moves inertia and its adapters.
 6. Reports the optional peer deps that aren't installed (it doesn't install them).
 7. Lists the peer deps that are no longer required, so you can remove them by hand.
 8. Pins `registryVersion` in `rootnative.json` to the release tag of the new version, so later `add` and `update` calls fetch matching sources.
@@ -199,7 +199,7 @@ The checks include:
 - `@rootnative/core` is installed
 - The React Native version is compatible
 - The installed component files are complete
-- `@rootnative/inertia` is installed (a hard failure when it is missing, because every animated component needs it)
+- `@rootnative/inertia` is installed (a hard failure when it is missing, because every animated component needs it), and its version is in the range of your `@rootnative/core` (a hard failure too, with the install command that fixes it)
 - `react-native-svg` is installed (a hard failure when it is missing, because the `@rootnative/components` barrel requires it at load time)
 - The optional peer dependencies (`react-native-safe-area-context`, and `@react-native-vector-icons/material-design-icons` for `mdiResolver`), reported as warnings
 

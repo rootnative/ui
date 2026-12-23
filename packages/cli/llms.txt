@@ -111,7 +111,7 @@ What it does:
 2. Finds the newest version of that line on npm (with `--latest`, the newest version), and tells you about a newer line
 3. Compares peer dependencies between the installed and new versions, and warns when the new version needs another React Native version
 4. Shows a plan: version bump, new required peer deps, changed version ranges, removed deps
-5. Upgrades `@rootnative/core` and installs any new required peer dependencies in one step
+5. Upgrades `@rootnative/core` and installs any new required peer dependencies in one step. When the new version needs another `@rootnative/inertia`, the same install moves inertia and its adapters
 6. Reports optional peer deps that aren't installed (doesn't auto-install optional deps)
 7. Lists peer deps that are no longer required so you can remove them manually
 8. Pins `registryVersion` to the release tag of the new version, so later `add`/`update` calls fetch matching sources
@@ -123,4 +123,4 @@ Show available components with install status.
 
 #### `rootnative doctor`
 
-Check project health: config validity, core installation, RN version, file integrity, peer deps.
+Check project health: config validity, core installation, RN version, file integrity, peer deps. Fails when the installed `@rootnative/inertia` is outside the range of the installed core, and prints the install command that fixes it.

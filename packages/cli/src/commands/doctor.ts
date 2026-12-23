@@ -2,7 +2,18 @@ import path from 'node:path'
 import chalk from 'chalk'
 import fs from 'fs-extra'
 import { configExists, readConfig, resolveAliasPath } from '../lib/config'
-import { detectProject, getPeerInstallCommand } from '../lib/detector'
+import { getInstalledPackage, getProjectDeps } from '../lib/core-version'
+import {
+  detectProject,
+  getInstallCommand,
+  getPeerInstallCommand,
+} from '../lib/detector'
+import {
+  fitsRange,
+  INERTIA,
+  inertiaInstallSpecs,
+  inertiaRangeOf,
+} from '../lib/inertia'
 import { logger } from '../lib/logger'
 
 type Status = 'pass' | 'warn' | 'fail' | 'info'
@@ -206,15 +217,22 @@ export async function doctorCommand(cwd: string): Promise<void> {
   // components at require time.
   const nodeModules = path.resolve(cwd, 'node_modules')
 
-  const inertiaPkgPath = path.join(
-    nodeModules,
-    '@rootnative',
-    'inertia',
-    'package.json',
-  )
-  if (await fs.pathExists(inertiaPkgPath)) {
-    const inertiaPkg = await fs.readJSON(inertiaPkgPath)
-    logCheck('pass', `@rootnative/inertia@${inertiaPkg.version} installed`)
+  const inertia = getInstalledPackage(cwd, INERTIA)
+  const core = getInstalledPackage(cwd, '@rootnative/core')
+  const inertiaRange = core ? inertiaRangeOf(core) : undefined
+  if (inertia && inertiaRange && !fitsRange(inertia.version, inertiaRange)) {
+    logCheck(
+      'fail',
+      `${INERTIA}@${inertia.version} installed, but @rootnative/core ${core?.version} needs ${inertiaRange}.`,
+    )
+    const fix = getInstallCommand(
+      project.packageManager,
+      inertiaInstallSpecs(inertiaRange, getProjectDeps(cwd)),
+    )
+    console.log(`         Run: ${chalk.bold(fix)}`)
+    issues++
+  } else if (inertia) {
+    logCheck('pass', `${INERTIA}@${inertia.version} installed`)
   } else {
     logCheck(
       'fail',

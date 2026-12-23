@@ -59,6 +59,20 @@ export function getInstalledPackage(
   }
 }
 
+export function getProjectDeps(cwd: string): Record<string, string> {
+  const pkgPath = path.resolve(cwd, 'package.json')
+
+  try {
+    const pkg = fs.readJSONSync(pkgPath)
+    return {
+      ...pkg.dependencies,
+      ...pkg.devDependencies,
+    }
+  } catch {
+    return {}
+  }
+}
+
 /**
  * The react-native version of the project: the installed one, or else the
  * lowest version that its `package.json` range admits. Null when neither

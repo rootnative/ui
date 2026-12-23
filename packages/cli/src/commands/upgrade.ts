@@ -1,7 +1,5 @@
-import path from 'node:path'
 import chalk from 'chalk'
 import { execa } from 'execa'
-import fs from 'fs-extra'
 import prompts from 'prompts'
 import semver from 'semver'
 import { readConfig, writeConfig } from '../lib/config'
@@ -9,11 +7,18 @@ import {
   fetchCorePackument,
   fitsReactNative,
   getInstalledPackage,
+  getProjectDeps,
   getProjectReactNative,
   lineOf,
   newestInLine,
 } from '../lib/core-version'
 import { detectProject, getInstallCommand } from '../lib/detector'
+import {
+  fitsRange,
+  INERTIA,
+  inertiaInstallSpecs,
+  inertiaRangeOf,
+} from '../lib/inertia'
 import { createSpinner, logger } from '../lib/logger'
 import { resolveRegistryVersion } from '../lib/registry-version'
 import type { PackageManager } from '../lib/types'
@@ -64,20 +69,6 @@ function diffPeerDeps(
   }
 
   return { added, changed, removed }
-}
-
-function getProjectDeps(cwd: string): Record<string, string> {
-  const pkgPath = path.resolve(cwd, 'package.json')
-
-  try {
-    const pkg = fs.readJSONSync(pkgPath)
-    return {
-      ...pkg.dependencies,
-      ...pkg.devDependencies,
-    }
-  } catch {
-    return {}
-  }
 }
 
 function hasDiffChanges(diff: PeerDepDiff): boolean {
@@ -177,6 +168,10 @@ export async function upgradeCommand(
     : null
   const crossesLine = lineOf(targetVersion) !== lineOf(installed.version)
 
+  const projectDeps = getProjectDeps(cwd)
+  const inertia = getInstalledPackage(cwd, INERTIA)
+  const inertiaRange = inertiaRangeOf(target)
+
   // 4. Compare versions
   if (installed.version === targetVersion) {
     logger.break()
@@ -186,6 +181,15 @@ export async function upgradeCommand(
         : `Already on the latest version ${chalk.bold(`v${installed.version}`)}`,
     )
     if (newerLine) logNewerLine(newerLine)
+    if (inertia && inertiaRange && !fitsRange(inertia.version, inertiaRange)) {
+      const fix = getInstallCommand(
+        options.packageManager ?? project.packageManager,
+        inertiaInstallSpecs(inertiaRange, projectDeps),
+      )
+      logger.warn(
+        `v${installed.version} needs ${INERTIA} ${inertiaRange}, and this project has ${inertia.version}. Run: ${chalk.bold(fix)}`,
+      )
+    }
     logger.break()
 
     await repinRegistryVersion(cwd, installed.version)
@@ -226,7 +230,6 @@ export async function upgradeCommand(
   }
 
   // 6. Determine what needs to be installed
-  const projectDeps = getProjectDeps(cwd)
   // An exact version: a bare name installs `latest`, maybe of a newer line.
   const coreSpec = `@rootnative/core@${target.version}`
   const toInstall: string[] = [coreSpec]
@@ -235,7 +238,7 @@ export async function upgradeCommand(
   // Add new required peer deps that aren't in the project
   for (const [pkg] of Object.entries(diff.added)) {
     const isOptional = optionalMeta[pkg]?.optional === true
-    if (!isOptional && !projectDeps[pkg]) {
+    if (pkg !== INERTIA && !isOptional && !projectDeps[pkg]) {
       toInstall.push(pkg)
     }
   }
@@ -244,10 +247,24 @@ export async function upgradeCommand(
   const targetPeers = target.peerDependencies ?? {}
   for (const [pkg] of Object.entries(targetPeers)) {
     const isOptional = optionalMeta[pkg]?.optional === true
-    if (!isOptional && !projectDeps[pkg] && !toInstall.includes(pkg)) {
+    if (
+      pkg !== INERTIA &&
+      !isOptional &&
+      !projectDeps[pkg] &&
+      !toInstall.includes(pkg)
+    ) {
       toInstall.push(pkg)
     }
   }
+
+  const isInertiaNew = !projectDeps[INERTIA]
+  const movesInertia =
+    inertiaRange !== undefined &&
+    (isInertiaNew ||
+      (inertia !== null && !fitsRange(inertia.version, inertiaRange)))
+  const inertiaSpecs = movesInertia
+    ? inertiaInstallSpecs(inertiaRange, projectDeps)
+    : []
 
   // 7. Show plan and prompt
   logger.break()
@@ -264,6 +281,14 @@ export async function upgradeCommand(
         `  ${chalk.green('install')} ${pkg} ${chalk.dim('(new peer dependency)')}`,
       )
     }
+  }
+
+  for (const spec of inertiaSpecs) {
+    const action = isInertiaNew ? 'install' : 'upgrade'
+    const reason = isInertiaNew
+      ? '(new peer dependency)'
+      : `(v${target.version} needs ${INERTIA} ${inertiaRange})`
+    console.log(`  ${chalk.green(action)} ${spec} ${chalk.dim(reason)}`)
   }
 
   // Show optional deps that aren't installed
@@ -321,7 +346,7 @@ export async function upgradeCommand(
 
   // 9. Run install
   const pm = options.packageManager ?? project.packageManager
-  const command = getInstallCommand(pm, toInstall)
+  const command = getInstallCommand(pm, [...toInstall, ...inertiaSpecs])
   const [cmd, ...args] = command.split(' ')
 
   logger.break()
@@ -347,6 +372,10 @@ export async function upgradeCommand(
     logger.success(
       `@rootnative/core upgraded to ${chalk.bold(`v${updated.version}`)}`,
     )
+  }
+
+  if (inertiaSpecs.length > 0) {
+    logger.success(`Installed ${inertiaSpecs.join(', ')}`)
   }
 
   if (newDeps.length > 0) {
