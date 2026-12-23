@@ -97,11 +97,12 @@ jobs:
     needs: pack
     uses: rootnative/sdk-compat/.github/workflows/compat.yml@main
     with:
-      # A release branch names the cells of its line in `fixtures` here, and
-      # in the compat job of each release workflow, when it is cut. With no
-      # `fixtures`, the matrix runs the cells of main.
+      # The cells of the 0.1 line. Keep them the same in the compat job of
+      # each release workflow. With no `fixtures`, the matrix runs the cells
+      # of main.
       package: '@rootnative/components'
       tarball-artifact: candidate-components
+      fixtures: sdk-57,sdk-58,sdk-59,rn-cli-0.88,rn-cli-0.89
       # Enforced. Each range names the runtime of each supported Expo SDK,
       # with one part for each SDK, so it admits no combination that npm
       # would reject.

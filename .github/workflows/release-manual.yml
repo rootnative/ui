@@ -289,6 +289,8 @@ jobs:
     with:
       package: '@rootnative/components'
       tarball-artifact: release-candidate-components
+      # The cells of the 0.1 line, as in compat.yml.
+      fixtures: sdk-57,sdk-58,sdk-59,rn-cli-0.88,rn-cli-0.89
       enforce-range: true
 
   # The browser tests of ci.yml, for a commit with no CI result on it to
