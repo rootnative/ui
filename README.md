@@ -16,11 +16,10 @@
 
 <p align="center">
   <a href="https://github.com/rootnative/ui/actions/workflows/ci.yml"><img src="https://github.com/rootnative/ui/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI status" /></a>
-  <a href="https://github.com/rootnative/ui/actions/workflows/deploy-web.yml"><img src="https://github.com/rootnative/ui/actions/workflows/deploy-web.yml/badge.svg?branch=main" alt="Docs and demo deploy status" /></a>
   <a href="https://github.com/rootnative/ui/actions/workflows/compat.yml"><img src="https://github.com/rootnative/ui/actions/workflows/compat.yml/badge.svg?branch=main" alt="Expo SDK compatibility status" /></a>
   <a href="https://www.npmjs.com/package/@rootnative/components"><img src="https://img.shields.io/npm/v/@rootnative/components?label=npm&logo=npm&color=2563EB" alt="npm version of @rootnative/components" /></a>
   <img src="https://img.shields.io/badge/Expo_SDK-57_%7C_58_%7C_59-000020?logo=expo&logoColor=white" alt="Expo SDK 57, 58 and 59" />
-  <img src="https://img.shields.io/badge/React_Native-0.88-20232A?logo=react&logoColor=61DAFB" alt="React Native 0.88" />
+  <img src="https://img.shields.io/badge/React_Native-0.86_%7C_0.88_%7C_0.89-20232A?logo=react&logoColor=61DAFB" alt="React Native 0.86, 0.88 and 0.89" />
   <img src="https://img.shields.io/badge/platforms-iOS_%7C_Android_%7C_Web-2563EB" alt="Platforms: iOS, Android, and web" />
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-2563EB" alt="MIT license" /></a>
 </p>
@@ -57,7 +56,6 @@
 | **Any icon set** | One `iconResolver` prop renders each string icon name. Use MaterialDesignIcons, Lucide, Phosphor, SF Symbols, or your own SVGs. |
 | **Accessible** | Each component sets its role, its label, and its state. On the web, dialogs, menus, and sheets keep the keyboard focus inside. |
 | **Right to left** | Layouts mirror for right-to-left languages, on native and on the web. |
-| **Ready for search engines** | [`@rootnative/seo`](https://rootnative.org/web/seo/why/) writes the head tags, the JSON-LD, the sitemap, and the robots file of a static web export. |
 | **Your own copy** | `npx rootnative add button` copies the source of a component into your project, with your import aliases. |
 | **Docs for AI agents** | Each package ships an `llms.txt` file with the exact API of its version. |
 
@@ -100,9 +98,7 @@
   </tr>
 </table>
 
-The QR code always serves the newest update from `main`. You don't need this
-repository or a development server. The demo runs on Expo Go for SDK 58. Update
-Expo Go if it reports a version mismatch.
+The demo needs Expo Go for SDK 58 and always shows the newest `main`.
 
 <details>
 <summary>The code does not scan?</summary>
@@ -237,13 +233,13 @@ the [motion guide](https://rootnative.org/ui/motion/).
 
 ## 📦 Packages
 
-| Package | Install size | What it holds |
-| --- | --- | --- |
-| [`@rootnative/core`](packages/core) | ![install size](https://packagephobia.com/badge?p=@rootnative/core) | The theme engine and its contracts, the Material Design 3 themes, `ThemeProvider`, `useTheme`, and the responsive hooks. |
-| [`@rootnative/components`](packages/components) | ![install size](https://packagephobia.com/badge?p=@rootnative/components) | The components, with one subpath export each. |
-| [`@rootnative/icons`](packages/icons) | ![install size](https://packagephobia.com/badge?p=@rootnative/icons) | Icon resolvers for Lucide, Phosphor, and `@react-native-vector-icons/*`, with helpers for MaterialDesignIcons names. |
-| [`@rootnative/cli`](packages/cli) | ![install size](https://packagephobia.com/badge?p=@rootnative/cli) | The `rootnative` CLI. It makes a new app, or copies components into an app. |
-| [`rootnative`](packages/rootnative) | — | A short name for `@rootnative/cli`, so `npx rootnative` works. |
+| Package | What it holds |
+| --- | --- |
+| [`@rootnative/core`](packages/core) | The theme engine and its contracts, the Material Design 3 themes, `ThemeProvider`, `useTheme`, and the responsive hooks. |
+| [`@rootnative/components`](packages/components) | The components, with one subpath export each. |
+| [`@rootnative/icons`](packages/icons) | Icon resolvers for Lucide, Phosphor, and `@react-native-vector-icons/*`, with helpers for MaterialDesignIcons names. |
+| [`@rootnative/cli`](packages/cli) | The `rootnative` CLI. It makes a new app, or copies components into an app. |
+| [`rootnative`](packages/rootnative) | A short name for `@rootnative/cli`, so `npx rootnative` works. |
 
 ## 📅 Expo SDK compatibility
 
@@ -294,19 +290,6 @@ reference. The [For AI agents](https://rootnative.org/ui/llms/) page has a
 | [CLI](https://rootnative.org/ui/cli/) | Learn each command of the `rootnative` CLI |
 | [API stability](https://rootnative.org/ui/api-stability/) | Learn which exports semver covers |
 
-## 🧰 Tech stack
-
-| Layer | Technology |
-| --- | --- |
-| Runtime | React 19.2 or 19.3, React Native 0.86, 0.88 or 0.89, Expo SDK 57, 58 or 59 |
-| Motion | `@rootnative/inertia` on Reanimated 4.7 and Worklets 0.13 |
-| Language | TypeScript 5, strict mode |
-| Build | tsup for the packages, Turborepo for the tasks |
-| Package manager | pnpm 10, with the workspace protocol |
-| Tests | Jest 29 and `@testing-library/react-native`, Vitest for the CLI |
-| Docs | Docusaurus 3 |
-| Delivery | GitHub Actions, GitHub Pages, EAS Update, and npm |
-
 ## 🔧 Development
 
 You need Node.js 24 (the version in `.nvmrc`) and pnpm 10.
@@ -329,31 +312,6 @@ pnpm install
 
 To start the example app on one platform, run
 `pnpm --filter example ios`, `android`, or `web`.
-
-<details>
-<summary>Repository layout</summary>
-
-```text
-.
-├── docs/                  # Docusaurus documentation site
-├── example/               # Expo Router app, also the live demo
-├── packages/
-│   ├── core/              # Theme engine and provider
-│   ├── components/        # The components
-│   ├── icons/             # Icon-library adapters for the iconResolver
-│   ├── cli/               # The rootnative CLI
-│   ├── rootnative/        # Short name for the CLI
-│   └── utils/             # Internal helpers, bundled into components (not published)
-├── templates/             # Templates for `rootnative create`
-│   ├── blank/
-│   └── with-router/
-├── registry/              # Generated component metadata for the CLI
-├── scripts/               # Generators (registry, llms.txt, brand) and checks
-├── turbo.json
-└── pnpm-workspace.yaml
-```
-
-</details>
 
 ## 🤝 Contributing
 
