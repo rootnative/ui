@@ -245,6 +245,33 @@ describe('AppBar', () => {
       expect(titleInsets(rootOf(toJSON()))).toEqual({ start: 56, end: 56 })
     })
 
+    it('keeps the title clear of the buttons before the first layout event', () => {
+      const { toJSON } = renderWithTheme(
+        <AppBar
+          title="Details"
+          canGoBack
+          actions={[{ icon: 'magnify', accessibilityLabel: 'Search' }]}
+        />,
+      )
+      expect(titleInsets(rootOf(toJSON()))).toEqual({ start: 56, end: 56 })
+    })
+
+    it('keeps the title clear of custom slots before the first layout event', () => {
+      const { toJSON } = renderWithTheme(
+        <AppBar
+          title="Details"
+          leading={<Text>Logo</Text>}
+          trailing={<Text>Menu</Text>}
+        />,
+      )
+      expect(titleInsets(rootOf(toJSON()))).toEqual({ start: 56, end: 56 })
+    })
+
+    it('reserves no width for empty slots before the first layout event', () => {
+      const { toJSON } = renderWithTheme(<AppBar title="Home" actions={[]} />)
+      expect(titleInsets(rootOf(toJSON()))).toEqual({ start: 16, end: 8 })
+    })
+
     it('gives an expanded title its own layer over the whole container', () => {
       const { toJSON } = renderWithTheme(
         <AppBar title="Medium" variant="medium" />,

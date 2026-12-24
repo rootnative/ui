@@ -174,10 +174,23 @@ export function AppBar({
     () => createStyles(theme, schemeColors),
     [theme, schemeColors],
   )
-  const [leadingWidth, setLeadingWidth] = useState(0)
-  const [actionsWidth, setActionsWidth] = useState(0)
+  const [measuredLeadingWidth, setLeadingWidth] = useState(0)
+  const [measuredActionsWidth, setActionsWidth] = useState(0)
   const [barWidth, setBarWidth] = useState(0)
   const [titleWidth, setTitleWidth] = useState(0)
+  // The slots report their widths in `onLayout`, after the first paint. A
+  // filled slot is at least one icon frame wide, so the title starts from that
+  // width and doesn't paint over the navigation icon until then.
+  const hasLeading = Boolean(leading) || canGoBack
+  const hasActions = Boolean(trailing) || Boolean(actions?.length)
+  const leadingWidth = Math.max(
+    measuredLeadingWidth,
+    hasLeading ? topAppBar.iconFrameSize : 0,
+  )
+  const actionsWidth = Math.max(
+    measuredActionsWidth,
+    hasActions ? topAppBar.iconFrameSize : 0,
+  )
   const titleColorStyle = useMemo(
     () => ({ color: resolvedContentColor }),
     [resolvedContentColor],
