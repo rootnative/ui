@@ -18,6 +18,7 @@ import {
   IconButton,
   LinearProgress,
   ListItem,
+  LoadingIndicator,
   Radio,
   Row,
   SearchBar,
@@ -411,6 +412,13 @@ function Preview({ label, theme }: { label: string; theme: MaterialTheme }) {
           <CircularProgress progress={0.5} size={36} />
         </Column>
       )
+    case 'Loading Indicator':
+      return (
+        <Row gap="lg" align="center">
+          <LoadingIndicator progress={1} />
+          <LoadingIndicator contained progress={1} />
+        </Row>
+      )
     case 'Skeleton':
       return (
         <Column gap="sm" style={previewStyles.skeletonWrapper}>
@@ -439,6 +447,29 @@ function Preview({ label, theme }: { label: string; theme: MaterialTheme }) {
               style={previewStyles.dialogLine}
             />
             <Box bg={theme.colors.primary} style={previewStyles.dialogAction} />
+          </Box>
+        </View>
+      )
+    case 'BottomSheet':
+      return (
+        <View style={previewStyles.bottomSheetWrapper}>
+          <Box bg={theme.colors.scrim} style={previewStyles.dialogScrim} />
+          <Box
+            bg={theme.colors.surfaceContainerLow}
+            style={previewStyles.bottomSheetSurface}
+          >
+            <Box
+              bg={theme.colors.onSurfaceVariant}
+              style={previewStyles.bottomSheetHandle}
+            />
+            <Box
+              bg={theme.colors.onSurface}
+              style={previewStyles.dialogHeadline}
+            />
+            <Box
+              bg={theme.colors.onSurfaceVariant}
+              style={previewStyles.dialogLine}
+            />
           </Box>
         </View>
       )
@@ -1261,6 +1292,30 @@ const previewStyles = StyleSheet.create({
     width: 34,
     height: 6,
     borderRadius: 3,
+  },
+  bottomSheetWrapper: {
+    width: '100%',
+    maxWidth: 180,
+    height: 80,
+    justifyContent: 'flex-end',
+  },
+  bottomSheetSurface: {
+    width: '100%',
+    height: '62%',
+    borderTopStartRadius: 12,
+    borderTopEndRadius: 12,
+    borderBottomStartRadius: 8,
+    borderBottomEndRadius: 8,
+    paddingHorizontal: 10,
+    paddingTop: 6,
+    gap: 6,
+  },
+  bottomSheetHandle: {
+    alignSelf: 'center',
+    width: 20,
+    height: 3,
+    borderRadius: 2,
+    opacity: 0.6,
   },
   sideSheetWrapper: {
     width: '100%',
