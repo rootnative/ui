@@ -20,7 +20,7 @@ The facts about Paper on this page come from its current stable release.
 ## When Paper is the better choice
 
 - **Your app can't move to the newest React Native.** Paper accepts each React Native version. Root Native UI supports one React Native version at a time: the version of the current Expo SDK.
-- **You need a component that Root Native UI doesn't have:** a data table, a banner, a list item that expands (an accordion), or a FAB group (a speed dial).
+- **You need a component that Root Native UI doesn't have:** a data table, a banner, or a list item that expands (an accordion).
 - **You want a long history and a large community.** Root Native UI is younger, and its API can still change. [API stability](./api-stability.md) tells you what stays the same.
 - **You want fewer dependencies.** Paper needs only `react-native-safe-area-context`. Root Native UI also needs `react-native-svg` and `@rootnative/inertia`, and Reanimated for most components. See [Installation](./installation.md).
 - **Your app uses Material Design 2.** Paper has an MD2 theme too. The components of Root Native UI follow MD3 only.
@@ -54,7 +54,7 @@ The facts about Paper on this page come from its current stable release.
 | `Drawer.Item`, `Drawer.Section` | [NavigationDrawer](./components/navigation-drawer.mdx) |
 | `Drawer.CollapsedItem` | [NavigationRail](./components/navigation-rail.mdx) |
 | `FAB`, `AnimatedFAB` | [FAB](./components/fab.mdx). Give it a `label` for an extended FAB. |
-| `FAB.Group` | None |
+| `FAB.Group` | [FABMenu](./components/fab-menu.mdx) |
 | `HelperText` | The `supportingText` and `errorText` props of [TextField](./components/text-field.mdx) |
 | `Icon` | [Icon](./components/icon.mdx) |
 | `IconButton` | [IconButton](./components/icon-button.mdx) |
