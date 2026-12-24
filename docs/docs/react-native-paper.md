@@ -19,7 +19,7 @@ The facts about Paper on this page come from its current stable release.
 
 ## When Paper is the better choice
 
-- **Your app can't move to the newest React Native.** Paper accepts each React Native version. Root Native UI supports one React Native version at a time: the version of the current Expo SDK.
+- **Your app uses an older React Native.** Paper accepts each React Native version. Root Native UI supports only the versions of recent Expo SDKs.
 - **You need a component that Root Native UI doesn't have:** a data table, a banner, or a list item that expands (an accordion).
 - **You want a long history and a large community.** Root Native UI is younger, and its API can still change. [API stability](./api-stability.md) tells you what stays the same.
 - **You want fewer dependencies.** Paper needs only `react-native-safe-area-context`. Root Native UI also needs `react-native-svg` and `@rootnative/inertia`, and Reanimated for most components. See [Installation](./installation.md).
