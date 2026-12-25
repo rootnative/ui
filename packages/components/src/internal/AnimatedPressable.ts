@@ -3,8 +3,9 @@ import { createElement, type ComponentType } from 'react'
 import { Pressable, type PressableProps } from 'react-native'
 import { pressOnSpace } from './pressableKeyDown'
 
-const AnimatedPressableBase: ComponentType<AnimatedProps<PressableProps>> =
-  Animated.createAnimatedComponent(Pressable)
+// No type annotation: with `ComponentType<…>` here, TypeScript takes about a
+// minute to infer the call through the overloads of Reanimated.
+const AnimatedPressableBase = Animated.createAnimatedComponent(Pressable)
 
 /**
  * The animated `Pressable` every interactive component renders.
