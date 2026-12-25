@@ -36,6 +36,7 @@ import { THEME_READY_ATTRIBUTE } from '@rootnative/core/static-export'
 import { act } from 'react'
 import { Text, View } from 'react-native'
 import { Icon } from '../../icon'
+import { Layout } from '../../layout'
 import { Grid } from '../../layout/Grid'
 import { mdiResolver } from '../../mdi'
 
@@ -308,6 +309,44 @@ it("ThemeProvider hydrates mode='system' in a dark browser against light markup"
   // markup, React keeps the light style, and the page stays light.
   expect(errors).toHaveLength(0)
   expect(pageColor(host)).toBe(cssColor(darkTheme.colors.background))
+})
+
+/**
+ * The MD3 default follows the scheme of the provider. A read of the browser
+ * scheme here would render dark tokens on the hydration render, and React
+ * then keeps the light ones of the server.
+ */
+it('an MD3 component under another design system hydrates its default', async () => {
+  const { renderToString, hydrateRoot } = loadReactDom()
+  const errorSpy = jest.spyOn(console, 'error').mockImplementation(() => {})
+  const layoutColor = (host: HTMLElement) =>
+    host.querySelector<HTMLElement>('[data-testid="layout"]')?.style
+      .backgroundColor
+  const other = (ink: string) => ({ colors: { ink }, typography: {} })
+  const ui = (
+    <ThemeProvider theme={{ light: other('#111111'), dark: other('#EEEEEE') }}>
+      <Layout testID="layout" />
+    </ThemeProvider>
+  )
+
+  preferDark(false)
+  const host = document.createElement('div')
+  host.innerHTML = renderToString(ui)
+  document.body.appendChild(host)
+  expect(layoutColor(host)).toBe(cssColor(lightTheme.colors.background))
+
+  preferDark(true)
+
+  const errors: unknown[] = []
+  await act(async () => {
+    hydrateRoot(host, ui, {
+      onRecoverableError: (e: unknown) => errors.push(e),
+    })
+  })
+  errorSpy.mockRestore()
+
+  expect(errors).toHaveLength(0)
+  expect(layoutColor(host)).toBe(cssColor(darkTheme.colors.background))
 })
 
 /**

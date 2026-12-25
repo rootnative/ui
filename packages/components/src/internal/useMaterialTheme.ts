@@ -1,5 +1,11 @@
-import { lightTheme, useTheme } from '@rootnative/core'
+import {
+  darkTheme,
+  lightTheme,
+  useTheme,
+  useThemeScheme,
+} from '@rootnative/core'
 import type { BaseTheme, MaterialTheme } from '@rootnative/core'
+import { createThemeFamily } from '@rootnative/utils'
 import { warnOnce } from './warnOnce'
 
 const MD3_GROUPS = [
@@ -9,8 +15,6 @@ const MD3_GROUPS = [
   'elevation',
   'motion',
 ] as const
-
-const resolved = new WeakMap<BaseTheme, MaterialTheme>()
 
 function isMaterialTheme(theme: BaseTheme): boolean {
   return (
@@ -23,6 +27,36 @@ function isMaterialTheme(theme: BaseTheme): boolean {
   )
 }
 
+function completeMaterialTheme(
+  fallback: MaterialTheme,
+  theme: BaseTheme,
+): MaterialTheme {
+  warnOnce(
+    'theme-without-md3-tokens',
+    'A component of this library got a theme that is not a Material Design ' +
+      '3 theme. The components read the MD3 color roles, typography roles, ' +
+      'and token groups, so this component uses the default MD3 theme for ' +
+      'each token that the theme does not have. Give your theme an MD3 theme ' +
+      'under the `material` key, or put a ThemeProvider with an MD3 theme ' +
+      'around the component. See ' +
+      'https://rootnative.org/ui/theming/#custom-design-systems',
+  )
+
+  return {
+    ...fallback,
+    ...theme,
+    colors: { ...fallback.colors, ...theme.colors },
+    typography: { ...fallback.typography, ...theme.typography },
+  } as MaterialTheme
+}
+
+const findMaterialTheme = createThemeFamily<MaterialTheme>({
+  key: 'material',
+  defaults: { light: lightTheme, dark: darkTheme },
+  matches: isMaterialTheme,
+  complete: completeMaterialTheme,
+})
+
 /**
  * The theme of the nearest `ThemeProvider`, as the MD3 theme that every
  * component in this package reads. Use this, not `useTheme`, in a component.
@@ -33,39 +67,11 @@ function isMaterialTheme(theme: BaseTheme): boolean {
  * (`Cannot read property 'cornerFull' of undefined`), and the error didn't
  * name the theme.
  *
- * So a theme that isn't MD3 gives one warning in development, and the
- * component gets the default MD3 light theme with the tokens of the given
- * theme on top. The result is cached for each theme object, so its identity
- * is stable across renders.
+ * So a theme that isn't MD3 can hold an MD3 theme under its `material` key.
+ * Without one, the component gives one warning in development. It then gets
+ * the default MD3 theme of the current scheme, with the tokens of the given
+ * theme on top.
  */
 export function useMaterialTheme(): MaterialTheme {
-  const theme = useTheme<BaseTheme>()
-
-  const known = resolved.get(theme)
-  if (known) return known
-
-  if (isMaterialTheme(theme)) {
-    resolved.set(theme, theme as MaterialTheme)
-    return theme as MaterialTheme
-  }
-
-  warnOnce(
-    'theme-without-md3-tokens',
-    'A component of this library got a theme that is not a Material Design ' +
-      '3 theme. The components read the MD3 color roles, typography roles, ' +
-      'and token groups, so this component uses the default MD3 light theme ' +
-      'for each token that the theme does not have. Give the component an ' +
-      'MD3 theme: keep the MD3 role names and add your own tokens beside ' +
-      'them, or put a ThemeProvider with an MD3 theme around it. See ' +
-      'https://rootnative.org/ui/theming/#custom-design-systems',
-  )
-
-  const completed = {
-    ...lightTheme,
-    ...theme,
-    colors: { ...lightTheme.colors, ...theme.colors },
-    typography: { ...lightTheme.typography, ...theme.typography },
-  } as MaterialTheme
-  resolved.set(theme, completed)
-  return completed
+  return findMaterialTheme(useTheme<BaseTheme>(), useThemeScheme())
 }

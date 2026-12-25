@@ -2966,13 +2966,14 @@ Ask this first. Every path below ends in the same \`<ThemeProvider theme={...}>\
 | MD3 with sharper or rounder corners | The \`roundness\` option on \`createMaterialTheme\`, or \`applyRoundness()\` on an existing theme |
 | MD3 components plus your own tokens | Spread \`lightTheme\` in \`defineTheme<AppTheme>()\` and add a token group on the theme root |
 | Your own role names, for your own components only (the library components need the MD3 roles) | \`defineTheme<MyTheme>()\` + \`useTheme<MyTheme>()\` |
+| Your own role names and the library components in one app | An MD3 theme under the \`material\` key of your theme: \`{ light: { ...myLight, material: lightTheme }, dark: { ...myDark, material: darkTheme } }\`. The library components read that key. A nested provider needs the key in its own theme |
 | Light/dark switching and persistence | The \`{ light, dark }\` pair + \`useThemeMode()\`; add \`storage\` to persist |
 | One part of the app with its own colors | A nested \`ThemeProvider\` with its own pair (see Nested providers) |
 | No light flash for dark readers of a static web export | \`schemeGuardScript\` + \`schemeGuardCss\` from \`@rootnative/core/static-export\` in the HTML shell |
 
 ### ThemeProvider
 
-Wrap your app root to supply the theme to all components. Takes an MD3 theme, or a theme with your own role names for your own components. The components of \`@rootnative/components\` read the MD3 color and typography roles, so they need a theme that keeps them. Defaults to the MD3 light theme when no theme is provided.
+Wrap your app root to supply the theme to all components. Takes an MD3 theme, or a theme with your own role names for your own components. The components of \`@rootnative/components\` read the MD3 color and typography roles, so they need a theme that keeps them, or an MD3 theme under the \`material\` key of yours. Defaults to the MD3 light theme when no theme is provided.
 
 \`\`\`tsx
 import { ThemeProvider, darkTheme } from '@rootnative/core'

@@ -39,5 +39,11 @@
     ],
     "dependencies": {},
     "typeExports": ["LogicalStyleKey"]
+  },
+  "theme-family": {
+    "file": "packages/utils/src/theme-family.ts",
+    "exports": ["createThemeFamily"],
+    "dependencies": {},
+    "typeExports": ["ThemeFamilyOptions"]
   }
 }

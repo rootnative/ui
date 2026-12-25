@@ -1,6 +1,6 @@
 import { useContext } from 'react'
-import { ThemeModeContext } from './ThemeModeContext'
 import type { ColorScheme } from './ThemeModeContext'
+import { ThemeSchemeContext } from './ThemeSchemeContext'
 
 /**
  * The scheme that the nearest `ThemeProvider` renders: `'light'` or `'dark'`.
@@ -16,5 +16,5 @@ import type { ColorScheme } from './ThemeModeContext'
  * const fallback = scheme === 'dark' ? myDarkTokens : myLightTokens
  */
 export function useThemeScheme(): ColorScheme | null {
-  return useContext(ThemeModeContext)?.scheme ?? null
+  return useContext(ThemeSchemeContext)
 }

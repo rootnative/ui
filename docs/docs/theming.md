@@ -639,19 +639,20 @@ and any typography role names.
 The components in `@rootnative/components` are MD3 components. Each one reads
 the MD3 color roles (`primary`, `surface`, `onSurface`, ...) and the MD3
 typography roles (`bodyLarge`, `labelLarge`, ...) from the theme. So there are
-two cases:
+three cases:
 
 | You want | Do this |
 | --- | --- |
 | The library components in your brand | Keep the MD3 role names and change their values: [override tokens](#override-specific-tokens), or [make a theme from a seed color](#generate-a-theme-from-a-seed-color). Add your own tokens beside them; see [Add your own tokens to the MD3 theme](#add-your-own-tokens-to-the-md3-theme) |
 | Your own components on your own tokens | Define a theme with your own role names; see [Define a custom theme](#define-a-custom-theme) |
+| Both in one app | Put an MD3 theme under the `material` key of your theme; see [Use library components with a custom theme](#use-library-components-with-a-custom-theme) |
 
 :::caution
 
-Don't give a library component a theme that isn't an MD3 theme. The component
-then takes the default MD3 light theme for each token that your theme doesn't
-have, so it doesn't match your design. In development, the console says so
-one time.
+Don't give a library component a theme with no MD3 theme in it. The component
+then takes the default MD3 theme of the current scheme for each token that
+your theme doesn't have, so it doesn't match your design. In development, the
+console says so one time.
 
 :::
 
@@ -773,6 +774,29 @@ import { ThemeProvider } from '@rootnative/core'
   {/* Your app */}
 </ThemeProvider>
 ```
+
+### Use library components with a custom theme
+
+Put an MD3 theme under the `material` key of each custom theme. The library
+components read that key, and your components read the root of the theme:
+
+```tsx
+import { ThemeProvider, darkTheme, lightTheme } from '@rootnative/core'
+
+const themes = {
+  light: { ...brandLight, material: lightTheme },
+  dark: { ...brandDark, material: darkTheme },
+}
+
+<ThemeProvider theme={themes}>
+  {/* Your app */}
+</ThemeProvider>
+```
+
+`material` takes any MD3 theme, for example one from
+[a seed color](#generate-a-theme-from-a-seed-color). Add it to the light theme
+and to the dark theme. A nested provider replaces the whole theme, so its theme
+needs a `material` key too.
 
 ### Access custom theme values
 

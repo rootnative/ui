@@ -23,7 +23,14 @@
     "packages/components/src/internal/warnOnce.ts",
     "packages/components/src/elevation-shadow.ts"
   ],
-  "utils": ["color", "elevation", "pressable", "render-icon", "rtl"],
+  "utils": [
+    "color",
+    "elevation",
+    "pressable",
+    "render-icon",
+    "rtl",
+    "theme-family"
+  ],
   "componentDependencies": ["progress"],
   "dependencies": {
     "@rootnative/core": "~0.2.0",

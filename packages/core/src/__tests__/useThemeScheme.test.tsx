@@ -1,7 +1,14 @@
 import { fireEvent, render, screen } from '@testing-library/react-native'
 import * as React from 'react'
 import { Text, useColorScheme } from 'react-native'
-import { ThemeProvider, useThemeMode, useThemeScheme } from '../index'
+import {
+  ThemeProvider,
+  ThemeScopeProvider,
+  useThemeMode,
+  useThemeScheme,
+  useThemeScope,
+} from '../index'
+import type { ThemeScope } from '../index'
 import { darkTheme } from '../theme/dark'
 import { lightTheme } from '../theme/light'
 
@@ -124,5 +131,51 @@ describe('useThemeScheme', () => {
     )
 
     expect(screen.getByTestId('scheme')).toHaveTextContent('dark')
+  })
+
+  it('travels with a theme scope', () => {
+    let scope: ThemeScope | undefined
+    function Capture() {
+      const current = useThemeScope()
+      React.useEffect(() => {
+        scope = current
+      })
+      return null
+    }
+
+    render(
+      <ThemeProvider theme={pair} mode="dark">
+        <Capture />
+      </ThemeProvider>,
+    )
+    render(
+      <ThemeProvider theme={pair} mode="light">
+        <ThemeScopeProvider scope={scope as ThemeScope}>
+          <Probe />
+        </ThemeScopeProvider>
+      </ThemeProvider>,
+    )
+
+    expect(screen.getByTestId('scheme')).toHaveTextContent('dark')
+  })
+
+  it('does not re-render its reader when only `setMode` changes', () => {
+    const onRender = jest.fn()
+    const Reader = React.memo(function Reader() {
+      useThemeScheme()
+      onRender()
+      return null
+    })
+    const app = () => (
+      <ThemeProvider theme={pair} onModeChange={() => {}}>
+        <Reader />
+      </ThemeProvider>
+    )
+
+    const { rerender } = render(app())
+    const before = onRender.mock.calls.length
+    rerender(app())
+
+    expect(onRender).toHaveBeenCalledTimes(before)
   })
 })

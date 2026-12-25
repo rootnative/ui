@@ -16,7 +16,7 @@
     "packages/components/src/internal/useStateLayer.ts",
     "packages/components/src/internal/warnOnce.ts"
   ],
-  "utils": ["color", "render-icon", "rtl"],
+  "utils": ["color", "render-icon", "rtl", "theme-family"],
   "componentDependencies": ["divider"],
   "dependencies": {
     "@rootnative/core": "~0.2.0",

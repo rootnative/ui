@@ -8,7 +8,8 @@ export { useIconResolver } from './useIconResolver'
 export { ThemeScopeProvider, useThemeScope } from './ThemeScope'
 export type { ThemeScope, ThemeScopeProviderProps } from './ThemeScope'
 // As with `IconResolverContext`, `ThemeModeContext` stays internal — the
-// provider writes it, and `useThemeMode()` and `useThemeScheme()` read it.
+// provider writes it and `useThemeMode()` reads it. The same goes for
+// `ThemeSchemeContext` and `useThemeScheme()`.
 export type {
   ColorScheme,
   ThemeMode,

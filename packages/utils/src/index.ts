@@ -16,3 +16,5 @@ export {
   webKeepsPhysicalSides,
 } from './rtl'
 export type { LogicalStyleKey } from './rtl'
+export { createThemeFamily } from './theme-family'
+export type { ThemeFamilyOptions } from './theme-family'

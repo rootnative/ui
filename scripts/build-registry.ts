@@ -109,6 +109,7 @@ const UTIL_EXPORTS: Record<string, string[]> = {
     'swapsLeftAndRight',
     'webKeepsPhysicalSides',
   ],
+  'theme-family': ['createThemeFamily'],
 }
 
 // Utility type-only exports (emitted as `export type {...}` from the barrel)
@@ -116,6 +117,7 @@ const UTIL_TYPE_EXPORTS: Record<string, string[]> = {
   pressable: ['PressableState', 'PressableStyleProp'],
   'render-icon': ['IconSource'],
   rtl: ['LogicalStyleKey'],
+  'theme-family': ['ThemeFamilyOptions'],
 }
 
 // File extension override — defaults to .ts when omitted.
@@ -131,6 +133,7 @@ const UTIL_DEPS: Record<string, Record<string, string>> = {
   pressable: {},
   'render-icon': {},
   rtl: {},
+  'theme-family': {},
 }
 
 // Map from any util export name (value or type) to util file stem

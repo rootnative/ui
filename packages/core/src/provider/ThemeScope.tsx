@@ -7,6 +7,7 @@ import type { IconResolver } from './IconResolverContext'
 import { ThemeContext } from './ThemeContext'
 import { ThemeModeContext } from './ThemeModeContext'
 import type { ThemeModeContextValue } from './ThemeModeContext'
+import { ThemeSchemeContext } from './ThemeSchemeContext'
 
 /**
  * Everything a `ThemeProvider` gives its descendants, read at one place in
@@ -73,14 +74,16 @@ export function ThemeScopeProvider({
   return (
     <ThemeContext.Provider value={scope.theme}>
       <ThemeModeContext.Provider value={scope.mode}>
-        <IconResolverContext.Provider value={scope.iconResolver}>
-          <MotionConfig
-            reducedMotion={scope.motion.reducedMotion}
-            transitions={scope.motion.transitions}
-          >
-            {children}
-          </MotionConfig>
-        </IconResolverContext.Provider>
+        <ThemeSchemeContext.Provider value={scope.mode?.scheme ?? null}>
+          <IconResolverContext.Provider value={scope.iconResolver}>
+            <MotionConfig
+              reducedMotion={scope.motion.reducedMotion}
+              transitions={scope.motion.transitions}
+            >
+              {children}
+            </MotionConfig>
+          </IconResolverContext.Provider>
+        </ThemeSchemeContext.Provider>
       </ThemeModeContext.Provider>
     </ThemeContext.Provider>
   )

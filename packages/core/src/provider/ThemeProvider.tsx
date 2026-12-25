@@ -17,6 +17,7 @@ import type {
   ThemeModeContextValue,
   ThemeModeStorage,
 } from './ThemeModeContext'
+import { ThemeSchemeContext } from './ThemeSchemeContext'
 
 /**
  * A light/dark pair. Matches what `createMaterialTheme()` returns, so its
@@ -321,11 +322,13 @@ export function ThemeProvider({
   return (
     <ThemeContext.Provider value={resolvedTheme}>
       <ThemeModeContext.Provider value={modeValue}>
-        <IconResolverContext.Provider
-          value={iconResolver ?? parentIconResolver}
-        >
-          <MotionConfig transitions={transitions}>{children}</MotionConfig>
-        </IconResolverContext.Provider>
+        <ThemeSchemeContext.Provider value={pair ? scheme : null}>
+          <IconResolverContext.Provider
+            value={iconResolver ?? parentIconResolver}
+          >
+            <MotionConfig transitions={transitions}>{children}</MotionConfig>
+          </IconResolverContext.Provider>
+        </ThemeSchemeContext.Provider>
       </ThemeModeContext.Provider>
     </ThemeContext.Provider>
   )
