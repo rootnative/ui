@@ -1,12 +1,14 @@
 import { lightTheme } from '@rootnative/core'
 import { alphaColor } from '@rootnative/utils'
-import { renderWithTheme } from '@rootnative/utils/test'
+import {
+  __resetWarnOnceForTests,
+  renderWithTheme,
+} from '@rootnative/utils/test'
 import { fireEvent, screen } from '@testing-library/react-native'
 import { createRef } from 'react'
 import { StyleSheet, Text, TextInput } from 'react-native'
 import type { ReactTestInstance } from 'react-test-renderer'
 import type { TextInputInstance } from '../internal/rn-types'
-import { __resetWarnOnceForTests } from '../internal/warnOnce'
 import { SearchBar } from '../search-bar/SearchBar'
 import {
   SEARCH_BAR_HEIGHT,

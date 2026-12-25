@@ -1,6 +1,9 @@
 import { lightTheme } from '@rootnative/core'
 import type { MaterialTheme } from '@rootnative/core'
-import { renderWithTheme } from '@rootnative/utils/test'
+import {
+  __resetWarnOnceForTests,
+  renderWithTheme,
+} from '@rootnative/utils/test'
 import { screen } from '@testing-library/react-native'
 import type { ReactElement } from 'react'
 import { StyleSheet, Text } from 'react-native'
@@ -20,7 +23,6 @@ import { Divider } from '../divider'
 import { FAB } from '../fab'
 import { Icon } from '../icon'
 import { IconButton } from '../icon-button'
-import { __resetWarnOnceForTests } from '../internal/warnOnce'
 import { Layout } from '../layout'
 import { List, ListItem } from '../list'
 import { LoadingIndicator } from '../loading-indicator'

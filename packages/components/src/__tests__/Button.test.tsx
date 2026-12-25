@@ -1,10 +1,13 @@
 import { applyRoundness, lightTheme } from '@rootnative/core'
-import { renderSettled, renderWithTheme } from '@rootnative/utils/test'
+import {
+  __resetWarnOnceForTests,
+  renderSettled,
+  renderWithTheme,
+} from '@rootnative/utils/test'
 import { screen, fireEvent, userEvent } from '@testing-library/react-native'
 import { StyleSheet, Text } from 'react-native'
 import { Button } from '../button/Button'
 import type { ButtonSize, ButtonVariant } from '../button/types'
-import { __resetWarnOnceForTests } from '../internal/warnOnce'
 import { CircularProgress } from '../progress'
 
 describe('Button', () => {

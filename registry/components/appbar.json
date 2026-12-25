@@ -11,7 +11,7 @@
     "packages/components/src/internal/warnOnce.ts",
     "packages/components/src/safe-area.tsx"
   ],
-  "utils": ["rtl", "theme-family"],
+  "utils": ["rtl", "theme-family", "warn-once"],
   "componentDependencies": [
     "button",
     "icon-button",

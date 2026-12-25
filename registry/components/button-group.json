@@ -14,7 +14,15 @@
     "packages/components/src/internal/useMaterialTheme.ts",
     "packages/components/src/internal/warnOnce.ts"
   ],
-  "utils": ["color", "pressable", "render-icon", "rtl", "theme-family"],
+  "utils": [
+    "color",
+    "pointer-events",
+    "pressable",
+    "render-icon",
+    "rtl",
+    "theme-family",
+    "warn-once"
+  ],
   "componentDependencies": [],
   "dependencies": {
     "@rootnative/core": "~0.2.0",

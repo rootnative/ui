@@ -14,6 +14,11 @@
     "exports": ["useFocusVisible", "isFocusVisible"],
     "dependencies": {}
   },
+  "pointer-events": {
+    "file": "packages/utils/src/pointer-events.ts",
+    "exports": ["pointerEvents", "animatedBoxNone"],
+    "dependencies": {}
+  },
   "pressable": {
     "file": "packages/utils/src/pressable.ts",
     "exports": ["resolvePressableStyle", "resolveColorFromStyle"],
@@ -45,5 +50,10 @@
     "exports": ["createThemeFamily"],
     "dependencies": {},
     "typeExports": ["ThemeFamilyOptions"]
+  },
+  "warn-once": {
+    "file": "packages/utils/src/warn-once.ts",
+    "exports": ["warnOnce"],
+    "dependencies": {}
   }
 }

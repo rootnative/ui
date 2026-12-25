@@ -17,7 +17,15 @@
     "packages/components/src/internal/warnOnce.ts",
     "packages/components/src/safe-area.tsx"
   ],
-  "utils": ["color", "elevation", "render-icon", "rtl", "theme-family"],
+  "utils": [
+    "color",
+    "elevation",
+    "pointer-events",
+    "render-icon",
+    "rtl",
+    "theme-family",
+    "warn-once"
+  ],
   "componentDependencies": ["icon-button", "portal"],
   "dependencies": {
     "@rootnative/core": "~0.2.0",

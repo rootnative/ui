@@ -9,7 +9,7 @@
     "packages/components/src/internal/useMaterialTheme.ts",
     "packages/components/src/internal/warnOnce.ts"
   ],
-  "utils": ["theme-family"],
+  "utils": ["theme-family", "warn-once"],
   "componentDependencies": ["navigation-bar"],
   "dependencies": {
     "@rootnative/core": "~0.2.0"

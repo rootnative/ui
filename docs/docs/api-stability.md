@@ -142,8 +142,10 @@ The CLI copies a file that more than one component uses into each of them, so
 the same hook can exist several times in your project. That is intentional.
 Each installed component stays self-contained, with relative imports, so
 `rootnative update` can touch one component without a look at what else shares
-its internals. For the same reason these files can't move to a shared `lib/`:
-that would change the paths in every project that already installed them.
+its internals. For the same reason these files keep their names. When the code
+of one moves to your `lib/`, as with `warnOnce.ts` and `pointerEvents.ts`, the
+file stays in each component and re-exports it. So a component that you didn't
+update still finds it.
 
 ### Registry pinning
 

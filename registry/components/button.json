@@ -26,10 +26,12 @@
   "utils": [
     "color",
     "elevation",
+    "pointer-events",
     "pressable",
     "render-icon",
     "rtl",
-    "theme-family"
+    "theme-family",
+    "warn-once"
   ],
   "componentDependencies": ["progress"],
   "dependencies": {

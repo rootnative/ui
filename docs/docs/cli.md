@@ -365,9 +365,12 @@ src/
 └── lib/
     ├── color.ts                     ← alphaColor, blendColor
     ├── elevation.ts                 ← shadow/elevation helpers
+    ├── pointer-events.ts            ← pointerEvents as a style
     ├── pressable.ts                 ← Pressable style resolution
     ├── render-icon.tsx              ← icon resolution
     ├── rtl.ts                       ← RTL layout helpers
+    ├── theme-family.ts              ← finds the MD3 theme of the provider
+    ├── warn-once.ts                 ← development warnings
     └── rootnative-utils.ts          ← generated barrel (re-exports used utilities)
 ```
 

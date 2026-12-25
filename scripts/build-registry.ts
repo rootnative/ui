@@ -100,6 +100,7 @@ const UTIL_EXPORTS: Record<string, string[]> = {
   color: ['alphaColor', 'blendColor'],
   elevation: ['elevationStyle'],
   'focus-visible': ['useFocusVisible', 'isFocusVisible'],
+  'pointer-events': ['pointerEvents', 'animatedBoxNone'],
   pressable: ['resolvePressableStyle', 'resolveColorFromStyle'],
   'render-icon': ['renderIcon'],
   rtl: [
@@ -112,6 +113,7 @@ const UTIL_EXPORTS: Record<string, string[]> = {
     'webKeepsPhysicalSides',
   ],
   'theme-family': ['createThemeFamily'],
+  'warn-once': ['warnOnce'],
 }
 
 // Utility type-only exports (emitted as `export type {...}` from the barrel)
@@ -132,10 +134,12 @@ const UTIL_DEPS: Record<string, Record<string, string>> = {
   color: {},
   elevation: {},
   'focus-visible': {},
+  'pointer-events': {},
   pressable: {},
   'render-icon': {},
   rtl: {},
   'theme-family': {},
+  'warn-once': {},
 }
 
 // Map from any util export name (value or type) to util file stem

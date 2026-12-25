@@ -17,7 +17,13 @@
     "packages/components/src/internal/warnOnce.ts",
     "packages/components/src/safe-area.tsx"
   ],
-  "utils": ["render-icon", "rtl", "theme-family"],
+  "utils": [
+    "pointer-events",
+    "render-icon",
+    "rtl",
+    "theme-family",
+    "warn-once"
+  ],
   "componentDependencies": ["divider", "icon-button", "portal", "search-bar"],
   "dependencies": {
     "@rootnative/core": "~0.2.0",

@@ -1,6 +1,7 @@
 import { lightTheme } from '@rootnative/core'
 import { alphaColor } from '@rootnative/utils'
 import {
+  __resetWarnOnceForTests,
   getStyle,
   renderSettled,
   renderWithTheme,
@@ -15,7 +16,6 @@ import type {
 import { I18nManager, ScrollView, StyleSheet, Text, View } from 'react-native'
 import { Button } from '../button'
 import { Divider } from '../divider'
-import { __resetWarnOnceForTests } from '../internal/warnOnce'
 import { Menu, MenuGroup } from '../menu'
 import type { MenuProps } from '../menu'
 import { PortalHost } from '../portal/PortalHost'
