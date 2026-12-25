@@ -10,6 +10,64 @@ Versions follow modified semver: a breaking change bumps the middle digit
 When a release deprecates a name, your editor marks it. A deprecated
 function or object also prints one warning in development mode.
 
+## 0.2.1 — 2026-12-26
+
+**The library components now work next to a design system of your own, in
+one theme.** This release also fixes the first frame of `AppBar`, and a CLI
+bug that broke installed components. No breaking changes. The
+`@rootnative/core` peer of `components` and `icons` is now `~0.2.1`, so
+update the packages together:
+
+```bash
+npm install @rootnative/core@~0.2.1 @rootnative/components@~0.2.1
+```
+
+If you use `@rootnative/icons`, add `@rootnative/icons@~0.2.1`. If you copy
+the components with the CLI, run `npx rootnative@latest upgrade --all`
+instead. It replaces the copied files, so commit your own changes to them
+first.
+
+- **New: the `material` key of a custom theme.** Put an MD3 theme under
+  `material`, and the library components read it. Your own components read
+  the root of the theme. Before, you needed a second `ThemeProvider` around
+  the library components. See
+  [Use library components with a custom theme](https://rootnative.org/ui/theming/#use-library-components-with-a-custom-theme).
+
+- **Fix: under a theme with no MD3 tokens, a library component follows dark
+  mode.** It uses the default MD3 theme for each token that your theme
+  doesn't have. Before, that was always the light theme, also on a dark
+  screen.
+
+- **Fix: under such a theme, the library components keep the MD3 motion.**
+  `ThemeProvider` now registers the MD3 transition names for each theme.
+  Before, the components moved with a default spring, and the console showed
+  a warning for each name. A name that you register yourself in a
+  `MotionConfig` still wins.
+
+- **New: `useThemeScheme` in `core`.** It returns `'light'` or `'dark'`, or
+  `null` when the provider has a single theme. `useThemeMode` throws in that
+  case. See
+  [Theming](https://rootnative.org/ui/theming/#letting-the-user-choose).
+
+- **New: `@rootnative/core/portal`.** It holds the overlay layer of the
+  library, for a package or an app that doesn't use
+  `@rootnative/components`. With `components`, import `Portal` and
+  `PortalHost` from there, as before.
+
+- **Fix: the title of `AppBar` no longer covers the back button on the first
+  frame.** The bar measures its buttons after the first frame, and until
+  then the title started at the edge of the bar.
+
+- **Fix: `rootnative add` and `rootnative update` keep the helpers of the
+  components that you already have.** Before, `add icon` after `add button`
+  removed exports from `rootnative-utils.ts`, and `Button` no longer
+  compiled. If this happened to your project, the next `add` or `update`
+  repairs the file.
+
+- **Fix: a project with copied components type-checks faster.** One line in
+  the copied `AnimatedPressable.ts` took TypeScript about a minute, and most
+  interactive components have a copy. `upgrade --all` replaces it.
+
 ## 0.2.0 — 2026-12-23
 
 **This release adds `FABMenu`, and gives `FAB` the sizes of MD3
