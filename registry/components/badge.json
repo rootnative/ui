@@ -13,7 +13,7 @@
   "utils": ["pointer-events", "rtl", "theme-family", "warn-once"],
   "componentDependencies": [],
   "dependencies": {
-    "@rootnative/core": "~0.2.0"
+    "@rootnative/core": "~0.2.1"
   },
   "optionalDependencies": {}
 }
