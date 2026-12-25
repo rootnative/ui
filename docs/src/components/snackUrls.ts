@@ -21,10 +21,11 @@ interface SnackFile {
 /** Versioned outside the Root Native release cycle, so pinned by hand. */
 const EXTERNAL_DEPENDENCIES = [
   '@material/material-color-utilities@^0.4.0',
-  // Snack builds a 13.x bundle that cannot find the `common` package at
-  // runtime. 14 works, with `common` as a dependency of the Snack.
-  '@react-native-vector-icons/material-design-icons@^14.0.0',
-  '@react-native-vector-icons/common@^14.0.0',
+  // Exact versions: Snack's bundles of 13.x and of 14.0.1 and later fail with
+  // `Unable to resolve module`. 14.0.0 works, with `common` as a dependency of
+  // the Snack.
+  '@react-native-vector-icons/material-design-icons@14.0.0',
+  '@react-native-vector-icons/common@14.0.0',
   // No version: Snack takes the one that belongs to the SDK.
   'expo-font',
   'react-native-safe-area-context',
