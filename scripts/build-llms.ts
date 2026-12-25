@@ -414,8 +414,16 @@ function parseTypeSource(content: string): ParseResult {
   return result
 }
 
+/**
+ * A component whose folder only re-exports. The parser reads declarations, so
+ * it needs the folder that declares the props.
+ */
+const DECLARED_IN: Record<string, string> = {
+  portal: path.join(ROOT, 'packages/core/src/portal'),
+}
+
 function parseComponentDir(dirName: string): ParseResult {
-  const dir = path.join(COMPONENTS_SRC, dirName)
+  const dir = DECLARED_IN[dirName] ?? path.join(COMPONENTS_SRC, dirName)
   const files = fs
     .readdirSync(dir)
     .filter(
@@ -3097,6 +3105,10 @@ function MyPortal({ children }) {
   )
 }
 \`\`\`
+
+### Portal (\`@rootnative/core/portal\`)
+
+The overlay layer that each Root Native component package shares. In an app that uses \`@rootnative/components\`, import \`Portal\` and \`PortalHost\` from \`@rootnative/components/portal\`: it is the same layer, and its \`PortalHost\` also adds a \`SafeAreaProvider\`. Use this subpath only in an app or a package without \`@rootnative/components\`. It exports \`Portal\`, \`PortalHost\`, \`PORTAL_LAYERS\` and \`DEFAULT_PORTAL_HOST\`.
 
 ### useTheme()
 

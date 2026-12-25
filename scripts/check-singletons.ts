@@ -53,9 +53,13 @@ interface PackageSpec {
    *
    * A React context belongs here whenever a provider and its consumer can be
    * imported from *different* entry points — that is what makes a duplicate
-   * observable. In `components` all four qualify: `Portal`/`PortalHost`,
-   * `SnackbarProvider`/`useSnackbar`, and the Dialog and Menu compound
-   * components each split a provider from its children across subpaths.
+   * observable. `Portal`/`PortalHost` in `core` qualify, and so do
+   * `SnackbarProvider`/`useSnackbar` and the Dialog and Menu compound
+   * components in `components`: each splits a provider from its children
+   * across subpaths.
+   *
+   * List a context only under the package that owns it. The script also fails
+   * when another package defines it: that package then bundled its own copy.
    *
    * Add a new context here as soon as it is created. The cost of a wrong
    * entry is a loud failure; the cost of a missing one is the silent bug
@@ -80,7 +84,6 @@ const PACKAGES: PackageSpec[] = [
     dist: 'packages/components/dist',
     tsupConfig: 'packages/components/tsup.config.ts',
     singletons: [
-      'PortalContext',
       'SnackbarContext',
       'DialogContext',
       'MenuContext',
@@ -108,6 +111,28 @@ function bundles(dir: string): string[] {
   return out
 }
 
+function declarationOf(name: string): RegExp {
+  // Match the declaration, not a reference to it — every duplicate is a
+  // fresh definition, so definitions are what count.
+  //
+  // The bundler rewrites the call in more than one shape, and the exact
+  // shape depends on settings this script exists to police, so match all
+  // of them:
+  //
+  //   (0, import_react.createContext)(null)       esbuild, no splitting
+  //   _react.createContext.call(void 0, null)     esbuild, splitting on
+  //   createContext(null)                         unwrapped
+  //   createContext2(null)                        a repeated import, renamed
+  //
+  // Hence: an optional `(0, ` prefix, an optional namespace, an optional
+  // number, and an optional `.call` suffix. Written loosely on purpose — a
+  // shape this misses reads as "defined in no bundle", which fails loudly
+  // rather than passing silently.
+  return new RegExp(
+    `\\b${name}\\s*=\\s*\\(?\\s*(?:0\\s*,\\s*)?(?:\\w+\\.)?createContext\\d*\\b`,
+  )
+}
+
 let checkedFiles = 0
 let checkedNames = 0
 
@@ -122,26 +147,23 @@ for (const pkg of PACKAGES) {
   checkedFiles += files.length
   checkedNames += pkg.singletons.length
 
+  for (const other of PACKAGES) {
+    if (other === pkg) continue
+    for (const name of other.singletons) {
+      const copies = files.filter((f) =>
+        declarationOf(name).test(fs.readFileSync(f, 'utf8')),
+      )
+      if (copies.length === 0) continue
+      problems.push(
+        `${name}: ${other.dist} owns it, and ${pkg.dist} defines a copy ` +
+          `(${copies.map((f) => path.relative(dist, f)).join(', ')}). Import ` +
+          'it from the package that owns it, and keep that package external.',
+      )
+    }
+  }
+
   for (const name of pkg.singletons) {
-    // Match the declaration, not a reference to it — every duplicate is a
-    // fresh definition, so definitions are what count.
-    //
-    // The bundler rewrites the call in more than one shape, and the exact
-    // shape depends on settings this script exists to police, so match all
-    // of them:
-    //
-    //   (0, import_react.createContext)(null)       esbuild, no splitting
-    //   _react.createContext.call(void 0, null)     esbuild, splitting on
-    //   createContext(null)                         unwrapped
-    //   createContext2(null)                        a repeated import, renamed
-    //
-    // Hence: an optional `(0, ` prefix, an optional namespace, an optional
-    // number, and an optional `.call` suffix. Written loosely on purpose — a shape this
-    // misses reads as "defined in no bundle", which fails loudly rather than
-    // passing silently.
-    const declaration = new RegExp(
-      `\\b${name}\\s*=\\s*\\(?\\s*(?:0\\s*,\\s*)?(?:\\w+\\.)?createContext\\d*\\b`,
-    )
+    const declaration = declarationOf(name)
     const owners = files.filter((f) =>
       declaration.test(fs.readFileSync(f, 'utf8')),
     )

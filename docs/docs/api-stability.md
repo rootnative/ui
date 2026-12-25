@@ -16,7 +16,7 @@ Everything that you can reach through the declared `exports` of a package:
 
 | Package | Covered |
 |---|---|
-| `@rootnative/core` | `.`, `./create-theme` and `./static-export` |
+| `@rootnative/core` | `.`, `./create-theme`, `./static-export` and `./portal` |
 | `@rootnative/components` | the root barrel, each component subpath, and `./mdi` |
 | `@rootnative/icons` | `.` |
 | `@rootnative/cli` | command names, their flags, and the shape of `rootnative.json` |
