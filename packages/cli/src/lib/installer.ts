@@ -6,13 +6,14 @@ import { getInstallCommand } from './detector'
 import { createSpinner, logger } from './logger'
 import { fetchFileContent, fetchUtilsRegistry } from './registry'
 import { getComponentNames } from './resolver'
-import { transformImports, utilsBarrelFor } from './transform'
+import { transformImports } from './transform'
 import type {
   RootNativeConfig,
   PackageManager,
   ResolutionResult,
   UtilsRegistry,
 } from './types'
+import { buildUtilsBarrel } from './utils-barrel'
 
 interface InstallOptions {
   config: RootNativeConfig
@@ -125,7 +126,11 @@ async function generateBarrel(
   utilsRegistry: UtilsRegistry,
   libDir: string,
 ): Promise<void> {
-  const barrelContent = utilsBarrelFor(resolution.utils, utilsRegistry)
+  const barrelContent = await buildUtilsBarrel(
+    libDir,
+    resolution.utils,
+    utilsRegistry,
+  )
 
   await fs.writeFile(
     path.join(libDir, 'rootnative-utils.ts'),

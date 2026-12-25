@@ -178,8 +178,9 @@ export function generateUtilsBarrel(
 /**
  * The utils barrel for a set of utils, with the value and the type exports
  * that the registry lists for each one. `add` and `update` both write the
- * barrel through this function, so the two can't drift: a barrel with no
- * `export type { IconSource }` breaks each component that imports the type.
+ * barrel through `buildUtilsBarrel`, which calls this, so the two can't drift:
+ * a barrel with no `export type { IconSource }` breaks each component that
+ * imports the type.
  */
 export function utilsBarrelFor(
   utilNames: string[],

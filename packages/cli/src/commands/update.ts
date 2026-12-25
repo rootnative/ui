@@ -8,7 +8,8 @@ import type { FileDiff } from '../lib/diff'
 import { createSpinner, logger } from '../lib/logger'
 import { fetchFileContent, fetchUtilsRegistry } from '../lib/registry'
 import { getComponentNames, resolveComponents } from '../lib/resolver'
-import { transformImports, utilsBarrelFor } from '../lib/transform'
+import { transformImports } from '../lib/transform'
+import { buildUtilsBarrel } from '../lib/utils-barrel'
 
 interface UpdateOptions {
   dryRun: boolean
@@ -145,7 +146,11 @@ export async function updateCommand(
   }
 
   // Check barrel file
-  const newBarrel = utilsBarrelFor(resolution.utils, utilsRegistry)
+  const newBarrel = await buildUtilsBarrel(
+    libDir,
+    resolution.utils,
+    utilsRegistry,
+  )
   const barrelPath = path.join(libDir, 'rootnative-utils.ts')
   let oldBarrel = ''
   if (await fs.pathExists(barrelPath)) {
