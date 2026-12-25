@@ -1,10 +1,14 @@
-import { useNamedTransitions } from '@rootnative/inertia'
+import { MotionConfig, useNamedTransitions } from '@rootnative/inertia'
 import { renderHook } from '@testing-library/react-native'
 import type { ReactNode } from 'react'
+import type { BaseTheme } from '../index'
 import { ThemeProvider } from '../provider/ThemeProvider'
 import { darkTheme } from '../theme/dark'
 import { lightTheme } from '../theme/light'
-import { motionTransitions } from '../theme/motionAdapter'
+import {
+  defaultMotionTransitions,
+  motionTransitions,
+} from '../theme/motionAdapter'
 
 describe('motionTransitions', () => {
   const transitions = motionTransitions(lightTheme.motion)
@@ -122,32 +126,93 @@ describe('ThemeProvider motion registration', () => {
     })
   })
 
-  it('registers no name for a theme with no MD3 motion tokens', () => {
-    const ownTheme = {
+  describe('for a theme of another design system', () => {
+    const ownTheme: BaseTheme = {
       colors: { brand: '#FF6B00' },
       typography: {},
       motion: { fast: 100 },
     }
-    function wrapper({ children }: { children: ReactNode }) {
-      return <ThemeProvider theme={ownTheme}>{children}</ThemeProvider>
-    }
-    const { result } = renderHook(() => useNamedTransitions(), { wrapper })
-    expect(result.current).toEqual({})
-  })
+    /** `springFastEffects` drives `state-hover`, so the tension names it. */
+    const motionWith = (tension: number) => ({
+      ...lightTheme.motion,
+      springFastEffects: { tension, friction: 70, mass: 1 },
+    })
+    const materialWith = (tension: number) => ({
+      ...lightTheme,
+      motion: motionWith(tension),
+    })
+    const namesUnder = (
+      wrapper: (props: { children: ReactNode }) => ReactNode,
+    ) => renderHook(() => useNamedTransitions(), { wrapper }).result.current
 
-  it('keeps the names of a parent provider below such a theme', () => {
-    const ownTheme = {
-      colors: { brand: '#FF6B00' },
-      typography: {},
-    }
-    function wrapper({ children }: { children: ReactNode }) {
-      return (
-        <ThemeProvider>
+    it('registers the default MD3 names', () => {
+      expect(
+        namesUnder(({ children }) => (
           <ThemeProvider theme={ownTheme}>{children}</ThemeProvider>
-        </ThemeProvider>
+        )),
+      ).toEqual(defaultMotionTransitions)
+    })
+
+    it('registers the names of the theme under the `material` key', () => {
+      const theme = { ...ownTheme, material: materialWith(1111) }
+
+      expect(
+        namesUnder(({ children }) => (
+          <ThemeProvider theme={theme}>{children}</ThemeProvider>
+        ))['state-hover'],
+      ).toMatchObject({ tension: 1111 })
+    })
+
+    it('takes the `material` key before springs on the root', () => {
+      const theme = {
+        ...ownTheme,
+        motion: motionWith(2222),
+        material: materialWith(1111),
+      }
+
+      expect(
+        namesUnder(({ children }) => (
+          <ThemeProvider theme={theme}>{children}</ThemeProvider>
+        ))['state-hover'],
+      ).toMatchObject({ tension: 1111 })
+    })
+
+    it.each([['a string'], [null], [{ motion: { fast: 1 } }]])(
+      'registers the defaults when the `material` key holds %p',
+      (material) => {
+        expect(
+          namesUnder(({ children }) => (
+            <ThemeProvider theme={{ ...ownTheme, material }}>
+              {children}
+            </ThemeProvider>
+          )),
+        ).toEqual(defaultMotionTransitions)
+      },
+    )
+
+    it('keeps the names of a parent provider', () => {
+      expect(
+        namesUnder(({ children }) => (
+          <ThemeProvider theme={materialWith(3333)}>
+            <ThemeProvider theme={ownTheme}>{children}</ThemeProvider>
+          </ThemeProvider>
+        ))['state-hover'],
+      ).toMatchObject({ tension: 3333 })
+    })
+
+    it('keeps a name that a MotionConfig sets above it, and adds the others', () => {
+      const names = namesUnder(({ children }) => (
+        <MotionConfig
+          transitions={{ 'state-hover': { type: 'timing', duration: 90 } }}
+        >
+          <ThemeProvider theme={ownTheme}>{children}</ThemeProvider>
+        </MotionConfig>
+      ))
+
+      expect(names['state-hover']).toEqual({ type: 'timing', duration: 90 })
+      expect(names['spring-fast-spatial']).toEqual(
+        defaultMotionTransitions['spring-fast-spatial'],
       )
-    }
-    const { result } = renderHook(() => useNamedTransitions(), { wrapper })
-    expect(result.current['state-hover']).toMatchObject({ type: 'spring' })
+    })
   })
 })

@@ -1,10 +1,14 @@
-import { MotionConfig } from '@rootnative/inertia'
+import { MotionConfig, useMotionConfig } from '@rootnative/inertia'
 import * as React from 'react'
 import { useColorScheme } from 'react-native'
 import { useIsHydrating } from '../internal/useIsHydrating'
 import { useMarkThemeReady } from '../internal/useMarkThemeReady'
 import { lightTheme } from '../theme/light'
-import { hasMotionSprings, motionTransitions } from '../theme/motionAdapter'
+import {
+  defaultMotionTransitions,
+  materialMotionOf,
+  motionTransitions,
+} from '../theme/motionAdapter'
 import type { BaseTheme } from '../theme/types'
 import { IconResolverContext } from './IconResolverContext'
 import type { IconResolver } from './IconResolverContext'
@@ -310,13 +314,17 @@ export function ThemeProvider({
   // their own <MotionConfig> to add names or scope reduced motion — nested
   // providers merge, child wins.
   //
-  // Only an MD3 theme has these tokens. A theme of another design system
-  // registers no name here, so the MD3 names don't reach its subtree unless
-  // a parent provider registered them.
-  const motion: unknown = resolvedTheme.motion
+  // A theme of another design system has no such tokens, and a library
+  // component below it still animates by these names. So the default names
+  // fill the gaps, and a name from above wins over a default.
+  const motion = materialMotionOf(resolvedTheme)
+  const { transitions: parentTransitions } = useMotionConfig()
   const transitions = React.useMemo(
-    () => (hasMotionSprings(motion) ? motionTransitions(motion) : undefined),
-    [motion],
+    () =>
+      motion
+        ? motionTransitions(motion)
+        : { ...defaultMotionTransitions, ...parentTransitions },
+    [motion, parentTransitions],
   )
 
   return (

@@ -734,9 +734,10 @@ const brandTheme = defineTheme<BrandTheme>({
 })
 ```
 
-`ThemeProvider` registers the MD3 [motion](./motion.md) transition names only
-for a theme that has the MD3 spring tokens. A custom theme starts with no
-transition name. To add your own, put a `MotionConfig` from
+`ThemeProvider` registers the MD3 [motion](./motion.md) transition names for a
+custom theme too, because the library components animate by these names. The
+values come from the `material` key of your theme. Without that key, they are
+the MD3 defaults. To add names of your own, put a `MotionConfig` from
 `@rootnative/inertia` below the provider.
 
 ### Add your own tokens to the MD3 theme

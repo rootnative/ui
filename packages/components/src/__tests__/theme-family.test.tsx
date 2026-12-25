@@ -3,11 +3,14 @@ import type { BaseTheme, ThemeProviderProps } from '@rootnative/core'
 import { render, screen } from '@testing-library/react-native'
 import type { ReactElement } from 'react'
 import { StyleSheet } from 'react-native'
+import { Button } from '../button'
+import { Checkbox } from '../checkbox'
 import { Dialog } from '../dialog'
 import { Divider } from '../divider'
 import { __resetWarnOnceForTests } from '../internal/warnOnce'
 import { Layout } from '../layout'
 import { PortalHost } from '../portal'
+import { Switch } from '../switch'
 
 const body = {
   fontFamily: 'Inter',
@@ -132,6 +135,25 @@ describe('an MD3 component under a theme of another design system', () => {
     )
 
     expect(colorOf('divider')).toBe(darkTheme.colors.outlineVariant)
+  })
+
+  it('animates by registered transition names', () => {
+    const warnSpy = jest.spyOn(console, 'warn').mockImplementation(() => {})
+
+    renderUnder(
+      <>
+        <Button>Save</Button>
+        <Switch value onValueChange={() => {}} />
+        <Checkbox value onValueChange={() => {}} />
+      </>,
+      { theme: otherPair },
+    )
+
+    const messages = [...warnSpy.mock.calls, ...errorSpy.mock.calls]
+      .map(([message]) => String(message))
+      .filter((message) => message.includes('Unknown transition name'))
+    warnSpy.mockRestore()
+    expect(messages).toEqual([])
   })
 
   it('carries the `material` key of a nested provider through a portal', () => {
