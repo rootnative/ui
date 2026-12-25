@@ -1,5 +1,5 @@
 import { lightTheme } from '@rootnative/core'
-import type { MaterialTheme } from '@rootnative/core'
+import type { BaseTheme } from '@rootnative/core'
 import {
   __resetWarnOnceForTests,
   renderWithTheme,
@@ -50,10 +50,9 @@ import { Typography } from '../typography'
  * A theme with its own role names and no MD3 token group is valid for
  * `ThemeProvider`, and it is for the app's own components. A library component
  * that gets it must say so, and must not throw a `TypeError` that doesn't name
- * the theme. The cast is the point: `useTheme()` returns the MD3 type for any
- * theme at runtime.
+ * the theme.
  */
-const bareTheme = {
+const bareTheme: BaseTheme = {
   colors: { background: '#101010', text: '#1A1A1A', accent: '#FF6B00' },
   typography: {
     body: {
@@ -64,17 +63,17 @@ const bareTheme = {
       letterSpacing: 0,
     },
   },
-} as unknown as MaterialTheme
+}
 
 /** The MD3 groups, with role names of its own. */
-const ownRolesTheme = {
+const ownRolesTheme: BaseTheme = {
   ...bareTheme,
   shape: lightTheme.shape,
   spacing: lightTheme.spacing,
   stateLayer: lightTheme.stateLayer,
   elevation: lightTheme.elevation,
   motion: lightTheme.motion,
-} as unknown as MaterialTheme
+}
 
 const ITEMS = [
   { value: 'a', label: 'A' },

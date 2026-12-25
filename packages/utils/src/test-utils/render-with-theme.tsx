@@ -1,12 +1,17 @@
 import { ThemeProvider, darkTheme } from '@rootnative/core'
-import type { IconResolver, MaterialTheme } from '@rootnative/core'
+import type { IconResolver, ThemeProviderProps } from '@rootnative/core'
 import { render, type RenderOptions } from '@testing-library/react-native'
 import type { ReactElement } from 'react'
 import { testMdiResolver } from './mdi-resolver'
 
 export interface RenderWithThemeOptions extends Omit<RenderOptions, 'wrapper'> {
-  /** Pass a custom theme or `'dark'` for the built-in dark theme. Defaults to light. */
-  theme?: MaterialTheme | 'dark'
+  /**
+   * The theme of the provider: any theme, a `{ light, dark }` pair, or `'dark'`
+   * for the MD3 dark theme. Defaults to the MD3 light theme.
+   */
+  theme?: ThemeProviderProps['theme'] | 'dark'
+  /** Which theme of a pair to use. Without it, the pair follows the OS. */
+  mode?: ThemeProviderProps['mode']
   /**
    * Icon resolver wired into `ThemeProvider` for the render. Defaults to the
    * MDI resolver, as in an Expo app. Pass `null` to render with no resolver.
@@ -18,13 +23,13 @@ export function renderWithTheme(
   ui: ReactElement,
   options?: RenderWithThemeOptions,
 ) {
-  const { theme, iconResolver, ...renderOptions } = options ?? {}
+  const { theme, mode, iconResolver, ...renderOptions } = options ?? {}
   const themeValue = theme === 'dark' ? darkTheme : theme
   const resolver =
     iconResolver === undefined ? testMdiResolver : (iconResolver ?? undefined)
 
   const wrapper = ({ children }: { children: React.ReactNode }) => (
-    <ThemeProvider theme={themeValue} iconResolver={resolver}>
+    <ThemeProvider theme={themeValue} mode={mode} iconResolver={resolver}>
       {children}
     </ThemeProvider>
   )

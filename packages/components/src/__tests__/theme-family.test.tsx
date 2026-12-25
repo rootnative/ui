@@ -1,7 +1,11 @@
 import { ThemeProvider, darkTheme, lightTheme } from '@rootnative/core'
-import type { BaseTheme, ThemeProviderProps } from '@rootnative/core'
-import { __resetWarnOnceForTests } from '@rootnative/utils/test'
-import { render, screen } from '@testing-library/react-native'
+import type { BaseTheme } from '@rootnative/core'
+import {
+  __resetWarnOnceForTests,
+  renderWithTheme,
+} from '@rootnative/utils/test'
+import type { RenderWithThemeOptions } from '@rootnative/utils/test'
+import { screen } from '@testing-library/react-native'
 import type { ReactElement } from 'react'
 import { StyleSheet } from 'react-native'
 import { Button } from '../button'
@@ -46,13 +50,9 @@ const keyedPair = {
 
 function renderUnder(
   ui: ReactElement,
-  props: Omit<ThemeProviderProps, 'children'>,
+  options: Pick<RenderWithThemeOptions, 'theme' | 'mode'>,
 ) {
-  return render(
-    <ThemeProvider {...props}>
-      <PortalHost>{ui}</PortalHost>
-    </ThemeProvider>,
-  )
+  return renderWithTheme(<PortalHost>{ui}</PortalHost>, options)
 }
 
 const colorOf = (testID: string) =>
