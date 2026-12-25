@@ -124,6 +124,20 @@ function ThemedStatusBar() {
 pair. There is no mode to control in that case, so the hook throws instead of
 a mode that the provider can't honour.
 
+`useThemeScheme()` returns only the scheme, and it never throws. Under a
+single theme, or with no provider, it returns `null`. Use it in code that
+must work under each provider:
+
+```tsx
+import { useThemeScheme } from '@rootnative/core'
+
+function useBrandLogo() {
+  const scheme = useThemeScheme()
+
+  return scheme === 'dark' ? logoOnDark : logoOnLight
+}
+```
+
 ### Remembering the choice
 
 `@rootnative/core` takes no storage dependency. Pass any object with

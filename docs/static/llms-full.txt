@@ -513,6 +513,16 @@ function ThemeToggle() {
 }
 ```
 
+### useThemeScheme()
+
+Returns the scheme that the nearest provider renders, `'light'` or `'dark'`. It never throws: under a single theme, or with no provider, it returns `null`. Use it in code that must work under each provider.
+
+```tsx
+import { useThemeScheme } from '@rootnative/core'
+
+const scheme = useThemeScheme() // 'light' | 'dark' | null
+```
+
 ### Nested providers
 
 A second `ThemeProvider` inside the root one gives one part of the app its own theme, for example the colors of an image:

@@ -50,6 +50,7 @@
         "useIconResolver",
         "useTheme",
         "useThemeMode",
+        "useThemeScheme",
         "useThemeScope",
         "useWindowDimensions"
       ],

@@ -34,6 +34,7 @@ export {
   useIconResolver,
   useTheme,
   useThemeMode,
+  useThemeScheme,
   useThemeScope,
 } from './provider'
 export type {
