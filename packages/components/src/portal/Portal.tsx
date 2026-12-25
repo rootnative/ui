@@ -1,1 +1,1 @@
-export { Portal } from '@rootnative/core/portal'
+export { Portal } from '@rootnative/core'

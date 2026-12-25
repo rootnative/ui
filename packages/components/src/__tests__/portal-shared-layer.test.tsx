@@ -1,13 +1,16 @@
 import {
   PORTAL_LAYERS,
   Portal as CorePortal,
+  PortalContext as CorePortalContext,
   PortalHost as CorePortalHost,
-} from '@rootnative/core/portal'
+} from '@rootnative/core'
+import { PortalContext as SubpathPortalContext } from '@rootnative/core/portal'
 import { renderWithTheme } from '@rootnative/utils/test'
 import { screen, within } from '@testing-library/react-native'
 import { Text, View } from 'react-native'
 import { Dialog } from '../dialog'
 import { PortalHost } from '../portal'
+import { PortalContext } from '../portal/context'
 
 const noop = () => {}
 
@@ -31,6 +34,11 @@ function OurDialog() {
 }
 
 describe('the overlay layer that component packages share', () => {
+  it('has one context, from each entry', () => {
+    expect(SubpathPortalContext === CorePortalContext).toBe(true)
+    expect(PortalContext === CorePortalContext).toBe(true)
+  })
+
   it.each([
     ['the host of this package', PortalHost],
     ['the host of core', CorePortalHost],

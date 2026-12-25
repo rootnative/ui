@@ -236,7 +236,7 @@ const { width } = useWindowDimensions()
 - `defineTheme`: makes a custom theme with full type checks
 - `createMaterialTheme`: makes MD3 themes from a seed color (import from `@rootnative/core/create-theme`)
 - `schemeGuardScript` / `schemeGuardCss`: hide the light first paint of a static web export from a dark-scheme reader (import from `@rootnative/core/static-export`, with `SCHEME_ATTRIBUTE` and `THEME_READY_ATTRIBUTE`)
-- `Portal` / `PortalHost`: the overlay layer that the component packages share (import from `@rootnative/core/portal`). With `@rootnative/components`, import them from `@rootnative/components/portal`: that `PortalHost` also adds a `SafeAreaProvider`
+- `Portal` / `PortalHost`: the overlay layer that the component packages share (also in `@rootnative/core/portal`). With `@rootnative/components`, import them from there: that `PortalHost` also adds a `SafeAreaProvider`
 - `applyRoundness`: scales the MD3 corner radius tokens by a multiplier
 - `useBreakpoint` / `breakpoints`: the current window size class
 - `useBreakpointValue`: responsive values

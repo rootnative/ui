@@ -164,9 +164,9 @@ function MyPortal({ children }) {
 }
 ```
 
-### Portal (`@rootnative/core/portal`)
+### Portal and PortalHost
 
-The overlay layer that each Root Native component package shares. In an app that uses `@rootnative/components`, import `Portal` and `PortalHost` from `@rootnative/components/portal`: it is the same layer, and its `PortalHost` also adds a `SafeAreaProvider`. Use this subpath only in an app or a package without `@rootnative/components`. It exports `Portal`, `PortalHost`, `PORTAL_LAYERS` and `DEFAULT_PORTAL_HOST`.
+The overlay layer that each Root Native component package shares. In an app that uses `@rootnative/components`, import `Portal` and `PortalHost` from `@rootnative/components`: it is the same layer, and its `PortalHost` also adds a `SafeAreaProvider`. Import them from `@rootnative/core` only in an app or a package without `@rootnative/components`. Core also exports `PORTAL_LAYERS` and `DEFAULT_PORTAL_HOST`. The subpath `@rootnative/core/portal` has the same names.
 
 ### useTheme()
 

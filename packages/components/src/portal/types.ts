@@ -1,1 +1,1 @@
-export type { PortalHostProps, PortalProps } from '@rootnative/core/portal'
+export type { PortalHostProps, PortalProps } from '@rootnative/core'

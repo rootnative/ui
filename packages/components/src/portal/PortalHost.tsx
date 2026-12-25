@@ -1,4 +1,4 @@
-import { PortalHost as CorePortalHost } from '@rootnative/core/portal'
+import { PortalHost as CorePortalHost } from '@rootnative/core'
 import { useContext } from 'react'
 import { SafeAreaRoot } from '../safe-area'
 import { PortalContext } from './context'

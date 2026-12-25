@@ -58,3 +58,15 @@ export {
   useWindowDimensions,
 } from './responsive'
 export type { Breakpoint, BreakpointValues } from './responsive'
+
+// In the root entry too, not only in `./portal`: a bundler that shares this
+// package by its name, as Expo Snack does, packs a private copy of core for a
+// subpath. The contexts in that copy never meet the ones of the app.
+export {
+  DEFAULT_PORTAL_HOST,
+  Portal,
+  PORTAL_LAYERS,
+  PortalContext,
+  PortalHost,
+} from './portal'
+export type { PortalHostProps, PortalLayerName, PortalProps } from './portal'

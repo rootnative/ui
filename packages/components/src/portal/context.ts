@@ -1,1 +1,1 @@
-export { PortalContext } from '@rootnative/core/portal'
+export { PortalContext } from '@rootnative/core'
