@@ -149,7 +149,7 @@ function extractComponentName(importPath: string): string | null {
   // ../icon-button → icon-button
   // ../icon-button/types → icon-button
   const match = importPath.match(/^\.\.\/([^/]+)/)
-  return match ? match[1] : null
+  return match?.[1] ?? null
 }
 
 export function generateUtilsBarrel(

@@ -19,11 +19,6 @@ const warned = new Set<string>()
  * other.
  *
  * Mirrors the `warnOnce` helper in the icons and inertia packages.
- *
- * Do not write those package names in full here. `scripts/build-registry.ts`
- * detects a dependency with a plain substring match over the file text, so a
- * scoped name in a comment adds a real dependency to the registry entry of
- * every component that imports this file.
  */
 export function warnOnce(key: string, message: string): void {
   if (!__DEV__) return

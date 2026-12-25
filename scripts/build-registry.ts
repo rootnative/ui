@@ -22,6 +22,8 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import * as prettier from 'prettier'
+import ts from 'typescript'
+import { transformImports } from '../packages/cli/src/lib/transform'
 import { corePeerRange } from './core-peer-range'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
@@ -172,6 +174,81 @@ interface ComponentEntry {
   optionalDependencies: Record<string, string>
 }
 
+/** The packages that an entry lists only when its code imports them. */
+const DETECTED_PACKAGES = new Set([
+  'react-native-safe-area-context',
+  '@react-native-vector-icons/material-design-icons',
+  'react-native-svg',
+  'react-native-reanimated',
+  '@rootnative/inertia',
+])
+
+/**
+ * The packages that need no detection: every app has the first two, every
+ * entry lists core, and the CLI copies the utils.
+ */
+const GIVEN_PACKAGES = new Set([
+  'react',
+  'react-native',
+  '@rootnative/core',
+  '@rootnative/utils',
+])
+
+// A package that a shipped file imports and neither list has. The entry
+// would not name it, so the installed component fails to resolve it.
+const unknownPackages = new Set<string>()
+
+/** Each module specifier of a file. A name in a comment or a string is none. */
+function importedModules(content: string): string[] {
+  return ts
+    .preProcessFile(content, true, true)
+    .importedFiles.map((file) => file.fileName)
+}
+
+/** `@scope/name/sub` and `name/sub` without the subpath. */
+function packageOf(specifier: string): string {
+  return specifier
+    .split('/')
+    .slice(0, specifier.startsWith('@') ? 2 : 1)
+    .join('/')
+}
+
+/**
+ * The names that a file takes from `@rootnative/utils`, through an `import`
+ * or an `export … from`. An `export *` gives none here, and
+ * `findUnrewrittenImports` reports it.
+ */
+function utilNamesIn(content: string): string[] {
+  const source = ts.createSourceFile(
+    'file.tsx',
+    content,
+    ts.ScriptTarget.Latest,
+  )
+  const names: string[] = []
+  for (const statement of source.statements) {
+    if (!(
+      ts.isImportDeclaration(statement) || ts.isExportDeclaration(statement)
+    ))
+      continue
+    const from = statement.moduleSpecifier
+    if (!from || !ts.isStringLiteral(from)) continue
+    if (from.text !== '@rootnative/utils') continue
+
+    const clause = ts.isImportDeclaration(statement)
+      ? statement.importClause?.namedBindings
+      : statement.exportClause
+    if (clause && (ts.isNamedImports(clause) || ts.isNamedExports(clause))) {
+      // `X as Y` names the export `X`.
+      for (const element of clause.elements)
+        names.push((element.propertyName ?? element.name).text)
+    } else if (clause) {
+      // `* as utils` names no util, so no map entry fits and the run fails.
+      names.push('*')
+    }
+  }
+  return names
+}
+
 function getComponentDirs(): string[] {
   return fs
     .readdirSync(COMPONENTS_SRC)
@@ -246,6 +323,39 @@ function findUnresolvedImports(entry: ComponentEntry): string[] {
     }
   }
   return Array.from(unresolved)
+}
+
+/**
+ * Each import that the CLI leaves as it is in the monorepo. The CLI rewrites
+ * `@rootnative/utils`, `../internal/` and `../<component>` when it copies a
+ * file, by a pattern that matches named forms only: `export * from` stays,
+ * and the installed component doesn't compile. This runs the function of the
+ * CLI itself, so the two can't drift.
+ */
+function findUnrewrittenImports(entry: ComponentEntry): string[] {
+  const problems: string[] = []
+  for (const file of entry.files) {
+    const installed = transformImports(
+      fs.readFileSync(path.join(ROOT, file), 'utf-8'),
+      {
+        config: {
+          aliases: { components: '@/components/ui', lib: '@/lib' },
+          registryUrl: '',
+          registryVersion: '',
+        },
+        componentName: entry.name,
+        installedComponents: [entry.name, ...entry.componentDependencies],
+      },
+    )
+    for (const specifier of importedModules(installed)) {
+      if (specifier === '@rootnative/utils' || specifier.startsWith('../')) {
+        problems.push(
+          `${path.basename(file)} still imports ${specifier} after the install`,
+        )
+      }
+    }
+  }
+  return problems
 }
 
 function analyzeImports(componentDir: string): {
@@ -341,32 +451,24 @@ function analyzeImports(componentDir: string): {
 
   const contents = [...ownContents, ...sharedContents]
 
+  const collectPackages = (content: string, file: string) => {
+    for (const specifier of importedModules(content)) {
+      if (specifier.startsWith('.')) continue
+      const name = packageOf(specifier)
+      if (DETECTED_PACKAGES.has(name)) externalDeps.add(name)
+      else if (!GIVEN_PACKAGES.has(name)) {
+        unknownPackages.add(`${file}: \`${name}\``)
+      }
+    }
+  }
+
   for (const content of contents) {
-    // Check for @rootnative/utils imports
-    const utilImportMatch = content.match(/from\s+['"]@rootnative\/utils['"]/g)
-    if (utilImportMatch) {
-      // Find which specific exports are used
-      const importLines = content.match(
-        /import\s+(?:type\s+)?{([^}]+)}\s+from\s+['"]@rootnative\/utils['"]/g,
-      )
-      if (importLines) {
-        for (const line of importLines) {
-          const match = line.match(/{([^}]+)}/)
-          if (match?.[1]) {
-            const names = match[1].split(',').map((s) => s.trim())
-            for (const raw of names) {
-              // `type X` and `X as Y` name the export `X`.
-              const name = raw.replace(/^type\s+/, '').split(/\s+as\s+/)[0]
-              if (!name) continue
-              const utilFile = EXPORT_TO_UTIL[name]
-              if (utilFile) {
-                utils.add(utilFile)
-              } else {
-                unknownUtilImports.add(`${componentDir}: \`${name}\``)
-              }
-            }
-          }
-        }
+    for (const name of utilNamesIn(content)) {
+      const utilFile = EXPORT_TO_UTIL[name]
+      if (utilFile) {
+        utils.add(utilFile)
+      } else {
+        unknownUtilImports.add(`${componentDir}: \`${name}\``)
       }
     }
 
@@ -388,22 +490,7 @@ function analyzeImports(componentDir: string): {
       }
     }
 
-    // Check for external package imports
-    if (content.includes('react-native-safe-area-context')) {
-      externalDeps.add('react-native-safe-area-context')
-    }
-    if (content.includes('@react-native-vector-icons/material-design-icons')) {
-      externalDeps.add('@react-native-vector-icons/material-design-icons')
-    }
-    if (content.includes('react-native-svg')) {
-      externalDeps.add('react-native-svg')
-    }
-    if (content.includes('react-native-reanimated')) {
-      externalDeps.add('react-native-reanimated')
-    }
-    if (content.includes('@rootnative/inertia')) {
-      externalDeps.add('@rootnative/inertia')
-    }
+    collectPackages(content, componentDir)
   }
 
   // A util can import a sibling util (`./color`). `rootnative add` copies only
@@ -425,6 +512,9 @@ function analyzeImports(componentDir: string): {
         pendingUtils.push(sibling)
       }
     }
+    // On the component, not in `utils.json`: the CLI prints the packages of a
+    // util as optional and doesn't install them.
+    collectPackages(content, `utils/${name}`)
   }
 
   return {
@@ -576,11 +666,15 @@ const outputs = new Map<string, string>()
 
 const componentEntries: ComponentEntry[] = []
 const unresolvedImports: string[] = []
+const unrewrittenImports: string[] = []
 
 for (const dir of componentDirs) {
   const entry = buildComponentEntry(dir)
   for (const problem of findUnresolvedImports(entry)) {
     unresolvedImports.push(`registry/components/${dir}.json: ${problem}`)
+  }
+  for (const problem of findUnrewrittenImports(entry)) {
+    unrewrittenImports.push(`${dir}: ${problem}`)
   }
   // Preserve existing description
   if (descriptions[dir]) {
@@ -650,6 +744,29 @@ async function main(): Promise<void> {
       '\n`rootnative add` copies only the files of an entry into the ' +
         'component folder. Make `collectSharedImports` ship the imported ' +
         'file.\n',
+    )
+    process.exit(1)
+  }
+
+  if (unrewrittenImports.length > 0) {
+    console.error('\nImports that the CLI does not rewrite\n')
+    for (const problem of unrewrittenImports)
+      console.error(`  \u2717 ${problem}`)
+    console.error(
+      '\nThe path exists only in this repo, so the installed component does ' +
+        'not compile. Name each import and each re-export: write ' +
+        "`export { a } from '…'`, not `export * from '…'`.\n",
+    )
+    process.exit(1)
+  }
+
+  if (unknownPackages.size > 0) {
+    console.error('\nPackages that the registry does not know\n')
+    for (const problem of unknownPackages) console.error(`  \u2717 ${problem}`)
+    console.error(
+      '\nThe CLI installs only the packages that an entry names. Add the ' +
+        'package to DETECTED_PACKAGES, and its range to ' +
+        '`buildComponentEntry`.\n',
     )
     process.exit(1)
   }
