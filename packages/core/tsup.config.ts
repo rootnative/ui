@@ -5,9 +5,14 @@ export default defineConfig({
     'src/index.ts',
     'src/create-theme/index.ts',
     'src/static-export/index.ts',
+    'src/portal/index.ts',
   ],
   dts: true,
   format: 'esm',
+  // Without it, each entry above gets its own copy of the contexts that it
+  // reaches, and a provider and its reader never meet. ESM splits by default;
+  // `pnpm run check:singletons` guards it.
+  splitting: true,
   outDir: 'dist',
   clean: true,
   // `@material/material-color-utilities` is bundled, not a peer dependency.

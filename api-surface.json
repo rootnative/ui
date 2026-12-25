@@ -3,6 +3,7 @@
     "subpaths": [
       ".",
       "./create-theme",
+      "./portal",
       "./static-export"
     ],
     "exports": {
@@ -64,6 +65,16 @@
         "THEME_READY_ATTRIBUTE",
         "schemeGuardCss",
         "schemeGuardScript"
+      ],
+      "./portal": [
+        "DEFAULT_PORTAL_HOST",
+        "PORTAL_LAYERS",
+        "Portal",
+        "PortalContext",
+        "PortalHost",
+        "PortalHostProps",
+        "PortalLayerName",
+        "PortalProps"
       ]
     }
   },

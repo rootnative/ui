@@ -28,6 +28,12 @@
       "react-native": "./dist/static-export/index.mjs",
       "import": "./dist/static-export/index.mjs",
       "default": "./dist/static-export/index.mjs"
+    },
+    "./portal": {
+      "types": "./dist/portal/index.d.mts",
+      "react-native": "./dist/portal/index.mjs",
+      "import": "./dist/portal/index.mjs",
+      "default": "./dist/portal/index.mjs"
     }
   },
   "typesVersions": {
@@ -37,6 +43,9 @@
       ],
       "static-export": [
         "dist/static-export/index.d.mts"
+      ],
+      "portal": [
+        "dist/portal/index.d.mts"
       ]
     }
   },

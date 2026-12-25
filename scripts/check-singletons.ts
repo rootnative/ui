@@ -1,5 +1,5 @@
 /**
- * Guards that every module-level singleton in `@rootnative/components` is
+ * Guards that every module-level singleton in the built packages is
  * defined exactly once across the built bundles.
  *
  * Why this exists: the package ships 30 entry points, and without
@@ -66,6 +66,17 @@ interface PackageSpec {
 
 const PACKAGES: PackageSpec[] = [
   {
+    dist: 'packages/core/dist',
+    tsupConfig: 'packages/core/tsup.config.ts',
+    singletons: [
+      'ThemeContext',
+      'ThemeModeContext',
+      'ThemeSchemeContext',
+      'IconResolverContext',
+      'PortalContext',
+    ],
+  },
+  {
     dist: 'packages/components/dist',
     tsupConfig: 'packages/components/tsup.config.ts',
     singletons: [
@@ -122,13 +133,14 @@ for (const pkg of PACKAGES) {
     //   (0, import_react.createContext)(null)       esbuild, no splitting
     //   _react.createContext.call(void 0, null)     esbuild, splitting on
     //   createContext(null)                         unwrapped
+    //   createContext2(null)                        a repeated import, renamed
     //
-    // Hence: an optional `(0, ` prefix, an optional namespace, and an
-    // optional `.call` suffix. Written loosely on purpose — a shape this
+    // Hence: an optional `(0, ` prefix, an optional namespace, an optional
+    // number, and an optional `.call` suffix. Written loosely on purpose — a shape this
     // misses reads as "defined in no bundle", which fails loudly rather than
     // passing silently.
     const declaration = new RegExp(
-      `\\b${name}\\s*=\\s*\\(?\\s*(?:0\\s*,\\s*)?(?:\\w+\\.)?createContext\\b`,
+      `\\b${name}\\s*=\\s*\\(?\\s*(?:0\\s*,\\s*)?(?:\\w+\\.)?createContext\\d*\\b`,
     )
     const owners = files.filter((f) =>
       declaration.test(fs.readFileSync(f, 'utf8')),
