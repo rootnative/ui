@@ -598,6 +598,133 @@ const { lightTheme, darkTheme } = createMaterialTheme('#006A6A', {
 
 This option overrides the HCT chroma of the primary and secondary palettes, and keeps their hues. Use it only when the spec-defined chromas come out too pastel or too vivid for your brand. Try `variant: 'vibrant'` first. It's the spec-legal answer to "the containers are too pastel".
 
+### A neutral look with one accent color
+
+You can take the MD3 theme to a flat, neutral look: grey surfaces, one accent color, smaller corners, and thin borders in place of shadows. This recipe combines the options above, and it needs no new API.
+
+First, make the theme:
+
+```tsx
+import { ThemeProvider } from '@rootnative/core'
+import type { MaterialTheme } from '@rootnative/core'
+import { createMaterialTheme } from '@rootnative/core/create-theme'
+
+const { lightTheme, darkTheme } = createMaterialTheme('#006A6A', {
+  surfaceTone: 'neutral',
+  seedAdjustments: { secondary: 0 },
+  roundness: 0.5,
+})
+
+// Each level takes the values of level 0, which has no shadow.
+function withoutShadows(theme: MaterialTheme): MaterialTheme {
+  const { level0 } = theme.elevation
+
+  return {
+    ...theme,
+    elevation: {
+      level0,
+      level1: level0,
+      level2: level0,
+      level3: level0,
+      level4: level0,
+      level5: level0,
+    },
+  }
+}
+
+const themes = {
+  light: withoutShadows(lightTheme),
+  dark: withoutShadows(darkTheme),
+}
+
+export default function Root() {
+  return (
+    <ThemeProvider theme={themes}>
+      <App />
+    </ThemeProvider>
+  )
+}
+```
+
+What each part does:
+
+- [`surfaceTone: 'neutral'`](#surfacetone-neutral--colorful-brand--pure-grey-surfaces) makes the surfaces, borders and body text pure grey.
+- `seedAdjustments: { secondary: 0 }` makes the secondary colors grey too. Without it, a tonal button, a selected chip and a selected menu item keep a pale tint of your brand color.
+- `roundness: 0.5` cuts the corners in half. A card gets 6dp in place of 12dp, and a dialog gets 14dp in place of 28dp.
+- `withoutShadows` removes the shadow of each component.
+
+`surfaceTone` and `seedAdjustments` deviate from the MD3 spec. No built-in variant gives this look: `'monochrome'` has no accent color, and `'neutral'` mutes it.
+
+Then choose the outlined variants, and give a border to each surface that floats:
+
+```tsx
+import {
+  Button,
+  Card,
+  Column,
+  Dialog,
+  Menu,
+  TextField,
+} from '@rootnative/components'
+import { useTheme } from '@rootnative/core'
+import { useState } from 'react'
+
+function FileCard() {
+  const { colors } = useTheme()
+  const [confirming, setConfirming] = useState(false)
+  const close = () => setConfirming(false)
+  const border = { borderWidth: 1, borderColor: colors.outlineVariant }
+
+  return (
+    <>
+      <Card variant="outlined">
+        <Card.Content>
+          <Column gap="md">
+            <TextField variant="outlined" label="File name" />
+            <Menu
+              style={border}
+              anchor={
+                <Button variant="outlined" shape="square">
+                  Sort
+                </Button>
+              }
+            >
+              <Menu.Item label="Name" selected />
+              <Menu.Item label="Date" />
+            </Menu>
+            <Button shape="square" onPress={() => setConfirming(true)}>
+              Delete
+            </Button>
+          </Column>
+        </Card.Content>
+      </Card>
+      <Dialog visible={confirming} onDismiss={close} style={border}>
+        <Dialog.Title>Delete the file?</Dialog.Title>
+        <Dialog.Actions>
+          <Button variant="text" shape="square" onPress={close}>
+            Cancel
+          </Button>
+        </Dialog.Actions>
+      </Dialog>
+    </>
+  )
+}
+```
+
+`Snackbar`, `FAB` and the floating `Toolbar` have no shadow in this theme either. Give them the same border if they need an edge.
+
+#### What this theme doesn't change
+
+| Component | What stays |
+| --- | --- |
+| `Button`, `IconButton` | The pill shape is the default. Set `shape="square"` on each one, or wrap the component one time in your app |
+| `Switch`, `SearchBar`, the selection pill of `NavigationBar` | The pill shape |
+| `Tabs` | The shape of the indicator |
+| `TextField` | The filled or outlined MD3 layout. Its corners follow `roundness` |
+| A vertical `Menu` | The selected item uses the tertiary color, which has a hue of its own. Set `tertiaryContainer` and `onTertiaryContainer` in `colors` to change it |
+
+To change more than that, copy the source of a component into your app and edit it. For example, `npx rootnative add switch` gives you the source of `Switch`. See the [CLI](./cli.md) guide.
+
 ### Dynamic color
 
 On Android 12 and later, the system makes a color palette from the wallpaper, or the user picks one in Settings. Material Design calls this dynamic color, and Android calls it Material You. `@rootnative/dynamic-color` gives that palette to your themes. It's an optional package.
@@ -972,4 +1099,5 @@ Each theme has `colors` and `typography`. The other groups are part of
 | Spec-legal monochrome | `createMaterialTheme('#color', { variant: 'monochrome' })` |
 | Brand color + pure-grey surfaces (override) | `createMaterialTheme('#color', { surfaceTone: 'neutral' })` |
 | Custom palette chroma (override) | `createMaterialTheme('#color', { seedAdjustments: { primary: 60 } })` |
+| Neutral look: grey surfaces, one accent color, no shadows | `surfaceTone`, `seedAdjustments` and `roundness`, plus a flat `elevation`; see [A neutral look with one accent color](#a-neutral-look-with-one-accent-color) |
 | Fully custom design system | `defineTheme` + `<ThemeProvider>` + `useTheme<T>()` |

@@ -2984,6 +2984,7 @@ Ask this first. Every path below ends in the same \`<ThemeProvider theme={...}>\
 | A full MD3 palette from one brand color | \`createMaterialTheme(seed)\` from \`@rootnative/core/create-theme\` |
 | MD3 with a few token overrides | Spread over \`lightTheme\` / \`darkTheme\` (see the custom-theme example under ThemeProvider) |
 | MD3 with sharper or rounder corners | The \`roundness\` option on \`createMaterialTheme\`, or \`applyRoundness()\` on an existing theme |
+| A neutral look: grey surfaces, one accent color, no shadows | \`createMaterialTheme(seed, { surfaceTone: 'neutral', seedAdjustments: { secondary: 0 }, roundness: 0.5 })\`, then spread each theme and set \`elevation.level1\` to \`level5\` to \`level0\`. Use outlined variants and \`shape="square"\` on \`Button\` and \`IconButton\`, and put a border on \`Dialog\` and \`Menu\` through \`style\` |
 | MD3 components plus your own tokens | Spread \`lightTheme\` in \`defineTheme<AppTheme>()\` and add a token group on the theme root |
 | Your own role names, for your own components only (the library components need the MD3 roles) | \`defineTheme<MyTheme>()\` + \`useTheme<MyTheme>()\` |
 | Your own role names and the library components in one app | An MD3 theme under the \`material\` key of your theme: \`{ light: { ...myLight, material: lightTheme }, dark: { ...myDark, material: darkTheme } }\`. The library components read that key. A nested provider needs the key in its own theme |
