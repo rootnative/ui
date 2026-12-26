@@ -22,6 +22,13 @@ describe('the fallback entry', () => {
     expect(fallback.getSystemColors()).toBeNull()
     expect(fallback.isDynamicColorAvailable()).toBe(false)
   })
+
+  it('returns the pair that useDynamicTheme got', () => {
+    const theme = { colors: {}, typography: {} }
+    const pair = { light: theme, dark: theme }
+
+    expect(fallback.useDynamicTheme(pair)).toBe(pair)
+  })
 })
 
 describe('the native entry', () => {

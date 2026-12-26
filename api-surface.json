@@ -393,7 +393,8 @@
         "SystemColorPair",
         "SystemColors",
         "getSystemColors",
-        "isDynamicColorAvailable"
+        "isDynamicColorAvailable",
+        "useDynamicTheme"
       ]
     }
   }

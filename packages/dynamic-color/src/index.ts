@@ -3,6 +3,7 @@
 // `expo`: a web build with no Expo can't resolve it. iOS and Android get
 // `index.native.ts`. The type declarations of the package come from this
 // file, so the doc comments of the public API are here.
+import type { ThemePair } from '@rootnative/core'
 import type { SystemColorPair } from './types'
 
 /**
@@ -26,6 +27,31 @@ export function getSystemColors(): SystemColorPair | null {
  */
 export function isDynamicColorAvailable(): boolean {
   return false
+}
+
+/**
+ * Gives your themes the system colors of the device. Pass the result to
+ * `ThemeProvider`.
+ *
+ * On Android 12 and later, each theme of the result has the system color
+ * palette in its `colors`. The other tokens of your themes stay, and so does
+ * a color role that Android doesn't have. The hook reads the palette in the
+ * first render, and again each time the app comes back to the foreground.
+ *
+ * Where no system palette exists, the result is the pair that you gave: on
+ * iOS, on the web, below Android 12, and in an app that has no `@expo/ui`.
+ *
+ * @example
+ * const theme = useDynamicTheme({ light: lightTheme, dark: darkTheme })
+ *
+ * return (
+ *   <ThemeProvider theme={theme} defaultMode="system">
+ *     <App />
+ *   </ThemeProvider>
+ * )
+ */
+export function useDynamicTheme<T extends ThemePair>(fallback: T): T {
+  return fallback
 }
 
 export type { SystemColorPair, SystemColors } from './types'
