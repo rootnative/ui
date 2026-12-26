@@ -49,6 +49,11 @@ const PACKAGES: PackageSpec[] = [
     dir: 'packages/icons',
     entries: { '.': 'dist/index.d.mts' },
   },
+  {
+    name: '@rootnative/dynamic-color',
+    dir: 'packages/dynamic-color',
+    entries: { '.': 'dist/index.d.mts' },
+  },
 ]
 
 function exportedNames(entry: string): string[] {
