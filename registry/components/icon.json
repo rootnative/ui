@@ -12,7 +12,7 @@
   "utils": ["render-icon", "theme-family", "warn-once"],
   "componentDependencies": [],
   "dependencies": {
-    "@rootnative/core": "~0.2.1"
+    "@rootnative/core": "~0.2.2"
   },
   "optionalDependencies": {}
 }

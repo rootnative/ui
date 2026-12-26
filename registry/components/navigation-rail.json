@@ -12,7 +12,7 @@
   "utils": ["theme-family", "warn-once"],
   "componentDependencies": ["navigation-bar"],
   "dependencies": {
-    "@rootnative/core": "~0.2.1"
+    "@rootnative/core": "~0.2.2"
   },
   "optionalDependencies": {}
 }

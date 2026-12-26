@@ -1,12 +1,12 @@
 # @rootnative/dynamic-color — Material You Dynamic Color for Root Native UI
 
-> Version: 0.2.1
-> Peer deps: @rootnative/core ~0.2.1, expo ^57.0.0 || ^58.0.0 || ^59.0.0, react ~19.2.3 || >=19.3.0 <20.0.0, react-native ~0.86.0 || ~0.88.0 || ~0.89.0
+> Version: 0.2.2
+> Peer deps: @rootnative/core ~0.2.2, expo ^57.0.0 || ^58.0.0 || ^59.0.0, react ~19.2.3 || >=19.3.0 <20.0.0, react-native ~0.86.0 || ~0.88.0 || ~0.89.0
 > Optional peer dep: @expo/ui ^57.0.0 || ^58.0.0 || ^59.0.0. Install it with `npx expo install @expo/ui`: a build needs its native module
 
 ## Dynamic color (Material You)
 
-`@rootnative/dynamic-color` (v0.2.1) is an optional package. On Android 12 and later, it gives the system color palette to your themes: the colors that Android makes from the wallpaper, or that the user picks in Settings.
+`@rootnative/dynamic-color` (v0.2.2) is an optional package. On Android 12 and later, it gives the system color palette to your themes: the colors that Android makes from the wallpaper, or that the user picks in Settings.
 
 ```bash
 npm install @rootnative/dynamic-color
