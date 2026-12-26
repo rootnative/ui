@@ -1499,6 +1499,7 @@ import { Tabs } from '@rootnative/components/tabs'
 import { NavigationBar } from '@rootnative/components/navigation-bar'
 
 // A bar, not a navigator: it reports the press, you own the screens/routes.
+// For the system tab bar (Expo Router native tabs): https://rootnative.org/ui/native-tabs/
 // MD3 recommends 3–5 destinations. \`selectedIcon\` swaps in while active.
 <NavigationBar
   items={[

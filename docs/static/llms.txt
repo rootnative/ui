@@ -84,6 +84,7 @@ Reanimated 4 runs on `react-native-worklets` (installed above). Expo SDK 58 bund
 - Installation: https://rootnative.org/ui/installation/
 - Root Native UI vs React Native Paper (where each one is the better choice, and the Root Native UI name of each Paper component): https://rootnative.org/ui/react-native-paper/
 - Theming: https://rootnative.org/ui/theming/
+- System tab bar (Expo Router native tabs with the theme colors, the space at the bottom, `Snackbar` and `FAB` above the bar): https://rootnative.org/ui/native-tabs/
 - Motion & reduced motion: https://rootnative.org/ui/motion/
 - Responsive (`useBreakpoint`, `useBreakpointValue`, MD3 window size classes): https://rootnative.org/ui/responsive/
 - Accessibility (aria on both platforms, the labels you must supply, web focus containment): https://rootnative.org/ui/accessibility/

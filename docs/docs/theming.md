@@ -375,6 +375,7 @@ matching navigation theme directly.
 
 To put `NavigationDrawer` items in the `drawerContent` of a navigator drawer,
 see [In a navigator drawer](./components/navigation-drawer.mdx#in-a-navigator-drawer).
+To color the native tabs of Expo Router, see [System tab bar](./native-tabs.md).
 
 ### Nested providers
 

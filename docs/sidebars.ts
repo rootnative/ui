@@ -16,6 +16,7 @@ const sidebars: SidebarsConfig = {
       collapsed: false,
       items: [
         { type: 'doc', id: 'theming', label: 'Theming' },
+        { type: 'doc', id: 'native-tabs', label: 'System tab bar' },
         { type: 'doc', id: 'fonts', label: 'Fonts' },
         { type: 'doc', id: 'icons', label: 'Icons' },
         { type: 'doc', id: 'motion', label: 'Motion' },
