@@ -97,6 +97,148 @@ function indicatorRectOf(
   return { x: box.x + (box.width - width) / 2, width }
 }
 
+/**
+ * The style that puts an absolute view at the physical left edge of its
+ * parent. Where the platform applies `left` to the right side (native RTL, or
+ * a web runtime that swaps), the left edge is `right: 0`. A plain `left: 0`
+ * put the indicator at the right edge, and its offset then moved it out of
+ * the row.
+ */
+function physicalLeftEdge(): ViewStyle {
+  return swapsLeftAndRight() ? { right: 0 } : { left: 0 }
+}
+
+/**
+ * Two driving values (offset and width) rather than one progress, so this
+ * stays a hand-rolled worklet instead of `useInterpolatedStyle`. Both ride
+ * `spring-default-spatial` and collapse to a snap under reduced motion, which
+ * `useAnimation` gates for us.
+ *
+ * With a pager `position`, the worklet reads the page position instead and
+ * interpolates between the rects of the two tabs on each side of it. That is
+ * the finger, not an animation, so reduced motion does not gate it. The
+ * rects are physical positions in either layout direction (`placeTabs`
+ * counts from the right edge in RTL), so no mirroring is needed. A neighbour
+ * that is not measured yet falls back to the springs for that frame.
+ *
+ * `translateX` is physical, so the view starts at the physical left edge of
+ * the row (`physicalLeftEdge`).
+ */
+function TabIndicator({
+  x,
+  width,
+  position,
+  rects,
+  style,
+  testID,
+}: TabIndicatorProps) {
+  const animatedX = useAnimation(x, 'spring-default-spatial')
+  const animatedWidth = useAnimation(width, 'spring-default-spatial')
+
+  const animatedStyle = useAnimatedStyle(() => {
+    'worklet'
+    if (position !== undefined) {
+      const list = rects.value
+      const last = list.length - 1
+      if (last >= 0) {
+        const page = Math.min(Math.max(position.value, 0), last)
+        const from = Math.floor(page)
+        const to = Math.min(from + 1, last)
+        const a = list[from]
+        const b = list[to]
+        if (a !== null && a !== undefined && b !== null && b !== undefined) {
+          const t = page - from
+          return {
+            width: a.width + (b.width - a.width) * t,
+            transform: [{ translateX: a.x + (b.x - a.x) * t }],
+          }
+        }
+      }
+    }
+    return {
+      width: animatedWidth.value,
+      transform: [{ translateX: animatedX.value }],
+    }
+  })
+
+  return (
+    <Animated.View
+      testID={testID}
+      style={[style, physicalLeftEdge(), animatedStyle, pointerEvents.none]}
+    />
+  )
+}
+
+/**
+ * The `scrollTo` value for an offset from the left edge of the content. iOS
+ * and Android take that offset in RTL too. A browser in RTL counts the scroll
+ * offset down from 0 at the right edge, and clamps a positive value to 0, so
+ * the row didn't scroll there.
+ */
+function scrollToValue(fromLeft: number, range: number): number {
+  return Platform.OS === 'web' && isRTLDirection() ? fromLeft - range : fromLeft
+}
+
+/**
+ * Horizontal scroller that keeps the active tab in view — a tab selected from
+ * outside the row (a pager swipe, a deep link) is otherwise left off screen
+ * with no hint that it moved.
+ */
+function ScrollableRow({
+  children,
+  selectedX,
+  selectedWidth,
+  contentContainerStyle,
+}: ScrollableRowProps) {
+  const scrollRef = useRef<ScrollViewInstance>(null)
+  const viewportWidth = useRef(0)
+  const contentWidth = useRef(0)
+  const hasScrolled = useRef(false)
+  const reduceMotion = useShouldReduceMotion()
+
+  const handleLayout = useCallback((event: LayoutChangeEvent) => {
+    viewportWidth.current = event.nativeEvent.layout.width
+  }, [])
+
+  const handleContentSizeChange = useCallback((width: number) => {
+    contentWidth.current = width
+  }, [])
+
+  useEffect(() => {
+    if (selectedX === undefined || selectedWidth === undefined) return
+    const viewport = viewportWidth.current
+    const content = contentWidth.current
+    if (viewport === 0 || content <= viewport) return
+
+    // Centre the tab where there is room to, and stop at either end rather
+    // than scrolling into empty space.
+    const centred = selectedX + selectedWidth / 2 - viewport / 2
+    const range = content - viewport
+    const x = Math.min(Math.max(centred, 0), range)
+
+    // The first pass is the row settling into its initial selection, not a
+    // change the user made — jump, don't slide.
+    scrollRef.current?.scrollTo({
+      x: scrollToValue(x, range),
+      animated: hasScrolled.current && !reduceMotion,
+    })
+    hasScrolled.current = true
+  }, [selectedX, selectedWidth, reduceMotion])
+
+  return (
+    <ScrollView
+      ref={scrollRef}
+      horizontal
+      showsHorizontalScrollIndicator={false}
+      contentContainerStyle={contentContainerStyle}
+      onLayout={handleLayout}
+      onContentSizeChange={handleContentSizeChange}
+    >
+      {children}
+    </ScrollView>
+  )
+}
+
 export function Tabs({
   items,
   value,
@@ -286,27 +428,6 @@ export function Tabs({
   )
 }
 
-/**
- * The style that puts an absolute view at the physical left edge of its
- * parent. Where the platform applies `left` to the right side (native RTL, or
- * a web runtime that swaps), the left edge is `right: 0`. A plain `left: 0`
- * put the indicator at the right edge, and its offset then moved it out of
- * the row.
- */
-function physicalLeftEdge(): ViewStyle {
-  return swapsLeftAndRight() ? { right: 0 } : { left: 0 }
-}
-
-/**
- * The `scrollTo` value for an offset from the left edge of the content. iOS
- * and Android take that offset in RTL too. A browser in RTL counts the scroll
- * offset down from 0 at the right edge, and clamps a positive value to 0, so
- * the row didn't scroll there.
- */
-function scrollToValue(fromLeft: number, range: number): number {
-  return Platform.OS === 'web' && isRTLDirection() ? fromLeft - range : fromLeft
-}
-
 interface TabIndicatorProps {
   x: number
   width: number
@@ -316,130 +437,9 @@ interface TabIndicatorProps {
   testID?: string
 }
 
-/**
- * Two driving values (offset and width) rather than one progress, so this
- * stays a hand-rolled worklet instead of `useInterpolatedStyle`. Both ride
- * `spring-default-spatial` and collapse to a snap under reduced motion, which
- * `useAnimation` gates for us.
- *
- * With a pager `position`, the worklet reads the page position instead and
- * interpolates between the rects of the two tabs on each side of it. That is
- * the finger, not an animation, so reduced motion does not gate it. The
- * rects are physical positions in either layout direction (`placeTabs`
- * counts from the right edge in RTL), so no mirroring is needed. A neighbour
- * that is not measured yet falls back to the springs for that frame.
- *
- * `translateX` is physical, so the view starts at the physical left edge of
- * the row (`physicalLeftEdge`).
- */
-function TabIndicator({
-  x,
-  width,
-  position,
-  rects,
-  style,
-  testID,
-}: TabIndicatorProps) {
-  const animatedX = useAnimation(x, 'spring-default-spatial')
-  const animatedWidth = useAnimation(width, 'spring-default-spatial')
-
-  const animatedStyle = useAnimatedStyle(() => {
-    'worklet'
-    if (position !== undefined) {
-      const list = rects.value
-      const last = list.length - 1
-      if (last >= 0) {
-        const page = Math.min(Math.max(position.value, 0), last)
-        const from = Math.floor(page)
-        const to = Math.min(from + 1, last)
-        const a = list[from]
-        const b = list[to]
-        if (a !== null && a !== undefined && b !== null && b !== undefined) {
-          const t = page - from
-          return {
-            width: a.width + (b.width - a.width) * t,
-            transform: [{ translateX: a.x + (b.x - a.x) * t }],
-          }
-        }
-      }
-    }
-    return {
-      width: animatedWidth.value,
-      transform: [{ translateX: animatedX.value }],
-    }
-  })
-
-  return (
-    <Animated.View
-      testID={testID}
-      style={[style, physicalLeftEdge(), animatedStyle, pointerEvents.none]}
-    />
-  )
-}
-
 interface ScrollableRowProps {
   children: React.ReactNode
   selectedX?: number
   selectedWidth?: number
   contentContainerStyle: StyleProp<ViewStyle>
-}
-
-/**
- * Horizontal scroller that keeps the active tab in view — a tab selected from
- * outside the row (a pager swipe, a deep link) is otherwise left off screen
- * with no hint that it moved.
- */
-function ScrollableRow({
-  children,
-  selectedX,
-  selectedWidth,
-  contentContainerStyle,
-}: ScrollableRowProps) {
-  const scrollRef = useRef<ScrollViewInstance>(null)
-  const viewportWidth = useRef(0)
-  const contentWidth = useRef(0)
-  const hasScrolled = useRef(false)
-  const reduceMotion = useShouldReduceMotion()
-
-  const handleLayout = useCallback((event: LayoutChangeEvent) => {
-    viewportWidth.current = event.nativeEvent.layout.width
-  }, [])
-
-  const handleContentSizeChange = useCallback((width: number) => {
-    contentWidth.current = width
-  }, [])
-
-  useEffect(() => {
-    if (selectedX === undefined || selectedWidth === undefined) return
-    const viewport = viewportWidth.current
-    const content = contentWidth.current
-    if (viewport === 0 || content <= viewport) return
-
-    // Centre the tab where there is room to, and stop at either end rather
-    // than scrolling into empty space.
-    const centred = selectedX + selectedWidth / 2 - viewport / 2
-    const range = content - viewport
-    const x = Math.min(Math.max(centred, 0), range)
-
-    // The first pass is the row settling into its initial selection, not a
-    // change the user made — jump, don't slide.
-    scrollRef.current?.scrollTo({
-      x: scrollToValue(x, range),
-      animated: hasScrolled.current && !reduceMotion,
-    })
-    hasScrolled.current = true
-  }, [selectedX, selectedWidth, reduceMotion])
-
-  return (
-    <ScrollView
-      ref={scrollRef}
-      horizontal
-      showsHorizontalScrollIndicator={false}
-      contentContainerStyle={contentContainerStyle}
-      onLayout={handleLayout}
-      onContentSizeChange={handleContentSizeChange}
-    >
-      {children}
-    </ScrollView>
-  )
 }

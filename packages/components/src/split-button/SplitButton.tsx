@@ -51,164 +51,6 @@ import type {
 
 const DEFAULT_TRAILING_ICON = 'chevron-down'
 
-export function SplitButton({
-  children,
-  style,
-  variant = 'filled',
-  size = 'small',
-  leadingIcon,
-  iconSize,
-  trailingIcon,
-  onPress,
-  onLongPress,
-  expanded,
-  defaultExpanded = false,
-  onExpandedChange,
-  accessibilityLabel,
-  trailingAccessibilityLabel,
-  disabled = false,
-  containerColor,
-  contentColor,
-  labelStyle: labelStyleOverride,
-  ...props
-}: SplitButtonProps) {
-  const isDisabled = Boolean(disabled)
-  const theme = useMaterialTheme()
-
-  // A `Menu` clones its anchor with the popup semantics. They belong to the
-  // trailing button, which opens the menu, not to the row. React Native's
-  // types don't declare `aria-haspopup`.
-  const { 'aria-haspopup': hasPopup, ...rowProps } = props as typeof props & {
-    'aria-haspopup'?: 'menu'
-  }
-  const iconResolver = useIconResolver()
-
-  const isControlled = expanded !== undefined
-  const [selfExpanded, setSelfExpanded] = useState(defaultExpanded)
-  const isExpanded = isControlled ? expanded : selfExpanded
-  const handleTrailingPress = useCallback(() => {
-    const next = !isExpanded
-    if (!isControlled) setSelfExpanded(next)
-    onExpandedChange?.(next)
-  }, [isExpanded, isControlled, onExpandedChange])
-
-  const colors = useMemo(
-    () =>
-      getResolvedButtonColors(
-        theme,
-        variant,
-        undefined,
-        containerColor,
-        contentColor,
-      ),
-    [theme, variant, containerColor, contentColor],
-  )
-  const styles = useMemo(
-    () => createStyles(theme, variant, size, colors),
-    [theme, variant, size, colors],
-  )
-
-  // Resolved on each render, not in a memo, so the gap follows a runtime
-  // change of the document `dir` on the web.
-  const marginEndKey = resolveLogicalKey('marginEnd')
-  const leadingIconGap = useMemo(
-    () => iconGapStyle(marginEndKey),
-    [marginEndKey],
-  )
-
-  const iconColor = isDisabled ? colors.disabledTextColor : colors.textColor
-  const leadingIconSize = iconSize ?? getButtonSizeTokens(size).iconSize
-  const trailingIconSize = getSplitButtonSizeTokens(size).trailingIconSize
-  const leadingIconBox = { width: leadingIconSize, height: leadingIconSize }
-  const trailingIconBox = { width: trailingIconSize, height: trailingIconSize }
-  const hasLabel = children !== undefined && children !== ''
-
-  const computedLabelStyle = useMemo(
-    () => [
-      styles.label,
-      isDisabled ? styles.disabledLabel : undefined,
-      labelStyleOverride,
-    ],
-    [isDisabled, styles.disabledLabel, styles.label, labelStyleOverride],
-  )
-
-  return (
-    <View {...rowProps} aria-expanded={undefined} style={[styles.root, style]}>
-      <SplitButtonPartView
-        part="leading"
-        theme={theme}
-        variant={variant}
-        size={size}
-        colors={colors}
-        styles={styles}
-        disabled={isDisabled}
-        accessibilityLabel={accessibilityLabel}
-        onPress={onPress}
-        onLongPress={onLongPress}
-      >
-        {leadingIcon ? (
-          <View
-            aria-hidden
-            style={[
-              styles.icon,
-              hasLabel ? leadingIconGap : undefined,
-              leadingIconBox,
-            ]}
-          >
-            {renderIcon(
-              leadingIcon,
-              { size: leadingIconSize, color: iconColor },
-              iconResolver,
-            )}
-          </View>
-        ) : null}
-        {hasLabel ? <Text style={computedLabelStyle}>{children}</Text> : null}
-      </SplitButtonPartView>
-      <SplitButtonPartView
-        part="trailing"
-        theme={theme}
-        variant={variant}
-        size={size}
-        colors={colors}
-        styles={styles}
-        disabled={isDisabled}
-        accessibilityLabel={trailingAccessibilityLabel}
-        expanded={isExpanded}
-        hasPopup={hasPopup}
-        turnsWhenExpanded={trailingIcon === undefined}
-        onPress={handleTrailingPress}
-      >
-        <View aria-hidden style={[styles.icon, trailingIconBox]}>
-          {renderIcon(
-            trailingIcon ?? DEFAULT_TRAILING_ICON,
-            { size: trailingIconSize, color: iconColor },
-            iconResolver,
-          )}
-        </View>
-      </SplitButtonPartView>
-    </View>
-  )
-}
-
-interface SplitButtonPartViewProps {
-  part: SplitButtonPart
-  theme: MaterialTheme
-  variant: SplitButtonVariant
-  size: SplitButtonSize
-  colors: VariantColors
-  styles: ReturnType<typeof createStyles>
-  disabled: boolean
-  accessibilityLabel: string | undefined
-  /** Only the trailing button has this state. */
-  expanded?: boolean
-  hasPopup?: 'menu'
-  /** The content turns 180° while expanded: only the default chevron. */
-  turnsWhenExpanded?: boolean
-  onPress?: PressableProps['onPress']
-  onLongPress?: PressableProps['onLongPress']
-  children: ReactNode
-}
-
 function SplitButtonPartView({
   part,
   theme,
@@ -465,4 +307,162 @@ function SplitButtonPartView({
       </AnimatedPressable>
     </View>
   )
+}
+
+export function SplitButton({
+  children,
+  style,
+  variant = 'filled',
+  size = 'small',
+  leadingIcon,
+  iconSize,
+  trailingIcon,
+  onPress,
+  onLongPress,
+  expanded,
+  defaultExpanded = false,
+  onExpandedChange,
+  accessibilityLabel,
+  trailingAccessibilityLabel,
+  disabled = false,
+  containerColor,
+  contentColor,
+  labelStyle: labelStyleOverride,
+  ...props
+}: SplitButtonProps) {
+  const isDisabled = Boolean(disabled)
+  const theme = useMaterialTheme()
+
+  // A `Menu` clones its anchor with the popup semantics. They belong to the
+  // trailing button, which opens the menu, not to the row. React Native's
+  // types don't declare `aria-haspopup`.
+  const { 'aria-haspopup': hasPopup, ...rowProps } = props as typeof props & {
+    'aria-haspopup'?: 'menu'
+  }
+  const iconResolver = useIconResolver()
+
+  const isControlled = expanded !== undefined
+  const [selfExpanded, setSelfExpanded] = useState(defaultExpanded)
+  const isExpanded = isControlled ? expanded : selfExpanded
+  const handleTrailingPress = useCallback(() => {
+    const next = !isExpanded
+    if (!isControlled) setSelfExpanded(next)
+    onExpandedChange?.(next)
+  }, [isExpanded, isControlled, onExpandedChange])
+
+  const colors = useMemo(
+    () =>
+      getResolvedButtonColors(
+        theme,
+        variant,
+        undefined,
+        containerColor,
+        contentColor,
+      ),
+    [theme, variant, containerColor, contentColor],
+  )
+  const styles = useMemo(
+    () => createStyles(theme, variant, size, colors),
+    [theme, variant, size, colors],
+  )
+
+  // Resolved on each render, not in a memo, so the gap follows a runtime
+  // change of the document `dir` on the web.
+  const marginEndKey = resolveLogicalKey('marginEnd')
+  const leadingIconGap = useMemo(
+    () => iconGapStyle(marginEndKey),
+    [marginEndKey],
+  )
+
+  const iconColor = isDisabled ? colors.disabledTextColor : colors.textColor
+  const leadingIconSize = iconSize ?? getButtonSizeTokens(size).iconSize
+  const trailingIconSize = getSplitButtonSizeTokens(size).trailingIconSize
+  const leadingIconBox = { width: leadingIconSize, height: leadingIconSize }
+  const trailingIconBox = { width: trailingIconSize, height: trailingIconSize }
+  const hasLabel = children !== undefined && children !== ''
+
+  const computedLabelStyle = useMemo(
+    () => [
+      styles.label,
+      isDisabled ? styles.disabledLabel : undefined,
+      labelStyleOverride,
+    ],
+    [isDisabled, styles.disabledLabel, styles.label, labelStyleOverride],
+  )
+
+  return (
+    <View {...rowProps} aria-expanded={undefined} style={[styles.root, style]}>
+      <SplitButtonPartView
+        part="leading"
+        theme={theme}
+        variant={variant}
+        size={size}
+        colors={colors}
+        styles={styles}
+        disabled={isDisabled}
+        accessibilityLabel={accessibilityLabel}
+        onPress={onPress}
+        onLongPress={onLongPress}
+      >
+        {leadingIcon ? (
+          <View
+            aria-hidden
+            style={[
+              styles.icon,
+              hasLabel ? leadingIconGap : undefined,
+              leadingIconBox,
+            ]}
+          >
+            {renderIcon(
+              leadingIcon,
+              { size: leadingIconSize, color: iconColor },
+              iconResolver,
+            )}
+          </View>
+        ) : null}
+        {hasLabel ? <Text style={computedLabelStyle}>{children}</Text> : null}
+      </SplitButtonPartView>
+      <SplitButtonPartView
+        part="trailing"
+        theme={theme}
+        variant={variant}
+        size={size}
+        colors={colors}
+        styles={styles}
+        disabled={isDisabled}
+        accessibilityLabel={trailingAccessibilityLabel}
+        expanded={isExpanded}
+        hasPopup={hasPopup}
+        turnsWhenExpanded={trailingIcon === undefined}
+        onPress={handleTrailingPress}
+      >
+        <View aria-hidden style={[styles.icon, trailingIconBox]}>
+          {renderIcon(
+            trailingIcon ?? DEFAULT_TRAILING_ICON,
+            { size: trailingIconSize, color: iconColor },
+            iconResolver,
+          )}
+        </View>
+      </SplitButtonPartView>
+    </View>
+  )
+}
+
+interface SplitButtonPartViewProps {
+  part: SplitButtonPart
+  theme: MaterialTheme
+  variant: SplitButtonVariant
+  size: SplitButtonSize
+  colors: VariantColors
+  styles: ReturnType<typeof createStyles>
+  disabled: boolean
+  accessibilityLabel: string | undefined
+  /** Only the trailing button has this state. */
+  expanded?: boolean
+  hasPopup?: 'menu'
+  /** The content turns 180° while expanded: only the default chevron. */
+  turnsWhenExpanded?: boolean
+  onPress?: PressableProps['onPress']
+  onLongPress?: PressableProps['onLongPress']
+  children: ReactNode
 }

@@ -37,122 +37,29 @@ import type {
   ButtonGroupVariant,
 } from './types'
 
-export function ButtonGroup(props: ButtonGroupProps): ReactElement {
-  const {
-    items,
-    variant = 'standard',
-    size = 'small',
-    selectionMode = 'none',
-    iconSize,
-    disabled: groupDisabled = false,
-    containerColor,
-    contentColor,
-    selectedContainerColor,
-    selectedContentColor,
-    labelStyle,
-    style,
-    accessibilityLabel,
-    testID,
-    onItemPress,
-    value,
-    defaultValue,
-    onValueChange,
-    ...rest
-  } = props
-
-  const theme = useMaterialTheme()
-  const groupStyles = useMemo(
-    () => createGroupStyles(theme, variant),
-    [theme, variant],
-  )
-
-  const [internalValue, setInternalValue] = useState<string[]>(() =>
-    normalizeValue(selectionMode, defaultValue ?? value ?? null),
-  )
-
-  const isControlled = selectionMode !== 'none' && value !== undefined
-  const selectedValues = isControlled
-    ? normalizeValue(selectionMode, value ?? null)
-    : internalValue
-
-  const handleItemPress = useCallback(
-    (value: string) => {
-      onItemPress?.(value)
-
-      if (selectionMode === 'none') return
-
-      const next = computeNextSelection(selectionMode, selectedValues, value)
-
-      if (!isControlled) setInternalValue(next)
-
-      if (selectionMode === 'single') {
-        const single: string | null = next[0] ?? null
-        ;(onValueChange as ((v: string | null) => void) | undefined)?.(single)
-      } else {
-        ;(onValueChange as ((v: string[]) => void) | undefined)?.(next)
-      }
-    },
-    [isControlled, onItemPress, onValueChange, selectedValues, selectionMode],
-  )
-
-  return (
-    <View
-      {...rest}
-      style={[groupStyles.container, style]}
-      // Multi-select gets no special container role — items announce
-      // themselves as independent checkboxes.
-      accessibilityRole={
-        selectionMode === 'single'
-          ? 'radiogroup'
-          : selectionMode === 'multiple'
-            ? 'none'
-            : 'toolbar'
-      }
-      accessibilityLabel={accessibilityLabel}
-      testID={testID}
-    >
-      {items.map((item, index) => (
-        <ButtonGroupItemImpl
-          key={item.value}
-          item={item}
-          index={index}
-          total={items.length}
-          theme={theme}
-          variant={variant}
-          size={size}
-          iconSizeOverride={iconSize}
-          isSelected={selectedValues.includes(item.value)}
-          isGroupDisabled={groupDisabled}
-          selectionMode={selectionMode}
-          containerColor={containerColor}
-          contentColor={contentColor}
-          selectedContainerColor={selectedContainerColor}
-          selectedContentColor={selectedContentColor}
-          labelStyle={labelStyle}
-          onPress={handleItemPress}
-        />
-      ))}
-    </View>
-  )
+function normalizeValue(
+  selectionMode: ButtonGroupSelectionMode,
+  raw: string | string[] | null | undefined,
+): string[] {
+  if (selectionMode === 'none' || raw == null) return []
+  if (Array.isArray(raw)) return raw
+  return [raw]
 }
 
-interface ItemImplProps {
-  item: ButtonGroupItem
-  index: number
-  total: number
-  theme: MaterialTheme
-  variant: ButtonGroupVariant
-  size: ButtonGroupSize
-  iconSizeOverride?: number
-  isSelected: boolean
-  isGroupDisabled: boolean
-  selectionMode: ButtonGroupSelectionMode
-  containerColor?: string
-  contentColor?: string
-  selectedContainerColor?: string
-  selectedContentColor?: string
-  labelStyle?: StyleProp<TextStyle>
-  onPress: (value: string) => void
+function computeNextSelection(
+  selectionMode: ButtonGroupSelectionMode,
+  current: string[],
+  pressed: string,
+): string[] {
+  if (selectionMode === 'single') {
+    return current[0] === pressed ? [] : [pressed]
+  }
+  if (selectionMode === 'multiple') {
+    return current.includes(pressed)
+      ? current.filter((v) => v !== pressed)
+      : [...current, pressed]
+  }
+  return current
 }
 
 function ButtonGroupItemImpl({
@@ -504,27 +411,120 @@ function ButtonGroupItemImpl({
   )
 }
 
-function normalizeValue(
-  selectionMode: ButtonGroupSelectionMode,
-  raw: string | string[] | null | undefined,
-): string[] {
-  if (selectionMode === 'none' || raw == null) return []
-  if (Array.isArray(raw)) return raw
-  return [raw]
+export function ButtonGroup(props: ButtonGroupProps): ReactElement {
+  const {
+    items,
+    variant = 'standard',
+    size = 'small',
+    selectionMode = 'none',
+    iconSize,
+    disabled: groupDisabled = false,
+    containerColor,
+    contentColor,
+    selectedContainerColor,
+    selectedContentColor,
+    labelStyle,
+    style,
+    accessibilityLabel,
+    testID,
+    onItemPress,
+    value,
+    defaultValue,
+    onValueChange,
+    ...rest
+  } = props
+
+  const theme = useMaterialTheme()
+  const groupStyles = useMemo(
+    () => createGroupStyles(theme, variant),
+    [theme, variant],
+  )
+
+  const [internalValue, setInternalValue] = useState<string[]>(() =>
+    normalizeValue(selectionMode, defaultValue ?? value ?? null),
+  )
+
+  const isControlled = selectionMode !== 'none' && value !== undefined
+  const selectedValues = isControlled
+    ? normalizeValue(selectionMode, value ?? null)
+    : internalValue
+
+  const handleItemPress = useCallback(
+    (value: string) => {
+      onItemPress?.(value)
+
+      if (selectionMode === 'none') return
+
+      const next = computeNextSelection(selectionMode, selectedValues, value)
+
+      if (!isControlled) setInternalValue(next)
+
+      if (selectionMode === 'single') {
+        const single: string | null = next[0] ?? null
+        ;(onValueChange as ((v: string | null) => void) | undefined)?.(single)
+      } else {
+        ;(onValueChange as ((v: string[]) => void) | undefined)?.(next)
+      }
+    },
+    [isControlled, onItemPress, onValueChange, selectedValues, selectionMode],
+  )
+
+  return (
+    <View
+      {...rest}
+      style={[groupStyles.container, style]}
+      // Multi-select gets no special container role — items announce
+      // themselves as independent checkboxes.
+      accessibilityRole={
+        selectionMode === 'single'
+          ? 'radiogroup'
+          : selectionMode === 'multiple'
+            ? 'none'
+            : 'toolbar'
+      }
+      accessibilityLabel={accessibilityLabel}
+      testID={testID}
+    >
+      {items.map((item, index) => (
+        <ButtonGroupItemImpl
+          key={item.value}
+          item={item}
+          index={index}
+          total={items.length}
+          theme={theme}
+          variant={variant}
+          size={size}
+          iconSizeOverride={iconSize}
+          isSelected={selectedValues.includes(item.value)}
+          isGroupDisabled={groupDisabled}
+          selectionMode={selectionMode}
+          containerColor={containerColor}
+          contentColor={contentColor}
+          selectedContainerColor={selectedContainerColor}
+          selectedContentColor={selectedContentColor}
+          labelStyle={labelStyle}
+          onPress={handleItemPress}
+        />
+      ))}
+    </View>
+  )
 }
 
-function computeNextSelection(
-  selectionMode: ButtonGroupSelectionMode,
-  current: string[],
-  pressed: string,
-): string[] {
-  if (selectionMode === 'single') {
-    return current[0] === pressed ? [] : [pressed]
-  }
-  if (selectionMode === 'multiple') {
-    return current.includes(pressed)
-      ? current.filter((v) => v !== pressed)
-      : [...current, pressed]
-  }
-  return current
+interface ItemImplProps {
+  item: ButtonGroupItem
+  index: number
+  total: number
+  theme: MaterialTheme
+  variant: ButtonGroupVariant
+  size: ButtonGroupSize
+  iconSizeOverride?: number
+  isSelected: boolean
+  isGroupDisabled: boolean
+  selectionMode: ButtonGroupSelectionMode
+  containerColor?: string
+  contentColor?: string
+  selectedContainerColor?: string
+  selectedContentColor?: string
+  labelStyle?: StyleProp<TextStyle>
+  onPress: (value: string) => void
 }

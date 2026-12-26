@@ -84,6 +84,64 @@ export interface SplitLayoutStyleOptions {
   fill?: boolean
 }
 
+function isMovable(key: string, value: unknown): boolean {
+  if (typeof value === 'number') return true
+  return typeof value === 'string' && !(key === 'width' && value === 'auto')
+}
+
+function isPlainStyle(
+  style: StyleProp<ViewStyle>,
+): style is Record<string, unknown> {
+  return (
+    typeof style === 'object' &&
+    style !== null &&
+    !Array.isArray(style) &&
+    !('viewDescriptors' in style)
+  )
+}
+
+function hasMovableWidth(style: StyleProp<ViewStyle>): boolean {
+  if (Array.isArray(style)) {
+    return (style as StyleProp<ViewStyle>[]).some(hasMovableWidth)
+  }
+  return isPlainStyle(style) && isMovable('width', style.width)
+}
+
+function collect(
+  style: StyleProp<ViewStyle>,
+  keys: ReadonlySet<string>,
+  outer: Record<string, unknown>[],
+  inner: StyleProp<ViewStyle>[],
+) {
+  if (!style) return
+  if (Array.isArray(style)) {
+    for (const item of style as StyleProp<ViewStyle>[]) {
+      collect(item, keys, outer, inner)
+    }
+    return
+  }
+  if (!isPlainStyle(style)) {
+    inner.push(style)
+    return
+  }
+
+  let layout: Record<string, unknown> | null = null
+  let rest: Record<string, unknown> | null = null
+  for (const [key, value] of Object.entries(style)) {
+    if (keys.has(key) && isMovable(key, value)) {
+      ;(layout ??= {})[key] = value
+    } else {
+      ;(rest ??= {})[key] = value
+    }
+  }
+  if (layout === null) {
+    inner.push(style)
+    return
+  }
+  outer.push(layout)
+  if (rest !== null) inner.push(rest as ViewStyle)
+}
+
 /**
  * Split a consumer `style` between the two views around a component's
  * pressable. Button, IconButton, FAB and Chip draw the focus ring and the
@@ -147,62 +205,4 @@ export function splitLayoutStyle(
     return { outer: merged as ViewStyle, frame: WIDTH_FRAME, inner }
   }
   return { outer: merged as ViewStyle, frame: undefined, inner }
-}
-
-function isMovable(key: string, value: unknown): boolean {
-  if (typeof value === 'number') return true
-  return typeof value === 'string' && !(key === 'width' && value === 'auto')
-}
-
-function isPlainStyle(
-  style: StyleProp<ViewStyle>,
-): style is Record<string, unknown> {
-  return (
-    typeof style === 'object' &&
-    style !== null &&
-    !Array.isArray(style) &&
-    !('viewDescriptors' in style)
-  )
-}
-
-function hasMovableWidth(style: StyleProp<ViewStyle>): boolean {
-  if (Array.isArray(style)) {
-    return (style as StyleProp<ViewStyle>[]).some(hasMovableWidth)
-  }
-  return isPlainStyle(style) && isMovable('width', style.width)
-}
-
-function collect(
-  style: StyleProp<ViewStyle>,
-  keys: ReadonlySet<string>,
-  outer: Record<string, unknown>[],
-  inner: StyleProp<ViewStyle>[],
-) {
-  if (!style) return
-  if (Array.isArray(style)) {
-    for (const item of style as StyleProp<ViewStyle>[]) {
-      collect(item, keys, outer, inner)
-    }
-    return
-  }
-  if (!isPlainStyle(style)) {
-    inner.push(style)
-    return
-  }
-
-  let layout: Record<string, unknown> | null = null
-  let rest: Record<string, unknown> | null = null
-  for (const [key, value] of Object.entries(style)) {
-    if (keys.has(key) && isMovable(key, value)) {
-      ;(layout ??= {})[key] = value
-    } else {
-      ;(rest ??= {})[key] = value
-    }
-  }
-  if (layout === null) {
-    inner.push(style)
-    return
-  }
-  outer.push(layout)
-  if (rest !== null) inner.push(rest as ViewStyle)
 }

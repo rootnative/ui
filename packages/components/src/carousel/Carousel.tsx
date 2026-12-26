@@ -124,6 +124,174 @@ function plainGeometry(
   return { itemSize, snapOffsets, scrollRange: maxScroll, strategy: null }
 }
 
+/** The item container as a button, with the MD3 state layers. */
+function PressableSurface({
+  theme,
+  styles,
+  containerColor,
+  onPress,
+  accessibilityLabel,
+  testID,
+  children,
+}: PressableSurfaceProps) {
+  const {
+    style: stateLayerStyle,
+    handlers,
+    focusRingStyle,
+  } = useStateLayer({
+    rest: theme.colors.surfaceContainerHighest,
+    content: theme.colors.onSurface,
+    containerColor,
+  })
+  return (
+    <AnimatedPressable
+      role="button"
+      accessibilityLabel={accessibilityLabel}
+      onPress={onPress}
+      {...handlers}
+      style={[
+        styles.container,
+        webOutlineReset,
+        styles.interactiveContainer,
+        stateLayerStyle,
+      ]}
+      testID={testID}
+    >
+      {children}
+      <Animated.View
+        style={[styles.focusRing, focusRingStyle, pointerEvents.none]}
+      />
+    </AnimatedPressable>
+  )
+}
+
+/**
+ * An item that moves and changes size with the scroll. The slot keeps the
+ * nominal large width in the scroll content. Inside it, the mask takes the
+ * keyline width and moves to the keyline center, and the content keeps the
+ * large width and shifts the other way, so the item is cropped from both
+ * sides around its center, the way Compose masks a carousel item.
+ */
+function MaskedSlot<T>({
+  item,
+  index,
+  strategy,
+  offset,
+  direction,
+  slotStyle,
+  styles,
+  renderItem,
+  surface,
+}: MaskedSlotProps<T>) {
+  const placement = useDerivedValue(() => {
+    'worklet'
+    const current = strategy.value
+    if (current === null) return { size: 0, shift: 0, large: 0 }
+    const placed = placeItem(current, index, offset.value)
+    const slotCenter =
+      current.padding +
+      index * (current.itemSize + current.gap) +
+      current.itemSize / 2 -
+      offset.value
+    return {
+      size: placed.size,
+      shift: placed.center - slotCenter,
+      large: current.itemSize,
+    }
+  })
+
+  const progress = useDerivedValue(() => {
+    'worklet'
+    const current = strategy.value
+    if (current === null || current.smallSize <= 0) return 1
+    const range = current.itemSize - current.smallSize
+    if (range <= 0) return 1
+    const value = (placement.value.size - current.smallSize) / range
+    return Math.min(Math.max(value, 0), 1)
+  })
+
+  const maskStyle = useAnimatedStyle(() => {
+    'worklet'
+    const { size, shift, large } = placement.value
+    return {
+      width: size,
+      transform: [{ translateX: direction * (shift + (large - size) / 2) }],
+    }
+  })
+
+  const contentStyle = useAnimatedStyle(() => {
+    'worklet'
+    const { size, large } = placement.value
+    return {
+      width: large,
+      transform: [{ translateX: direction * (-(large - size) / 2) }],
+    }
+  })
+
+  const info = useMemo<CarouselItemInfo<T>>(
+    () => ({ item, index, progress }),
+    [item, index, progress],
+  )
+
+  return (
+    <View style={[styles.slot, slotStyle]}>
+      <Animated.View style={[styles.mask, maskStyle]}>
+        <Animated.View style={[styles.maskContent, contentStyle]}>
+          {surface(renderItem(info))}
+        </Animated.View>
+      </Animated.View>
+    </View>
+  )
+}
+
+/** An item of a fixed size: the `uncontained` and `full-screen` variants. */
+function PlainSlot<T>({
+  item,
+  index,
+  slotStyle,
+  styles,
+  renderItem,
+  surface,
+}: SlotProps<T>) {
+  const progress = useMotionValue(1)
+  const info = useMemo<CarouselItemInfo<T>>(
+    () => ({ item, index, progress }),
+    [item, index, progress],
+  )
+  return (
+    <View style={[styles.slot, slotStyle]}>{surface(renderItem(info))}</View>
+  )
+}
+
+function WebSnapMarkers({
+  offsets,
+  vertical,
+}: {
+  offsets: number[]
+  vertical: boolean
+}) {
+  // react-native-web writes an inline `start` as `left` whatever the document
+  // direction is, so the markers take a physical side. A web runtime that
+  // swaps puts `left` at the start in RTL itself.
+  const startSide = webKeepsPhysicalSides() ? 'right' : 'left'
+  const endSide = startSide === 'left' ? 'right' : 'left'
+  const at = (offset: number): ViewStyle =>
+    vertical ? { top: offset } : { [startSide]: offset }
+  const end: ViewStyle = { [endSide]: 0 }
+  return (
+    <>
+      {[...new Set(offsets)].map((offset) => (
+        <View
+          key={offset}
+          aria-hidden
+          style={[webSnap.marker, at(offset), pointerEvents.none]}
+        />
+      ))}
+      <View aria-hidden style={[webSnap.endMarker, end, pointerEvents.none]} />
+    </>
+  )
+}
+
 export function Carousel<T>({
   items,
   renderItem,
@@ -453,35 +621,6 @@ export function Carousel<T>({
   )
 }
 
-function WebSnapMarkers({
-  offsets,
-  vertical,
-}: {
-  offsets: number[]
-  vertical: boolean
-}) {
-  // react-native-web writes an inline `start` as `left` whatever the document
-  // direction is, so the markers take a physical side. A web runtime that
-  // swaps puts `left` at the start in RTL itself.
-  const startSide = webKeepsPhysicalSides() ? 'right' : 'left'
-  const endSide = startSide === 'left' ? 'right' : 'left'
-  const at = (offset: number): ViewStyle =>
-    vertical ? { top: offset } : { [startSide]: offset }
-  const end: ViewStyle = { [endSide]: 0 }
-  return (
-    <>
-      {[...new Set(offsets)].map((offset) => (
-        <View
-          key={offset}
-          aria-hidden
-          style={[webSnap.marker, at(offset), pointerEvents.none]}
-        />
-      ))}
-      <View aria-hidden style={[webSnap.endMarker, end, pointerEvents.none]} />
-    </>
-  )
-}
-
 interface SlotProps<T> {
   item: T
   index: number
@@ -491,109 +630,11 @@ interface SlotProps<T> {
   surface: (children: ReactNode) => ReactNode
 }
 
-/** An item of a fixed size: the `uncontained` and `full-screen` variants. */
-function PlainSlot<T>({
-  item,
-  index,
-  slotStyle,
-  styles,
-  renderItem,
-  surface,
-}: SlotProps<T>) {
-  const progress = useMotionValue(1)
-  const info = useMemo<CarouselItemInfo<T>>(
-    () => ({ item, index, progress }),
-    [item, index, progress],
-  )
-  return (
-    <View style={[styles.slot, slotStyle]}>{surface(renderItem(info))}</View>
-  )
-}
-
 interface MaskedSlotProps<T> extends SlotProps<T> {
   strategy: SharedValue<CarouselStrategy | null>
   /** The scroll offset, counted from the start of the content. */
   offset: SharedValue<number>
   direction: 1 | -1
-}
-
-/**
- * An item that moves and changes size with the scroll. The slot keeps the
- * nominal large width in the scroll content. Inside it, the mask takes the
- * keyline width and moves to the keyline center, and the content keeps the
- * large width and shifts the other way, so the item is cropped from both
- * sides around its center, the way Compose masks a carousel item.
- */
-function MaskedSlot<T>({
-  item,
-  index,
-  strategy,
-  offset,
-  direction,
-  slotStyle,
-  styles,
-  renderItem,
-  surface,
-}: MaskedSlotProps<T>) {
-  const placement = useDerivedValue(() => {
-    'worklet'
-    const current = strategy.value
-    if (current === null) return { size: 0, shift: 0, large: 0 }
-    const placed = placeItem(current, index, offset.value)
-    const slotCenter =
-      current.padding +
-      index * (current.itemSize + current.gap) +
-      current.itemSize / 2 -
-      offset.value
-    return {
-      size: placed.size,
-      shift: placed.center - slotCenter,
-      large: current.itemSize,
-    }
-  })
-
-  const progress = useDerivedValue(() => {
-    'worklet'
-    const current = strategy.value
-    if (current === null || current.smallSize <= 0) return 1
-    const range = current.itemSize - current.smallSize
-    if (range <= 0) return 1
-    const value = (placement.value.size - current.smallSize) / range
-    return Math.min(Math.max(value, 0), 1)
-  })
-
-  const maskStyle = useAnimatedStyle(() => {
-    'worklet'
-    const { size, shift, large } = placement.value
-    return {
-      width: size,
-      transform: [{ translateX: direction * (shift + (large - size) / 2) }],
-    }
-  })
-
-  const contentStyle = useAnimatedStyle(() => {
-    'worklet'
-    const { size, large } = placement.value
-    return {
-      width: large,
-      transform: [{ translateX: direction * (-(large - size) / 2) }],
-    }
-  })
-
-  const info = useMemo<CarouselItemInfo<T>>(
-    () => ({ item, index, progress }),
-    [item, index, progress],
-  )
-
-  return (
-    <View style={[styles.slot, slotStyle]}>
-      <Animated.View style={[styles.mask, maskStyle]}>
-        <Animated.View style={[styles.maskContent, contentStyle]}>
-          {surface(renderItem(info))}
-        </Animated.View>
-      </Animated.View>
-    </View>
-  )
 }
 
 interface PressableSurfaceProps {
@@ -604,45 +645,4 @@ interface PressableSurfaceProps {
   accessibilityLabel?: string
   testID?: string
   children: ReactNode
-}
-
-/** The item container as a button, with the MD3 state layers. */
-function PressableSurface({
-  theme,
-  styles,
-  containerColor,
-  onPress,
-  accessibilityLabel,
-  testID,
-  children,
-}: PressableSurfaceProps) {
-  const {
-    style: stateLayerStyle,
-    handlers,
-    focusRingStyle,
-  } = useStateLayer({
-    rest: theme.colors.surfaceContainerHighest,
-    content: theme.colors.onSurface,
-    containerColor,
-  })
-  return (
-    <AnimatedPressable
-      role="button"
-      accessibilityLabel={accessibilityLabel}
-      onPress={onPress}
-      {...handlers}
-      style={[
-        styles.container,
-        webOutlineReset,
-        styles.interactiveContainer,
-        stateLayerStyle,
-      ]}
-      testID={testID}
-    >
-      {children}
-      <Animated.View
-        style={[styles.focusRing, focusRingStyle, pointerEvents.none]}
-      />
-    </AnimatedPressable>
-  )
 }

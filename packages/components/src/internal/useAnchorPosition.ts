@@ -128,6 +128,100 @@ function sameRect(a: AnchorRect | null, b: AnchorRect): boolean {
 }
 
 /**
+ * The placement math, with no React in it. Exported so the geometry can be
+ * tested directly — `measureInWindow` is a no-op under the React Native jest
+ * preset, so nothing measurable reaches the hook in a test renderer.
+ */
+export function resolveAnchorPosition({
+  anchor,
+  overlay,
+  layer,
+  windowWidth,
+  windowHeight,
+  safeArea = NO_INSETS,
+  preferredSide,
+  align,
+  offset,
+  screenMargin,
+  maxOverlayHeight,
+}: ResolveAnchorPositionArgs): AnchorPosition {
+  // The overlay is fitted into the layer ∩ window, not the window. The window
+  // alone is wrong in both directions: a layer that starts below an app bar or
+  // stops above a tab bar clips anything placed past its edge — and a capped,
+  // scrollable overlay would then be taller than the region it can be seen in,
+  // stranding its last items where nothing can scroll to them. A layer wider or
+  // taller than the window (a host inside a scrolled container) is clamped the
+  // other way, since offscreen is offscreen.
+  //
+  // The safe area narrows the window, so the system bars and a display cutout
+  // count as offscreen. A layer that is already inside the safe area (a host
+  // below an app bar) is not moved again: the larger of the two edges wins.
+  const boundsTop = Math.max(0, layer.y, safeArea.top) + screenMargin
+  const boundsBottom =
+    Math.min(windowHeight - safeArea.bottom, layer.y + layer.height) -
+    screenMargin
+  const boundsLeft = Math.max(0, layer.x, safeArea.left) + screenMargin
+  const boundsRight =
+    Math.min(windowWidth - safeArea.right, layer.x + layer.width) - screenMargin
+
+  const spaceBelow = boundsBottom - (anchor.y + anchor.height + offset)
+  const spaceAbove = anchor.y - offset - boundsTop
+
+  // The height the overlay wants, already respecting a consumer cap — deciding
+  // the side from the uncapped height would flip a short capped overlay away
+  // from a side it fits on perfectly well.
+  const desiredHeight = Math.min(overlay.height, maxOverlayHeight)
+
+  const preferredSpace = preferredSide === 'bottom' ? spaceBelow : spaceAbove
+  const otherSpace = preferredSide === 'bottom' ? spaceAbove : spaceBelow
+  const oppositeSide: AnchorSide = preferredSide === 'bottom' ? 'top' : 'bottom'
+  const side: AnchorSide =
+    desiredHeight <= preferredSpace || otherSpace <= preferredSpace
+      ? preferredSide
+      : oppositeSide
+
+  // Independent of the *measured* overlay height, so capping the overlay with it
+  // cannot feed back into the side decision on the next layout pass.
+  const available = Math.max(0, side === 'bottom' ? spaceBelow : spaceAbove)
+  const maxHeight = Math.min(available, maxOverlayHeight)
+  const height = Math.min(desiredHeight, maxHeight)
+
+  const top =
+    side === 'bottom'
+      ? anchor.y + anchor.height + offset
+      : anchor.y - offset - height
+
+  // Logical alignment resolves to a physical edge here — every value below this
+  // point is physical, because that is what `left` means.
+  const edge =
+    align === 'center'
+      ? 'center'
+      : align === 'start'
+        ? selectRTL('left', 'right')
+        : selectRTL('right', 'left')
+
+  const unclampedLeft =
+    edge === 'left'
+      ? anchor.x
+      : edge === 'right'
+        ? anchor.x + anchor.width - overlay.width
+        : anchor.x + (anchor.width - overlay.width) / 2
+
+  // An overlay wider than its bounds pins to the leading margin rather than
+  // centering its overflow across both edges.
+  const maxLeft = Math.max(boundsLeft, boundsRight - overlay.width)
+  const left = Math.min(Math.max(unclampedLeft, boundsLeft), maxLeft)
+
+  return {
+    top: top - layer.y,
+    left: left - layer.x,
+    side,
+    maxHeight,
+    transformOrigin: `${edge} ${side === 'bottom' ? 'top' : 'bottom'}`,
+  }
+}
+
+/**
  * Anchor-relative placement with collision flipping, for overlays that hang off
  * a trigger rather than filling or centering in the screen (Menu, Tooltip).
  *
@@ -285,98 +379,4 @@ export interface ResolveAnchorPositionArgs {
   screenMargin: number
   /** Consumer height cap in dp, or `Infinity` for none. */
   maxOverlayHeight: number
-}
-
-/**
- * The placement math, with no React in it. Exported so the geometry can be
- * tested directly — `measureInWindow` is a no-op under the React Native jest
- * preset, so nothing measurable reaches the hook in a test renderer.
- */
-export function resolveAnchorPosition({
-  anchor,
-  overlay,
-  layer,
-  windowWidth,
-  windowHeight,
-  safeArea = NO_INSETS,
-  preferredSide,
-  align,
-  offset,
-  screenMargin,
-  maxOverlayHeight,
-}: ResolveAnchorPositionArgs): AnchorPosition {
-  // The overlay is fitted into the layer ∩ window, not the window. The window
-  // alone is wrong in both directions: a layer that starts below an app bar or
-  // stops above a tab bar clips anything placed past its edge — and a capped,
-  // scrollable overlay would then be taller than the region it can be seen in,
-  // stranding its last items where nothing can scroll to them. A layer wider or
-  // taller than the window (a host inside a scrolled container) is clamped the
-  // other way, since offscreen is offscreen.
-  //
-  // The safe area narrows the window, so the system bars and a display cutout
-  // count as offscreen. A layer that is already inside the safe area (a host
-  // below an app bar) is not moved again: the larger of the two edges wins.
-  const boundsTop = Math.max(0, layer.y, safeArea.top) + screenMargin
-  const boundsBottom =
-    Math.min(windowHeight - safeArea.bottom, layer.y + layer.height) -
-    screenMargin
-  const boundsLeft = Math.max(0, layer.x, safeArea.left) + screenMargin
-  const boundsRight =
-    Math.min(windowWidth - safeArea.right, layer.x + layer.width) - screenMargin
-
-  const spaceBelow = boundsBottom - (anchor.y + anchor.height + offset)
-  const spaceAbove = anchor.y - offset - boundsTop
-
-  // The height the overlay wants, already respecting a consumer cap — deciding
-  // the side from the uncapped height would flip a short capped overlay away
-  // from a side it fits on perfectly well.
-  const desiredHeight = Math.min(overlay.height, maxOverlayHeight)
-
-  const preferredSpace = preferredSide === 'bottom' ? spaceBelow : spaceAbove
-  const otherSpace = preferredSide === 'bottom' ? spaceAbove : spaceBelow
-  const oppositeSide: AnchorSide = preferredSide === 'bottom' ? 'top' : 'bottom'
-  const side: AnchorSide =
-    desiredHeight <= preferredSpace || otherSpace <= preferredSpace
-      ? preferredSide
-      : oppositeSide
-
-  // Independent of the *measured* overlay height, so capping the overlay with it
-  // cannot feed back into the side decision on the next layout pass.
-  const available = Math.max(0, side === 'bottom' ? spaceBelow : spaceAbove)
-  const maxHeight = Math.min(available, maxOverlayHeight)
-  const height = Math.min(desiredHeight, maxHeight)
-
-  const top =
-    side === 'bottom'
-      ? anchor.y + anchor.height + offset
-      : anchor.y - offset - height
-
-  // Logical alignment resolves to a physical edge here — every value below this
-  // point is physical, because that is what `left` means.
-  const edge =
-    align === 'center'
-      ? 'center'
-      : align === 'start'
-        ? selectRTL('left', 'right')
-        : selectRTL('right', 'left')
-
-  const unclampedLeft =
-    edge === 'left'
-      ? anchor.x
-      : edge === 'right'
-        ? anchor.x + anchor.width - overlay.width
-        : anchor.x + (anchor.width - overlay.width) / 2
-
-  // An overlay wider than its bounds pins to the leading margin rather than
-  // centering its overflow across both edges.
-  const maxLeft = Math.max(boundsLeft, boundsRight - overlay.width)
-  const left = Math.min(Math.max(unclampedLeft, boundsLeft), maxLeft)
-
-  return {
-    top: top - layer.y,
-    left: left - layer.x,
-    side,
-    maxHeight,
-    transformOrigin: `${edge} ${side === 'bottom' ? 'top' : 'bottom'}`,
-  }
 }

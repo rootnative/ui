@@ -151,6 +151,16 @@ export default [
       'import/no-duplicates': 'warn',
     },
   },
+  {
+    // A worklet isn't hoisted, so a helper below its caller is `undefined` on
+    // Hermes and throws at import on web. Jest can't see it: the mock calls a
+    // worklet as a plain function. The CLI runs in Node and has no worklets.
+    files: ['packages/*/src/**/*.{ts,tsx}'],
+    ignores: ['packages/cli/**', '**/__tests__/**'],
+    rules: {
+      '@typescript-eslint/no-use-before-define': 'error',
+    },
+  },
   // Relax rules for test files — inline styles and color literals are fine in tests
   {
     files: ['**/__tests__/**', '**/*.test.{ts,tsx}', '**/*.spec.{ts,tsx}'],
