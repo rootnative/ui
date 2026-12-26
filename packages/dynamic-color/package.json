@@ -2,7 +2,6 @@
   "name": "@rootnative/dynamic-color",
   "version": "0.2.1",
   "description": "Material You dynamic color for Root Native UI: the system color palette of Android 12 and later, as the colors of your theme.",
-  "private": true,
   "sideEffects": false,
   "main": "dist/index.mjs",
   "module": "dist/index.mjs",

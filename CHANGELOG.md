@@ -1,14 +1,56 @@
 # Changelog
 
-All `@rootnative/*` packages (`core`, `components`, `icons`, `cli`, and
-the `rootnative` binary) release together with a synced version, so this
-is a single changelog for the repo.
+All `@rootnative/*` packages (`core`, `components`, `icons`,
+`dynamic-color`, `cli`, and the `rootnative` binary) release together with
+a synced version, so this is a single changelog for the repo.
 
 Versions follow modified semver: a breaking change bumps the middle digit
 (`0.1.0`), and fixes and additions bump the last digit (`0.0.2`).
 
 When a release deprecates a name, your editor marks it. A deprecated
 function or object also prints one warning in development mode.
+
+## 0.2.2 — 2026-12-27
+
+**This release adds Material You dynamic color for Android, in the new
+`@rootnative/dynamic-color` package.** It also fixes the overlays in Expo
+Snack. No breaking changes. The `@rootnative/core` peer of `components` and
+`icons` is now `~0.2.2`, so update the packages together:
+
+```bash
+npm install @rootnative/core@~0.2.2 @rootnative/components@~0.2.2
+```
+
+If you use `@rootnative/icons`, add `@rootnative/icons@~0.2.2`. If you copy
+the components with the CLI, run `npx rootnative@latest upgrade --all`
+instead. It replaces the copied files, so commit your own changes to them
+first.
+
+- **New: `@rootnative/dynamic-color`, an optional package.** On Android 12
+  and later, `useDynamicTheme` gives your light and dark themes the system
+  color palette: the colors that Android makes from the wallpaper, or that
+  the user picks in Settings. Your themes stay as they are on iOS, on the
+  web and on an earlier Android. It works in Expo Go, and it needs
+  `@expo/ui`:
+
+  ```bash
+  npm install @rootnative/dynamic-color
+  npx expo install @expo/ui
+  ```
+
+  See [Dynamic color](https://rootnative.org/ui/theming/#dynamic-color). An
+  app with Expo Router also needs
+  [Bundle size with Expo Router](https://rootnative.org/ui/theming/#bundle-size-with-expo-router).
+
+- **Fix: the overlays of the components show in Expo Snack.** Snack packs a
+  second copy of `@rootnative/core` for an import of
+  `@rootnative/core/portal`, so a `Dialog`, a `Menu` or a sheet of 0.2.1
+  found no overlay layer there. The components now import the layer from
+  the root of `core`.
+
+- **New: the root of `@rootnative/core` exports `Portal`, `PortalHost`,
+  `PortalContext`, `PORTAL_LAYERS` and `DEFAULT_PORTAL_HOST`.**
+  `@rootnative/core/portal` still has them.
 
 ## 0.2.1 — 2026-12-26
 
