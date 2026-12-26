@@ -13,6 +13,7 @@ on:
       - '!example/scripts/check-export.mjs'
       - 'packages/components/**'
       - 'packages/core/**'
+      - 'packages/dynamic-color/**'
       - 'packages/utils/**'
       - '!packages/**/__tests__/**'
       - '!packages/**/jest.*'

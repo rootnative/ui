@@ -84,6 +84,14 @@ export const sections: CatalogSection[] = [
         keywords:
           'internationalization localization translation language locale hreflang german deutsch',
       },
+      {
+        label: 'Dynamic color',
+        route: '/dynamic-color',
+        description: 'The system color palette of Android 12 and later',
+        docs: 'theming',
+        keywords:
+          'material you monet wallpaper system palette theme android accent',
+      },
     ],
   },
   {

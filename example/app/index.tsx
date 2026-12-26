@@ -120,6 +120,13 @@ function Preview({ label, theme }: { label: string; theme: MaterialTheme }) {
           <Typography variant="labelLarge">EN · DE</Typography>
         </Row>
       )
+    case 'Dynamic color':
+      return (
+        <Row gap="sm" align="center">
+          <Icon source="palette" size={32} color={theme.colors.primary} />
+          <Icon source="wallpaper" size={24} color={theme.colors.tertiary} />
+        </Row>
+      )
     case 'Button':
       return (
         <Column gap="xs">

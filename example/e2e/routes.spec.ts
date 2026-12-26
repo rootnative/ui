@@ -15,6 +15,7 @@ const ROUTES = [
   'chip',
   'dialog',
   'divider',
+  'dynamic-color',
   'fab',
   'fab-menu',
   'i18n',
