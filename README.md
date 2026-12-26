@@ -238,6 +238,7 @@ the [motion guide](https://rootnative.org/ui/motion/).
 | [`@rootnative/core`](packages/core) | The theme engine and its contracts, the Material Design 3 themes, `ThemeProvider`, `useTheme`, and the responsive hooks. |
 | [`@rootnative/components`](packages/components) | The components, with one subpath export each. |
 | [`@rootnative/icons`](packages/icons) | Icon resolvers for Lucide, Phosphor, and `@react-native-vector-icons/*`, with helpers for MaterialDesignIcons names. |
+| [`@rootnative/dynamic-color`](packages/dynamic-color) | Material You dynamic color: the system color palette of Android 12 and later, as the colors of your themes. |
 | [`@rootnative/cli`](packages/cli) | The `rootnative` CLI. It makes a new app, or copies components into an app. |
 | [`rootnative`](packages/rootnative) | A short name for `@rootnative/cli`, so `npx rootnative` works. |
 

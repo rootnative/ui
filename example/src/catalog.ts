@@ -88,7 +88,7 @@ export const sections: CatalogSection[] = [
         label: 'Dynamic color',
         route: '/dynamic-color',
         description: 'The system color palette of Android 12 and later',
-        docs: 'theming',
+        docs: 'theming#dynamic-color',
         keywords:
           'material you monet wallpaper system palette theme android accent',
       },

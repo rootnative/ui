@@ -11,6 +11,7 @@ Root Native UI (`@rootnative`) is a React Native component library with a plugga
 - `@rootnative/components`: the UI components (AppBar, Avatar, Badge, BottomAppBar, BottomSheet, Button, ButtonGroup, Card, Carousel, Checkbox, Chip, Dialog, Divider, FAB, FABMenu, Icon, IconButton, KeyboardAvoidingWrapper, Layout with Box / Row / Column / Grid / Container, List, LoadingIndicator, Menu, NavigationBar, NavigationDrawer, NavigationRail, Portal, Progress, Radio, SearchBar, SearchView, SideSheet, Skeleton, Slider, Snackbar, SplitButton, Switch, Tabs, TextField, Toolbar, Tooltip, Typography)
 - `@rootnative/inertia`: the animation engine. A required peer of `core` and `components`. Every animation in the library routes through it, and it obeys the OS reduce-motion setting by default. Docs: https://rootnative.org/inertia/
 - `@rootnative/icons`: icon-library adapters: `createLucideResolver`, `createPhosphorResolver`, `createVectorIconsResolver`, `withLegacyMdiFallback`. Lucide and Phosphor are optional peer deps. `createVectorIconsResolver` takes any `@react-native-vector-icons/*` set.
+- `@rootnative/dynamic-color`: optional. Material You dynamic color: `useDynamicTheme` gives a light and dark theme pair the system color palette of Android 12 and later. It needs `@expo/ui` (`npx expo install @expo/ui`).
 - `@rootnative/seo`: what a crawler reads from a web export: `defineSite` + `PageHead` for the head of each page, JSON-LD builders under `/schema`, `Heading` for the outline, `shellTags` for `+html.tsx`, and `writeSitemap` / `writeRobots` / `writeManifest` under `/node`. The core has no dependency. It releases with `@rootnative/web`. Docs: https://rootnative.org/web/seo/why/
 
 ## Quick start
@@ -119,5 +120,6 @@ Each published npm package ships its own `llms.txt`, which an AI tool can read f
 - `@rootnative/core` → `node_modules/@rootnative/core/llms.txt` (the theme system API + types)
 - `@rootnative/components` → `node_modules/@rootnative/components/llms.txt` (all component props)
 - `@rootnative/icons` → `node_modules/@rootnative/icons/llms.txt` (the Lucide / Phosphor / vector-icons adapters)
+- `@rootnative/dynamic-color` → `node_modules/@rootnative/dynamic-color/llms.txt` (Material You dynamic color)
 - `@rootnative/seo` (released with `@rootnative/web`) → `node_modules/@rootnative/seo/llms.txt` (the SEO checklist and the head, schema, react, expo-router and node APIs)
 - `@rootnative/cli` → `node_modules/@rootnative/cli/llms.txt` (the CLI commands)

@@ -31,6 +31,9 @@ const COMPONENTS_VERSION: string = readPkg(
 ).version
 const CLI_VERSION: string = readPkg('packages/cli/package.json').version
 const ICONS_VERSION: string = readPkg('packages/icons/package.json').version
+const DYNAMIC_COLOR_VERSION: string = readPkg(
+  'packages/dynamic-color/package.json',
+).version
 // Read the inertia peer range rather than hard-coding it. A literal here
 // drifted two releases behind (it still said `>=0.0.4` at 0.0.6), because a
 // version bump has no reason to bring anyone to this file.
@@ -96,6 +99,15 @@ const COMPONENTS_VECTOR_ICONS: string = peerOf(
 const ICONS_CORE_PEER: string = peerOf('icons', '@rootnative/core')
 const ICONS_REACT: string = peerOf('icons', 'react')
 const ICONS_RN: string = peerOf('icons', 'react-native')
+
+const DYNAMIC_COLOR_CORE_PEER: string = peerOf(
+  'dynamic-color',
+  '@rootnative/core',
+)
+const DYNAMIC_COLOR_EXPO: string = peerOf('dynamic-color', 'expo')
+const DYNAMIC_COLOR_EXPO_UI: string = peerOf('dynamic-color', '@expo/ui')
+const DYNAMIC_COLOR_REACT: string = peerOf('dynamic-color', 'react')
+const DYNAMIC_COLOR_RN: string = peerOf('dynamic-color', 'react-native')
 
 const CLI_NODE: string = readPkg('packages/cli/package.json').engines.node
 
@@ -3794,6 +3806,70 @@ ${iconsContent()}`
 }
 
 // ============================================================
+// @rootnative/dynamic-color
+// ============================================================
+
+function dynamicColorContent(): string {
+  return `## Dynamic color (Material You)
+
+\`@rootnative/dynamic-color\` (v${DYNAMIC_COLOR_VERSION}) is an optional package. On Android 12 and later, it gives the system color palette to your themes: the colors that Android makes from the wallpaper, or that the user picks in Settings.
+
+\`\`\`bash
+npm install @rootnative/dynamic-color
+npx expo install @expo/ui
+\`\`\`
+
+It reads the palette through the native module of \`@expo/ui\`, so the app needs Expo modules. Expo Go has the module built in. A development build or a release build needs a new build after the install. Don't import \`@expo/ui\` for this: the package never loads its JS.
+
+\`\`\`tsx
+import { ThemeProvider, darkTheme, lightTheme } from '@rootnative/core'
+import { useDynamicTheme } from '@rootnative/dynamic-color'
+
+export default function Root() {
+  const theme = useDynamicTheme({ light: lightTheme, dark: darkTheme })
+
+  return (
+    <ThemeProvider theme={theme} defaultMode="system">
+      <App />
+    </ThemeProvider>
+  )
+}
+\`\`\`
+
+### API
+
+- \`useDynamicTheme<T extends ThemePair>(fallback: T): T\` — takes a \`{ light, dark }\` pair and returns it with the system colors in \`colors\` of each theme. It replaces only \`colors\`. A color role that Android doesn't have (\`shadow\`, or a role of your own) stays as your theme sets it. It reads the palette in the first render and each time the app comes back to the foreground, and it returns the same object while nothing changes. Where no system palette exists, it returns \`fallback\` itself.
+- \`getSystemColors(): SystemColorPair | null\` — the system colors for the light and for the dark scheme, outside React. Each call reads the palette again.
+- \`isDynamicColorAvailable(): boolean\` — \`true\` on Android 12 and later in an app that has \`@expo/ui\`.
+- \`SystemColors\` — \`Omit<Colors, 'shadow'>\`: the 48 MD3 color roles that Android gives. \`SystemColorPair\` — \`{ light: SystemColors; dark: SystemColors }\`.
+
+### Where it applies
+
+| Where the app runs | Result |
+| --- | --- |
+| Android 12 and later | The system palette |
+| Android 11 and earlier | The fallback pair |
+| iOS and the web | The fallback pair |
+
+- Pass a pair, not one theme. A pair from \`createMaterialTheme\` works: rename \`lightTheme\` and \`darkTheme\` to \`light\` and \`dark\`.
+- Light and dark mode stay with \`ThemeProvider\` (\`mode\`, \`defaultMode\`, \`useThemeMode\`).
+- The error roles (\`error\`, \`onError\`, \`errorContainer\`, \`onErrorContainer\`) are the MD3 default colors: Android has no system palette for them.
+- A missing native module doesn't throw. The theme keeps its colors, and a development build prints one warning.
+- Expo Router loads \`@expo/ui\` for \`Stack.Toolbar\` on Android when the package is installed: about 320 KB more in the Android bundle. The theming docs have a Metro rule that leaves it out: https://rootnative.org/ui/theming#bundle-size-with-expo-router
+`
+}
+
+function generateDynamicColorLlms(): string {
+  return `# @rootnative/dynamic-color — Material You Dynamic Color for Root Native UI
+
+> Version: ${DYNAMIC_COLOR_VERSION}
+> Peer deps: @rootnative/core ${DYNAMIC_COLOR_CORE_PEER}, expo ${DYNAMIC_COLOR_EXPO}, react ${DYNAMIC_COLOR_REACT}, react-native ${DYNAMIC_COLOR_RN}
+> Optional peer dep: @expo/ui ${DYNAMIC_COLOR_EXPO_UI}. Install it with \`npx expo install @expo/ui\`: a build needs its native module
+
+${dynamicColorContent()}`
+}
+
+// ============================================================
 // @rootnative/seo
 // ============================================================
 
@@ -3809,7 +3885,7 @@ function generateFullLlms(): string {
   return `# Root Native UI — Full API Reference
 
 > React Native components in your design. Material Design 3 is the default look, and you can change the theme, one component, or its source code.
-> Versions: \`@rootnative/core\` ${CORE_VERSION} · \`@rootnative/components\` ${COMPONENTS_VERSION} · \`@rootnative/icons\` ${ICONS_VERSION} · \`@rootnative/cli\` ${CLI_VERSION}
+> Versions: \`@rootnative/core\` ${CORE_VERSION} · \`@rootnative/components\` ${COMPONENTS_VERSION} · \`@rootnative/icons\` ${ICONS_VERSION} · \`@rootnative/dynamic-color\` ${DYNAMIC_COLOR_VERSION} · \`@rootnative/cli\` ${CLI_VERSION}
 > Requirements: react-native ${COMPONENTS_RN}, react ${COMPONENTS_REACT}, Expo SDK ${EXPO_SDK}
 > Platforms: iOS, Android, and web on \`@rootnative/web\` (recommended) or \`react-native-web\` (web also needs \`react-dom\`). Web without Expo (Vite, webpack, Electron) needs the config in the "Web without Expo" section below. Electron, macOS, Windows, and other React Native hosts are not tested.
 > Peer deps: \`react-native-safe-area-context ${COMPONENTS_SAFE_AREA}\`, \`react-native-reanimated ${COMPONENTS_REANIMATED}\`, \`react-native-worklets ${COMPONENTS_WORKLETS}\` (Reanimated 4 runtime — Expo SDK ${EXPO_SDK} configures its Babel plugin automatically; on bare React Native add \`react-native-worklets/plugin\` last in \`babel.config.js\`)
@@ -3889,6 +3965,9 @@ ${componentsContent()}
 ${iconsContent()}
 ---
 
+${dynamicColorContent()}
+---
+
 ${seoContent()}
 
 ---
@@ -3907,6 +3986,10 @@ const outputs = [
   { file: 'packages/components/llms.txt', content: generateComponentsLlms() },
   { file: 'packages/cli/llms.txt', content: generateCliLlms() },
   { file: 'packages/icons/llms.txt', content: generateIconsLlms() },
+  {
+    file: 'packages/dynamic-color/llms.txt',
+    content: generateDynamicColorLlms(),
+  },
   { file: 'docs/static/llms-full.txt', content: generateFullLlms() },
 ]
 

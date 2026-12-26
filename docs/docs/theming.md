@@ -598,6 +598,118 @@ const { lightTheme, darkTheme } = createMaterialTheme('#006A6A', {
 
 This option overrides the HCT chroma of the primary and secondary palettes, and keeps their hues. Use it only when the spec-defined chromas come out too pastel or too vivid for your brand. Try `variant: 'vibrant'` first. It's the spec-legal answer to "the containers are too pastel".
 
+### Dynamic color
+
+On Android 12 and later, the system makes a color palette from the wallpaper, or the user picks one in Settings. Material Design calls this dynamic color, and Android calls it Material You. `@rootnative/dynamic-color` gives that palette to your themes. It's an optional package.
+
+<PackageManagerTabs cmd="npm install @rootnative/dynamic-color" />
+
+The package reads the palette through the native module of [`@expo/ui`](https://docs.expo.dev/versions/latest/sdk/ui/), so install that too:
+
+```bash
+npx expo install @expo/ui
+```
+
+Expo Go has the native module built in. A development build or a release build gets it when you build the app again. A bare React Native app needs [Expo modules](https://docs.expo.dev/bare/installing-expo-modules/) first.
+
+Pass your light and dark themes to `useDynamicTheme`, and give the result to `ThemeProvider`:
+
+```tsx
+import { ThemeProvider, darkTheme, lightTheme } from '@rootnative/core'
+import { useDynamicTheme } from '@rootnative/dynamic-color'
+
+export default function Root() {
+  const theme = useDynamicTheme({ light: lightTheme, dark: darkTheme })
+
+  return (
+    <ThemeProvider theme={theme} defaultMode="system">
+      <App />
+    </ThemeProvider>
+  )
+}
+```
+
+The pair that you pass is the fallback. A pair from [`createMaterialTheme`](#generate-a-theme-from-a-seed-color) works too, so a device with no system palette shows your brand colors.
+
+| Where the app runs | The colors that the user sees |
+| --- | --- |
+| Android 12 and later | The system palette |
+| Android 11 and earlier | Your themes |
+| iOS and the web | Your themes |
+
+What the hook does:
+
+- It replaces only `colors`. The typography, shape, motion and other tokens of your themes stay.
+- It keeps a color role that Android doesn't have. `shadow` and a role of your own stay as your theme sets them.
+- It reads the palette in the first render, so the colors of your themes never show first.
+- It reads the palette again each time the app comes back to the foreground. A change that the user makes in Settings then shows.
+- Light and dark mode stay with `ThemeProvider`, so `mode`, `defaultMode` and `useThemeMode` work as before.
+
+Android has no system palette for the error roles. `error`, `onError`, `errorContainer` and `onErrorContainer` get the MD3 default colors.
+
+#### Let the user turn it off
+
+`isDynamicColorAvailable()` tells you if the device has a system palette. Use it to show a setting only where it does something:
+
+```tsx
+import { Switch } from '@rootnative/components'
+import { ThemeProvider, darkTheme, lightTheme } from '@rootnative/core'
+import {
+  isDynamicColorAvailable,
+  useDynamicTheme,
+} from '@rootnative/dynamic-color'
+import { useState } from 'react'
+
+const brand = { light: lightTheme, dark: darkTheme }
+
+export default function Root() {
+  const [useSystemColors, setUseSystemColors] = useState(true)
+  const dynamic = useDynamicTheme(brand)
+
+  return (
+    <ThemeProvider theme={useSystemColors ? dynamic : brand}>
+      {isDynamicColorAvailable() && (
+        <Switch
+          value={useSystemColors}
+          onValueChange={setUseSystemColors}
+          accessibilityLabel="Use the system colors"
+        />
+      )}
+    </ThemeProvider>
+  )
+}
+```
+
+`getSystemColors()` gives the two sets of colors outside React: `{ light, dark }`, or `null` where no system palette exists.
+
+#### Bundle size with Expo Router
+
+Expo Router loads `@expo/ui` for `Stack.Toolbar` on Android when the package is installed. That adds about 320 KB to the Android bundle, also when your app has no `Stack.Toolbar`. `@rootnative/dynamic-color` itself reads only the native module, and adds almost nothing.
+
+If your app doesn't use `Stack.Toolbar`, this rule in `metro.config.js` leaves `@expo/ui` out of Expo Router:
+
+```js
+const { getDefaultConfig } = require('expo/metro-config')
+
+const config = getDefaultConfig(__dirname)
+
+const fromExpoRouter = /node_modules[\\/]expo-router[\\/]/
+const upstream = config.resolver.resolveRequest
+config.resolver.resolveRequest = (context, moduleName, platform) => {
+  if (
+    (moduleName === '@expo/ui' || moduleName.startsWith('@expo/ui/')) &&
+    fromExpoRouter.test(context.originModulePath)
+  ) {
+    throw new Error('@expo/ui is left out of Expo Router on purpose.')
+  }
+  return (upstream ?? context.resolveRequest)(context, moduleName, platform)
+}
+
+module.exports = config
+```
+
+With the rule, `Stack.Toolbar` on Android asks you to install `@expo/ui`. Your own imports of `@expo/ui` still work.
+
 ### Access theme values
 
 Use the `useTheme` hook in any component:

@@ -1,0 +1,52 @@
+# @rootnative/dynamic-color — Material You Dynamic Color for Root Native UI
+
+> Version: 0.2.1
+> Peer deps: @rootnative/core ~0.2.1, expo ^57.0.0 || ^58.0.0 || ^59.0.0, react ~19.2.3 || >=19.3.0 <20.0.0, react-native ~0.86.0 || ~0.88.0 || ~0.89.0
+> Optional peer dep: @expo/ui ^57.0.0 || ^58.0.0 || ^59.0.0. Install it with `npx expo install @expo/ui`: a build needs its native module
+
+## Dynamic color (Material You)
+
+`@rootnative/dynamic-color` (v0.2.1) is an optional package. On Android 12 and later, it gives the system color palette to your themes: the colors that Android makes from the wallpaper, or that the user picks in Settings.
+
+```bash
+npm install @rootnative/dynamic-color
+npx expo install @expo/ui
+```
+
+It reads the palette through the native module of `@expo/ui`, so the app needs Expo modules. Expo Go has the module built in. A development build or a release build needs a new build after the install. Don't import `@expo/ui` for this: the package never loads its JS.
+
+```tsx
+import { ThemeProvider, darkTheme, lightTheme } from '@rootnative/core'
+import { useDynamicTheme } from '@rootnative/dynamic-color'
+
+export default function Root() {
+  const theme = useDynamicTheme({ light: lightTheme, dark: darkTheme })
+
+  return (
+    <ThemeProvider theme={theme} defaultMode="system">
+      <App />
+    </ThemeProvider>
+  )
+}
+```
+
+### API
+
+- `useDynamicTheme<T extends ThemePair>(fallback: T): T` — takes a `{ light, dark }` pair and returns it with the system colors in `colors` of each theme. It replaces only `colors`. A color role that Android doesn't have (`shadow`, or a role of your own) stays as your theme sets it. It reads the palette in the first render and each time the app comes back to the foreground, and it returns the same object while nothing changes. Where no system palette exists, it returns `fallback` itself.
+- `getSystemColors(): SystemColorPair | null` — the system colors for the light and for the dark scheme, outside React. Each call reads the palette again.
+- `isDynamicColorAvailable(): boolean` — `true` on Android 12 and later in an app that has `@expo/ui`.
+- `SystemColors` — `Omit<Colors, 'shadow'>`: the 48 MD3 color roles that Android gives. `SystemColorPair` — `{ light: SystemColors; dark: SystemColors }`.
+
+### Where it applies
+
+| Where the app runs | Result |
+| --- | --- |
+| Android 12 and later | The system palette |
+| Android 11 and earlier | The fallback pair |
+| iOS and the web | The fallback pair |
+
+- Pass a pair, not one theme. A pair from `createMaterialTheme` works: rename `lightTheme` and `darkTheme` to `light` and `dark`.
+- Light and dark mode stay with `ThemeProvider` (`mode`, `defaultMode`, `useThemeMode`).
+- The error roles (`error`, `onError`, `errorContainer`, `onErrorContainer`) are the MD3 default colors: Android has no system palette for them.
+- A missing native module doesn't throw. The theme keeps its colors, and a development build prints one warning.
+- Expo Router loads `@expo/ui` for `Stack.Toolbar` on Android when the package is installed: about 320 KB more in the Android bundle. The theming docs have a Metro rule that leaves it out: https://rootnative.org/ui/theming#bundle-size-with-expo-router

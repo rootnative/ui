@@ -25,6 +25,7 @@ Every published package ships its own `llms.txt`. It matches the **exact install
 | `node_modules/@rootnative/components/llms.txt` | All component props |
 | `node_modules/@rootnative/core/llms.txt` | The theme system API and types |
 | `node_modules/@rootnative/icons/llms.txt` | The icon-library adapters (Lucide, Phosphor, react-native-vector-icons) |
+| `node_modules/@rootnative/dynamic-color/llms.txt` | Material You dynamic color: the system color palette of Android 12 and later |
 | `node_modules/@rootnative/seo/llms.txt` | The SEO checklist and the head, schema, react, expo-router and node APIs |
 | `node_modules/@rootnative/cli/llms.txt` | The CLI commands |
 
