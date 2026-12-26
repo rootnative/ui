@@ -8,7 +8,8 @@ import type { SystemColorPair } from './types'
  *
  * `@expo/ui/jetpack-compose` exports the same function, but that entry also
  * loads each Compose component: about 130 KB of Hermes bytecode in an app
- * that uses none of them.
+ * that uses none of them. `expo-ui-contract.test.ts` checks the names below
+ * against the source of the installed `@expo/ui`.
  */
 interface ExpoUIModule {
   getMaterialColors?: (options: { scheme: 'light' | 'dark' }) => unknown

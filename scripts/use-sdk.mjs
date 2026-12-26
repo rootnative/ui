@@ -29,6 +29,7 @@ import { join } from 'node:path'
 const PINS = {
   57: {
     '@expo/metro-runtime': '~57.0.19',
+    '@expo/ui': '~57.0.26',
     '@react-native/babel-preset': '^0.86.3',
     '@react-native/jest-preset': '^0.86.3',
     // Not from Expo: the first inertia version that accepts SDK 57.
@@ -56,6 +57,7 @@ const PINS = {
   },
   58: {
     '@expo/metro-runtime': '~58.0.19',
+    '@expo/ui': '~58.1.1',
     '@react-native/babel-preset': '^0.88.2',
     '@react-native/jest-preset': '^0.88.2',
     expo: '~58.1.2',
@@ -74,6 +76,7 @@ const PINS = {
   },
   59: {
     '@expo/metro-runtime': '~59.0.3',
+    '@expo/ui': '~59.0.3',
     '@react-native/babel-preset': '^0.89.1',
     '@react-native/jest-preset': '^0.89.1',
     expo: '~59.0.3',

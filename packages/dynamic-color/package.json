@@ -47,12 +47,19 @@
     "lint": "eslint . --max-warnings 0"
   },
   "peerDependencies": {
+    "@expo/ui": "^57.0.0 || ^58.0.0 || ^59.0.0",
     "@rootnative/core": "~0.2.1",
     "expo": "^57.0.0 || ^58.0.0 || ^59.0.0",
     "react": "~19.2.3 || >=19.3.0 <20.0.0",
     "react-native": "~0.86.0 || ~0.88.0 || ~0.89.0"
   },
+  "peerDependenciesMeta": {
+    "@expo/ui": {
+      "optional": true
+    }
+  },
   "devDependencies": {
+    "@expo/ui": "~58.1.1",
     "@react-native/babel-preset": "^0.88.2",
     "@react-native/jest-preset": "^0.88.2",
     "@rootnative/core": "workspace:*",

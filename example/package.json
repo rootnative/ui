@@ -17,9 +17,11 @@
   },
   "dependencies": {
     "@expo/metro-runtime": "~58.0.19",
+    "@expo/ui": "~58.1.1",
     "@react-native-vector-icons/material-design-icons": "^13.1.5",
     "@rootnative/components": "workspace:*",
     "@rootnative/core": "workspace:*",
+    "@rootnative/dynamic-color": "workspace:*",
     "@rootnative/inertia": "0.1.0",
     "@rootnative/seo": "~0.3.0",
     "@rootnative/utils": "workspace:*",

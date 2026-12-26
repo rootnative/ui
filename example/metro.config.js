@@ -44,8 +44,20 @@ const WORKSPACE_PACKAGES = {
   ),
   '@rootnative/utils': path.resolve(workspaceRoot, 'packages/utils/src'),
 }
+// Expo Router loads `@expo/ui` for `Stack.Toolbar` on Android when the
+// package is installed: about 320 KB of Hermes bytecode. The example has the
+// package only for the native module that `@rootnative/dynamic-color` reads,
+// and it has no `Stack.Toolbar`. An error here makes Metro leave the import
+// out, as when the package isn't installed.
+const fromExpoRouter = /node_modules[\\/]expo-router[\\/]/
 const previousResolveRequest = config.resolver.resolveRequest
 config.resolver.resolveRequest = (context, moduleName, platform) => {
+  if (
+    (moduleName === '@expo/ui' || moduleName.startsWith('@expo/ui/')) &&
+    fromExpoRouter.test(context.originModulePath)
+  ) {
+    throw new Error('@expo/ui is left out of Expo Router on purpose.')
+  }
   for (const [pkg, srcDir] of Object.entries(WORKSPACE_PACKAGES)) {
     if (moduleName !== pkg && !moduleName.startsWith(`${pkg}/`)) continue
     const rel = moduleName === pkg ? '' : moduleName.slice(pkg.length + 1)
