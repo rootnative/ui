@@ -21,13 +21,7 @@ interface SnackFile {
 /** Versioned outside the Root Native release cycle, so pinned by hand. */
 const EXTERNAL_DEPENDENCIES = [
   '@material/material-color-utilities@^0.4.0',
-  // Exact versions: Snack's bundles of 13.x and of 14.0.1 and later fail with
-  // `Unable to resolve module`. 14.0.0 works, with `common` as a dependency of
-  // the Snack.
-  '@react-native-vector-icons/material-design-icons@14.0.0',
-  '@react-native-vector-icons/common@14.0.0',
   // No version: Snack takes the one that belongs to the SDK.
-  'expo-font',
   'react-native-safe-area-context',
   // CircularProgress and LoadingIndicator need this at runtime. Declared
   // rather than relying on Snack preloading it with the Expo SDK — those two
@@ -87,22 +81,33 @@ interface LocalModule {
 }
 
 /**
- * Snack's bundler ignores the `exports` field of a package, so a subpath
- * import resolves to nothing. Each subpath a sample imports is listed here, and
- * the Snack gets a local file with the same exports in its place. Keep each
- * file equal to the module it stands for.
+ * Snack can't load these modules, so the Snack gets a local file with the same
+ * exports in place of each one.
+ *
+ * The icon files use `@expo/vector-icons`, which is part of the Snack runtime.
+ * Snack's bundler makes an empty bundle of each `@react-native-vector-icons`
+ * version, so a pin doesn't help.
  */
 const LOCAL_MODULES: LocalModule[] = [
   {
     module: '@rootnative/components/mdi',
     file: 'mdi.js',
-    contents: `// Snack can't load '@rootnative/components/mdi' yet. This file is the same
-// resolver. In your app, import it from '@rootnative/components/mdi'.
-import { MaterialDesignIcons } from '@react-native-vector-icons/material-design-icons'
+    contents: `// Snack can't load '@rootnative/components/mdi' yet. This file draws the same
+// icons. In your app, import mdiResolver from '@rootnative/components/mdi'.
+import MaterialDesignIcons from '@expo/vector-icons/MaterialCommunityIcons'
 
 export function mdiResolver(name, props) {
   return <MaterialDesignIcons name={name} size={props.size} color={props.color} />
 }
+`,
+    dependencies: [],
+  },
+  {
+    module: '@react-native-vector-icons/material-design-icons',
+    file: 'material-design-icons.js',
+    contents: `// Snack can't load '@react-native-vector-icons/material-design-icons' yet. This
+// file draws the same icons. In your app, import from that package.
+export { default as MaterialDesignIcons } from '@expo/vector-icons/MaterialCommunityIcons'
 `,
     dependencies: [],
   },
