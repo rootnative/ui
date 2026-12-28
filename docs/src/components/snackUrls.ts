@@ -18,16 +18,25 @@ interface SnackFile {
   contents: string
 }
 
-/** Versioned outside the Root Native release cycle, so pinned by hand. */
+/**
+ * Snack shows an error for each peer dependency that this list doesn't name,
+ * and for each one with a version that the SDK doesn't recommend. An entry with
+ * no version gets the one that belongs to the SDK.
+ *
+ * Two errors stay. `@testing-library/react-native` is an optional peer, but
+ * Snack ignores that flag. `react-native-worklets` works without an entry, and
+ * an entry only gives a new error for its own peer.
+ */
 const EXTERNAL_DEPENDENCIES = [
   '@material/material-color-utilities@^0.4.0',
-  // No version: Snack takes the one that belongs to the SDK.
   'react-native-safe-area-context',
-  // CircularProgress and LoadingIndicator need this at runtime. Declared
-  // rather than relying on Snack preloading it with the Expo SDK — those two
-  // previews are the only ones that would fail, and silently. Pinned because
-  // Snack fails to build the version it picks by default.
-  'react-native-svg@~15.12.1',
+  'react-native-reanimated',
+  // CircularProgress and LoadingIndicator need this at runtime.
+  'react-native-svg',
+  '@expo/vector-icons',
+  // Only here to prevent the error. The samples load their icons from
+  // `@expo/vector-icons`, see `LOCAL_MODULES`.
+  '@react-native-vector-icons/material-design-icons@^14.0.0',
 ]
 
 /**
@@ -77,7 +86,6 @@ interface LocalModule {
   module: string
   file: string
   contents: string
-  dependencies: string[]
 }
 
 /**
@@ -94,22 +102,20 @@ const LOCAL_MODULES: LocalModule[] = [
     file: 'mdi.js',
     contents: `// Snack can't load '@rootnative/components/mdi' yet. This file draws the same
 // icons. In your app, import mdiResolver from '@rootnative/components/mdi'.
-import MaterialDesignIcons from '@expo/vector-icons/MaterialCommunityIcons'
+import { MaterialCommunityIcons } from '@expo/vector-icons'
 
 export function mdiResolver(name, props) {
-  return <MaterialDesignIcons name={name} size={props.size} color={props.color} />
+  return <MaterialCommunityIcons name={name} size={props.size} color={props.color} />
 }
 `,
-    dependencies: [],
   },
   {
     module: '@react-native-vector-icons/material-design-icons',
     file: 'material-design-icons.js',
     contents: `// Snack can't load '@react-native-vector-icons/material-design-icons' yet. This
 // file draws the same icons. In your app, import from that package.
-export { default as MaterialDesignIcons } from '@expo/vector-icons/MaterialCommunityIcons'
+export { MaterialCommunityIcons as MaterialDesignIcons } from '@expo/vector-icons'
 `,
-    dependencies: [],
   },
   {
     module: '@rootnative/inertia/reanimated',
@@ -128,7 +134,6 @@ export {
   useDerivedValue,
 } from 'react-native-reanimated'
 `,
-    dependencies: ['react-native-reanimated'],
   },
 ]
 
@@ -142,13 +147,9 @@ function dedent(code: string): string {
   return lines.map((line) => line.slice(shared)).join('\n')
 }
 
-function toSnackFiles(source: string): {
-  files: Record<string, SnackFile>
-  dependencies: string[]
-} {
+function toSnackFiles(source: string): Record<string, SnackFile> {
   let app = source
   const files: Record<string, SnackFile> = {}
-  const dependencies: string[] = []
 
   for (const local of LOCAL_MODULES) {
     const quoted = [`'${local.module}'`, `"${local.module}"`]
@@ -156,16 +157,12 @@ function toSnackFiles(source: string): {
     const localPath = `'./${local.file.replace(/\.js$/, '')}'`
     for (const text of quoted) app = app.split(text).join(localPath)
     files[local.file] = { type: 'CODE', contents: local.contents }
-    dependencies.push(...local.dependencies)
   }
 
   return {
-    files: {
-      'App.tsx': { type: 'CODE', contents: `import './snack-shim'\n${app}` },
-      ...files,
-      'snack-shim.js': { type: 'CODE', contents: WORKLET_SHIM },
-    },
-    dependencies,
+    'App.tsx': { type: 'CODE', contents: `import './snack-shim'\n${app}` },
+    ...files,
+    'snack-shim.js': { type: 'CODE', contents: WORKLET_SHIM },
   }
 }
 
@@ -198,7 +195,6 @@ export function buildSnackUrls({
   versions,
 }: SnackUrlOptions): SnackUrls {
   const source = dedent(code)
-  const snack = toSnackFiles(source)
 
   const allDependencies = [
     `@rootnative/components@${versions.components}`,
@@ -207,12 +203,11 @@ export function buildSnackUrls({
     // will not pull it in on its own.
     `@rootnative/inertia@${versions.inertia}`,
     ...EXTERNAL_DEPENDENCIES,
-    ...snack.dependencies,
     ...(dependencies ? [dependencies] : []),
   ].join(',')
 
   const baseParams = new URLSearchParams({
-    files: JSON.stringify(snack.files),
+    files: JSON.stringify(toSnackFiles(source)),
     name,
     dependencies: allDependencies,
     supportedPlatforms: 'ios,android,web',
