@@ -111,7 +111,7 @@ Options:
 
 | Flag | Description |
 |------|-------------|
-| `-f, --force` | Overwrite existing components |
+| `-f, --force` | Overwrite existing components and utilities |
 | `-d, --dry-run` | Preview what would be installed without writing files |
 | `--package-manager <pm>` | Package manager to use (npm, yarn, pnpm, bun) |
 
@@ -120,8 +120,9 @@ The `add` command does this:
 1. Resolves the full dependency graph (for example, `appbar` requires `button`, `icon-button`, `layout`, `portal`, `tooltip` and `typography`, and `button` requires `progress`).
 2. Shows a plan of the components, the utilities, and the npm packages to install.
 3. Copies the component files, with the import paths rewritten to match your project.
-4. Generates a utility barrel file (`rootnative-utils.ts`).
-5. Installs the required npm dependencies.
+4. Copies the utility files. It keeps a file that you changed, and tells you.
+5. Generates a utility barrel file (`rootnative-utils.ts`).
+6. Installs the required npm dependencies.
 
 ### `rootnative update [components...]`
 

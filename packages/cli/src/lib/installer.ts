@@ -13,7 +13,7 @@ import type {
   ResolutionResult,
   UtilsRegistry,
 } from './types'
-import { buildUtilsBarrel } from './utils-barrel'
+import { buildUtilsBarrel, missingExports } from './utils-barrel'
 
 interface InstallOptions {
   config: RootNativeConfig
@@ -37,10 +37,35 @@ export async function installComponents(
   spinner.start()
 
   const utilsRegistry = await fetchUtilsRegistry(config)
-  await copyUtilFiles(config, resolution, utilsRegistry, libDir)
-  await generateBarrel(resolution, utilsRegistry, libDir)
+  const kept = await copyUtilFiles(
+    config,
+    resolution,
+    utilsRegistry,
+    libDir,
+    force,
+  )
+  const copied = resolution.utils.filter((name) => !(name in kept))
+  await generateBarrel(copied, utilsRegistry, libDir)
 
   spinner.succeed('Utility files copied')
+
+  for (const [name, source] of Object.entries(kept)) {
+    const entry = utilsRegistry[name]
+    const file = path.relative(
+      cwd,
+      path.join(libDir, path.basename(entry.file)),
+    )
+    logger.warn(
+      `${file} differs from the registry, keeping it (use --force to overwrite)`,
+    )
+
+    const missing = missingExports(source, entry)
+    if (missing.length > 0) {
+      logger.warn(
+        `${file} doesn't export ${missing.join(', ')}. A component that imports one of them doesn't work.`,
+      )
+    }
+  }
 
   // 2. Copy component files
   for (const { entry } of resolution.components) {
@@ -102,35 +127,48 @@ export async function installComponents(
   }
 }
 
+const withLf = (text: string) => text.replace(/\r\n/g, '\n')
+
+/**
+ * Writes the utils of this run, and returns the source of each one it kept, by
+ * util name. A local file that differs can hold an edit, or be a file of the
+ * app with the same name, so only `force` replaces it.
+ */
 async function copyUtilFiles(
   config: RootNativeConfig,
   resolution: ResolutionResult,
   utilsRegistry: UtilsRegistry,
   libDir: string,
-): Promise<void> {
+  force: boolean,
+): Promise<Record<string, string>> {
   await fs.ensureDir(libDir)
+  const kept: Record<string, string> = {}
 
   for (const utilName of resolution.utils) {
     const utilEntry = utilsRegistry[utilName]
     if (!utilEntry) continue
 
     const content = await fetchFileContent(config, utilEntry.file)
-    const fileName = path.basename(utilEntry.file)
+    const file = path.join(libDir, path.basename(utilEntry.file))
 
-    await fs.writeFile(path.join(libDir, fileName), content, 'utf-8')
+    if (!force && (await fs.pathExists(file))) {
+      const local = await fs.readFile(file, 'utf-8')
+      if (withLf(local) !== withLf(content)) kept[utilName] = local
+      continue
+    }
+
+    await fs.writeFile(file, content, 'utf-8')
   }
+
+  return kept
 }
 
 async function generateBarrel(
-  resolution: ResolutionResult,
+  utilNames: string[],
   utilsRegistry: UtilsRegistry,
   libDir: string,
 ): Promise<void> {
-  const barrelContent = await buildUtilsBarrel(
-    libDir,
-    resolution.utils,
-    utilsRegistry,
-  )
+  const barrelContent = await buildUtilsBarrel(libDir, utilNames, utilsRegistry)
 
   await fs.writeFile(
     path.join(libDir, 'rootnative-utils.ts'),

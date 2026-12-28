@@ -79,7 +79,7 @@ npx rootnative add appbar      # auto-adds button + icon-button + typography
 ```
 
 Options:
-- `-f, --force` — Overwrite existing components
+- `-f, --force` — Overwrite existing components and utilities. Without it, `add` keeps each component that you have, and each `lib/` file that you changed
 - `-d, --dry-run` — Preview without writing files
 - `--package-manager <pm>` — Package manager to use (`npm`, `yarn`, `pnpm`, `bun`)
 

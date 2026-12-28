@@ -186,7 +186,7 @@ npx rootnative add appbar
 | Flag | Description |
 |------|-------------|
 | `-y`, `--yes` | Skip prompts and use defaults |
-| `--force`, `-f` | Overwrite existing component files |
+| `--force`, `-f` | Overwrite existing component and utility files |
 | `--dry-run`, `-d` | Preview what would be installed without writing any files |
 | `--package-manager <pm>` | Package manager to use (npm, yarn, pnpm, bun) |
 
@@ -195,7 +195,7 @@ npx rootnative add appbar
 1. The CLI fetches the component registry and checks the requested names.
 2. It resolves the full dependency graph.
 3. It shows a summary of what it will install: components, utilities, and npm packages.
-4. After your confirmation, it copies the utility files to your `lib/` directory.
+4. After your confirmation, it copies the utility files to your `lib/` directory. If a file is there already and differs, the CLI keeps yours and tells you. Pass `--force` to overwrite it, or run `update` with the component name to see the difference first.
 5. It generates a barrel file (`rootnative-utils.ts`) that re-exports only the utilities your installed components need.
 6. It fetches the component source files from the registry.
 7. It rewrites the import paths to match the alias configuration of your project.

@@ -31,15 +31,17 @@ async function fetchFromRepo(url: string) {
   return { ok: true, json: () => JSON.parse(content), text: () => content }
 }
 
-async function add(...names: string[]) {
+async function install(names: string[], force: boolean) {
   await installComponents({
     config,
     cwd,
     resolution: await resolveComponents(config, names),
     packageManager: 'npm',
-    force: false,
+    force,
   })
 }
+
+const add = (...names: string[]) => install(names, false)
 
 const namesIn = (list: string) =>
   list
@@ -119,6 +121,64 @@ describe('the utils barrel of a project with more than one component', () => {
     await add('icon')
 
     expect(await missingFromBarrel()).toEqual([])
+  })
+})
+
+describe('a util file that is in the project already', () => {
+  const printed = () =>
+    vi
+      .mocked(console.log)
+      .mock.calls.map((args) => args.join(' '))
+      .join('\n')
+
+  it('keeps an edit, and says so', async () => {
+    await add('button')
+    const edited = `${await fs.readFile(inLib('rtl.ts'), 'utf-8')}\n// mine\n`
+    await fs.writeFile(inLib('rtl.ts'), edited)
+    await add('divider')
+
+    expect(await fs.readFile(inLib('rtl.ts'), 'utf-8')).toBe(edited)
+    expect(printed()).toContain(
+      `${path.join('src/lib', 'rtl.ts')} differs from the registry`,
+    )
+    expect(printed()).not.toContain("doesn't export")
+    expect(await missingFromBarrel()).toEqual([])
+  })
+
+  it('overwrites an edit with --force', async () => {
+    await add('button')
+    const original = await fs.readFile(inLib('rtl.ts'), 'utf-8')
+    await fs.appendFile(inLib('rtl.ts'), '\n// mine\n')
+    await install(['divider'], true)
+
+    expect(await fs.readFile(inLib('rtl.ts'), 'utf-8')).toBe(original)
+    expect(printed()).not.toContain('differs from the registry')
+  })
+
+  it("keeps the app's own file, and names what it lacks", async () => {
+    const own = "export const brand = '#FF6B00'\n"
+    await fs.outputFile(inLib('color.ts'), own)
+    await add('button')
+
+    expect(await fs.readFile(inLib('color.ts'), 'utf-8')).toBe(own)
+    expect(printed()).toMatch(/color\.ts doesn't export alphaColor, blendColor/)
+    // A barrel that lists a missing name breaks every component.
+    expect(
+      await fs.readFile(inLib('rootnative-utils.ts'), 'utf-8'),
+    ).not.toMatch(/from '\.\/color'/)
+  })
+
+  it.each([
+    ['is the same', (text: string) => text],
+    ['has other line ends', (text: string) => text.replace(/\n/g, '\r\n')],
+  ])('says nothing when the file %s', async (_, change) => {
+    await add('button')
+    const local = change(await fs.readFile(inLib('rtl.ts'), 'utf-8'))
+    await fs.writeFile(inLib('rtl.ts'), local)
+    await add('divider')
+
+    expect(await fs.readFile(inLib('rtl.ts'), 'utf-8')).toBe(local)
+    expect(printed()).not.toContain('differs from the registry')
   })
 })
 

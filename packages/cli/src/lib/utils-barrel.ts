@@ -1,7 +1,7 @@
 import path from 'node:path'
 import fs from 'fs-extra'
 import { utilsBarrelFor } from './transform'
-import type { UtilsRegistry } from './types'
+import type { UtilEntry, UtilsRegistry } from './types'
 
 /** Whether a TypeScript source exports `name`, as a value or as a type. */
 function exportsName(source: string, name: string): boolean {
@@ -21,13 +21,20 @@ function exportsName(source: string, name: string): boolean {
   return false
 }
 
+/** The registry's exports of a util that a local copy of it doesn't have. */
+export function missingExports(source: string, entry: UtilEntry): string[] {
+  return [...entry.exports, ...(entry.typeExports ?? [])].filter(
+    (name) => !exportsName(source, name),
+  )
+}
+
 /**
  * The utils barrel for a project: the utils that this run copies, and the
- * ones that an earlier run left in `libDir`. Every installed component
+ * others that are in `libDir` already. Every installed component
  * imports from this one file, so a barrel with only the utils of this run
  * breaks the components that are already there.
  *
- * For a util of an earlier run, the file itself decides which names the
+ * For a util that this run doesn't copy, the file itself decides which names the
  * barrel lists. An older copy can lack a name that the registry has now, and
  * the app can have a file of its own with the name of a util.
  */
