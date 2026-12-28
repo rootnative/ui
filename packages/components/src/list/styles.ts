@@ -38,19 +38,24 @@ export function createListStyles(theme: MaterialTheme) {
   })
 }
 
-function segmentedCornerStyle(
-  theme: MaterialTheme,
-  position: ListItemPosition,
-) {
+/** Top and bottom corner radius of a segmented item at rest. */
+export function restCorners(theme: MaterialTheme, position: ListItemPosition) {
   const inner = theme.shape.cornerExtraSmall
   const outer = theme.shape.cornerLarge
-  const top = position === 'first' || position === 'single' ? outer : inner
-  const bottom = position === 'last' || position === 'single' ? outer : inner
   return {
-    borderTopLeftRadius: top,
-    borderTopRightRadius: top,
-    borderBottomLeftRadius: bottom,
-    borderBottomRightRadius: bottom,
+    top: position === 'first' || position === 'single' ? outer : inner,
+    bottom: position === 'last' || position === 'single' ? outer : inner,
+  }
+}
+
+/** A spring can pass its end value, and a radius below 0 is not valid. */
+export function cornerStyle(top: number, bottom: number) {
+  'worklet'
+  return {
+    borderTopLeftRadius: Math.max(0, top),
+    borderTopRightRadius: Math.max(0, top),
+    borderBottomLeftRadius: Math.max(0, bottom),
+    borderBottomRightRadius: Math.max(0, bottom),
   }
 }
 
@@ -73,6 +78,7 @@ export function createListItemStyles(
   }: ListItemStyleOptions,
 ) {
   const isSegmented = variant === 'segmented'
+  const corners = restCorners(theme, position)
   const headlineColor = contentColor ?? theme.colors.onSurface
 
   return StyleSheet.create({
@@ -85,7 +91,7 @@ export function createListItemStyles(
         ? SEGMENTED_PADDING_VERTICAL
         : ITEM_PADDING_VERTICAL,
       backgroundColor: containerColor,
-      ...(isSegmented ? segmentedCornerStyle(theme, position) : undefined),
+      ...(isSegmented ? cornerStyle(corners.top, corners.bottom) : undefined),
     },
     interactiveContainer: {
       cursor: 'pointer',

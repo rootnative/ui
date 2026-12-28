@@ -252,6 +252,18 @@ const CASES: readonly ReducedMotionCase[] = [
     settle: pressIn('rm-item'),
   },
   {
+    name: 'ListItem (segmented)',
+    render: () => (
+      <ListItem
+        headlineText="Inbox"
+        variant="segmented"
+        onPress={() => {}}
+        testID="rm-segment"
+      />
+    ),
+    settle: pressIn('rm-segment'),
+  },
+  {
     name: 'Avatar',
     render: () => (
       <Avatar

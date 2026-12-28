@@ -1,6 +1,7 @@
 import { Animated } from '@rootnative/inertia/reanimated'
 import { resolveLogicalKey } from '@rootnative/utils'
 import { useContext, useMemo } from 'react'
+import type { ReactElement } from 'react'
 import { Text, View } from 'react-native'
 import { AnimatedPressable } from '../internal/AnimatedPressable'
 import { composeHandlers } from '../internal/composeHandlers'
@@ -10,7 +11,9 @@ import { useMaterialTheme } from '../internal/useMaterialTheme'
 import { useStateLayer } from '../internal/useStateLayer'
 import { ListContext, ListItemPlaceContext } from './context'
 import { contentGapStyle, createListItemStyles, sideInsetStyle } from './styles'
-import type { ListItemLines, ListItemProps } from './types'
+import type { ListItemLines, ListItemPosition, ListItemProps } from './types'
+import { useSegmentedShape } from './useSegmentedShape'
+import type { SegmentedShape } from './useSegmentedShape'
 
 function getLines(
   supportingText: string | undefined,
@@ -23,6 +26,21 @@ function getLines(
   if (supportingText && (overlineText || supportingTextCanWrap)) return 3
   if (supportingText || overlineText) return 2
   return 1
+}
+
+interface WithSegmentedShapeProps {
+  position: ListItemPosition
+  disabled: boolean
+  children: (shape: SegmentedShape) => ReactElement
+}
+
+/** A component of its own, so a standard item doesn't pay for the morph. */
+function WithSegmentedShape({
+  position,
+  disabled,
+  children,
+}: WithSegmentedShapeProps) {
+  return children(useSegmentedShape(position, disabled))
 }
 
 export function ListItem({
@@ -164,7 +182,7 @@ export function ListItem({
     )
   }
 
-  return (
+  const renderPressable = (shape?: SegmentedShape) => (
     <AnimatedPressable
       // Default role — placed before the props spread so consumer-provided
       // `accessibilityRole` / `role` props win (e.g. "link", "menuitem").
@@ -174,7 +192,10 @@ export function ListItem({
       hitSlop={4}
       disabled={isDisabled}
       onPress={onPress}
-      {...composeHandlers(handlers, props)}
+      {...composeHandlers(
+        shape ? composeHandlers(handlers, shape.handlers) : handlers,
+        props,
+      )}
       style={[
         styles.container,
         inset,
@@ -184,12 +205,18 @@ export function ListItem({
         // must come after the static container background so Reanimated's
         // prop diff sees it.
         stateLayerStyle,
+        shape?.style,
         isDisabled ? styles.disabledContainer : undefined,
         style,
       ]}
     >
       <Animated.View
-        style={[styles.focusRing, animatedFocusRingStyle, pointerEvents.none]}
+        style={[
+          styles.focusRing,
+          shape?.ringStyle,
+          animatedFocusRingStyle,
+          pointerEvents.none,
+        ]}
       />
       {isDisabled ? (
         <View style={styles.disabledContentWrapper}>{content}</View>
@@ -197,5 +224,12 @@ export function ListItem({
         content
       )}
     </AnimatedPressable>
+  )
+
+  if (variant !== 'segmented') return renderPressable()
+  return (
+    <WithSegmentedShape position={resolvedPosition} disabled={isDisabled}>
+      {renderPressable}
+    </WithSegmentedShape>
   )
 }
