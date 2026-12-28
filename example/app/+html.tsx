@@ -10,10 +10,22 @@ import {
 } from 'expo-router/html'
 import type { PropsWithChildren } from 'react'
 import { analyticsScript } from '../src/analytics'
+import { embedScript, firstPaintCss } from '../src/first-paint'
 
-const SCHEME_GUARD_CSS = schemeGuardCss({
-  background: darkTheme.colors.background,
-})
+const GUARD_TIMEOUT_MS = 8000
+
+const SCHEME_GUARD_CSS =
+  schemeGuardCss({
+    background: darkTheme.colors.background,
+    timeoutMs: GUARD_TIMEOUT_MS,
+  }) +
+  firstPaintCss(
+    {
+      title: darkTheme.colors.onSurface,
+      intro: darkTheme.colors.onSurfaceVariant,
+    },
+    GUARD_TIMEOUT_MS,
+  )
 
 export default function Root({ children }: PropsWithChildren) {
   const { htmlAttributes, headNodes, bodyAttributes, bodyNodes } =
@@ -37,9 +49,11 @@ export default function Root({ children }: PropsWithChildren) {
         {/*
           The export holds the light theme. For a dark-scheme reader these
           two hide the page until ThemeProvider shows the dark theme, so the
-          light server paint never shows.
+          light server paint never shows. Only the title and the intro show
+          before that, in their dark colors.
         */}
         <script dangerouslySetInnerHTML={{ __html: schemeGuardScript() }} />
+        <script dangerouslySetInnerHTML={{ __html: embedScript }} />
         <style dangerouslySetInnerHTML={{ __html: SCHEME_GUARD_CSS }} />
         {/*
           SPA redirect handler for GitHub Pages.

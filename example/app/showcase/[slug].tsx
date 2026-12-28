@@ -15,6 +15,7 @@ import { Link, useLocalSearchParams } from 'expo-router'
 import { useMemo } from 'react'
 import { ScrollView, StyleSheet } from 'react-native'
 import { findEntry } from '../../src/catalog'
+import { firstPaint } from '../../src/first-paint'
 import { pageMetadata } from '../../src/metadata'
 import {
   findShowcase,
@@ -105,10 +106,18 @@ export default function ShowcaseScreen() {
       <PageHead {...meta} />
       <Container width="expanded" p="lg" gap="lg">
         <Column gap="xs">
-          <Typography level={2} variant="headlineSmall">
+          <Typography
+            {...firstPaint('title')}
+            level={2}
+            variant="headlineSmall"
+          >
             {entry.title}
           </Typography>
-          <Typography variant="bodyMedium" style={mutedText}>
+          <Typography
+            {...firstPaint('intro')}
+            variant="bodyMedium"
+            style={mutedText}
+          >
             {entry.description}
           </Typography>
         </Column>

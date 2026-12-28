@@ -46,6 +46,7 @@ import {
   type ViewStyle,
 } from 'react-native'
 import { matchesQuery, sections, totalComponents } from '../src/catalog'
+import { firstPaint } from '../src/first-paint'
 import { pageMetadata } from '../src/metadata'
 import {
   BreakpointCase,
@@ -945,6 +946,7 @@ export default function HomeScreen() {
                 </Typography>
               </Row>
               <Typography
+                {...firstPaint('title')}
                 level={2}
                 variant={HERO_VARIANT.compact}
                 style={heroTextStyle}
@@ -952,6 +954,7 @@ export default function HomeScreen() {
                 Root Native UI
               </Typography>
               <Typography
+                {...firstPaint('intro')}
                 variant={TAGLINE_VARIANT.compact}
                 style={[captionStyle, taglineTextStyle]}
               >

@@ -13,6 +13,7 @@ import { PageHead } from '@rootnative/seo/expo-router'
 import { Link } from 'expo-router'
 import { useMemo, useState } from 'react'
 import { ScrollView, StyleSheet } from 'react-native'
+import { firstPaint } from './first-paint'
 
 export type Language = 'en' | 'de'
 
@@ -99,10 +100,18 @@ export function I18nScreen({ language }: { language: Language }) {
       <PageHead {...i18nMeta(language)} />
       <Container width="medium" p="lg" gap="lg">
         <Column gap="xs">
-          <Typography level={2} variant="headlineSmall">
+          <Typography
+            {...firstPaint('title')}
+            level={2}
+            variant="headlineSmall"
+          >
             {copy.title}
           </Typography>
-          <Typography variant="bodyMedium" style={mutedText}>
+          <Typography
+            {...firstPaint('intro')}
+            variant="bodyMedium"
+            style={mutedText}
+          >
             {copy.description}
           </Typography>
         </Column>

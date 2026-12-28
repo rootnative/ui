@@ -5,6 +5,7 @@ import { PageHead } from '@rootnative/seo/expo-router'
 import { Link } from 'expo-router'
 import { useMemo } from 'react'
 import { ScrollView, StyleSheet } from 'react-native'
+import { firstPaint } from '../../src/first-paint'
 import { pageMetadata } from '../../src/metadata'
 import { SHOWCASE_PATH, showcaseEntries } from '../../src/showcase'
 
@@ -38,10 +39,18 @@ export default function ShowcaseListScreen() {
       <PageHead {...SHOWCASE_META} />
       <Container width="expanded" p="lg" gap="lg">
         <Column gap="xs">
-          <Typography level={2} variant="headlineSmall">
+          <Typography
+            {...firstPaint('title')}
+            level={2}
+            variant="headlineSmall"
+          >
             Showcase
           </Typography>
-          <Typography variant="bodyMedium" style={mutedText}>
+          <Typography
+            {...firstPaint('intro')}
+            variant="bodyMedium"
+            style={mutedText}
+          >
             {DESCRIPTION}
           </Typography>
         </Column>

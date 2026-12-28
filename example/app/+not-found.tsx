@@ -5,6 +5,7 @@ import { PageHead } from '@rootnative/seo/expo-router'
 import { Link } from 'expo-router'
 import { useMemo } from 'react'
 import { ScrollView, StyleSheet } from 'react-native'
+import { firstPaint } from '../src/first-paint'
 import { pageMetadata } from '../src/metadata'
 
 // The host serves this page at every unknown path, so it has no canonical
@@ -35,10 +36,18 @@ export default function NotFoundScreen() {
       <PageHead {...NOT_FOUND_META} />
       <Container width="expanded" p="lg" gap="lg">
         <Column gap="xs">
-          <Typography level={2} variant="headlineSmall">
+          <Typography
+            {...firstPaint('title')}
+            level={2}
+            variant="headlineSmall"
+          >
             Page not found
           </Typography>
-          <Typography variant="bodyMedium" style={mutedText}>
+          <Typography
+            {...firstPaint('intro')}
+            variant="bodyMedium"
+            style={mutedText}
+          >
             This address has no demo. Every component starts from the home page.
           </Typography>
         </Column>

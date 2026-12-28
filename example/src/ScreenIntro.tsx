@@ -12,6 +12,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Linking, Platform, StyleSheet, View } from 'react-native'
 import { DOCS_BASE_URL, findEntry } from './catalog'
 import { canCopy, copyToClipboard } from './clipboard'
+import { firstPaint } from './first-paint'
 import { useHydrated } from './use-hydrated'
 
 const COPIED_RESET_MS = 1600
@@ -85,10 +86,14 @@ export function ScreenIntro() {
   return (
     <Column gap="md">
       <Column gap="xs">
-        <Typography level={2} variant="headlineSmall">
+        <Typography {...firstPaint('title')} level={2} variant="headlineSmall">
           {entry.label}
         </Typography>
-        <Typography variant="bodyMedium" color={theme.colors.onSurfaceVariant}>
+        <Typography
+          {...firstPaint('intro')}
+          variant="bodyMedium"
+          color={theme.colors.onSurfaceVariant}
+        >
           {entry.description}
         </Typography>
       </Column>
