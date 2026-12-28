@@ -13,7 +13,7 @@
 | A new project from scratch | `rootnative create` |
 | The copy-paste workflow in an existing project | `rootnative init` |
 | Copy a component (and its dependencies) into the project | `rootnative add <component>` |
-| Refresh installed component files from the pinned registry | `rootnative update` |
+| Refresh installed component files from the pinned registry | `rootnative update --all` |
 | Move to a new release — bump `@rootnative/core` and the registry pin | `rootnative upgrade` |
 | See what is available and what is installed | `rootnative list` |
 | Diagnose a broken setup | `rootnative doctor` |
@@ -85,9 +85,10 @@ Options:
 
 #### `rootnative update [components...]`
 
-Update installed components to latest registry version.
+Update installed components to latest registry version. Give component names or `--all`. An update overwrites local changes in these files.
 
 Options:
+- `-y, --yes` — Skip confirmation prompt
 - `-a, --all` — Update all installed components
 - `-d, --dry-run` — Show diff without applying
 
@@ -101,7 +102,7 @@ npx rootnative upgrade -y      # Non-interactive — skip confirmation
 ```
 
 Options:
-- `-y, --yes` — Skip confirmation prompt
+- `-y, --yes` — Skip confirmation prompt, also the one of `--all`
 - `-a, --all` — Also update the installed component files, not just the package
 - `--latest` — Move to the newest line, also across a breaking change
 - `--package-manager <pm>` — Package manager to use (`npm`, `yarn`, `pnpm`, `bun`)

@@ -117,7 +117,7 @@ export async function addCommand(
   const packageManager = options.packageManager ?? project.packageManager
 
   // Install
-  await installComponents({
+  const isComplete = await installComponents({
     config,
     cwd,
     resolution,
@@ -126,8 +126,14 @@ export async function addCommand(
   })
 
   logger.break()
-  logger.success(
-    `Added ${allNames.length} component(s): ${allNames.join(', ')}`,
-  )
+  const added = `${allNames.length} component(s): ${allNames.join(', ')}`
+  if (isComplete) {
+    logger.success(`Added ${added}`)
+  } else {
+    logger.warn(
+      `Copied ${added}. Install the npm packages before you use them.`,
+    )
+    process.exitCode = 1
+  }
   logger.break()
 }

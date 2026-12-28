@@ -34,9 +34,14 @@ interface InstallOptions {
   force: boolean
 }
 
+/**
+ * Copies the components and the utilities, and installs the npm packages that
+ * the project lacks. Gives false when the packages didn't install: the files
+ * are in the project, but they can't run yet.
+ */
 export async function installComponents(
   options: InstallOptions,
-): Promise<void> {
+): Promise<boolean> {
   const { config, cwd, resolution, project, force } = options
 
   const componentsDir = resolveAliasPath(config.aliases.components, cwd)
@@ -137,8 +142,10 @@ export async function installComponents(
       for (const command of commands) {
         logger.error(`Run manually: ${formatCommand(command)}`)
       }
+      return false
     }
   }
+  return true
 }
 
 const withLf = (text: string) => text.replace(/\r\n/g, '\n')

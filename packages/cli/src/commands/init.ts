@@ -297,6 +297,13 @@ export async function initCommand(
       logger.break()
       logger.error('Failed to install @rootnative/core')
       logger.info(`Run manually: ${chalk.bold(command)}`)
+      logger.break()
+      logger.warn(
+        'rootnative.json is ready. Install @rootnative/core before you add components.',
+      )
+      logger.break()
+      process.exitCode = 1
+      return
     }
   }
 

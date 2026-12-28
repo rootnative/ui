@@ -107,6 +107,10 @@ does.
 
 ## Commands
 
+A command exits with 1 when it fails, so a script or a CI job stops there. A
+failed install of npm packages is a failure too. The files that the CLI wrote
+stay, and it prints the command that you run by hand.
+
 ### `create`
 
 Creates a new project with Root Native UI set up. See [Quick Start](./quick-start.md) for the full steps.
@@ -212,10 +216,13 @@ npx rootnative update button
 npx rootnative update --all
 ```
 
+Give a component name or `--all`. The CLI shows the difference for each file, and asks before it writes. An update overwrites your own changes in these files, also with `-y`, so read the difference with `--dry-run` first.
+
 **Options:**
 
 | Flag | Description |
 |------|-------------|
+| `-y`, `--yes` | Skip confirmation prompt |
 | `-a`, `--all` | Update all installed components |
 | `-d`, `--dry-run` | Show diff without applying changes |
 
@@ -237,7 +244,7 @@ npx rootnative upgrade
 
 | Flag | Description |
 |------|-------------|
-| `-y`, `--yes` | Skip confirmation prompt |
+| `-y`, `--yes` | Skip confirmation prompt, also the one of `--all` |
 | `-a`, `--all` | Also update all installed component files |
 | `--latest` | Move to the newest line, also across a breaking change |
 | `--package-manager <pm>` | Package manager to use (npm, yarn, pnpm, bun) |

@@ -138,10 +138,11 @@ Options:
 
 | Flag | Description |
 |------|-------------|
+| `-y, --yes` | Skip confirmation prompt |
 | `-a, --all` | Update all installed components |
 | `-d, --dry-run` | Show diff without applying changes |
 
-The command finds your local changes with a diff against the registry source. If you changed component files, review the diff with `--dry-run` before you apply the update.
+The command finds your local changes with a diff against the registry source. If you changed component files, review the diff with `--dry-run` before you apply the update: it overwrites your changes, also with `-y`.
 
 ### `rootnative upgrade`
 
@@ -155,7 +156,7 @@ Options:
 
 | Flag | Description |
 |------|-------------|
-| `-y, --yes` | Skip confirmation prompt |
+| `-y, --yes` | Skip confirmation prompt, also the one of `--all` |
 | `-a, --all` | Also update all installed component files |
 | `--latest` | Move to the newest line, also across a breaking change |
 | `--package-manager <pm>` | Package manager to use (npm, yarn, pnpm, bun) |

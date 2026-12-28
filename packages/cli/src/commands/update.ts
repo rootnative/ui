@@ -14,6 +14,8 @@ import { buildUtilsBarrel } from '../lib/utils-barrel'
 interface UpdateOptions {
   dryRun: boolean
   all: boolean
+  /** Applies the updates without the confirmation prompt. */
+  yes?: boolean
 }
 
 export async function updateCommand(
@@ -38,7 +40,7 @@ export async function updateCommand(
     const installed = await getInstalledComponents(componentsDir)
 
     if (installed.length === 0) {
-      spinner.fail('No components installed')
+      spinner.info('No components installed')
       return
     }
 
@@ -60,10 +62,12 @@ export async function updateCommand(
       spinner.fail(
         `Not installed: ${missing.join(', ')}. Use "rootnative add" instead.`,
       )
+      process.exitCode = 1
       return
     }
   } else {
     spinner.fail('Specify component names or use --all to update everything.')
+    process.exitCode = 1
     return
   }
 
@@ -219,16 +223,18 @@ export async function updateCommand(
   }
 
   // Prompt for confirmation
-  const { proceed } = await prompts({
-    type: 'confirm',
-    name: 'proceed',
-    message: `Apply updates to ${changedComponents.length} component(s)?`,
-    initial: true,
-  })
+  if (!options.yes) {
+    const { proceed } = await prompts({
+      type: 'confirm',
+      name: 'proceed',
+      message: `Apply updates to ${changedComponents.length} component(s)?`,
+      initial: true,
+    })
 
-  if (!proceed) {
-    logger.info('Cancelled.')
-    return
+    if (!proceed) {
+      logger.info('Cancelled.')
+      return
+    }
   }
 
   // Apply updates

@@ -103,6 +103,7 @@ program
   .command('update')
   .description('Update installed components to the latest version')
   .argument('[components...]', 'Component names to update')
+  .option('-y, --yes', 'Skip confirmation prompt', false)
   .option('-a, --all', 'Update all installed components', false)
   .option('-d, --dry-run', 'Show diff without applying changes', false)
   .action(async (components: string[], options) => {
@@ -110,6 +111,7 @@ program
       await updateCommand(components, process.cwd(), {
         all: options.all,
         dryRun: options.dryRun,
+        yes: options.yes,
       })
     } catch (error) {
       handleError(error)

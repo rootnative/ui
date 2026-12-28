@@ -202,7 +202,11 @@ export async function upgradeCommand(
 
     if (options.all) {
       logger.info('Updating installed components...')
-      await updateCommand([], cwd, { all: true, dryRun: false })
+      await updateCommand([], cwd, {
+        all: true,
+        dryRun: false,
+        yes: options.yes,
+      })
     }
 
     return
@@ -404,6 +408,10 @@ export async function upgradeCommand(
   // 12. Optionally update all installed component files
   if (options.all) {
     logger.info('Updating installed components...')
-    await updateCommand([], cwd, { all: true, dryRun: false })
+    await updateCommand([], cwd, {
+      all: true,
+      dryRun: false,
+      yes: options.yes,
+    })
   }
 }

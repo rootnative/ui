@@ -552,6 +552,7 @@ export async function createCommand(
   }
 
   // --- Install dependencies ---
+  const installCmd = getInstallCommand(packageManager)
   let shouldInstall = options.yes
 
   if (!options.yes) {
@@ -564,8 +565,8 @@ export async function createCommand(
     shouldInstall = value
   }
 
+  let isInstalled = false
   if (shouldInstall) {
-    const installCmd = getInstallCommand(packageManager)
     const [cmd, ...args] = installCmd.split(' ')
 
     logger.break()
@@ -576,27 +577,30 @@ export async function createCommand(
       await execa(cmd, args, { cwd: targetDir, stdio: 'inherit' })
       logger.break()
       logger.success('Dependencies installed')
+      isInstalled = true
     } catch {
       logger.break()
       logger.error('Failed to install dependencies')
-      logger.info(
-        `Run manually: ${chalk.bold(
-          useCurrentDir ? installCmd : `cd ${projectName} && ${installCmd}`,
-        )}`,
-      )
+      process.exitCode = 1
     }
   }
 
   // --- Done ---
   logger.break()
-  logger.success(`Project ${chalk.bold(displayName)} is ready!`)
+  if (shouldInstall && !isInstalled) {
+    logger.warn(
+      `Project ${chalk.bold(displayName)} is created, but its dependencies aren't installed.`,
+    )
+  } else {
+    logger.success(`Project ${chalk.bold(displayName)} is ready!`)
+  }
   logger.break()
   logger.info('Next steps:')
   if (!useCurrentDir) {
     logger.info(`  cd ${projectName}`)
   }
-  if (!shouldInstall) {
-    logger.info(`  ${getInstallCommand(packageManager)}`)
+  if (!isInstalled) {
+    logger.info(`  ${installCmd}`)
   }
   logger.info('  npx expo start')
   logger.break()

@@ -100,7 +100,7 @@ npx rootnative create my-app -y          # Non-interactive (defaults)
 npx rootnative create -t with-router     # Use router template
 npx rootnative init                      # Initialize existing project for CLI workflow
 npx rootnative add button card           # Copy component source into your project
-npx rootnative update                    # Update installed components
+npx rootnative update --all              # Update installed components
 npx rootnative upgrade                   # Upgrade @rootnative/core + install new peer deps
 npx rootnative list                      # List available components
 npx rootnative doctor                    # Check project health
