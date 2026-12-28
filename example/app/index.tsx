@@ -30,7 +30,7 @@ import {
   TextField,
   Typography,
 } from '@rootnative/components'
-import { useTheme, useBreakpointValue } from '@rootnative/core'
+import { useTheme } from '@rootnative/core'
 import type { MaterialTheme } from '@rootnative/core'
 import type { PageMeta } from '@rootnative/seo'
 import { PageHead } from '@rootnative/seo/expo-router'
@@ -43,9 +43,15 @@ import {
   StyleSheet,
   useWindowDimensions,
   View,
+  type ViewStyle,
 } from 'react-native'
 import { matchesQuery, sections, totalComponents } from '../src/catalog'
 import { pageMetadata } from '../src/metadata'
+import {
+  BreakpointCase,
+  useBreakpointStyle,
+  useBreakpointTypography,
+} from '../src/responsive'
 import { SHOWCASE_PATH } from '../src/showcase'
 import { site } from '../src/site'
 import { useHydrated } from '../src/use-hydrated'
@@ -743,6 +749,56 @@ function Preview({ label, theme }: { label: string; theme: MaterialTheme }) {
 
 const ALL_CATEGORIES = 'all'
 
+const COLUMNS = { compact: 2, medium: 3, expanded: 4 }
+const PADDING = { compact: 16, medium: 24, expanded: 32 }
+const PREVIEW_HEIGHT = { compact: 128, medium: 144, expanded: 160 }
+const HERO_VARIANT = {
+  compact: 'displaySmall',
+  medium: 'displayMedium',
+  expanded: 'displayLarge',
+} as const
+const TAGLINE_VARIANT = {
+  compact: 'bodyLarge',
+  medium: 'titleMedium',
+  expanded: 'titleLarge',
+} as const
+const SECTION_TITLE_VARIANT = {
+  compact: 'titleMedium',
+  medium: 'titleLarge',
+} as const
+// All four stats only fit on one line from `expanded` up. Below that they go
+// in a 2×2 grid — a wrapping row would strand the `·` separators at the end
+// of each line.
+const STATS_LAYOUT = { compact: 'grid', expanded: 'row' } as const
+// Categories are one choice from five, which is a single-select button
+// group in MD3, not a row of filter chips. The five labels need about
+// 440dp, so a compact screen gets scrollable tabs instead. From `large` up
+// the search and the group share one row.
+const CATEGORY_CONTROL = { compact: 'tabs', medium: 'group' } as const
+const TOOLBAR_IN_ROW = { compact: false, large: true }
+
+const scrollPadding = (padding: number): ViewStyle => ({
+  paddingHorizontal: padding,
+  paddingBottom: padding * 2,
+})
+const heroPadding = (padding: number): ViewStyle => ({ paddingTop: padding })
+// Negative margins let the opaque band cover the side gutters, so a card
+// that scrolls under the stuck toolbar does not show at its edges.
+const toolbarGutter = (padding: number): ViewStyle => ({
+  marginHorizontal: -padding,
+  paddingHorizontal: padding,
+})
+const previewBox = (height: number): ViewStyle => ({ height })
+const toolbarDirection = (inRow: boolean): ViewStyle =>
+  inRow
+    ? { flexDirection: 'row', alignItems: 'center', gap: 16 }
+    : { flexDirection: 'column', alignItems: 'stretch', gap: 8 }
+const searchFlex = (inRow: boolean): ViewStyle => ({
+  flexGrow: inRow ? 1 : 0,
+  flexShrink: inRow ? 1 : 0,
+  flexBasis: inRow ? 0 : 'auto',
+})
+
 const previewMutedText = (theme: MaterialTheme) => ({
   color: theme.colors.onSurfaceVariant,
 })
@@ -763,56 +819,26 @@ export default function HomeScreen() {
   // render must hold it too, and the embed drops it on the next render.
   const { embed } = useLocalSearchParams<{ embed?: string }>()
   const isEmbedded = hydrated && embed === '1'
-  const columnsForBreakpoint = useBreakpointValue({
-    compact: 2,
-    medium: 3,
-    expanded: 4,
-    large: 4,
-  })
   // Two 128px-preview cards need ~190dp each before their contents start
   // truncating — under ~400dp wide the grid drops to a single column. The
-  // export server has a 0 wide window, so the rule waits for hydration; the
-  // static HTML holds the compact column count and the client agrees with it
-  // on its first render.
-  const columns = hydrated && width < 400 ? 1 : columnsForBreakpoint
-  const padding = useBreakpointValue({
-    compact: 16,
-    medium: 24,
-    expanded: 32,
-  })
-  const previewHeight = useBreakpointValue({
-    compact: 128,
-    medium: 144,
-    expanded: 160,
-  })
-  const heroVariant = useBreakpointValue({
-    compact: 'displaySmall' as const,
-    medium: 'displayMedium' as const,
-    expanded: 'displayLarge' as const,
-  })
-  const taglineVariant = useBreakpointValue({
-    compact: 'bodyLarge' as const,
-    medium: 'titleMedium' as const,
-    expanded: 'titleLarge' as const,
-  })
-  const sectionTitleVariant = useBreakpointValue({
-    compact: 'titleMedium' as const,
-    medium: 'titleLarge' as const,
-  })
-  // All four stats only fit on one line from `expanded` up. Below that they go
-  // in a 2×2 grid — a wrapping row would strand the `·` separators at the end
-  // of each line.
-  const statsInline = useBreakpointValue({
-    compact: false,
-    expanded: true,
-  })
+  // export server has a 0 wide window, so the rule waits for hydration.
+  const columns = hydrated && width < 400 ? 1 : COLUMNS
+  const scrollStyle = useBreakpointStyle(PADDING, scrollPadding)
+  const heroSlotStyle = useBreakpointStyle(PADDING, heroPadding)
+  const toolbarGutterStyle = useBreakpointStyle(PADDING, toolbarGutter)
+  const toolbarRowStyle = useBreakpointStyle(TOOLBAR_IN_ROW, toolbarDirection)
+  const searchStyle = useBreakpointStyle(TOOLBAR_IN_ROW, searchFlex)
+  const previewHeightStyle = useBreakpointStyle(PREVIEW_HEIGHT, previewBox)
+  const heroTextStyle = useBreakpointTypography(HERO_VARIANT)
+  const taglineTextStyle = useBreakpointTypography(TAGLINE_VARIANT)
+  const sectionTitleStyle = useBreakpointTypography(SECTION_TITLE_VARIANT)
 
   const previewBoxStyle = useMemo(
-    () => ({
-      height: previewHeight,
-      backgroundColor: theme.colors.surfaceContainerLow,
-    }),
-    [previewHeight, theme.colors.surfaceContainerLow],
+    () => [
+      previewHeightStyle,
+      { backgroundColor: theme.colors.surfaceContainerLow },
+    ],
+    [previewHeightStyle, theme.colors.surfaceContainerLow],
   )
   const captionStyle = useMemo(
     () => ({ color: theme.colors.onSurfaceVariant }),
@@ -869,15 +895,6 @@ export default function HomeScreen() {
     setCategory(null)
   }, [])
 
-  // Categories are one choice from five, which is a single-select button
-  // group in MD3, not a row of filter chips. The five labels need about
-  // 440dp, so a compact screen gets scrollable tabs instead. From `large` up
-  // the search and the group share one row.
-  const toolbarLayout = useBreakpointValue({
-    compact: 'tabs' as const,
-    medium: 'stacked' as const,
-    large: 'row' as const,
-  })
   const categoryItems = useMemo(
     () => [
       { value: ALL_CATEGORIES, label: 'All' },
@@ -894,54 +911,9 @@ export default function HomeScreen() {
     setCategory(value === null || value === ALL_CATEGORIES ? null : value)
   }, [])
 
-  const heroSlotStyle = useMemo(() => ({ paddingTop: padding }), [padding])
-  // Negative margins let the opaque band cover the side gutters, so a card
-  // that scrolls under the stuck toolbar does not show at its edges.
   const toolbarStyle = useMemo(
-    () => ({
-      backgroundColor: theme.colors.surface,
-      marginHorizontal: -padding,
-      paddingHorizontal: padding,
-    }),
-    [padding, theme.colors.surface],
-  )
-  const tabsBleedStyle = useMemo(
-    () => ({ marginStart: -padding, marginEnd: -padding }),
-    [padding],
-  )
-
-  const searchBar = (
-    <SearchBar
-      placeholder={`Search ${totalComponents} components`}
-      value={query}
-      onChangeText={setQuery}
-      autoCapitalize="none"
-      autoCorrect={false}
-      style={toolbarLayout === 'row' ? styles.searchInRow : undefined}
-    />
-  )
-  const categoryGroup = (
-    <ButtonGroup
-      variant="connected"
-      selectionMode="single"
-      items={categoryItems}
-      value={category ?? ALL_CATEGORIES}
-      onValueChange={selectCategory}
-      accessibilityLabel="Component category"
-      style={toolbarLayout === 'row' ? styles.groupInRow : undefined}
-    />
-  )
-  const categoryTabs = (
-    <Tabs
-      variant="secondary"
-      scrollable
-      edgePadding={padding}
-      items={categoryItems}
-      value={category ?? ALL_CATEGORIES}
-      onValueChange={selectCategory}
-      accessibilityLabel="Component category"
-      style={tabsBleedStyle}
-    />
+    () => [toolbarGutterStyle, { backgroundColor: theme.colors.surface }],
+    [toolbarGutterStyle, theme.colors.surface],
   )
 
   return (
@@ -953,10 +925,7 @@ export default function HomeScreen() {
       */}
       <PageHead {...HOME_META} />
       <ScrollView
-        contentContainerStyle={[
-          styles.scroll,
-          { paddingHorizontal: padding, paddingBottom: padding * 2 },
-        ]}
+        contentContainerStyle={[styles.scroll, scrollStyle]}
         // The toolbar is child 1. The hero slot is child 0 and always renders,
         // even empty in the embed, so the index does not move.
         stickyHeaderIndices={[1]}
@@ -975,14 +944,21 @@ export default function HomeScreen() {
                   Material Design 3 by default
                 </Typography>
               </Row>
-              <Typography level={2} variant={heroVariant}>
+              <Typography
+                level={2}
+                variant={HERO_VARIANT.compact}
+                style={heroTextStyle}
+              >
                 Root Native UI
               </Typography>
-              <Typography variant={taglineVariant} style={captionStyle}>
+              <Typography
+                variant={TAGLINE_VARIANT.compact}
+                style={[captionStyle, taglineTextStyle]}
+              >
                 React Native components in your design. Change the theme, one
                 component, or its source code.
               </Typography>
-              {statsInline ? (
+              <BreakpointCase values={STATS_LAYOUT} value="row">
                 <Row gap="md" align="center" style={styles.statsRow}>
                   {stats.map((stat, idx) => (
                     <Row gap="md" align="center" key={stat.label}>
@@ -1002,7 +978,8 @@ export default function HomeScreen() {
                     </Row>
                   ))}
                 </Row>
-              ) : (
+              </BreakpointCase>
+              <BreakpointCase values={STATS_LAYOUT} value="grid">
                 <Grid columns={2} gap="md" style={styles.statsRow}>
                   {stats.map((stat) => (
                     <Column key={stat.label}>
@@ -1015,7 +992,7 @@ export default function HomeScreen() {
                     </Column>
                   ))}
                 </Grid>
-              )}
+              </BreakpointCase>
               <Link href={SHOWCASE_PATH} asChild>
                 <Button variant="text" trailingIcon="arrow-right">
                   Showcase: patterns built from several components
@@ -1027,17 +1004,38 @@ export default function HomeScreen() {
 
         <View style={toolbarStyle}>
           <Container width="large" style={styles.toolbarContent}>
-            {toolbarLayout === 'row' ? (
-              <Row gap="md" align="center">
-                {searchBar}
-                {categoryGroup}
-              </Row>
-            ) : (
-              <Column gap="sm">
-                {searchBar}
-                {toolbarLayout === 'tabs' ? categoryTabs : categoryGroup}
-              </Column>
-            )}
+            <View style={toolbarRowStyle}>
+              <SearchBar
+                placeholder={`Search ${totalComponents} components`}
+                value={query}
+                onChangeText={setQuery}
+                autoCapitalize="none"
+                autoCorrect={false}
+                style={searchStyle}
+              />
+              <BreakpointCase values={CATEGORY_CONTROL} value="tabs">
+                <Tabs
+                  variant="secondary"
+                  scrollable
+                  edgePadding={PADDING.compact}
+                  items={categoryItems}
+                  value={category ?? ALL_CATEGORIES}
+                  onValueChange={selectCategory}
+                  accessibilityLabel="Component category"
+                  style={styles.tabsBleed}
+                />
+              </BreakpointCase>
+              <BreakpointCase values={CATEGORY_CONTROL} value="group">
+                <ButtonGroup
+                  variant="connected"
+                  selectionMode="single"
+                  items={categoryItems}
+                  value={category ?? ALL_CATEGORIES}
+                  onValueChange={selectCategory}
+                  accessibilityLabel="Component category"
+                />
+              </BreakpointCase>
+            </View>
           </Container>
         </View>
 
@@ -1072,7 +1070,10 @@ export default function HomeScreen() {
           {visibleSections.map((section) => (
             <Column gap="md" key={section.title}>
               <Column gap="xs">
-                <Typography variant={sectionTitleVariant}>
+                <Typography
+                  variant={SECTION_TITLE_VARIANT.compact}
+                  style={sectionTitleStyle}
+                >
                   {section.title}
                 </Typography>
                 <Typography variant="bodySmall" style={captionStyle}>
@@ -1134,13 +1135,10 @@ const styles = StyleSheet.create({
   toolbarContent: {
     paddingVertical: 12,
   },
-  searchInRow: {
-    flex: 1,
-  },
-  // ButtonGroup pins itself to the start of its parent. Next to the taller
-  // search bar it has to sit on the centre line instead.
-  groupInRow: {
-    alignSelf: 'center',
+  // The tabs show only on a compact screen, so they cover its gutters.
+  tabsBleed: {
+    marginStart: -PADDING.compact,
+    marginEnd: -PADDING.compact,
   },
   hero: {
     paddingVertical: 16,
