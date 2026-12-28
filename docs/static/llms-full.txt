@@ -316,7 +316,7 @@ Creates `rootnative.json`:
 
 #### `rootnative add <components...>`
 
-Add components to your project. Resolves dependency graph, copies files with rewritten imports, installs npm deps.
+Add components to your project. Resolves dependency graph, copies files with rewritten imports, and installs the npm packages that the project lacks: with `npx expo install` in an Expo project, or else in the versions that fit its React Native version.
 
 ```bash
 npx rootnative add button

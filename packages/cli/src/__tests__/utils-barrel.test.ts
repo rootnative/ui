@@ -36,7 +36,7 @@ async function install(names: string[], force: boolean) {
     config,
     cwd,
     resolution: await resolveComponents(config, names),
-    packageManager: 'npm',
+    project: { type: 'expo', packageManager: 'npm' },
     force,
   })
 }

@@ -201,7 +201,7 @@ npx rootnative add appbar
 5. It generates a barrel file (`rootnative-utils.ts`) that re-exports only the utilities your installed components need.
 6. It fetches the component source files from the registry.
 7. It rewrites the import paths to match the alias configuration of your project.
-8. It installs each required npm package with your package manager.
+8. It installs each required npm package that you don't have yet. In an Expo project, `npx expo install` picks the versions of your SDK. Without Expo, the CLI takes the versions that fit your React Native version.
 
 ### `update`
 

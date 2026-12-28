@@ -1,5 +1,6 @@
 import path from 'node:path'
 import fs from 'fs-extra'
+import { isRootNativePackage } from './inertia'
 import { stripJsonComments } from './tsconfig-paths'
 import type { PackageManager, ProjectInfo, ProjectType } from './types'
 
@@ -118,22 +119,64 @@ export async function detectProject(cwd: string): Promise<ProjectInfo> {
   return { type, packageManager, hasTypeScript, srcDir, aliases }
 }
 
+const ADD_COMMANDS: Record<PackageManager, string> = {
+  npm: 'npm install',
+  pnpm: 'pnpm add',
+  yarn: 'yarn add',
+  bun: 'bun add',
+}
+
 export function getInstallCommand(
   pm: PackageManager,
   packages: string[],
 ): string {
-  const pkgs = packages.join(' ')
+  return `${ADD_COMMANDS[pm]} ${packages.join(' ')}`
+}
 
-  switch (pm) {
-    case 'pnpm':
-      return `pnpm add ${pkgs}`
-    case 'yarn':
-      return `yarn add ${pkgs}`
-    case 'bun':
-      return `bun add ${pkgs}`
-    default:
-      return `npm install ${pkgs}`
+/**
+ * The commands that install `packages`, a map from a name to its version range.
+ * Each one is a list of words, because a range can hold spaces.
+ *
+ * A bare name would install the newest version, and Reanimated releases minors
+ * that the library doesn't support yet. So an Expo project gets the versions of
+ * its SDK, from `expo install`, and another project gets the ranges.
+ */
+export function getInstallCommands(
+  project: Pick<ProjectInfo, 'type' | 'packageManager'>,
+  packages: Record<string, string>,
+): string[][] {
+  const { type, packageManager } = project
+  const commands: string[][] = []
+  let names = Object.keys(packages)
+
+  if (type === 'expo') {
+    const native = names.filter((name) => !isRootNativePackage(name))
+    names = names.filter(isRootNativePackage)
+    if (native.length > 0) {
+      commands.push([
+        'npx',
+        'expo',
+        'install',
+        `--${packageManager}`,
+        ...native,
+      ])
+    }
   }
+
+  if (names.length > 0) {
+    commands.push([
+      ...ADD_COMMANDS[packageManager].split(' '),
+      ...names.map((name) => `${name}@${packages[name]}`),
+    ])
+  }
+  return commands
+}
+
+/** A command as a person types it: a word that a shell would split is quoted. */
+export function formatCommand(words: string[]): string {
+  return words
+    .map((word) => (/[\s<>|&*^]/.test(word) ? `"${word}"` : word))
+    .join(' ')
 }
 
 /**

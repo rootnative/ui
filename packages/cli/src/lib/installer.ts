@@ -2,14 +2,25 @@ import path from 'node:path'
 import { execa } from 'execa'
 import fs from 'fs-extra'
 import { resolveAliasPath } from './config'
-import { getInstallCommand } from './detector'
+import {
+  getInstalledPackage,
+  getProjectDeps,
+  getProjectReactNative,
+} from './core-version'
+import { formatCommand, getInstallCommands } from './detector'
+import {
+  INERTIA,
+  inertiaRangeOf,
+  isRootNativePackage,
+  rangeForReactNative,
+} from './inertia'
 import { createSpinner, logger } from './logger'
 import { fetchFileContent, fetchUtilsRegistry } from './registry'
 import { getComponentNames } from './resolver'
 import { transformImports } from './transform'
 import type {
+  ProjectInfo,
   RootNativeConfig,
-  PackageManager,
   ResolutionResult,
   UtilsRegistry,
 } from './types'
@@ -19,14 +30,14 @@ interface InstallOptions {
   config: RootNativeConfig
   cwd: string
   resolution: ResolutionResult
-  packageManager: PackageManager
+  project: Pick<ProjectInfo, 'type' | 'packageManager'>
   force: boolean
 }
 
 export async function installComponents(
   options: InstallOptions,
 ): Promise<void> {
-  const { config, cwd, resolution, packageManager, force } = options
+  const { config, cwd, resolution, project, force } = options
 
   const componentsDir = resolveAliasPath(config.aliases.components, cwd)
   const libDir = resolveAliasPath(config.aliases.lib, cwd)
@@ -107,22 +118,25 @@ export async function installComponents(
   // 3. Install npm dependencies
   const depsToInstall = collectDepsToInstall(resolution, cwd)
 
-  if (depsToInstall.length > 0) {
-    const command = getInstallCommand(packageManager, depsToInstall)
-    const [cmd, ...args] = command.split(' ')
+  if (Object.keys(depsToInstall).length > 0) {
+    const commands = getInstallCommands(project, depsToInstall)
 
     logger.break()
     logger.info('Installing dependencies...')
     logger.break()
 
     try {
-      await execa(cmd, args, { cwd, stdio: 'inherit' })
+      for (const [file = '', ...args] of commands) {
+        await execa(file, args, { cwd, stdio: 'inherit' })
+      }
       logger.break()
       logger.success('Dependencies installed')
     } catch {
       logger.break()
       logger.error('Failed to install dependencies')
-      logger.error(`Run manually: ${command}`)
+      for (const command of commands) {
+        logger.error(`Run manually: ${formatCommand(command)}`)
+      }
     }
   }
 }
@@ -177,31 +191,29 @@ async function generateBarrel(
   )
 }
 
+/** The packages that the project doesn't have yet, each with its range. */
 function collectDepsToInstall(
   resolution: ResolutionResult,
   cwd: string,
-): string[] {
-  const deps: string[] = []
+): Record<string, string> {
+  const existing = getProjectDeps(cwd)
+  const core = getInstalledPackage(cwd, '@rootnative/core')
+  const reactNative = getProjectReactNative(cwd)
+  const deps: Record<string, string> = {}
 
-  // Read current package.json to avoid installing already-present deps
-  const pkgPath = path.resolve(cwd, 'package.json')
-  let existingDeps: Record<string, string> = {}
-
-  try {
-    const pkg = fs.readJSONSync(pkgPath)
-    existingDeps = {
-      ...pkg.dependencies,
-      ...pkg.devDependencies,
+  for (const [name, range] of Object.entries(resolution.npmDependencies)) {
+    if (existing[name]) continue
+    if (isRootNativePackage(name)) {
+      // The registry names only the lowest inertia. The installed core knows
+      // the line that it works with.
+      deps[name] = (name === INERTIA && core && inertiaRangeOf(core)) || range
+      continue
     }
-  } catch {
-    // No package.json, install everything
+    deps[name] = rangeForReactNative(
+      range,
+      core?.peerDependencies?.['react-native'],
+      reactNative,
+    )
   }
-
-  for (const [pkg] of Object.entries(resolution.npmDependencies)) {
-    if (!existingDeps[pkg]) {
-      deps.push(pkg)
-    }
-  }
-
   return deps
 }

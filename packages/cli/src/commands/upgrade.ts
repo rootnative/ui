@@ -12,12 +12,18 @@ import {
   lineOf,
   newestInLine,
 } from '../lib/core-version'
-import { detectProject, getInstallCommand } from '../lib/detector'
+import {
+  detectProject,
+  formatCommand,
+  getInstallCommand,
+  getInstallCommands,
+} from '../lib/detector'
 import {
   fitsRange,
   INERTIA,
   inertiaInstallSpecs,
   inertiaRangeOf,
+  rangeForReactNative,
 } from '../lib/inertia'
 import { createSpinner, logger } from '../lib/logger'
 import { resolveRegistryVersion } from '../lib/registry-version'
@@ -232,28 +238,20 @@ export async function upgradeCommand(
   // 6. Determine what needs to be installed
   // An exact version: a bare name installs `latest`, maybe of a newer line.
   const coreSpec = `@rootnative/core@${target.version}`
-  const toInstall: string[] = [coreSpec]
+  const reactNative = getProjectReactNative(cwd)
   const optionalMeta = target.peerDependenciesMeta ?? {}
 
-  // Add new required peer deps that aren't in the project
-  for (const [pkg] of Object.entries(diff.added)) {
+  // The required peers of the target that the project doesn't have
+  const targetPeers = target.peerDependencies ?? {}
+  const newPeers: Record<string, string> = {}
+  for (const [pkg, range] of Object.entries(targetPeers)) {
     const isOptional = optionalMeta[pkg]?.optional === true
     if (pkg !== INERTIA && !isOptional && !projectDeps[pkg]) {
-      toInstall.push(pkg)
-    }
-  }
-
-  // Also check all target peer deps — user might be missing some
-  const targetPeers = target.peerDependencies ?? {}
-  for (const [pkg] of Object.entries(targetPeers)) {
-    const isOptional = optionalMeta[pkg]?.optional === true
-    if (
-      pkg !== INERTIA &&
-      !isOptional &&
-      !projectDeps[pkg] &&
-      !toInstall.includes(pkg)
-    ) {
-      toInstall.push(pkg)
+      newPeers[pkg] = rangeForReactNative(
+        range,
+        targetPeers['react-native'],
+        reactNative,
+      )
     }
   }
 
@@ -274,7 +272,7 @@ export async function upgradeCommand(
     `  ${chalk.cyan('upgrade')} @rootnative/core ${chalk.dim(`v${installed.version}`)} → ${chalk.green(`v${target.version}`)}`,
   )
 
-  const newDeps = toInstall.filter((p) => p !== coreSpec)
+  const newDeps = Object.keys(newPeers)
   if (newDeps.length > 0) {
     for (const pkg of newDeps) {
       console.log(
@@ -319,7 +317,6 @@ export async function upgradeCommand(
     )
   }
 
-  const reactNative = getProjectReactNative(cwd)
   if (reactNative && !fitsReactNative(target, reactNative)) {
     logger.break()
     logger.warn(
@@ -345,22 +342,28 @@ export async function upgradeCommand(
   }
 
   // 9. Run install
-  const pm = options.packageManager ?? project.packageManager
-  const command = getInstallCommand(pm, [...toInstall, ...inertiaSpecs])
-  const [cmd, ...args] = command.split(' ')
+  const packageManager = options.packageManager ?? project.packageManager
+  const commands = [
+    ...getInstallCommands({ type: project.type, packageManager }, newPeers),
+    getInstallCommand(packageManager, [coreSpec, ...inertiaSpecs]).split(' '),
+  ]
 
   logger.break()
   logger.info('Upgrading @rootnative/core...')
   logger.break()
 
   try {
-    await execa(cmd, args, { cwd, stdio: 'inherit' })
+    for (const [file = '', ...args] of commands) {
+      await execa(file, args, { cwd, stdio: 'inherit' })
+    }
     logger.break()
     logger.success('Upgrade complete')
   } catch {
     logger.break()
     logger.error('Failed to upgrade')
-    logger.error(`Run manually: ${chalk.bold(command)}`)
+    for (const command of commands) {
+      logger.error(`Run manually: ${chalk.bold(formatCommand(command))}`)
+    }
     process.exit(1)
   }
 

@@ -114,14 +114,14 @@ export async function addCommand(
 
   // Detect package manager
   const project = await detectProject(cwd)
-  const pm = options.packageManager ?? project.packageManager
+  const packageManager = options.packageManager ?? project.packageManager
 
   // Install
   await installComponents({
     config,
     cwd,
     resolution,
-    packageManager: pm,
+    project: { type: project.type, packageManager },
     force: options.force,
   })
 

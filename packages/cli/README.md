@@ -122,7 +122,7 @@ The `add` command does this:
 3. Copies the component files, with the import paths rewritten to match your project.
 4. Copies the utility files. It keeps a file that you changed, and tells you.
 5. Generates a utility barrel file (`rootnative-utils.ts`).
-6. Installs the required npm dependencies.
+6. Installs the required npm dependencies: with `npx expo install` in an Expo project, or else in the versions that fit your React Native version.
 
 ### `rootnative update [components...]`
 
