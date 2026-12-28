@@ -5,7 +5,7 @@ import type { ReactNode } from 'react'
 export type ChildPlace = 'first' | 'middle' | 'last' | 'single'
 
 export function placeOf(index: number, count: number): ChildPlace {
-  if (count === 1) return 'single'
+  if (count <= 1) return 'single'
   if (index === 0) return 'first'
   if (index === count - 1) return 'last'
   return 'middle'

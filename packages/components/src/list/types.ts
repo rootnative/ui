@@ -8,9 +8,33 @@ import type {
 } from 'react-native'
 import type { DividerProps } from '../divider'
 
+/**
+ * - `standard`: the items join, with no fill and no corners.
+ * - `segmented`: each item is a rounded block of its own, with a small gap
+ *   between the items.
+ */
+export type ListVariant = 'standard' | 'segmented'
+
 export interface ListProps extends ViewProps {
-  /** Content rendered inside the list container. */
+  /**
+   * Content rendered inside the list container. In a segmented list each
+   * child is one row, except `ListDivider`, `Divider` and `List.Headline`. A
+   * fragment and an array count as their children.
+   */
   children: ReactNode
+  /**
+   * `segmented` draws each item as a rounded block of its own, with a small
+   * gap between the items. The outer corners of the first and the last item
+   * are larger.
+   * @default 'standard'
+   */
+  variant?: ListVariant
+  /**
+   * The container color of each item in the list. The `containerColor` of an
+   * item wins. The default is no fill for `standard`, and `surfaceContainer`
+   * for `segmented`.
+   */
+  containerColor?: string
   /**
    * Section headline in `titleSmall` and `onSurfaceVariant`, above the items.
    * It has the same start and end padding as `ListItem`. Omit it for a list
@@ -49,6 +73,9 @@ export interface ListHeadlineProps extends Omit<
   style?: StyleProp<TextStyle>
 }
 
+/** The place of an item in a segmented list. An only item is `single`. */
+export type ListItemPosition = 'first' | 'middle' | 'last' | 'single'
+
 /** Number of text lines the item displays, used to determine minimum height. */
 export type ListItemLines = 1 | 2 | 3
 
@@ -65,6 +92,19 @@ export interface ListItemProps extends ViewProps {
   leadingContent?: ReactNode
   /** Content rendered after the text block (icon, switch, checkbox). */
   trailingContent?: ReactNode
+  /**
+   * The look of the item. The default is the variant of its `List`, or
+   * `standard` outside a `List`. Set it in a `FlatList`, together with
+   * `position`.
+   */
+  variant?: ListVariant
+  /**
+   * The place of the item in a segmented list, which sets its corners. A
+   * segmented `List` gives it to each row. Set it in a `FlatList`, with
+   * `getListItemPosition`. The default outside a `List` is `single`. A
+   * standard item ignores it.
+   */
+  position?: ListItemPosition
   /** When provided, the item becomes interactive (Pressable). Omit to render as a plain View. */
   onPress?: () => void
   /**
@@ -73,7 +113,8 @@ export interface ListItemProps extends ViewProps {
    */
   disabled?: boolean
   /**
-   * Override the container (background) color.
+   * Override the container (background) color. It wins over the
+   * `containerColor` of the `List`.
    * State-layer colors (hover, press) are derived automatically.
    */
   containerColor?: string

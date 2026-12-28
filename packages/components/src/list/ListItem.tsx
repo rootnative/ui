@@ -1,6 +1,6 @@
 import { Animated } from '@rootnative/inertia/reanimated'
 import { resolveLogicalKey } from '@rootnative/utils'
-import { useMemo } from 'react'
+import { useContext, useMemo } from 'react'
 import { Text, View } from 'react-native'
 import { AnimatedPressable } from '../internal/AnimatedPressable'
 import { composeHandlers } from '../internal/composeHandlers'
@@ -8,6 +8,7 @@ import { webOutlineReset } from '../internal/focusOutline'
 import { pointerEvents } from '../internal/pointerEvents'
 import { useMaterialTheme } from '../internal/useMaterialTheme'
 import { useStateLayer } from '../internal/useStateLayer'
+import { ListContext, ListItemPlaceContext } from './context'
 import { contentGapStyle, createListItemStyles, sideInsetStyle } from './styles'
 import type { ListItemLines, ListItemProps } from './types'
 
@@ -31,6 +32,8 @@ export function ListItem({
   trailingSupportingText,
   leadingContent,
   trailingContent,
+  variant: variantProp,
+  position,
   onPress,
   disabled = false,
   containerColor,
@@ -44,14 +47,38 @@ export function ListItem({
   const isDisabled = Boolean(disabled)
   const isInteractive = onPress !== undefined
   const theme = useMaterialTheme()
+  const list = useContext(ListContext)
+  const place = useContext(ListItemPlaceContext)
+  const variant = variantProp ?? list.variant
+  const resolvedPosition = position ?? place ?? 'single'
+  // The list color is the resting color, not an override, so a disabled item
+  // keeps the color of its neighbors.
+  const restColor =
+    list.containerColor ??
+    (variant === 'segmented' ? theme.colors.surfaceContainer : 'transparent')
   const lines = getLines(
     supportingText,
     overlineText,
     supportingTextNumberOfLines,
   )
   const styles = useMemo(
-    () => createListItemStyles(theme, lines, containerColor, contentColor),
-    [theme, lines, containerColor, contentColor],
+    () =>
+      createListItemStyles(theme, {
+        lines,
+        variant,
+        position: resolvedPosition,
+        containerColor: containerColor ?? restColor,
+        contentColor,
+      }),
+    [
+      theme,
+      lines,
+      variant,
+      resolvedPosition,
+      containerColor,
+      restColor,
+      contentColor,
+    ],
   )
   // Keys resolved on each render, not in a memo, so the one-sided styles
   // follow a runtime change of the document `dir` on the web.
@@ -60,16 +87,19 @@ export function ListItem({
   const marginStartKey = resolveLogicalKey('marginStart')
   const marginEndKey = resolveLogicalKey('marginEnd')
   const inset = useMemo(
-    () => sideInsetStyle(theme, paddingStartKey, paddingEndKey),
-    [theme, paddingStartKey, paddingEndKey],
+    () => sideInsetStyle(theme, paddingStartKey, paddingEndKey, variant),
+    [theme, paddingStartKey, paddingEndKey, variant],
   )
   const leadingGap = useMemo(
-    () => contentGapStyle(theme, marginEndKey),
-    [theme, marginEndKey],
+    () => contentGapStyle(theme, marginEndKey, variant),
+    [theme, marginEndKey, variant],
   )
   const trailingBlockStyle = useMemo(
-    () => [styles.trailingBlock, contentGapStyle(theme, marginStartKey)],
-    [styles.trailingBlock, theme, marginStartKey],
+    () => [
+      styles.trailingBlock,
+      contentGapStyle(theme, marginStartKey, variant),
+    ],
+    [styles.trailingBlock, theme, marginStartKey, variant],
   )
 
   // State-layer crossfade (rest → focus → hover → press, press wins) with
@@ -81,7 +111,7 @@ export function ListItem({
     handlers,
     focusRingStyle: animatedFocusRingStyle,
   } = useStateLayer({
-    rest: 'transparent',
+    rest: restColor,
     content: theme.colors.onSurface,
     containerColor,
     disabled: isDisabled,

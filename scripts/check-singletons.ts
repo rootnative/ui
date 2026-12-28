@@ -94,6 +94,8 @@ const PACKAGES: PackageSpec[] = [
       'ToolbarSelectedColorsContext',
       'FABMenuItemContext',
       'LayoutEdgesContext',
+      'ListContext',
+      'ListItemPlaceContext',
     ],
   },
 ]

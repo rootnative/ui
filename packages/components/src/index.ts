@@ -213,13 +213,22 @@ export type {
   NavigationDrawerVariant,
 } from './navigation-drawer'
 
-export { List, ListHeadline, ListItem, ListDivider } from './list'
+export {
+  List,
+  ListHeadline,
+  ListItem,
+  ListDivider,
+  getListItemPosition,
+  SEGMENTED_LIST_GAP,
+} from './list'
 export type {
   ListProps,
   ListHeadlineProps,
   ListItemLines,
+  ListItemPosition,
   ListItemProps,
   ListDividerProps,
+  ListVariant,
 } from './list'
 
 export { KeyboardAvoidingWrapper } from './keyboard-avoiding-wrapper'

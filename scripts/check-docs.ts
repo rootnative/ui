@@ -302,6 +302,8 @@ const NOT_COMPONENTS = new Set([
   'BADGE_MAX_DEFAULT',
   'elevationBoxShadow',
   'elevationShadowConfig',
+  'getListItemPosition',
+  'SEGMENTED_LIST_GAP',
 ])
 
 function componentProps(): Map<string, Set<string>> {

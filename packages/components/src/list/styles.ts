@@ -1,9 +1,17 @@
 import type { MaterialTheme } from '@rootnative/core'
 import { StyleSheet } from 'react-native'
 import type { ViewStyle } from 'react-native'
-import type { ListItemLines } from './types'
+import type { ListItemLines, ListItemPosition, ListVariant } from './types'
 
 const ITEM_PADDING_VERTICAL = 12
+
+/**
+ * The gap between two items of a segmented list, in dp. `List` adds it. Use it
+ * for the separator of a `FlatList`.
+ */
+export const SEGMENTED_LIST_GAP = 2
+const SEGMENTED_PADDING_VERTICAL = 10
+const SEGMENTED_CONTENT_GAP = 12
 
 export const LIST_ITEM_FOCUS_RING_INSET = 2
 export const LIST_ITEM_FOCUS_RING_WIDTH = 3
@@ -19,6 +27,9 @@ export function createListStyles(theme: MaterialTheme) {
     container: {
       paddingVertical: theme.spacing.sm,
     },
+    segments: {
+      gap: SEGMENTED_LIST_GAP,
+    },
     headline: {
       ...theme.typography.titleSmall,
       color: theme.colors.onSurfaceVariant,
@@ -27,32 +38,41 @@ export function createListStyles(theme: MaterialTheme) {
   })
 }
 
-export interface ListItemColors {
-  backgroundColor: string
+function segmentedCornerStyle(
+  theme: MaterialTheme,
+  position: ListItemPosition,
+) {
+  const inner = theme.shape.cornerExtraSmall
+  const outer = theme.shape.cornerLarge
+  const top = position === 'first' || position === 'single' ? outer : inner
+  const bottom = position === 'last' || position === 'single' ? outer : inner
+  return {
+    borderTopLeftRadius: top,
+    borderTopRightRadius: top,
+    borderBottomLeftRadius: bottom,
+    borderBottomRightRadius: bottom,
+  }
 }
 
-export function getResolvedListItemColors(
-  theme: MaterialTheme,
-  containerColor?: string,
-): ListItemColors {
-  if (containerColor) {
-    return {
-      backgroundColor: containerColor,
-    }
-  }
-
-  return {
-    backgroundColor: 'transparent',
-  }
+interface ListItemStyleOptions {
+  lines: ListItemLines
+  variant: ListVariant
+  position: ListItemPosition
+  containerColor: string
+  contentColor: string | undefined
 }
 
 export function createListItemStyles(
   theme: MaterialTheme,
-  lines: ListItemLines,
-  containerColor?: string,
-  contentColor?: string,
+  {
+    lines,
+    variant,
+    position,
+    containerColor,
+    contentColor,
+  }: ListItemStyleOptions,
 ) {
-  const colors = getResolvedListItemColors(theme, containerColor)
+  const isSegmented = variant === 'segmented'
   const headlineColor = contentColor ?? theme.colors.onSurface
 
   return StyleSheet.create({
@@ -61,8 +81,11 @@ export function createListItemStyles(
       alignItems: lines === 3 ? 'flex-start' : 'center',
       minHeight: MIN_HEIGHT[lines],
       // `sideInsetStyle` gives the side padding.
-      paddingVertical: ITEM_PADDING_VERTICAL,
-      backgroundColor: colors.backgroundColor,
+      paddingVertical: isSegmented
+        ? SEGMENTED_PADDING_VERTICAL
+        : ITEM_PADDING_VERTICAL,
+      backgroundColor: containerColor,
+      ...(isSegmented ? segmentedCornerStyle(theme, position) : undefined),
     },
     interactiveContainer: {
       cursor: 'pointer',
@@ -117,24 +140,33 @@ export function createListItemStyles(
 
 /**
  * The side padding of a headline and of an item. MD3 list item padding: 16dp
- * leading, 24dp trailing. A `StyleSheet` style, as before, so a consumer
- * `style` keeps its precedence on the web: react-native-web puts an inline key
- * above each of its classes.
+ * leading, 24dp trailing, or 16dp for a segmented item. A `StyleSheet` style,
+ * as before, so a consumer `style` keeps its precedence on the web:
+ * react-native-web puts an inline key above each of its classes.
  */
 export function sideInsetStyle(
   theme: MaterialTheme,
   startKey: string,
   endKey: string,
+  variant: ListVariant = 'standard',
 ): ViewStyle {
+  const { md, lg } = theme.spacing
   return StyleSheet.create({
-    inset: { [startKey]: theme.spacing.md, [endKey]: theme.spacing.lg },
+    inset: { [startKey]: md, [endKey]: variant === 'segmented' ? md : lg },
   }).inset
 }
 
-/** The 16dp gap between the text and the leading or trailing content. */
+/**
+ * The gap between the text and the leading or trailing content: 16dp, or 12dp
+ * in a segmented item.
+ */
 export function contentGapStyle(
   theme: MaterialTheme,
   textSideKey: string,
+  variant: ListVariant,
 ): ViewStyle {
-  return { [textSideKey]: theme.spacing.md }
+  const isSegmented = variant === 'segmented'
+  return {
+    [textSideKey]: isSegmented ? SEGMENTED_CONTENT_GAP : theme.spacing.md,
+  }
 }

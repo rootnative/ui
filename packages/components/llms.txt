@@ -1323,7 +1323,9 @@ import { List, ListItem, ListDivider } from '@rootnative/components/list'
 Container for list items.
 
 Props:
-- `children: ReactNode` — Content rendered inside the list container.
+- `children: ReactNode` — Content rendered inside the list container. In a segmented list each child is one row, except `ListDivider`, `Divider` and `List.Headline`. A fragment and an array count as their children.
+- `variant?: 'standard' | 'segmented'` — Default: `'standard'`. `segmented` draws each item as a rounded block of its own, with a small gap between the items. The outer corners of the first and the last item are larger.
+- `containerColor?: string` — The container color of each item in the list. The `containerColor` of an item wins. The default is no fill for `standard`, and `surfaceContainer` for `segmented`.
 - `headline?: string` — Section headline in `titleSmall` and `onSurfaceVariant`, above the items. It has the same start and end padding as `ListItem`. Omit it for a list with no title. For a `FlatList`, put `List.Headline` in its `ListHeaderComponent` instead.
 - `headingLevel?: 1 | 2 | 3 | 4 | 5 | 6` — Default: `2`. The outline level of the headline on web, where it renders as `<hN>`. Native has no heading levels and ignores it.
 - `headlineStyle?: StyleProp<TextStyle>` — Style applied to the headline `Text`.
@@ -1349,9 +1351,11 @@ Props:
 - `trailingSupportingText?: string` — Short text displayed at the trailing edge (e.g. "100+", timestamp).
 - `leadingContent?: ReactNode` — Content rendered before the text block (icon, avatar, image, checkbox).
 - `trailingContent?: ReactNode` — Content rendered after the text block (icon, switch, checkbox).
+- `variant?: 'standard' | 'segmented'` — The look of the item. The default is the variant of its `List`, or `standard` outside a `List`. Set it in a `FlatList`, together with `position`.
+- `position?: 'first' | 'middle' | 'last' | 'single'` — The place of the item in a segmented list, which sets its corners. A segmented `List` gives it to each row. Set it in a `FlatList`, with `getListItemPosition`. The default outside a `List` is `single`. A standard item ignores it.
 - `onPress?: () => void` — When provided, the item becomes interactive (Pressable). Omit to render as a plain View.
 - `disabled?: boolean` — Default: `false`. Disables the press interaction and reduces opacity. Only effective when `onPress` is provided.
-- `containerColor?: string` — Override the container (background) color. State-layer colors (hover, press) are derived automatically.
+- `containerColor?: string` — Override the container (background) color. It wins over the `containerColor` of the `List`. State-layer colors (hover, press) are derived automatically.
 - `contentColor?: string` — Override the headline text color. Overline, supporting, and trailing-supporting text keep their MD3 muted variants (`onSurfaceVariant`) — those are intentionally distinct from the primary content color.
 - `supportingTextNumberOfLines?: number` — Default: `1`. Maximum number of lines for supportingText before truncating. `0` removes the limit. A value above 1, or `0`, changes the item to the three-line template.
 - `headlineNumberOfLines?: number` — Default: `1`. Maximum number of lines for `headlineText` before truncating. `0` removes the limit. The item grows to fit the lines. Unlike `supportingTextNumberOfLines`, a value above 1 does not change the item to the three-line template.
