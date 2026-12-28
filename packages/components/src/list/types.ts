@@ -19,7 +19,8 @@ export interface ListProps extends ViewProps {
   /**
    * Content rendered inside the list container. In a segmented list each
    * child is one row, except `ListDivider`, `Divider` and `List.Headline`. A
-   * fragment and an array count as their children.
+   * fragment and an array count as their children. Put a row with a layout of
+   * its own in `List.ItemContainer`.
    */
   children: ReactNode
   /**
@@ -182,6 +183,36 @@ export type ListItemChoiceProps =
       checked?: boolean
       selected?: never
     }
+
+/**
+ * The surface of a list row, for content that `ListItem` can't lay out, such
+ * as a `Slider` with a title. It draws the fill and the corners of a row at
+ * rest, and it has no padding and no press.
+ */
+export interface ListItemContainerProps extends ViewProps {
+  /** The content of the row. It sets its own padding. */
+  children?: ReactNode
+  /**
+   * The look of the row. The default is the variant of its `List`, or
+   * `standard` outside a `List`. Set it in a `FlatList`, together with
+   * `position`.
+   */
+  variant?: ListVariant
+  /**
+   * The place of the row in a segmented list, which sets its corners. A
+   * segmented `List` gives it to each row. Set it in a `FlatList`, with
+   * `getListItemPosition`. The default outside a `List` is `single`. A
+   * standard row ignores it.
+   */
+  position?: ListItemPosition
+  /** The fill of the row. It wins over the `containerColor` of the `List`. */
+  containerColor?: string
+  /**
+   * Style applied to the row. The row doesn't clip its content: add
+   * `overflow: 'hidden'` for an image that reaches the corners.
+   */
+  style?: StyleProp<ViewStyle>
+}
 
 /**
  * Alias of `DividerProps`. `ListDivider` is a thin wrapper around the

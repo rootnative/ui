@@ -3,6 +3,7 @@ import { View } from 'react-native'
 import { useMaterialTheme } from '../internal/useMaterialTheme'
 import { ListContext } from './context'
 import { ListHeadline } from './ListHeadline'
+import { ListItemContainer } from './ListItemContainer'
 import { placeRows } from './placeRows'
 import { createListStyles } from './styles'
 import type { ListProps } from './types'
@@ -43,3 +44,4 @@ export function List({
 }
 
 List.Headline = ListHeadline
+List.ItemContainer = ListItemContainer

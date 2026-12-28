@@ -12,6 +12,7 @@ import {
   List,
   ListDivider,
   ListItem,
+  ListItemContainer,
   SEGMENTED_LIST_GAP,
   getListItemPosition,
 } from '../list'
@@ -572,6 +573,92 @@ describe('a selected row', () => {
     expect(styleOf('second').backgroundColor).toBe(
       themeColors.secondaryContainer,
     )
+  })
+})
+
+describe('List.ItemContainer', () => {
+  it('is also exported on its own', () => {
+    expect(List.ItemContainer).toBe(ListItemContainer)
+  })
+
+  it('takes its place among the items', () => {
+    renderWithTheme(
+      <List variant="segmented">
+        <List.ItemContainer testID="a" />
+        <Row id="b" />
+        <>
+          <List.ItemContainer testID="c" />
+          {false}
+        </>
+        <List.ItemContainer testID="d" />
+      </List>,
+    )
+    expectPositions({ a: 'first', b: 'middle', c: 'middle', d: 'last' })
+  })
+
+  it('takes a position and a variant outside a List', () => {
+    renderWithTheme(
+      <>
+        <List.ItemContainer testID="a" variant="segmented" position="last" />
+        <List.ItemContainer testID="b" variant="segmented" />
+      </>,
+    )
+    expectPositions({ a: 'last', b: 'single' })
+  })
+
+  it('takes its own position before its place', () => {
+    renderWithTheme(
+      <List variant="segmented">
+        <List.ItemContainer testID="a" position="middle" />
+      </List>,
+    )
+    expectPositions({ a: 'middle' })
+  })
+
+  it.each<[string, string | undefined, string | undefined, string]>([
+    [
+      'surfaceContainer',
+      undefined,
+      undefined,
+      lightTheme.colors.surfaceContainer,
+    ],
+    ['the color of the list', '#00FF00', undefined, '#00FF00'],
+    ['its own color first', '#00FF00', '#FF0000', '#FF0000'],
+  ])('is filled with %s', (_, listColor, ownColor, expected) => {
+    renderWithTheme(
+      <List variant="segmented" containerColor={listColor}>
+        <List.ItemContainer testID="a" containerColor={ownColor} />
+      </List>,
+    )
+    expect(styleOf('a').backgroundColor).toBe(expected)
+  })
+
+  it('has no fill and no corners in a standard list', () => {
+    renderWithTheme(
+      <List>
+        <List.ItemContainer testID="a" position="first" />
+      </List>,
+    )
+    expect(styleOf('a')).toEqual({ backgroundColor: 'transparent' })
+  })
+
+  it('renders its children in a plain view, with the props and style of the consumer', () => {
+    renderWithTheme(
+      <List variant="segmented">
+        <List.ItemContainer
+          testID="a"
+          aria-label="Output power"
+          style={{ padding: 8, borderTopLeftRadius: 0 }}
+        >
+          <View testID="content" />
+        </List.ItemContainer>
+      </List>,
+    )
+    const { props } = screen.getByTestId('a')
+    expect(screen.getByTestId('content')).toBeTruthy()
+    expect(props['aria-label'] ?? props.accessibilityLabel).toBe('Output power')
+    expect(props.accessibilityRole ?? props.role).toBeUndefined()
+    expect(styleOf('a')).toMatchObject({ padding: 8, borderTopLeftRadius: 0 })
   })
 })
 

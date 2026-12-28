@@ -220,6 +220,15 @@ const CASES: { name: string; ui: ReactElement }[] = [
       </List>
     ),
   },
+  {
+    name: 'List (segmented)',
+    ui: (
+      <List variant="segmented">
+        <ListItem headlineText="Row" selected onPress={noop} />
+        <List.ItemContainer />
+      </List>
+    ),
+  },
   { name: 'Avatar', ui: <Avatar label="john" /> },
   { name: 'Badge', ui: <Badge label={3} /> },
   { name: 'Slider', ui: <Slider defaultValue={0.5} /> },

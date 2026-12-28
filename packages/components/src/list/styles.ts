@@ -59,6 +59,41 @@ export function cornerStyle(top: number, bottom: number) {
   }
 }
 
+/**
+ * The fill of an item at rest. The list color is not an override, so a
+ * disabled item keeps the color of its neighbors.
+ */
+export function restContainerColor(
+  theme: MaterialTheme,
+  variant: ListVariant,
+  listContainerColor: string | undefined,
+): string {
+  return (
+    listContainerColor ??
+    (variant === 'segmented' ? theme.colors.surfaceContainer : 'transparent')
+  )
+}
+
+interface ListItemContainerStyleOptions {
+  variant: ListVariant
+  position: ListItemPosition
+  containerColor: string
+}
+
+export function createListItemContainerStyles(
+  theme: MaterialTheme,
+  { variant, position, containerColor }: ListItemContainerStyleOptions,
+) {
+  const corners =
+    variant === 'segmented' ? restCorners(theme, position) : undefined
+  return StyleSheet.create({
+    container: {
+      backgroundColor: containerColor,
+      ...(corners && cornerStyle(corners.top, corners.bottom)),
+    },
+  })
+}
+
 export interface ListItemColors {
   /** The container at rest, with no `containerColor` on the item. */
   container: string
@@ -79,9 +114,8 @@ interface ListItemColorOptions {
 }
 
 /**
- * The list color is the resting color, not an override, so a disabled item
- * keeps the color of its neighbors. A disabled selected item takes the colors
- * of any other disabled item, as the MD3 list tokens do.
+ * A disabled selected item takes the colors of any other disabled item, as the
+ * MD3 list tokens do.
  */
 export function resolveListItemColors(
   theme: MaterialTheme,
@@ -102,9 +136,7 @@ export function resolveListItemColors(
   const secondary =
     isSegmented && isDisabled ? colors.onSurface : colors.onSurfaceVariant
   return {
-    container:
-      listContainerColor ??
-      (isSegmented ? colors.surfaceContainer : 'transparent'),
+    container: restContainerColor(theme, variant, listContainerColor),
     headline: colors.onSurface,
     secondary,
     stateLayer: colors.onSurface,

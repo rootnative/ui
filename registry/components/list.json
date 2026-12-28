@@ -6,6 +6,7 @@
     "packages/components/src/list/ListDivider.tsx",
     "packages/components/src/list/ListHeadline.tsx",
     "packages/components/src/list/ListItem.tsx",
+    "packages/components/src/list/ListItemContainer.tsx",
     "packages/components/src/list/context.ts",
     "packages/components/src/list/getListItemPosition.ts",
     "packages/components/src/list/index.ts",

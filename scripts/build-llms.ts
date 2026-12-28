@@ -1878,6 +1878,19 @@ import { Grid } from '@rootnative/components/layout'
       output += '\n'
     }
 
+    const containerIface = interfaces.find(
+      (i) => i.name === 'ListItemContainerProps',
+    )
+    if (containerIface) {
+      output += formatSubInterface(
+        containerIface,
+        typeAliases,
+        '#### List.ItemContainer',
+        "The surface of a list row, for content that `ListItem` can't lay out, such as a `Slider` with a title. It draws the fill and the corners of a row at rest, and it has no padding and no press. Also exported as `ListItemContainer`.",
+      )
+      output += '\n'
+    }
+
     output +=
       '#### ListDivider\n\n' +
       'Alias of the standalone `Divider` component — same props. See the ' +

@@ -248,6 +248,8 @@
         "ListHeadlineProps",
         "ListItem",
         "ListItemChoiceProps",
+        "ListItemContainer",
+        "ListItemContainerProps",
         "ListItemLines",
         "ListItemPosition",
         "ListItemProps",
