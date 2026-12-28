@@ -326,21 +326,21 @@ jobs:
         id: version
         run: |
           CUSTOM_VERSION="${{ inputs.custom_version }}"
-          NEW_VERSION=""
 
           for PKG_DIR in ${{ steps.packages.outputs.packages }}; do
             if [ -n "$CUSTOM_VERSION" ]; then
               (cd "packages/$PKG_DIR" && npm version "$CUSTOM_VERSION" --no-git-tag-version)
-              NEW_VERSION="$CUSTOM_VERSION"
             else
               VERSION_ARGS="${{ inputs.version }}"
               if [[ "$VERSION_ARGS" == pre* ]]; then
                 VERSION_ARGS="$VERSION_ARGS --preid ${{ inputs.preid }}"
               fi
               (cd "packages/$PKG_DIR" && npm version $VERSION_ARGS --no-git-tag-version)
-              NEW_VERSION=$(node -p "require('./packages/$PKG_DIR/package.json').version")
             fi
           done
+
+          # Stops the release when the packages don't have one version.
+          NEW_VERSION=$(node scripts/release-version.mjs ${{ steps.packages.outputs.packages }})
 
           # Update @rootnative/core peer dep in selected packages if core was bumped
           CORE_BUMPED=false
