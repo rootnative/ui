@@ -167,6 +167,7 @@ export function createListItemStyles(
   }: ListItemStyleOptions,
 ) {
   const isSegmented = variant === 'segmented'
+  const alignItems = lines === 3 ? 'flex-start' : 'center'
   const selectedCorner = theme.shape.cornerLarge
   const corners = isSelected
     ? { top: selectedCorner, bottom: selectedCorner }
@@ -177,7 +178,7 @@ export function createListItemStyles(
   return StyleSheet.create({
     container: {
       flexDirection: 'row',
-      alignItems: lines === 3 ? 'flex-start' : 'center',
+      alignItems,
       minHeight: MIN_HEIGHT[lines],
       // `sideInsetStyle` gives the side padding.
       paddingVertical: isSegmented
@@ -207,6 +208,7 @@ export function createListItemStyles(
     disabledContentWrapper: {
       flexDirection: 'row',
       flex: 1,
+      alignItems,
       opacity: theme.stateLayer.disabledOpacity,
     },
     textBlock: {
