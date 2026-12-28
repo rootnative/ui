@@ -6,6 +6,8 @@ on:
     branches:
       - main
       - 'release/**'
+  # release-manual.yml calls this workflow for a commit with no result here.
+  workflow_call:
 
 # The token only reads the repository.
 permissions:
@@ -198,9 +200,6 @@ jobs:
   # exported two times. `EXAMPLE_WEB_RUNTIME` picks the runtime in
   # `example/metro.config.js`. Each export runs in Chromium, Firefox, and
   # WebKit.
-  #
-  # The release workflow has a copy of this job, for a commit with no CI
-  # result. Keep the steps the same there.
   browser-tests:
     name: Browser tests (${{ matrix.runtime }})
     runs-on: ubuntu-latest

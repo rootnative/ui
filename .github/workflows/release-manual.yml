@@ -56,8 +56,8 @@ jobs:
   # on the commit that this run releases, the release reuses the results:
   # running them again took about six of the eight minutes of a release. A
   # failed run stops the release. A missing run, or a matrix result older
-  # than a day, makes the release do that work itself in the `gates`,
-  # `browser-tests`, `pack` and `compat` jobs.
+  # than a day, makes the release do that work itself in the `gates`, `pack`
+  # and `compat` jobs.
   verify:
     name: Checks on this commit
     runs-on: ubuntu-latest
@@ -164,69 +164,18 @@ jobs:
           # runs, so an old result can miss a new fixture or a new peer release.
           result_of compat.yml compat 24
 
-  # The gates of ci.yml, for a commit with no CI result on it to reuse. A
-  # release of one package runs them too: without them, a hotfix could publish
-  # code that no check had ever seen.
+  # All of ci.yml, for a commit with no CI result on it to reuse. It calls the
+  # workflow itself, not a copy of its steps: a copy fell behind, and a release
+  # could skip the export checks and the SDK 57 and 59 jobs. A release of one
+  # package runs it too: without it, a hotfix could publish code that no check
+  # had ever seen.
   gates:
     name: Gates
     needs: verify
     if: needs.verify.outputs.ci != 'success'
-    runs-on: ubuntu-latest
     permissions:
       contents: read
-    steps:
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
-      - name: Setup pnpm
-        uses: pnpm/action-setup@0977fd99725f1db4007ccb2928dbb4e90d06cc86 # v6.0.10
-
-      - name: Setup Node.js
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        with:
-          node-version-file: .nvmrc
-          cache: pnpm
-
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
-
-      - name: Format check
-        run: pnpm run format:check
-
-      - name: Lint
-        run: pnpm run lint
-
-      - name: Typecheck
-        run: pnpm run typecheck
-
-      - name: Test
-        run: pnpm run test
-
-      - name: Docs check
-        run: pnpm run docs:check
-
-      # The release job regenerates the registry without a report, so this
-      # check stops the release first. `rootnative add` copies the files that
-      # the registry lists: a stale list gives a project a component with a
-      # missing import. Needs no build.
-      - name: Registry drift check
-        run: pnpm run registry:check
-
-      - name: Inertia pin check
-        run: pnpm run check:inertia-pins
-
-      # The templates are not workspace members, so no install, typecheck or
-      # test run ever reads their pins. They sat a whole Expo SDK behind the
-      # library and every gate stayed green. Needs no build.
-      - name: Template pin check
-        run: pnpm run check:template-pins
-
-      # The mark and the docs accent tokens hold the same hex values in two
-      # files; the palette comment declares the CSS as the follower and nothing
-      # checked it, so both themes had drifted by one rung of the ramp while the
-      # token was unreferenced. Needs no build.
-      - name: Brand accent check
-        run: pnpm run check:brand-accent
+    uses: ./.github/workflows/ci.yml
 
   # The compat matrix gates the publish. compat.yml runs on push and pull
   # request only, so without this job a release can ship from a commit whose
@@ -294,71 +243,12 @@ jobs:
       tarball-artifact: release-candidate-components
       enforce-range: true
 
-  # The browser tests of ci.yml, for a commit with no CI result on it to
-  # reuse. They press, type, and drag on the web export of the example, on
-  # both web runtimes. Keep the steps the same as in ci.yml.
-  browser-tests:
-    name: Browser tests (${{ matrix.runtime }})
-    needs: verify
-    if: needs.verify.outputs.ci != 'success'
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    permissions:
-      contents: read
-    strategy:
-      fail-fast: false
-      matrix:
-        runtime: [rootnative-web, react-native-web]
-    env:
-      EXAMPLE_WEB_RUNTIME: ${{ matrix.runtime }}
-      E2E_BROWSERS: chromium,firefox,webkit
-    steps:
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
-      - name: Setup pnpm
-        uses: pnpm/action-setup@0977fd99725f1db4007ccb2928dbb4e90d06cc86 # v6.0.10
-
-      - name: Setup Node.js
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        with:
-          node-version-file: .nvmrc
-          cache: pnpm
-
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
-
-      # The export reads the built `core` package.
-      - name: Build
-        run: pnpm run build
-
-      - name: Export the example
-        run: pnpm --filter example export:web
-
-      - name: Install the browsers
-        run: pnpm --filter example exec playwright install --with-deps chromium firefox webkit
-
-      - name: Browser tests
-        run: pnpm --filter example e2e
-
-      # The report holds a trace of each failed test.
-      - name: Upload the report
-        if: ${{ !cancelled() && failure() }}
-        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5.0.0
-        with:
-          name: browser-tests-${{ matrix.runtime }}
-          path: |
-            example/playwright-report
-            example/test-results
-          retention-days: 7
-
   release:
     name: Release (Manual)
-    needs: [verify, gates, browser-tests, pack, compat]
-    # `gates`, `browser-tests`, `pack` and `compat` are skipped when the
-    # release reuses their results. always() lets this job start after a
-    # skipped job, and the rest of the condition still stops it after a failed
-    # or cancelled one.
+    needs: [verify, gates, pack, compat]
+    # `gates`, `pack` and `compat` are skipped when the release reuses their
+    # results. always() lets this job start after a skipped job, and the rest
+    # of the condition still stops it after a failed or cancelled one.
     if: >-
       always() && needs.verify.result == 'success' &&
       !contains(needs.*.result, 'failure') &&
