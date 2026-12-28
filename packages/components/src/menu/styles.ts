@@ -252,7 +252,7 @@ export function createMenuGroupStyles(
     first: corners(large, small),
     middle: corners(small, small),
     last: corners(small, large),
-    alone: corners(large, large),
+    single: corners(large, large),
     // A row, as the item content is: react-native-web gives a text
     // `dir="auto"`, so a text that fills the width aligns by its own script,
     // not by the page. In a row it is as wide as its content, at the start.

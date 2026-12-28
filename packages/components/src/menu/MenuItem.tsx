@@ -10,6 +10,7 @@ import { useContext, useMemo } from 'react'
 import { Platform, Text, View } from 'react-native'
 import type { ViewProps } from 'react-native'
 import { AnimatedPressable } from '../internal/AnimatedPressable'
+import type { ChildPlace } from '../internal/childPlace'
 import { webOutlineReset } from '../internal/focusOutline'
 import { pointerEvents } from '../internal/pointerEvents'
 import { useBooleanProgress } from '../internal/useBooleanProgress'
@@ -17,7 +18,6 @@ import { useMaterialTheme } from '../internal/useMaterialTheme'
 import { useStateLayer } from '../internal/useStateLayer'
 import { warnOnce } from '../internal/warnOnce'
 import { MenuItemPlaceContext, useMenuContext } from './context'
-import type { MenuPlace } from './context'
 import {
   ITEM_FOCUS_RING_INSET,
   MENU_ITEM_ICON_SIZE,
@@ -89,7 +89,7 @@ function resolveItemColors(
 }
 
 /** Top and bottom corner radius of a vertical menu item at rest. */
-function restCorners(theme: MaterialTheme, place: MenuPlace) {
+function restCorners(theme: MaterialTheme, place: ChildPlace) {
   const inner = theme.shape.cornerExtraSmall
   const outer = theme.shape.cornerMedium
   if (place === 'first') return { top: outer, bottom: inner }
