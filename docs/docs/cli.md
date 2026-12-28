@@ -286,8 +286,8 @@ The checks:
 | Component integrity | Every installed component directory has an `index.ts`. Skipped without a config | warn |
 | Utility barrel | `rootnative-utils.ts` exists. Skipped without a config | warn |
 | Animation engine | `@rootnative/inertia` is installed — every animated component imports it — and its version is in the range of your `@rootnative/core`. A mismatch prints the install command that fixes it | fail |
-| Required peers | `react-native-svg` is installed — the `@rootnative/components` barrel requires it at load time | fail |
-| Optional peers | `react-native-safe-area-context` status, and `@react-native-vector-icons/material-design-icons` status (needed only by `mdiResolver`) | warn |
+| Required peers | `react-native-svg` and `react-native-safe-area-context` are installed. Skipped when the project doesn't use `@rootnative/components` and no component that you added imports them | fail |
+| Optional peers | `@react-native-vector-icons/material-design-icons` status (needed only by `mdiResolver`) | warn |
 
 Only the `fail` rows count in the issue total of the summary line. The `info` rows never
 do, so `doctor` runs and exits with zero on a project straight out of `create`.

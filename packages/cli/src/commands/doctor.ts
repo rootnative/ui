@@ -32,22 +32,31 @@ function logCheck(status: Status, message: string): void {
 }
 
 /**
- * Peers that `@rootnative/components` requires at module load, not on demand.
- *
- * `react-native-svg` is the one that made this check necessary. It is declared
- * a peer, but the barrel `dist/index.js` has an unconditional top-level
- * `require` for it (from `CircularProgress` and `LoadingIndicator`), so any
- * import from `@rootnative/components` fails to resolve without it. The bundler
- * reports it against an Expo-internal path, which names neither Root Native nor
- * the fix — so a new user has nothing to go on.
+ * Peers that the root entry of `@rootnative/components` loads, so an import of
+ * any component from it fails to resolve without them. The bundler reports a
+ * missing one against an Expo-internal path, which names neither Root Native
+ * nor the fix, so a new user has nothing to go on.
  */
-const REQUIRED_BARREL_PEERS = [
-  {
-    name: 'react-native-svg',
-    reason:
-      'the @rootnative/components barrel requires it at load time (circular-progress, loading-indicator)',
-  },
+const ROOT_ENTRY_PEERS = [
+  'react-native-svg',
+  'react-native-safe-area-context',
 ] as const
+
+/** The source of every component that `add` copied, as one text. */
+async function readCopiedSource(componentsDir: string): Promise<string> {
+  if (!(await fs.pathExists(componentsDir))) return ''
+
+  const sources: string[] = []
+  for (const component of await fs.readdir(componentsDir)) {
+    const dir = path.join(componentsDir, component)
+    if (!(await fs.stat(dir)).isDirectory()) continue
+    for (const file of await fs.readdir(dir)) {
+      if (!/\.tsx?$/.test(file)) continue
+      sources.push(await fs.readFile(path.join(dir, file), 'utf-8'))
+    }
+  }
+  return sources.join('\n')
+}
 
 export async function doctorCommand(cwd: string): Promise<void> {
   logger.break()
@@ -241,35 +250,34 @@ export async function doctorCommand(cwd: string): Promise<void> {
     issues++
   }
 
-  // 9. Check peers the components barrel requires at load time. A missing one
-  // is a hard bundling failure, and the bundler's own message points at an
-  // Expo-internal path rather than at Root Native.
-  for (const peer of REQUIRED_BARREL_PEERS) {
-    if (await fs.pathExists(path.join(nodeModules, peer.name))) {
-      logCheck('pass', `${peer.name} installed`)
+  // 9. Check the peers that the project loads: through the root entry of the
+  // package, or through a component that `add` copied. A project that copied
+  // only Typography needs neither, so a missing peer is no issue there.
+  const usesPackage = '@rootnative/components' in getProjectDeps(cwd)
+  const copiedSource = config
+    ? await readCopiedSource(resolveAliasPath(config.aliases.components, cwd))
+    : ''
+
+  for (const peer of ROOT_ENTRY_PEERS) {
+    if (await fs.pathExists(path.join(nodeModules, peer))) {
+      logCheck('pass', `${peer} installed`)
       continue
     }
 
-    logCheck('fail', `${peer.name} is not installed — ${peer.reason}.`)
+    const importedByCopy = copiedSource.includes(`from '${peer}'`)
+    if (!usesPackage && !importedByCopy) continue
+
+    const reason = usesPackage
+      ? '@rootnative/components loads it with every import from the root entry'
+      : 'a component that you added imports it'
+    logCheck('fail', `${peer} is not installed — ${reason}.`)
     console.log(
-      `         Run: ${chalk.bold(getPeerInstallCommand(project, [peer.name]))}`,
+      `         Run: ${chalk.bold(getPeerInstallCommand(project, [peer]))}`,
     )
     issues++
   }
 
   // 10. Check optional peer deps
-  const safeAreaInstalled = await fs.pathExists(
-    path.join(nodeModules, 'react-native-safe-area-context'),
-  )
-  if (safeAreaInstalled) {
-    logCheck('pass', 'react-native-safe-area-context installed')
-  } else {
-    logCheck(
-      'warn',
-      'react-native-safe-area-context not installed (needed by: appbar, layout, bottom-sheet, navigation-bar, snackbar)',
-    )
-  }
-
   const vectorIconsInstalled = await fs.pathExists(
     path.join(
       nodeModules,
