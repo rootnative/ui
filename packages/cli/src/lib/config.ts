@@ -1,5 +1,6 @@
 import path from 'node:path'
 import fs from 'fs-extra'
+import { parseAliasPrefix, resolveTsconfigPath } from './tsconfig-paths'
 import type { RootNativeConfig } from './types'
 
 const CONFIG_FILE = 'rootnative.json'
@@ -42,9 +43,24 @@ export async function writeConfig(
   await fs.writeJSON(configPath, config, { spaces: 2 })
 }
 
+/**
+ * The directory on disk of an alias such as `@/components/ui`.
+ *
+ * The generated imports use the alias, so the files have to go where the
+ * project's tsconfig `paths` send it. With no mapping, the directory is the one
+ * that `init` maps the prefix to.
+ */
 export function resolveAliasPath(alias: string, cwd: string): string {
-  // Convert alias like @/components/ui to actual filesystem path
-  // Assumes @/ maps to src/ (most common convention)
-  const resolved = alias.replace(/^@\//, 'src/')
-  return path.resolve(cwd, resolved)
+  if (alias.startsWith('.') || path.isAbsolute(alias)) {
+    return path.resolve(cwd, alias)
+  }
+
+  const mapped = resolveTsconfigPath(alias, cwd)
+  if (mapped) return mapped
+
+  const parsed = parseAliasPrefix(alias)
+  if (!parsed) return path.resolve(cwd, alias)
+
+  const rest = alias.slice(parsed.prefix.length + 1)
+  return path.resolve(cwd, parsed.target, rest)
 }

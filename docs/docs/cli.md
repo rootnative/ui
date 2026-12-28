@@ -336,6 +336,8 @@ The CLI uses the path aliases of your `tsconfig.json` to generate clean import p
 
 Then `aliases.components` of `@/components/ui` maps to `src/components/ui/` on disk, and the generated imports use `@/components/ui/button` instead of relative paths.
 
+The CLI puts the files where your `paths` send the alias. With `"@/*": ["./*"]`, the same alias maps to `components/ui/`. The rules are the ones of TypeScript: the most specific entry wins, and a target starts from `baseUrl`. If an entry has more than one target, the CLI uses the first. It reads only the `tsconfig.json` of the project, not a file that it extends.
+
 > **Note:** If you use `~/*` instead of `@/*`, the CLI detects that and changes the default aliases to match.
 
 ## Project structure

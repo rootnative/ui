@@ -62,13 +62,64 @@ export type TsconfigPatchResult =
   | { status: 'not-an-alias' }
   | { status: 'failed'; error: string }
 
+interface PathOptions {
+  baseUrl?: string
+  paths?: Record<string, string[]>
+}
+
+function readPathOptions(cwd: string): PathOptions {
+  try {
+    const raw = fs.readFileSync(path.resolve(cwd, 'tsconfig.json'), 'utf-8')
+    const tsconfig = JSON.parse(stripJsonComments(raw)) as {
+      compilerOptions?: PathOptions
+    }
+    return tsconfig.compilerOptions ?? {}
+  } catch {
+    return {}
+  }
+}
+
 /**
- * The prefix and directory a `@/components/ui`-style alias implies.
+ * The directory that the `paths` of the project's tsconfig give an alias, or
+ * null when no entry matches. It doesn't follow `extends`.
  *
- * `resolveAliasPath` in `config.ts` writes files to `src/<rest>`, so the
- * tsconfig mapping has to point at `src/*` to agree with where `add` actually
- * put them. Returns null for a plain relative alias like `./components`, which
- * needs no mapping.
+ * The rules are those of TypeScript: the longest prefix wins, and a target
+ * resolves from `baseUrl`. Of many targets, new files go to the first. `add`
+ * writes imports as `<alias>/<file>`, so this matches a child of the alias, and
+ * `@ui` finds the entry `@ui/*`.
+ */
+export function resolveTsconfigPath(alias: string, cwd: string): string | null {
+  const { baseUrl = '.', paths = {} } = readPathOptions(cwd)
+  const child = `${alias}/`
+  let best: { prefix: string; target: string } | null = null
+
+  for (const [pattern, targets] of Object.entries(paths)) {
+    const target = targets?.[0]
+    if (!pattern.endsWith('*') || !target?.endsWith('*')) continue
+
+    const prefix = pattern.slice(0, -1)
+    if (!child.startsWith(prefix)) continue
+    if (!best || prefix.length > best.prefix.length) {
+      best = { prefix, target: target.slice(0, -1) }
+    }
+  }
+
+  if (!best) return null
+  return path.resolve(
+    cwd,
+    baseUrl,
+    `${best.target}${child.slice(best.prefix.length)}`,
+  )
+}
+
+/**
+ * The prefix of a `@/components/ui`-style alias, and the directory that `init`
+ * maps it to when the project has no mapping: `src` for a symbol such as `@` or
+ * `~`, and the directory itself for a plain path such as `components/ui`.
+ *
+ * `resolveAliasPath` in `config.ts` falls back to the same directory, so the
+ * mapping agrees with where `add` puts the files. Returns null for a relative
+ * alias like `./components`, which needs no mapping.
  */
 export function parseAliasPrefix(
   alias: string,
@@ -76,7 +127,8 @@ export function parseAliasPrefix(
   const match = /^([^./\\][^/\\]*)\//.exec(alias)
   if (!match) return null
 
-  return { prefix: match[1], target: 'src' }
+  const prefix = match[1]
+  return { prefix, target: /^\w/.test(prefix) ? prefix : 'src' }
 }
 
 /**

@@ -131,11 +131,9 @@ export async function initCommand(
   let defaultLibAlias = DEFAULT_CONFIG.aliases.lib
 
   if (project.aliases?.['@']) {
-    // User has @/* → src/* configured
     defaultComponentsAlias = '@/components/ui'
     defaultLibAlias = '@/lib'
   } else if (project.aliases?.['~']) {
-    // User has ~/* → src/* configured
     defaultComponentsAlias = '~/components/ui'
     defaultLibAlias = '~/lib'
   }

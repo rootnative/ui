@@ -58,15 +58,18 @@ describe('config', () => {
   })
 
   describe('resolveAliasPath', () => {
-    it('resolves @/ alias to src/', () => {
-      const result = resolveAliasPath('@/components/ui', '/project')
-      expect(result).toBe(path.resolve('/project', 'src/components/ui'))
-    })
-
-    it('resolves ~/ alias as literal path', () => {
-      const result = resolveAliasPath('~/components/ui', '/project')
-      // ~/ doesn't get special treatment, resolves as-is
-      expect(result).toContain('components/ui')
+    // The cases with a tsconfig are in tsconfig-paths.test.ts.
+    it.each([
+      ['@/components/ui', 'src/components/ui'],
+      ['~/components/ui', 'src/components/ui'],
+      ['components/ui', 'components/ui'],
+      ['src/components/ui', 'src/components/ui'],
+      ['./components/ui', 'components/ui'],
+      ['../shared/ui', '../shared/ui'],
+    ])('resolves %s to %s with no tsconfig', (alias, dir) => {
+      expect(resolveAliasPath(alias, '/project')).toBe(
+        path.resolve('/project', dir),
+      )
     })
   })
 })

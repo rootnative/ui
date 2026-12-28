@@ -1,6 +1,7 @@
 import os from 'node:os'
 import path from 'node:path'
 import fs from 'fs-extra'
+import ts from 'typescript'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { resolveAliasPath } from '../lib/config'
 import { detectProject } from '../lib/detector'
@@ -99,20 +100,98 @@ describe('parseAliasPrefix', () => {
 
   it('returns null for a relative path, which needs no mapping', () => {
     expect(parseAliasPrefix('./components/ui')).toBeNull()
+  })
+
+  it('maps a plain directory to itself', () => {
     expect(parseAliasPrefix('components/ui')).toEqual({
       prefix: 'components',
+      target: 'components',
+    })
+    expect(parseAliasPrefix('src/components/ui')).toEqual({
+      prefix: 'src',
       target: 'src',
     })
   })
+})
 
-  it('targets src, which is where resolveAliasPath writes files', () => {
-    // The mapping is only correct if it points at the directory `add` actually
-    // used. These two must not drift apart.
-    const parsed = parseAliasPrefix('@/lib')
-    const written = resolveAliasPath('@/lib', '/project')
+/**
+ * `add` writes files to `resolveAliasPath(alias)` and imports as
+ * `<alias>/<file>`. The two agree only when TypeScript resolves such an import
+ * to the file, so TypeScript is the judge here, not a second copy of the rules.
+ */
+describe('resolveAliasPath and the tsconfig paths', () => {
+  function resolveWithTypeScript(specifier: string): string | undefined {
+    const config = ts.getParsedCommandLineOfConfigFile(
+      path.join(tmpDir, 'tsconfig.json'),
+      {},
+      { ...ts.sys, onUnRecoverableConfigFileDiagnostic: () => {} },
+    )
+    return ts.resolveModuleName(
+      specifier,
+      path.join(tmpDir, 'App.tsx'),
+      { ...config?.options, moduleResolution: ts.ModuleResolutionKind.Bundler },
+      ts.sys,
+    ).resolvedModule?.resolvedFileName
+  }
 
-    expect(written).toBe(path.resolve('/project', 'src/lib'))
-    expect(parsed?.target).toBe('src')
+  async function expectImportToResolve(alias: string, dir: string) {
+    const written = resolveAliasPath(alias, tmpDir)
+    expect(written).toBe(path.resolve(tmpDir, dir))
+
+    const file = path.join(written, 'button.ts')
+    await fs.outputFile(file, 'export {}')
+    const resolved = resolveWithTypeScript(`${alias}/button`)
+    expect(resolved && fs.realpathSync(resolved)).toBe(fs.realpathSync(file))
+  }
+
+  const SRC = { '@/*': ['./src/*'], '@/assets/*': ['./assets/*'] }
+
+  it.each<[string, object, string, string]>([
+    ['the project root', { paths: { '@/*': ['./*'] } }, '@/lib', 'lib'],
+    ['src', { paths: SRC }, '@/lib', 'src/lib'],
+    ['the longest prefix', { paths: SRC }, '@/assets/ui', 'assets/ui'],
+    ['another folder', { paths: { '@/*': ['./app/*'] } }, '@/lib', 'app/lib'],
+    ['a ~ alias', { paths: { '~/*': ['./*'] } }, '~/lib', 'lib'],
+    ['an alias of one part', { paths: { '@ui/*': ['./ui/*'] } }, '@ui', 'ui'],
+    [
+      'a baseUrl',
+      { baseUrl: './src', paths: { '@/*': ['*'] } },
+      '@/lib',
+      'src/lib',
+    ],
+    [
+      'the first of two targets',
+      { paths: { '@/*': ['./a/*', './b/*'] } },
+      '@/lib',
+      'a/lib',
+    ],
+  ])('writes to %s', async (_, compilerOptions, alias, dir) => {
+    await fs.writeJSON(path.join(tmpDir, 'tsconfig.json'), { compilerOptions })
+    await expectImportToResolve(alias, dir)
+  })
+
+  it.each([
+    ['@/components/ui', 'src/components/ui'],
+    ['~/components/ui', 'src/components/ui'],
+    ['components/ui', 'components/ui'],
+    ['src/components/ui', 'src/components/ui'],
+  ])('agrees with the mapping that init adds for %s', async (alias, dir) => {
+    await fs.writeJSON(path.join(tmpDir, 'tsconfig.json'), {
+      compilerOptions: { strict: true },
+    })
+    expect(resolveAliasPath(alias, tmpDir)).toBe(path.resolve(tmpDir, dir))
+
+    const result = await ensureTsconfigPaths(tmpDir, alias)
+    expect(result.status).toBe('added')
+    await expectImportToResolve(alias, dir)
+  })
+
+  it('reads a tsconfig with comments', async () => {
+    await fs.writeFile(
+      path.join(tmpDir, 'tsconfig.json'),
+      '{ // Expo\n "compilerOptions": { "paths": { "@/*": ["./*"] } } }',
+    )
+    await expectImportToResolve('@/lib', 'lib')
   })
 })
 
