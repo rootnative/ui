@@ -123,6 +123,8 @@ The CLI asks for the template, the project name, the display name, and the packa
 
 A named project goes into a new subdirectory. If that subdirectory already exists, the CLI asks to delete it and all of its contents. With `-y` it stops instead.
 
+The CLI downloads the full template first, and only then changes your files. If the download fails, nothing on your disk changes.
+
 **Options:**
 
 | Flag | Description |

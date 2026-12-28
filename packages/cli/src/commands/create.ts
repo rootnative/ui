@@ -263,6 +263,77 @@ async function fetchBinary(url: string): Promise<Buffer | null> {
   return Buffer.from(await res.arrayBuffer())
 }
 
+interface ProjectNames {
+  projectName: string
+  displayName: string
+}
+
+/**
+ * Every file of the new project by path, with the names and versions filled in.
+ *
+ * It only downloads. `create` can delete a folder and overwrite files, so a
+ * download that fails halfway has to fail before the first change on disk.
+ */
+async function fetchProjectFiles(
+  templateName: TemplateName,
+  { projectName, displayName }: ProjectNames,
+): Promise<Map<string, string | Buffer>> {
+  const { baseUrl, pinnedVersion } = await resolveTemplateSource()
+  const templateBaseUrl = `${baseUrl}/${templateName}`
+  const files = new Map<string, string | Buffer>()
+
+  for (const file of TEMPLATE_CONFIGS[templateName].textFiles) {
+    let content = await fetchText(`${templateBaseUrl}/${file}`)
+
+    if (file === 'package.json') {
+      const pkg = JSON.parse(content)
+      pkg.name = projectName
+
+      // Pin @rootnative/* versions to the published version
+      if (pinnedVersion) {
+        for (const pkgName of ROOTNATIVE_PACKAGES) {
+          if (pkg.dependencies?.[pkgName]) {
+            pkg.dependencies[pkgName] = pinnedVersion
+          }
+        }
+      }
+
+      content = JSON.stringify(pkg, null, 2) + '\n'
+    }
+
+    if (file === 'app.json') {
+      const appJson = JSON.parse(content)
+      appJson.expo.name = displayName
+      appJson.expo.slug = projectName
+      if (appJson.expo.scheme) {
+        appJson.expo.scheme = projectName
+      }
+      content = JSON.stringify(appJson, null, 2) + '\n'
+    }
+
+    files.set(file, content)
+  }
+
+  // Optional text files — skip when the template source doesn't have them
+  for (const file of TEMPLATE_OPTIONAL_TEXT_FILES) {
+    const content = await fetchTextOptional(`${templateBaseUrl}/${file}`)
+    if (content !== null) {
+      files.set(
+        file,
+        file === 'README.md' ? projectReadme(content, displayName) : content,
+      )
+    }
+  }
+
+  // Binary files (assets) — skip when the template source doesn't have them
+  for (const file of TEMPLATE_BINARY_FILES) {
+    const buffer = await fetchBinary(`${templateBaseUrl}/${file}`)
+    if (buffer) files.set(file, buffer)
+  }
+
+  return files
+}
+
 export async function createCommand(
   name: string | undefined,
   options: CreateOptions = {},
@@ -395,6 +466,8 @@ export async function createCommand(
   }
 
   // --- Check target directory ---
+  let replaceDir = false
+
   if (useCurrentDir) {
     // Never delete the current directory. Only the files the template writes
     // are at stake, so ask about those and leave everything else alone.
@@ -446,71 +519,30 @@ export async function createCommand(
       return
     }
 
-    await fs.remove(targetDir)
+    replaceDir = true
   }
 
-  // --- Resolve template source ---
-  const templateConfig = TEMPLATE_CONFIGS[templateName]
-  const { baseUrl, pinnedVersion } = await resolveTemplateSource()
-  const templateBaseUrl = `${baseUrl}/${templateName}`
-  const spinner = createSpinner('Creating project...')
+  // --- Create the project ---
+  const spinner = createSpinner('Downloading the template...')
   spinner.start()
 
+  let files: Map<string, string | Buffer>
   try {
-    for (const dir of templateConfig.dirs) {
+    files = await fetchProjectFiles(templateName, { projectName, displayName })
+  } catch (error) {
+    spinner.fail('Failed to download the template. No file was changed.')
+    throw error
+  }
+
+  spinner.text = 'Creating project...'
+  try {
+    if (replaceDir) await fs.remove(targetDir)
+
+    for (const dir of TEMPLATE_CONFIGS[templateName].dirs) {
       await fs.ensureDir(path.join(targetDir, dir))
     }
-
-    // Text files — fetch, apply substitutions, write
-    for (const file of templateConfig.textFiles) {
-      let content = await fetchText(`${templateBaseUrl}/${file}`)
-
-      if (file === 'package.json') {
-        const pkg = JSON.parse(content)
-        pkg.name = projectName
-
-        // Pin @rootnative/* versions to the published version
-        if (pinnedVersion) {
-          for (const pkgName of ROOTNATIVE_PACKAGES) {
-            if (pkg.dependencies?.[pkgName]) {
-              pkg.dependencies[pkgName] = pinnedVersion
-            }
-          }
-        }
-
-        content = JSON.stringify(pkg, null, 2) + '\n'
-      }
-
-      if (file === 'app.json') {
-        const appJson = JSON.parse(content)
-        appJson.expo.name = displayName
-        appJson.expo.slug = projectName
-        if (appJson.expo.scheme) {
-          appJson.expo.scheme = projectName
-        }
-        content = JSON.stringify(appJson, null, 2) + '\n'
-      }
-
+    for (const [file, content] of files) {
       await fs.outputFile(path.join(targetDir, file), content)
-    }
-
-    // Optional text files — skip when the template source doesn't have them
-    for (const file of TEMPLATE_OPTIONAL_TEXT_FILES) {
-      const content = await fetchTextOptional(`${templateBaseUrl}/${file}`)
-      if (content !== null) {
-        await fs.outputFile(
-          path.join(targetDir, file),
-          file === 'README.md' ? projectReadme(content, displayName) : content,
-        )
-      }
-    }
-
-    // Binary files (assets) — optional, skip on failure
-    for (const file of TEMPLATE_BINARY_FILES) {
-      const buffer = await fetchBinary(`${templateBaseUrl}/${file}`)
-      if (buffer) {
-        await fs.outputFile(path.join(targetDir, file), buffer)
-      }
     }
 
     spinner.succeed('Project created')
