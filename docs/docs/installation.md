@@ -14,8 +14,6 @@ description: Install Root Native UI into an existing app — peer dependencies, 
   range is `~19.2.3 || >=19.3.0 <20.0.0`)
 
 The library works in an Expo app and in a bare React Native app with no Expo.
-Each release of `@rootnative/core` and `@rootnative/components` is bundled in
-both before it's published.
 
 ## Platforms
 
@@ -125,7 +123,9 @@ What each package does, and which one you can leave out:
 | `react-native-svg` | **required** | CircularProgress and LoadingIndicator | Never |
 | `@rootnative/inertia` | **required** | Every animation in the library: the [motion tokens](./motion.md), the state layers, and the gesture-driven components | Never. It's a required peer of both `@rootnative/core` and `@rootnative/components`, so npm and pnpm install it for you. Only with Yarn do you add it by hand |
 
-> **Two of these used to be optional, and they are required now.** The library imports `react-native-safe-area-context` and `react-native-svg` **statically**, and you can't skip a static import. A lazy `require()` in a try/catch is the natural shape of an optional peer, but it doesn't survive the build; see the comment in `src/safe-area.tsx`. Metro builds its module graph from the literal import calls, so it fails with `Unable to resolve module` before any runtime fallback can run. The optional status advertised a fallback that never ran. The icon font went the other way. It is optional, because its only import sits behind the `@rootnative/components/mdi` subpath, which the root entry never loads. That import is `@react-native-vector-icons/material-design-icons`, the package Expo recommends in place of `@expo/vector-icons` ([Expo blog](https://expo.dev/blog/moving-away-from-expo-vector-icons)). Don't install both: the two packages register the same font, and the glyphs render as `?`.
+> **Keep `react-native-safe-area-context` and `react-native-svg` installed, also when you use none of their components.** An import from the root entry, `@rootnative/components`, loads both. Without them, Metro stops with `Unable to resolve module`.
+
+> **Install one MaterialDesignIcons package, not two.** `@react-native-vector-icons/material-design-icons` and `@expo/vector-icons` register the same font, and with both the glyphs render as `?`. Expo [recommends the first one](https://expo.dev/blog/moving-away-from-expo-vector-icons), and `mdiResolver` uses it.
 
 > **Each app needs Reanimated and Worklets, also an app that shows only Typography.** `ThemeProvider` uses the `MotionConfig` of `@rootnative/inertia`, and that module imports Reanimated.
 

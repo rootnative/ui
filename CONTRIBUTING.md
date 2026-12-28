@@ -52,4 +52,4 @@ To start the example app on one platform, run `pnpm --filter example ios`, `andr
 
 - No semicolons, single quotes, trailing commas (see `.prettierrc`).
 - A component exports its types, its styles, and its component from separate files (`types.ts`, `styles.ts`, `ComponentName.tsx`).
-- Read theme values with the `useTheme()` hook from `@rootnative/core`.
+- In `packages/components`, read theme values with `useMaterialTheme()` from `internal/useMaterialTheme`. It also works when the app passes a theme that isn't an MD3 theme. Lint refuses `useTheme()` there.

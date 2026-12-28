@@ -14,9 +14,9 @@ pnpm add @rootnative/core @rootnative/components @rootnative/inertia react-nativ
 Everything in that line is a **required** peer. `@rootnative/inertia` runs every
 animation in the library, on Reanimated and Worklets. `ThemeProvider` imports
 inertia, so each app needs all three, also an app with no interactive
-component. The library imports `react-native-safe-area-context`
-and `react-native-svg` statically, so the bundle fails to resolve without them,
-however little of the library you use.
+component. An import from `@rootnative/components` loads
+`react-native-safe-area-context` and `react-native-svg`. Without them, the
+bundle fails, also when you use none of their components.
 
 `@react-native-vector-icons/material-design-icons` is an **optional** peer. Only the
 `@rootnative/components/mdi` subpath imports it. Install it, with `expo-font`
@@ -25,23 +25,14 @@ string icon names with MaterialDesignIcons. An app with its own `iconResolver`
 never imports it. Expo is retiring `@expo/vector-icons` in favour of this
 package, so the library doesn't use the old one.
 
-> An earlier release marked `@rootnative/inertia`,
-> `react-native-safe-area-context` and `react-native-svg` optional. The library
-> imported them statically all the same, so Metro failed on `Unable to resolve module` before
-> the runtime fallback could apply. A lazy `require` is not a fix here: it
-> doesn't survive `splitting: true`, which `src/safe-area.tsx` explains.
-
 npm and pnpm install the required peers for you. Yarn classic installs no
 peers at all, so add them by hand there.
 
 The current versions support Expo SDK 57 (React Native 0.86), Expo SDK 58
 (React Native 0.88) and Expo SDK 59 (React Native 0.89). Keep Reanimated and worklets on the versions of one SDK.
 
-> These two power the state-layer transitions and the gesture-driven components
-> (Slider, Switch). The static components (Typography, Layout, Portal,
-> KeyboardAvoidingWrapper, Divider) work without them. They are optional in
-> practice: nothing imports them statically. With Expo SDK 58, both are already
-> available in Expo Go.
+> Expo Go has the native code of Reanimated and worklets already, so you need no
+> development build. You still install the two packages.
 >
 > Reanimated 4 runs on `react-native-worklets`. **Expo SDK 58 bundles its Babel
 > plugin, so there is nothing to configure.** On bare React Native, add

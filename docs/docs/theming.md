@@ -193,6 +193,18 @@ provider then never changes the mode on its own, and it ignores `storage`.
 Your state is the source of truth, and a write behind it would restore a stale
 value on the next launch.
 
+### The types of the mode
+
+`@rootnative/core` exports a type for each part of the light and dark mode:
+
+| Type | What it is |
+|------|------------|
+| `ThemeMode` | `'system' \| 'light' \| 'dark'`: the mode you ask for. Use it for your own state, with `mode` and `onModeChange` |
+| `ColorScheme` | `'light' \| 'dark'`: the scheme on screen |
+| `ThemePair` | `{ light, dark }`: the two themes that you pass to `theme` |
+| `ThemeModeStorage` | An object with `getItem` and `setItem`: what you pass to `storage`. Use it to type your own wrapper |
+| `ThemeModeContextValue` | The object that `useThemeMode()` returns |
+
 ### The first paint of a static export
 
 The HTML of a static export holds the light theme, because the server cannot

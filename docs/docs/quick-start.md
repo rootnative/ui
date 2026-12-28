@@ -58,11 +58,18 @@ my-app/
 ├── index.ts              # Expo entry point (registerRootComponent)
 ├── assets/               # App icons and splash screen, Root Native mark
 ├── app.json              # Expo config with your project name
+├── metro.config.js       # Sets the web runtime
 ├── package.json
 ├── tsconfig.json
+├── README.md
 ├── CLAUDE.md             # Points AI agents at the Root Native LLM docs
 └── .gitignore
 ```
+
+On the web, the template runs on [`@rootnative/web`](https://rootnative.org/web/),
+not on `react-native-web`. `metro.config.js` turns it on with `withRootNative`,
+which changes nothing on iOS and Android. A comment in that file has the steps
+to use `react-native-web` instead.
 
 There is no `babel.config.js`. Expo SDK 58 applies `babel-preset-expo` by
 default, so the templates ship no Babel config.
