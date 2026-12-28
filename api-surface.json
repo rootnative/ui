@@ -247,6 +247,7 @@
         "ListHeadline",
         "ListHeadlineProps",
         "ListItem",
+        "ListItemChoiceProps",
         "ListItemLines",
         "ListItemPosition",
         "ListItemProps",

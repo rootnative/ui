@@ -14,8 +14,8 @@ export interface IconProps extends Omit<ViewProps, 'children'> {
    */
   size?: number
   /**
-   * Icon color.
-   * @default onSurface
+   * Icon color. The default is `onSurface`. In a segmented or a selected
+   * `ListItem`, it is the color of the supporting text of the item.
    */
   color?: string
   /**

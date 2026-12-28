@@ -118,6 +118,16 @@ const SPACE_CASES: [string, string, (onChange: jest.Mock) => ReactElement][] = [
     ),
   ],
   [
+    'ListItem, single choice',
+    'radio',
+    (fn) => <ListItem headlineText="Chime" selected={false} onPress={fn} />,
+  ],
+  [
+    'ListItem, many choices',
+    'checkbox',
+    (fn) => <ListItem headlineText="News" checked={false} onPress={fn} />,
+  ],
+  [
     'ListItem with role="switch"',
     'switch',
     (fn) => (

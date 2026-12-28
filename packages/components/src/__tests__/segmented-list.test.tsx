@@ -1,10 +1,13 @@
 import { lightTheme } from '@rootnative/core'
+import { blendColor } from '@rootnative/utils'
 import { renderSettled, renderWithTheme } from '@rootnative/utils/test'
 import { fireEvent, screen } from '@testing-library/react-native'
+import { useEffect } from 'react'
 import type { ReactElement } from 'react'
 import { FlatList, StyleSheet, View } from 'react-native'
 import type { ViewStyle } from 'react-native'
 import { Divider } from '../divider'
+import { Icon } from '../icon'
 import {
   List,
   ListDivider,
@@ -12,7 +15,11 @@ import {
   SEGMENTED_LIST_GAP,
   getListItemPosition,
 } from '../list'
-import type { ListItemPosition, ListItemProps } from '../list'
+import type {
+  ListItemChoiceProps,
+  ListItemPosition,
+  ListItemProps,
+} from '../list'
 
 const OUTER = lightTheme.shape.cornerLarge
 const INNER = lightTheme.shape.cornerExtraSmall
@@ -47,7 +54,9 @@ function rootChildren() {
   })
 }
 
-function Row({ id, ...props }: { id: string } & Partial<ListItemProps>) {
+type RowProps = Partial<ListItemProps> & ListItemChoiceProps
+
+function Row({ id, ...props }: { id: string } & RowProps) {
   return <ListItem headlineText={id} testID={id} {...props} />
 }
 
@@ -271,6 +280,298 @@ describe('the corners of a pressable row', () => {
     const { send } = renderRow({ variant: 'standard', position: 'first' })
     send('pressIn')
     expect(styleOf('a').borderTopLeftRadius).toBeUndefined()
+  })
+})
+
+describe('a selected row', () => {
+  const { colors: themeColors } = lightTheme
+  const noop = () => {}
+  const TEXTS = {
+    overlineText: 'Over',
+    supportingText: 'More',
+    trailingSupportingText: '10',
+  }
+
+  function ChoiceRow(props: RowProps) {
+    return (
+      <Row
+        id="a"
+        {...TEXTS}
+        trailingContent={<Icon source="star" />}
+        {...props}
+      />
+    )
+  }
+
+  function colorsOf() {
+    const textColor = (text: string) =>
+      StyleSheet.flatten(screen.getByText(text).props.style).color
+    return {
+      container: styleOf('a').backgroundColor,
+      headline: textColor('a'),
+      overline: textColor('Over'),
+      supporting: textColor('More'),
+      trailing: textColor('10'),
+      icon: screen.getByText('star', { includeHiddenElements: true }).props
+        .color,
+    }
+  }
+
+  function contentColors(
+    headline: string,
+    secondary: string,
+    icon = secondary,
+  ) {
+    return {
+      headline,
+      overline: secondary,
+      supporting: secondary,
+      trailing: secondary,
+      icon,
+    }
+  }
+
+  const SELECTED = {
+    container: themeColors.secondaryContainer,
+    ...contentColors(
+      themeColors.onSecondaryContainer,
+      themeColors.onSecondaryContainer,
+    ),
+  }
+
+  describe.each(['standard', 'segmented'] as const)(
+    'in a %s list',
+    (variant) => {
+      it.each<[string, RowProps]>([
+        ['selected', { selected: true, onPress: noop }],
+        ['checked', { checked: true, onPress: noop }],
+        ['selected, with no press', { selected: true }],
+      ])('takes the selected colors when %s', (_, props) => {
+        renderWithTheme(<ChoiceRow variant={variant} {...props} />)
+        expect(colorsOf()).toEqual(SELECTED)
+      })
+
+      it('takes one corner size on each side', () => {
+        renderWithTheme(
+          <>
+            <Row id="static" variant={variant} position="middle" selected />
+            <Row
+              id="pressable"
+              variant={variant}
+              position="middle"
+              selected
+              onPress={noop}
+            />
+          </>,
+        )
+        expect(styleOf('static')).toMatchObject(corners(16, 16))
+        expect(styleOf('pressable')).toMatchObject(corners(16, 16))
+      })
+
+      it('wins over the color of the list, and not over its own', () => {
+        renderWithTheme(
+          <List variant={variant} containerColor="#00FF00">
+            <Row id="a" selected onPress={noop} />
+            <Row id="own" selected onPress={noop} containerColor="#FF0000" />
+          </List>,
+        )
+        expect(styleOf('a').backgroundColor).toBe(
+          themeColors.secondaryContainer,
+        )
+        expect(styleOf('own').backgroundColor).toBe('#FF0000')
+      })
+    },
+  )
+
+  it.each<[string, RowProps, object]>([
+    [
+      'segmented',
+      { variant: 'segmented', selected: false, onPress: noop },
+      {
+        container: themeColors.surfaceContainer,
+        ...contentColors(themeColors.onSurface, themeColors.onSurfaceVariant),
+      },
+    ],
+    [
+      'segmented and disabled',
+      { variant: 'segmented', selected: true, onPress: noop, disabled: true },
+      {
+        container: themeColors.surfaceContainer,
+        ...contentColors(themeColors.onSurface, themeColors.onSurface),
+      },
+    ],
+    [
+      'standard',
+      { selected: false, onPress: noop },
+      {
+        container: 'transparent',
+        ...contentColors(
+          themeColors.onSurface,
+          themeColors.onSurfaceVariant,
+          themeColors.onSurface,
+        ),
+      },
+    ],
+    [
+      'standard and disabled',
+      { selected: true, onPress: noop, disabled: true },
+      {
+        container: 'transparent',
+        ...contentColors(
+          themeColors.onSurface,
+          themeColors.onSurfaceVariant,
+          themeColors.onSurface,
+        ),
+      },
+    ],
+  ])('takes the plain colors when it is %s', (_, props, expected) => {
+    renderWithTheme(<ChoiceRow {...props} />)
+    expect(colorsOf()).toEqual(expected)
+  })
+
+  it('keeps the color that an icon sets', () => {
+    renderWithTheme(
+      <Row
+        id="a"
+        selected
+        leadingContent={<Icon source="star" color="#FF0000" />}
+      />,
+    )
+    const glyph = screen.getByText('star', { includeHiddenElements: true })
+    expect(glyph.props.color).toBe('#FF0000')
+  })
+
+  it('derives its press color from the selected colors', () => {
+    const { flush } = renderSettled(<Row id="a" selected onPress={noop} />)
+    fireEvent(screen.getByTestId('a'), 'pressIn')
+    flush()
+    expect(styleOf('a').backgroundColor).toBe(
+      blendColor(
+        themeColors.secondaryContainer,
+        themeColors.onSecondaryContainer,
+        lightTheme.stateLayer.pressedOpacity,
+      ),
+    )
+  })
+
+  it('moves its corners on a change, and keeps them on hover', () => {
+    const row = (selected: boolean) => (
+      <Row
+        id="a"
+        variant="segmented"
+        position="first"
+        selected={selected}
+        onPress={noop}
+      />
+    )
+    const { flush, rerender } = renderSettled(row(false))
+    expect(styleOf('a')).toMatchObject(CORNERS.first)
+
+    rerender(row(true))
+    expect(styleOf('a')).toMatchObject(corners(OUTER, OUTER))
+    fireEvent(screen.getByTestId('a'), 'hoverIn')
+    flush()
+    expect(styleOf('a')).toMatchObject(corners(OUTER, OUTER))
+    fireEvent(screen.getByTestId('a'), 'hoverOut')
+    flush()
+
+    rerender(row(false))
+    expect(styleOf('a')).toMatchObject(CORNERS.first)
+  })
+
+  it('keeps the focus ring 2dp inside a selected standard row', () => {
+    const ringRadius = () =>
+      StyleSheet.flatten(rootChildren()[0].props.style).borderRadius
+    const row = (selected: boolean) => (
+      <Row id="a" selected={selected} onPress={noop} />
+    )
+    const { rerender } = renderSettled(row(false))
+    expect(ringRadius()).toBe(INNER)
+    rerender(row(true))
+    expect(ringRadius()).toBe(OUTER - 2)
+  })
+
+  it('keeps its content mounted on a change', () => {
+    const onMount = jest.fn()
+    function Content() {
+      useEffect(onMount, [])
+      return null
+    }
+    const row = (selected: boolean) => (
+      <Row
+        id="a"
+        selected={selected}
+        onPress={noop}
+        leadingContent={<Content />}
+      />
+    )
+    const { rerender } = renderSettled(row(false))
+    rerender(row(true))
+    rerender(row(false))
+    expect(onMount).toHaveBeenCalledTimes(1)
+  })
+
+  it.each<[string, RowProps, string, boolean | undefined]>([
+    ['selected', { selected: true }, 'radio', true],
+    ['not selected', { selected: false }, 'radio', false],
+    ['checked', { checked: true }, 'checkbox', true],
+    ['not checked', { checked: false }, 'checkbox', false],
+    ['no choice', {}, 'button', undefined],
+  ])('gives a pressable row its role: %s', (_, props, role, isChecked) => {
+    renderWithTheme(<Row id="a" onPress={noop} {...props} />)
+    const { accessibilityRole, accessibilityState } =
+      screen.getByTestId('a').props
+    expect(accessibilityRole).toBe(role)
+    expect(accessibilityState?.checked).toBe(isChecked)
+  })
+
+  it('gives a row with no press no role', () => {
+    renderWithTheme(<Row id="a" selected />)
+    const { props } = screen.getByTestId('a')
+    expect(props.accessibilityRole ?? props.role).toBeUndefined()
+    expect(props['aria-checked']).toBeUndefined()
+  })
+
+  // The directive is the assertion: it fails the type check if the type stops
+  // rejecting the pair. A consumer on plain JS gets no type error, so
+  // `selected` wins.
+  it('is one kind of choice, not both', () => {
+    renderWithTheme(
+      // @ts-expect-error - an item is a radio choice or a checkbox, not both
+      <ListItem
+        headlineText="a"
+        testID="a"
+        selected={false}
+        checked
+        onPress={noop}
+      />,
+    )
+    expect(screen.getByTestId('a').props.accessibilityRole).toBe('radio')
+  })
+
+  // `ListItemProps` stays an interface with no choice props. With a union in
+  // it, both wrappers fail the type check.
+  it('leaves wrappers of ListItemProps valid', () => {
+    interface Extended extends ListItemProps {
+      id: string
+    }
+    interface Narrowed extends Omit<ListItemProps, 'trailingContent'> {
+      selected?: boolean
+    }
+    const First = ({ id, ...props }: Extended) => (
+      <ListItem {...props} testID={id} />
+    )
+    const Second = (props: Narrowed) => <ListItem {...props} />
+    renderWithTheme(
+      <>
+        <First id="first" headlineText="First" />
+        <Second testID="second" headlineText="Second" selected />
+      </>,
+    )
+    expect(styleOf('first').backgroundColor).toBe('transparent')
+    expect(styleOf('second').backgroundColor).toBe(
+      themeColors.secondaryContainer,
+    )
   })
 })
 

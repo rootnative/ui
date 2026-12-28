@@ -7,6 +7,7 @@ export { SEGMENTED_LIST_GAP } from './styles'
 export type {
   ListProps,
   ListHeadlineProps,
+  ListItemChoiceProps,
   ListItemLines,
   ListItemPosition,
   ListItemProps,

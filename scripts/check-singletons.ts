@@ -96,6 +96,7 @@ const PACKAGES: PackageSpec[] = [
       'LayoutEdgesContext',
       'ListContext',
       'ListItemPlaceContext',
+      'IconColorContext',
     ],
   },
 ]

@@ -79,6 +79,10 @@ export type ListItemPosition = 'first' | 'middle' | 'last' | 'single'
 /** Number of text lines the item displays, used to determine minimum height. */
 export type ListItemLines = 1 | 2 | 3
 
+/**
+ * The props of `ListItem`, except `selected` and `checked`. Those two are in
+ * `ListItemChoiceProps`, so this stays an interface that a wrapper can extend.
+ */
 export interface ListItemProps extends ViewProps {
   /** Primary text displayed on the list item. */
   headlineText: string
@@ -114,14 +118,16 @@ export interface ListItemProps extends ViewProps {
   disabled?: boolean
   /**
    * Override the container (background) color. It wins over the
-   * `containerColor` of the `List`.
+   * `containerColor` of the `List`, and it also replaces the container of a
+   * selected or checked item.
    * State-layer colors (hover, press) are derived automatically.
    */
   containerColor?: string
   /**
    * Override the headline text color. Overline, supporting, and
    * trailing-supporting text keep their MD3 muted variants (`onSurfaceVariant`)
-   * — those are intentionally distinct from the primary content color.
+   * — those are intentionally distinct from the primary content color. On a
+   * selected or checked item, they are `onSecondaryContainer`.
    */
   contentColor?: string
   /**
@@ -149,6 +155,33 @@ export interface ListItemProps extends ViewProps {
   overlineNumberOfLines?: number
   style?: StyleProp<ViewStyle>
 }
+
+/**
+ * `selected` and `checked` are two kinds of choice, so an item takes one or
+ * the other. Each is controlled only: change it in `onPress`.
+ */
+export type ListItemChoiceProps =
+  | {
+      /**
+       * Makes the item one choice of a single-choice list, such as a
+       * ringtone. `true` draws the MD3 selected item: `secondaryContainer`
+       * with `onSecondaryContainer` content and 16dp corners. With
+       * `onPress`, the item has the `radio` role and `aria-checked`. Set it
+       * on every item of the list, `false` on the others.
+       */
+      selected?: boolean
+      checked?: never
+    }
+  | {
+      /**
+       * Makes the item one choice of a list with many choices. `true` draws
+       * the same selected item as `selected`. With `onPress`, the item has
+       * the `checkbox` role and `aria-checked`. A `role` on the item wins,
+       * such as `switch`.
+       */
+      checked?: boolean
+      selected?: never
+    }
 
 /**
  * Alias of `DividerProps`. `ListDivider` is a thin wrapper around the

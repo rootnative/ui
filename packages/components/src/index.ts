@@ -224,6 +224,7 @@ export {
 export type {
   ListProps,
   ListHeadlineProps,
+  ListItemChoiceProps,
   ListItemLines,
   ListItemPosition,
   ListItemProps,

@@ -59,11 +59,66 @@ export function cornerStyle(top: number, bottom: number) {
   }
 }
 
+export interface ListItemColors {
+  /** The container at rest, with no `containerColor` on the item. */
+  container: string
+  headline: string
+  /** The overline, the supporting text and the trailing supporting text. */
+  secondary: string
+  /** The color that the state layers derive from. */
+  stateLayer: string
+  /** The default color of an `Icon` in the item. `undefined` sets none. */
+  icon: string | undefined
+}
+
+interface ListItemColorOptions {
+  variant: ListVariant
+  isSelected: boolean
+  isDisabled: boolean
+  listContainerColor: string | undefined
+}
+
+/**
+ * The list color is the resting color, not an override, so a disabled item
+ * keeps the color of its neighbors. A disabled selected item takes the colors
+ * of any other disabled item, as the MD3 list tokens do.
+ */
+export function resolveListItemColors(
+  theme: MaterialTheme,
+  { variant, isSelected, isDisabled, listContainerColor }: ListItemColorOptions,
+): ListItemColors {
+  const { colors } = theme
+  const isSegmented = variant === 'segmented'
+  if (isSelected && !isDisabled) {
+    const content = colors.onSecondaryContainer
+    return {
+      container: colors.secondaryContainer,
+      headline: content,
+      secondary: content,
+      stateLayer: content,
+      icon: content,
+    }
+  }
+  const secondary =
+    isSegmented && isDisabled ? colors.onSurface : colors.onSurfaceVariant
+  return {
+    container:
+      listContainerColor ??
+      (isSegmented ? colors.surfaceContainer : 'transparent'),
+    headline: colors.onSurface,
+    secondary,
+    stateLayer: colors.onSurface,
+    icon: isSegmented ? secondary : undefined,
+  }
+}
+
 interface ListItemStyleOptions {
   lines: ListItemLines
   variant: ListVariant
   position: ListItemPosition
-  containerColor: string
+  isSelected: boolean
+  colors: ListItemColors
+  containerColor: string | undefined
   contentColor: string | undefined
 }
 
@@ -73,13 +128,19 @@ export function createListItemStyles(
     lines,
     variant,
     position,
+    isSelected,
+    colors,
     containerColor,
     contentColor,
   }: ListItemStyleOptions,
 ) {
   const isSegmented = variant === 'segmented'
-  const corners = restCorners(theme, position)
-  const headlineColor = contentColor ?? theme.colors.onSurface
+  const selectedCorner = theme.shape.cornerLarge
+  const corners = isSelected
+    ? { top: selectedCorner, bottom: selectedCorner }
+    : isSegmented
+      ? restCorners(theme, position)
+      : undefined
 
   return StyleSheet.create({
     container: {
@@ -90,8 +151,8 @@ export function createListItemStyles(
       paddingVertical: isSegmented
         ? SEGMENTED_PADDING_VERTICAL
         : ITEM_PADDING_VERTICAL,
-      backgroundColor: containerColor,
-      ...(isSegmented ? cornerStyle(corners.top, corners.bottom) : undefined),
+      backgroundColor: containerColor ?? colors.container,
+      ...(corners && cornerStyle(corners.top, corners.bottom)),
     },
     interactiveContainer: {
       cursor: 'pointer',
@@ -107,7 +168,9 @@ export function createListItemStyles(
       bottom: LIST_ITEM_FOCUS_RING_INSET,
       borderWidth: LIST_ITEM_FOCUS_RING_WIDTH,
       borderColor: theme.colors.secondary,
-      borderRadius: theme.shape.cornerExtraSmall,
+      borderRadius: isSelected
+        ? Math.max(0, selectedCorner - LIST_ITEM_FOCUS_RING_INSET)
+        : theme.shape.cornerExtraSmall,
     },
     disabledContentWrapper: {
       flexDirection: 'row',
@@ -119,22 +182,22 @@ export function createListItemStyles(
     },
     overlineText: {
       ...theme.typography.labelSmall,
-      color: theme.colors.onSurfaceVariant,
+      color: colors.secondary,
     },
     headlineText: {
       ...theme.typography.bodyLarge,
-      color: headlineColor,
+      color: contentColor ?? colors.headline,
     },
     supportingText: {
       ...theme.typography.bodyMedium,
-      color: theme.colors.onSurfaceVariant,
+      color: colors.secondary,
     },
     trailingBlock: {
       alignItems: 'flex-end',
     },
     trailingSupportingText: {
       ...theme.typography.labelSmall,
-      color: theme.colors.onSurfaceVariant,
+      color: colors.secondary,
     },
   })
 }
