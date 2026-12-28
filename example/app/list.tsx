@@ -6,6 +6,8 @@ import {
   List,
   ListDivider,
   ListItem,
+  Row,
+  Slider,
   Switch,
   Typography,
 } from '@rootnative/components'
@@ -38,6 +40,122 @@ function Avatar({ label }: { label: string }) {
         {label}
       </Typography>
     </View>
+  )
+}
+
+const RINGTONES = ['Chime', 'Marimba', 'Pulse']
+const TOPICS = ['Science', 'Sport', 'Travel']
+
+function SegmentedSettings() {
+  const [sound, setSound] = useState(true)
+  return (
+    <List variant="segmented" headline="Segmented list">
+      <ListItem
+        headlineText="Account"
+        supportingText="Name, email and password"
+        leadingContent={<Icon source="account-outline" />}
+        trailingContent={<Icon source="chevron-right" />}
+        onPress={() => Alert.alert('Account tapped')}
+      />
+      <ListItem
+        headlineText="Sound"
+        supportingText="Play a tone for each message"
+        leadingContent={<Icon source="volume-high" />}
+        role="switch"
+        aria-checked={sound}
+        onPress={() => setSound(!sound)}
+        trailingContent={<Switch value={sound} />}
+      />
+      <ListItem
+        headlineText="Storage"
+        supportingText="Not available"
+        leadingContent={<Icon source="database-outline" />}
+        onPress={() => {}}
+        disabled
+      />
+    </List>
+  )
+}
+
+function SingleChoice() {
+  const [ringtone, setRingtone] = useState(RINGTONES[0])
+  return (
+    <List
+      variant="segmented"
+      headline="One choice"
+      role="radiogroup"
+      aria-label="Ringtone"
+    >
+      {RINGTONES.map((name) => (
+        <ListItem
+          key={name}
+          headlineText={name}
+          leadingContent={
+            <Icon source={name === ringtone ? 'check' : 'music-note'} />
+          }
+          selected={name === ringtone}
+          onPress={() => setRingtone(name)}
+        />
+      ))}
+    </List>
+  )
+}
+
+function ManyChoices() {
+  const [topics, setTopics] = useState(['Sport'])
+  const toggle = (name: string) =>
+    setTopics((current) =>
+      current.includes(name)
+        ? current.filter((topic) => topic !== name)
+        : [...current, name],
+    )
+  return (
+    <List
+      variant="segmented"
+      headline="Many choices"
+      role="group"
+      aria-label="Topics"
+    >
+      {TOPICS.map((name) => (
+        <ListItem
+          key={name}
+          headlineText={name}
+          trailingContent={<Checkbox value={topics.includes(name)} />}
+          checked={topics.includes(name)}
+          onPress={() => toggle(name)}
+        />
+      ))}
+    </List>
+  )
+}
+
+function CustomRow() {
+  const [volume, setVolume] = useState(40)
+  const [vibrate, setVibrate] = useState(false)
+  return (
+    <List variant="segmented" headline="Custom row">
+      <List.ItemContainer style={styles.customRow} testID="volume-row">
+        <Row justify="space-between" align="center">
+          <Typography variant="bodyLarge">Volume</Typography>
+          <Typography variant="labelLarge">{`${volume}%`}</Typography>
+        </Row>
+        <Slider
+          accessibilityLabel="Volume"
+          value={volume}
+          onValueChange={(next) => setVolume(Number(next))}
+          minimumValue={0}
+          maximumValue={100}
+          step={10}
+        />
+      </List.ItemContainer>
+      <ListItem
+        headlineText="Vibrate"
+        role="switch"
+        aria-checked={vibrate}
+        onPress={() => setVibrate(!vibrate)}
+        trailingContent={<Switch value={vibrate} />}
+      />
+    </List>
   )
 }
 
@@ -204,6 +322,11 @@ export default function ListScreen() {
           />
         </List>
 
+        <SegmentedSettings />
+        <SingleChoice />
+        <ManyChoices />
+        <CustomRow />
+
         <Column gap="sm">
           <Typography variant="titleSmall">Disabled items</Typography>
           <List>
@@ -231,6 +354,10 @@ export default function ListScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+  },
+  customRow: {
+    paddingHorizontal: 16,
+    paddingVertical: 10,
   },
   avatar: {
     width: 40,
