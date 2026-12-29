@@ -1,3 +1,4 @@
+import { expectOk, request } from './request'
 import type {
   ComponentRegistryEntry,
   RootNativeConfig,
@@ -9,16 +10,8 @@ function buildBaseUrl(config: RootNativeConfig): string {
   return `${config.registryUrl}/${config.registryVersion}`
 }
 
-async function fetchJSON<T>(url: string): Promise<T> {
-  const response = await fetch(url)
-
-  if (!response.ok) {
-    throw new Error(
-      `Failed to fetch ${url}: ${response.status} ${response.statusText}`,
-    )
-  }
-
-  return response.json() as Promise<T>
+function fetchJSON<T>(url: string): Promise<T> {
+  return request(url, (response) => expectOk(response).json() as Promise<T>)
 }
 
 export async function fetchRegistryIndex(
@@ -48,13 +41,5 @@ export async function fetchFileContent(
   filePath: string,
 ): Promise<string> {
   const url = `${buildBaseUrl(config)}/${filePath}`
-  const response = await fetch(url)
-
-  if (!response.ok) {
-    throw new Error(
-      `Failed to fetch file ${filePath}: ${response.status} ${response.statusText}`,
-    )
-  }
-
-  return response.text()
+  return request(url, (response) => expectOk(response).text())
 }

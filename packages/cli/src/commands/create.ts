@@ -5,6 +5,7 @@ import fs from 'fs-extra'
 import prompts from 'prompts'
 import { DEFAULT_CONFIG } from '../lib/config'
 import { createSpinner, logger } from '../lib/logger'
+import { expectOk, request } from '../lib/request'
 import type { PackageManager } from '../lib/types'
 
 export interface CreateOptions {
@@ -47,20 +48,24 @@ async function resolveTemplateSource(): Promise<TemplateSource> {
   }
 
   try {
-    const res = await fetch(`${NPM_REGISTRY}/@rootnative/core`)
-    if (!res.ok) return fallback
-
-    const data = (await res.json()) as {
-      'dist-tags'?: Record<string, string>
-    }
+    const data = await request(
+      `${NPM_REGISTRY}/@rootnative/core`,
+      (response) =>
+        expectOk(response).json() as Promise<{
+          'dist-tags'?: Record<string, string>
+        }>,
+    )
     const version = data['dist-tags']?.latest
     if (!version) return fallback
 
     // Check if the release tag has templates
     const tagBaseUrl = `${DEFAULT_CONFIG.registryUrl}/v${version}/templates`
-    const probe = await fetch(`${tagBaseUrl}/blank/package.json`)
+    const hasTemplates = await request(
+      `${tagBaseUrl}/blank/package.json`,
+      (response) => response.ok,
+    )
 
-    if (probe.ok) {
+    if (hasTemplates) {
       return { baseUrl: tagBaseUrl, pinnedVersion: version }
     }
 
@@ -243,24 +248,18 @@ function getInstallCommand(pm: PackageManager): string {
   }
 }
 
-async function fetchText(url: string): Promise<string> {
-  const res = await fetch(url)
-  if (!res.ok) {
-    throw new Error(`Failed to fetch ${url}: ${res.status} ${res.statusText}`)
-  }
-  return res.text()
+function fetchText(url: string): Promise<string> {
+  return request(url, (response) => expectOk(response).text())
 }
 
-async function fetchTextOptional(url: string): Promise<string | null> {
-  const res = await fetch(url)
-  if (!res.ok) return null
-  return res.text()
+function fetchTextOptional(url: string): Promise<string | null> {
+  return request(url, (response) => (response.ok ? response.text() : null))
 }
 
-async function fetchBinary(url: string): Promise<Buffer | null> {
-  const res = await fetch(url)
-  if (!res.ok) return null
-  return Buffer.from(await res.arrayBuffer())
+function fetchBinary(url: string): Promise<Buffer | null> {
+  return request(url, async (response) =>
+    response.ok ? Buffer.from(await response.arrayBuffer()) : null,
+  )
 }
 
 interface ProjectNames {

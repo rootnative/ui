@@ -1,4 +1,5 @@
 import { DEFAULT_CONFIG } from './config'
+import { expectOk, request } from './request'
 
 const NPM_REGISTRY = 'https://registry.npmjs.org'
 
@@ -53,14 +54,13 @@ export async function resolveRegistryVersion(
 
   try {
     if (!version) {
-      const res = await fetch(`${NPM_REGISTRY}/@rootnative/core`)
-      if (!res.ok) {
-        return { version: fallback, fallback: { reason: 'npm-unreachable' } }
-      }
-
-      const data = (await res.json()) as {
-        'dist-tags'?: Record<string, string>
-      }
+      const data = await request(
+        `${NPM_REGISTRY}/@rootnative/core`,
+        (response) =>
+          expectOk(response).json() as Promise<{
+            'dist-tags'?: Record<string, string>
+          }>,
+      )
       version = data['dist-tags']?.latest
       if (!version) {
         return { version: fallback, fallback: { reason: 'no-latest-tag' } }
@@ -69,11 +69,12 @@ export async function resolveRegistryVersion(
 
     const ref = `v${version}`
     // Only pin to a ref that actually serves a registry.
-    const probe = await fetch(
+    const hasRegistry = await request(
       `${DEFAULT_CONFIG.registryUrl}/${ref}/registry/index.json`,
+      (response) => response.ok,
     )
 
-    if (!probe.ok) {
+    if (!hasRegistry) {
       return { version: fallback, fallback: { reason: 'tag-missing', version } }
     }
 

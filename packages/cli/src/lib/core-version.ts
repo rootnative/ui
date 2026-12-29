@@ -1,6 +1,7 @@
 import path from 'node:path'
 import fs from 'fs-extra'
 import semver from 'semver'
+import { expectOk, request } from './request'
 
 const CORE_PACKUMENT_URL = 'https://registry.npmjs.org/@rootnative/core'
 
@@ -23,14 +24,15 @@ export async function fetchCorePackument(): Promise<CorePackument | null> {
   try {
     // The abbreviated document has the peer ranges of each version, and none
     // of the README text of the full one.
-    const response = await fetch(CORE_PACKUMENT_URL, {
-      headers: { accept: 'application/vnd.npm.install-v1+json' },
-    })
-    if (!response.ok) return null
-    const data = (await response.json()) as {
-      'dist-tags'?: Record<string, string>
-      versions?: Record<string, PackageRelease>
-    }
+    const data = await request(
+      CORE_PACKUMENT_URL,
+      (response) =>
+        expectOk(response).json() as Promise<{
+          'dist-tags'?: Record<string, string>
+          versions?: Record<string, PackageRelease>
+        }>,
+      { headers: { accept: 'application/vnd.npm.install-v1+json' } },
+    )
     return { latest: data['dist-tags']?.latest, versions: data.versions ?? {} }
   } catch {
     return null

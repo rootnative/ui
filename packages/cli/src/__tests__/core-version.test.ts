@@ -113,7 +113,7 @@ describe('fetchCorePackument', () => {
     expect(fetchMock.mock.calls[0][0]).toBe(
       'https://registry.npmjs.org/@rootnative/core',
     )
-    expect(fetchMock.mock.calls[0][1]).toEqual({
+    expect(fetchMock.mock.calls[0][1]).toMatchObject({
       headers: { accept: 'application/vnd.npm.install-v1+json' },
     })
   })
