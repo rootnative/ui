@@ -236,6 +236,98 @@ describe('setMode', () => {
   })
 })
 
+describe('a parent that renders again', () => {
+  /** An app that writes its theme pair and its callback inline. */
+  function App({
+    onModeChange,
+    children,
+  }: {
+    onModeChange?: (mode: ThemeMode) => void
+    children: React.ReactNode
+  }) {
+    return (
+      <ThemeProvider
+        theme={{ light: lightTheme, dark: darkTheme }}
+        onModeChange={(mode) => onModeChange?.(mode)}
+      >
+        {children}
+      </ThemeProvider>
+    )
+  }
+
+  it('does not render the readers of the mode again', () => {
+    const renders = jest.fn()
+    const Reader = React.memo(function Reader() {
+      renders(useThemeMode().scheme)
+      return null
+    })
+
+    render(
+      <App>
+        <Reader />
+      </App>,
+    )
+    screen.rerender(
+      <App>
+        <Reader />
+      </App>,
+    )
+
+    expect(renders).toHaveBeenCalledTimes(1)
+  })
+
+  it('calls the newest onModeChange', () => {
+    const first = jest.fn()
+    const second = jest.fn()
+
+    render(
+      <App onModeChange={first}>
+        <Toggle />
+      </App>,
+    )
+    screen.rerender(
+      <App onModeChange={second}>
+        <Toggle />
+      </App>,
+    )
+    act(() => {
+      screen.getByTestId('toggle').props.onPress()
+    })
+
+    expect(first).not.toHaveBeenCalled()
+    expect(second).toHaveBeenCalledWith('dark')
+  })
+
+  it('calls the newest onModeChange from a layout effect of the same render', () => {
+    const first = jest.fn()
+    const second = jest.fn()
+
+    // The effects of a child run before those of the provider above it.
+    function Pin({ to }: { to?: ThemeMode }) {
+      const { setMode } = useThemeMode()
+      React.useLayoutEffect(() => {
+        if (to) setMode(to)
+      }, [to, setMode])
+      return null
+    }
+
+    render(
+      <App onModeChange={first}>
+        <Pin />
+      </App>,
+    )
+    screen.rerender(
+      <App onModeChange={second}>
+        <Pin to="dark" />
+      </App>,
+    )
+
+    expect(first).not.toHaveBeenCalled()
+    expect(second).toHaveBeenCalledTimes(1)
+    expect(second).toHaveBeenCalledWith('dark')
+  })
+})
+
 describe('persistence', () => {
   it('restores a persisted mode on mount', async () => {
     const storage = createStorage('dark')

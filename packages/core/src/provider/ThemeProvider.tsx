@@ -254,12 +254,21 @@ export function ThemeProvider({
     }
   }, [shouldLoad])
 
+  // An app often writes `onModeChange` inline. Read it from a ref, so a new
+  // function doesn't give each reader of the mode a new `setMode`. An
+  // insertion effect, because it runs before every layout effect: a child that
+  // calls `setMode` in one still reaches the callback of the same render.
+  const onModeChangeRef = React.useRef(onModeChange)
+  React.useInsertionEffect(() => {
+    onModeChangeRef.current = onModeChange
+  })
+
   const setParentMode = inheritedMode?.setMode
   const setMode = React.useCallback(
     (nextMode: ThemeMode) => {
       if (setParentMode) {
         setParentMode(nextMode)
-        onModeChange?.(nextMode)
+        onModeChangeRef.current?.(nextMode)
         return
       }
 
@@ -267,7 +276,7 @@ export function ThemeProvider({
         setUncontrolledMode(nextMode)
       }
 
-      onModeChange?.(nextMode)
+      onModeChangeRef.current?.(nextMode)
 
       if (!isControlled) {
         try {
@@ -282,7 +291,7 @@ export function ThemeProvider({
         }
       }
     },
-    [setParentMode, isControlled, onModeChange],
+    [setParentMode, isControlled],
   )
 
   const ownScheme: ColorScheme =
@@ -302,9 +311,11 @@ export function ThemeProvider({
       : pair.light
     : ((theme as BaseTheme | undefined) ?? lightTheme)
 
+  // Not `pair` itself: an inline `{ light, dark }` is a new object each time.
+  const hasPair = pair !== null
   const modeValue = React.useMemo<ThemeModeContextValue | null>(
-    () => (pair ? { mode, scheme, setMode, isReady: ready } : null),
-    [pair, mode, scheme, setMode, ready],
+    () => (hasPair ? { mode, scheme, setMode, isReady: ready } : null),
+    [hasPair, mode, scheme, setMode, ready],
   )
 
   // Register the theme's motion tokens as inertia named transitions so any
