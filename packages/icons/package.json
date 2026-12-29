@@ -42,7 +42,7 @@
     "md3"
   ],
   "scripts": {
-    "build": "tsup src/index.ts --dts --format esm --outDir dist --clean --external @rootnative/core --external lucide-react-native --external phosphor-react-native --external @react-native-vector-icons/common --external react --external react-native",
+    "build": "tsup src/index.ts --dts --format esm --outDir dist --clean --external @rootnative/core --external lucide-react-native --external phosphor-react-native --external react --external react-native",
     "typecheck": "tsc --noEmit",
     "test": "jest --passWithNoTests",
     "lint": "eslint . --max-warnings 0"
