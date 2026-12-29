@@ -27,6 +27,7 @@ import { AnimatedPressable } from '../internal/AnimatedPressable'
 import { composeHandlers } from '../internal/composeHandlers'
 import { webOutlineReset } from '../internal/focusOutline'
 import { focusRingOutset } from '../internal/focusRing'
+import { plainTextOf } from '../internal/plainText'
 import { pointerEvents } from '../internal/pointerEvents'
 import { pressedState } from '../internal/pressedState'
 import { splitLayoutStyle } from '../internal/splitLayoutStyle'
@@ -373,6 +374,11 @@ export function Chip(props: ChipProps) {
   const leadingIconRenderProps = { size: iconSize, color: leadingIconColor }
   const closeIconRenderProps = { size: iconSize, color: resolvedIconColor }
 
+  // The type takes one string. A JavaScript app can still pass an array of
+  // parts, as from `Table {number}`, or an element, which has no text to read.
+  const labelText = plainTextOf(children)
+  const removeLabel = labelText ? `Remove ${labelText}` : 'Remove'
+
   const renderLeadingContent = () => {
     if (variant === 'input' && avatar) {
       return <View style={[styles.avatar, leadingGap]}>{avatar}</View>
@@ -502,7 +508,7 @@ export function Chip(props: ChipProps) {
             // Composed with the chip's label by default: this button is a second
             // accessibility target inside what reads as one control, so a bare
             // "Remove" gives no clue which chip is about to go.
-            accessibilityLabel={closeAccessibilityLabel ?? `Remove ${children}`}
+            accessibilityLabel={closeAccessibilityLabel ?? removeLabel}
             aria-disabled={isDisabled}
             disabled={isDisabled}
             hitSlop={12}

@@ -134,6 +134,21 @@ describe('Chip', () => {
       expect(screen.getByLabelText('Remove Tuna')).toBeTruthy()
     })
 
+    // The type takes one string, but an app in JavaScript can write
+    // `Table {number}`, which compiles to an array of parts.
+    it.each([
+      ['parts', ['Table ', 4], 'Remove Table 4'],
+      ['an element', <Text key="label">Tag</Text>, 'Remove'],
+    ])('names the close button when the label is %s', (_, label, name) => {
+      renderWithTheme(
+        <Chip variant="input" onClose={jest.fn()}>
+          {label as unknown as string}
+        </Chip>,
+      )
+
+      expect(screen.getByLabelText(name)).toBeTruthy()
+    })
+
     it('lets closeAccessibilityLabel override the composed default', () => {
       // Word order does not survive translation, so the default is only a
       // default — a localized app supplies the whole string.
