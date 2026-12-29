@@ -55,8 +55,8 @@ export function elevationBoxShadow(level: ElevationLevel): string {
  * **Do not use this for the web branch.** A browser takes the CSS number as
  * written, and react-native-web emits `shadowRadius` as the blur radius 1:1,
  * so doubling there would make every web shadow in the library twice as soft.
- * The two conventions genuinely disagree upstream, and that disagreement is
- * recorded as R9 in the workspace DX feedback rather than resolved here.
+ * The two conventions genuinely disagree upstream, and this file doesn't
+ * resolve that.
  *
  * Internal: exported for `card/styles.ts`, not re-exported from the package
  * entry. Adding it to the public surface would ask consumers to know which of
