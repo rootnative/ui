@@ -214,6 +214,44 @@ describe('Slider', () => {
     })
   })
 
+  describe('the default value label', () => {
+    const labelOf = (props: SliderProps) => {
+      renderWithTheme(<Slider {...props} />)
+      return screen.getByRole('adjustable').props.accessibilityValue.text
+    }
+
+    it.each([
+      { step: 0.1, value: 1, label: '1.0' },
+      { step: 0.25, value: 0.25, label: '0.25' },
+      { step: 2.5, value: 7.5, label: '7.5' },
+      { step: 10, value: 30, label: '30' },
+    ])('shows $value as $label for a step of $step', (row) => {
+      expect(
+        labelOf({ maximumValue: 100, step: row.step, value: row.value }),
+      ).toBe(row.label)
+    })
+
+    it('shows the decimals of a minimumValue that has more than the step', () => {
+      expect(
+        labelOf({ minimumValue: 0.5, maximumValue: 9.5, step: 1, value: 1.5 }),
+      ).toBe('1.5')
+    })
+
+    it('stays short for a step with no short decimal form', () => {
+      expect(labelOf({ step: 1 / 3, value: 1 / 3 })).toBe('0.3')
+    })
+
+    it('shows 0 and not -0 for a value just below zero', () => {
+      expect(
+        labelOf({ minimumValue: -10, maximumValue: 10, step: 1, value: -0.4 }),
+      ).toBe('0')
+    })
+
+    it('shows at most 2 decimals with no step', () => {
+      expect(labelOf({ value: 0.4567 })).toBe('0.46')
+    })
+  })
+
   describe('when the parent owns the value', () => {
     const step = (name: 'increment' | 'decrement', index = 0) =>
       fireEvent(

@@ -70,8 +70,9 @@ export interface SliderProps extends Omit<ViewProps, 'children'> {
    */
   showValueLabel?: boolean | 'always'
   /**
-   * Custom formatter for the value-label text. Defaults to integer rounding
-   * for discrete sliders and 2-decimal rounding for continuous sliders.
+   * Custom formatter for the value-label text. The default shows the decimals
+   * of `step` and `minimumValue` for a discrete slider, and rounds to 2
+   * decimals for a continuous slider.
    */
   formatValueLabel?: (value: number) => string
   /**

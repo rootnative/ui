@@ -89,24 +89,37 @@ const decimalsOf = (n: number) => {
 
 const MAX_FIXED_DIGITS = 100
 
+const toDecimals = (v: number, decimals: number) =>
+  v.toFixed(Math.min(decimals, MAX_FIXED_DIGITS))
+
+// `+ 0` turns a -0 into 0.
+const roundTo = (v: number, decimals: number) =>
+  Number(toDecimals(v, decimals)) + 0
+
 // `3 * 0.1` is 0.30000000000000004, so the sum is rounded to the decimals
-// of its inputs. `+ 0` turns a -0 from that rounding into 0.
-export const valueAtStep = (index: number, step: number, min: number) => {
-  const decimals = Math.max(decimalsOf(step), decimalsOf(min))
-  const value = min + index * step
-  return Number(value.toFixed(Math.min(decimals, MAX_FIXED_DIGITS))) + 0
-}
+// of its inputs.
+export const valueAtStep = (index: number, step: number, min: number) =>
+  roundTo(min + index * step, Math.max(decimalsOf(step), decimalsOf(min)))
 
 export const snapToStep = (v: number, step: number, min: number) => {
   if (!step || step <= 0) return v
   return valueAtStep(Math.round((v - min) / step), step, min)
 }
 
-export const defaultFormat = (v: number, step: number) => {
+const MAX_LABEL_DECIMALS = 10
+
+// A number such as 1/3 has no short decimal form, so its label gets only the
+// decimals that its size needs.
+const labelDecimalsOf = (n: number) => {
+  const decimals = decimalsOf(n)
+  if (decimals <= MAX_LABEL_DECIMALS) return decimals
+  return Math.max(0, Math.ceil(-Math.log10(Math.abs(n))))
+}
+
+export const defaultFormat = (v: number, step: number, min: number) => {
   if (!step || step <= 0) return String(Math.round(v * 100) / 100)
-  if (step >= 1) return String(Math.round(v))
-  const decimals = Math.max(0, Math.ceil(-Math.log10(step)))
-  return v.toFixed(decimals)
+  const decimals = Math.max(labelDecimalsOf(step), labelDecimalsOf(min))
+  return toDecimals(roundTo(v, decimals), decimals)
 }
 
 interface ComputeSegmentsArgs {

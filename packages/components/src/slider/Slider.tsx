@@ -431,7 +431,7 @@ export function Slider({
   )
 
   const formatLabel =
-    formatValueLabel ?? ((v: number) => defaultFormat(v, step))
+    formatValueLabel ?? ((v: number) => defaultFormat(v, step, minimumValue))
 
   const labelMode = showValueLabel
   const showLowLabel =

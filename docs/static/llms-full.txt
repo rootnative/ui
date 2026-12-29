@@ -3103,7 +3103,7 @@ Props:
 - `centered?: boolean` — Default: `false`. Centered slider — the active track fills from the midpoint to the thumb instead of from the start. Useful for symmetric values like balance or EQ adjustments. Single-thumb mode only; ignored for range sliders.
 - `showTickMarks?: boolean` — Whether to render tick marks along the track. Defaults to `true` when `step > 0`, otherwise `false`. Pass an explicit boolean to override.
 - `showValueLabel?: boolean | 'always'` — Default: `true`. Show the value bubble above the thumb. `true` shows it during drag only, `'always'` keeps it visible, `false` hides it entirely.
-- `formatValueLabel?: (value: number) => string` — Custom formatter for the value-label text. Defaults to integer rounding for discrete sliders and 2-decimal rounding for continuous sliders.
+- `formatValueLabel?: (value: number) => string` — Custom formatter for the value-label text. The default shows the decimals of `step` and `minimumValue` for a discrete slider, and rounds to 2 decimals for a continuous slider.
 - `startIcon?: IconSource` — Optional icon decoration shown at the start (leading edge) of the track. Accepts a string name (resolved via the theme's `iconResolver`), a pre-rendered element, or a render function.
 - `endIcon?: IconSource` — Optional icon decoration shown at the end (trailing edge) of the track.
 - `containerColor?: string` — Override the active track color.
