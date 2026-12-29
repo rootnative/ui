@@ -10,6 +10,8 @@ It follows the [Material Design 3 Dialog](https://m3.material.io/components/dial
 
 Dialog renders through [Portal](./portal.mdx), so wrap your app in a `PortalHost` once at the root. It claims the `PORTAL_LAYERS.dialog` layer, which puts it above bottom sheets and below snackbars, menus, and tooltips.
 
+The content keeps the theme of your screen, but it can't read another provider there, such as a form provider. See [React context](./portal.mdx#react-context) for the two ways to pass the value.
+
 ## Usage
 
 <SnackExample

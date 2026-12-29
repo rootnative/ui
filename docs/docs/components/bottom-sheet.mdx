@@ -13,6 +13,10 @@ in a `PortalHost` once at the root. It claims the `PORTAL_LAYERS.sheet` layer:
 the lowest overlay layer, below dialogs, snackbars, menus, and tooltips.
 A percentage snap point resolves against the height of that host below the
 status bar, so a root-level host gives the sheet the whole window under it.
+
+The content keeps the theme of your screen, but it can't read another provider
+there, such as a form provider. See [React context](./portal.mdx#react-context)
+for the two ways to pass the value.
 The sheet never extends under the status bar or the Dynamic Island; the scrim
 still covers them.
 

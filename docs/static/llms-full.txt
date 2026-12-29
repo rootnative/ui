@@ -2100,6 +2100,10 @@ Props:
 - `style?: StyleProp<ViewStyle>` — Style applied to the root container on a root host, or to the overlay container on a named host (which absolute-fills its parent by default).
 - Inherits `ViewProps`
 
+#### React context
+
+`Portal` carries only the theme, the mode, the icon resolver and the named transitions of its call site. The content renders at the host, so it can't read any other provider that sits between the host and the `Portal`, such as a form provider or the navigation context of a screen. This also applies to `Dialog`, `Menu`, `BottomSheet` and each other overlay that renders through `Portal`. A provider above the `PortalHost` works. For a provider below it, call the hook in the component that renders the overlay and pass the value in, or provide the value again inside the overlay. In a `Dialog`, put the provider inside `Dialog.Content` or `Dialog.Actions`, not around the slots: `Dialog` treats a wrapped slot as body content.
+
 #### PORTAL_LAYERS
 
 Z-order contract for overlays in the same host — portals stack by ascending `priority`, ties broken by mount order. Default `priority` is `0`.

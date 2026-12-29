@@ -12,6 +12,9 @@ Menu renders through [Portal](./portal.mdx), so wrap your app in a `PortalHost` 
 root. It claims the `PORTAL_LAYERS.menu` layer, which puts it above bottom sheets, dialogs, and
 snackbars. A menu can open from any of them.
 
+The items keep the theme of your screen, but they can't read another provider there. See
+[React context](./portal.mdx#react-context) for the two ways to pass the value.
+
 ## Usage
 
 Pass the trigger as `anchor` and the choices as children. With no `visible` prop, Menu manages

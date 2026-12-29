@@ -16,6 +16,10 @@ The modal variant renders through [Portal](./portal.mdx), so your app must have 
 once at the root. It uses the `PORTAL_LAYERS.sheet` layer, the same as the bottom sheet and the
 navigation drawer.
 
+The content of a modal sheet keeps the theme of your screen, but it can't read another provider
+there, such as a form provider. See [React context](./portal.mdx#react-context) for the two ways
+to pass the value.
+
 ## Usage
 
 Pass the headline as `headline`, the content as children, and the buttons as `actions`. The
