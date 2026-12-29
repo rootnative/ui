@@ -40,6 +40,7 @@ import {
   defaultFormat,
   snapToStep,
   type ThumbId,
+  valueAtStep,
 } from './geometry'
 import {
   FocusRingSlot,
@@ -396,12 +397,10 @@ export function Slider({
   )
   const tickValues = useMemo(() => {
     if (!ticksEnabled || !step || step <= 0) return [] as number[]
-    const out: number[] = []
-    const tolerance = step / 2
-    for (let v = minimumValue; v <= maximumValue + tolerance; v += step) {
-      out.push(Math.min(v, maximumValue))
-    }
-    return out
+    const lastIndex = Math.round((maximumValue - minimumValue) / step)
+    return Array.from({ length: lastIndex + 1 }, (_, i) =>
+      Math.min(valueAtStep(i, step, minimumValue), maximumValue),
+    )
   }, [ticksEnabled, step, minimumValue, maximumValue])
 
   const isTickActive = useCallback(

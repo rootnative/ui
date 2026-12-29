@@ -81,9 +81,25 @@ const withMax = (edge: EdgeData, bound: EdgeAtom): EdgeData => ({
 export const clamp = (v: number, min: number, max: number) =>
   Math.min(Math.max(v, min), max)
 
+const decimalsOf = (n: number) => {
+  const [mantissa, exponent = '0'] = String(n).split('e')
+  const fraction = mantissa.split('.')[1] ?? ''
+  return Math.max(0, fraction.length - Number(exponent))
+}
+
+const MAX_FIXED_DIGITS = 100
+
+// `3 * 0.1` is 0.30000000000000004, so the sum is rounded to the decimals
+// of its inputs. `+ 0` turns a -0 from that rounding into 0.
+export const valueAtStep = (index: number, step: number, min: number) => {
+  const decimals = Math.max(decimalsOf(step), decimalsOf(min))
+  const value = min + index * step
+  return Number(value.toFixed(Math.min(decimals, MAX_FIXED_DIGITS))) + 0
+}
+
 export const snapToStep = (v: number, step: number, min: number) => {
   if (!step || step <= 0) return v
-  return Math.round((v - min) / step) * step + min
+  return valueAtStep(Math.round((v - min) / step), step, min)
 }
 
 export const defaultFormat = (v: number, step: number) => {

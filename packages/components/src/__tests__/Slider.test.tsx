@@ -9,6 +9,7 @@ import { ThumbSlot } from '../slider/slots'
 import {
   SLIDER_THUMB_WIDTH,
   SLIDER_THUMB_WIDTH_PRESSED,
+  SLIDER_TICK_SIZE,
   SLIDER_TRACK_HEIGHT,
 } from '../slider/styles'
 import type { SliderProps } from '../slider/types'
@@ -143,6 +144,73 @@ describe('Slider', () => {
       nativeEvent: { actionName: 'increment' },
     })
     expect(onValueChange).not.toHaveBeenCalled()
+  })
+
+  describe('with a fractional step', () => {
+    const incrementFrom = (props: SliderProps, times = 1) => {
+      const onValueChange = jest.fn()
+      renderWithTheme(<Slider {...props} onValueChange={onValueChange} />)
+      for (let i = 0; i < times; i++) {
+        fireEvent(screen.getByRole('adjustable'), 'accessibilityAction', {
+          nativeEvent: { actionName: 'increment' },
+        })
+      }
+      return onValueChange.mock.calls.map(([value]) => value)
+    }
+
+    it('gives each value with no float error', () => {
+      expect(incrementFrom({ step: 0.1, defaultValue: 0 }, 10)).toEqual([
+        0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1,
+      ])
+    })
+
+    it('keeps the decimals of a minimumValue that has more than the step', () => {
+      expect(
+        incrementFrom({
+          minimumValue: 0.25,
+          maximumValue: 2.25,
+          step: 0.5,
+          defaultValue: 0.25,
+        }),
+      ).toEqual([0.75])
+    })
+
+    it('reads the decimals of a step in exponent notation', () => {
+      expect(
+        incrementFrom(
+          { maximumValue: 1e-6, step: 1e-7, defaultValue: 2e-7 },
+          1,
+        ),
+      ).toEqual([3e-7])
+    })
+
+    // -0.9 + 3 * 0.3 is -1.1e-16, which rounds to -0.
+    it('gives 0 and not -0 at the middle of a symmetric range', () => {
+      expect(
+        incrementFrom({
+          minimumValue: -0.9,
+          maximumValue: 0.9,
+          step: 0.3,
+          defaultValue: -0.3,
+        }),
+      ).toEqual([0])
+    })
+
+    it('marks each tick up to the value as active', () => {
+      const { root } = renderSettled(<Slider step={0.1} defaultValue={0.3} />)
+      const ticksOf = (color: string) =>
+        root
+          .findAll((node) => typeof node.type === 'string')
+          .map((node) => StyleSheet.flatten(node.props.style))
+          .filter(
+            (style) =>
+              style?.width === SLIDER_TICK_SIZE &&
+              style.backgroundColor === color,
+          )
+
+      expect(ticksOf(lightTheme.colors.onPrimary)).toHaveLength(4)
+      expect(ticksOf(lightTheme.colors.onSurfaceVariant)).toHaveLength(7)
+    })
   })
 
   it('does not adjust when disabled', () => {
