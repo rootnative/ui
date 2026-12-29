@@ -28,6 +28,7 @@
     "docs:check": "npx tsx scripts/check-docs.ts",
     "registry": "npx tsx scripts/build-registry.ts",
     "registry:check": "npx tsx scripts/build-registry.ts --check",
+    "check:scripts": "tsc --noEmit && eslint scripts docs/scripts --max-warnings 0",
     "check:inertia-pins": "npx tsx scripts/check-inertia-pins.ts",
     "check:template-pins": "npx tsx scripts/check-template-pins.ts",
     "check:singletons": "npx tsx scripts/check-singletons.ts",

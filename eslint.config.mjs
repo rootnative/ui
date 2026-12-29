@@ -12,6 +12,11 @@ export default [
       '**/*.js',
       '**/*.cjs',
       '**/*.mjs',
+      // CI and the releases run these scripts, so lint reads them.
+      '!scripts/*.mjs',
+      '!docs/scripts/*.mjs',
+      '!example/scripts/*.mjs',
+      '!example/e2e/*.mjs',
       'node_modules/**',
       '**/node_modules/**',
       'dist/**',
@@ -27,6 +32,22 @@ export default [
   {
     files: ['**/*.{ts,tsx}'],
     ...eslint.configs.recommended,
+  },
+  {
+    files: ['**/*.mjs'],
+    ...eslint.configs.recommended,
+    languageOptions: {
+      // The parser of ESLint 8 can't read `import … with { type: 'json' }`.
+      parser: tseslint.parser,
+      globals: {
+        Buffer: 'readonly',
+        console: 'readonly',
+        fetch: 'readonly',
+        process: 'readonly',
+        setTimeout: 'readonly',
+        URL: 'readonly',
+      },
+    },
   },
   ...tseslint.configs.recommended.map((config) => ({
     ...config,

@@ -46,6 +46,12 @@ jobs:
       - name: Typecheck
         run: pnpm run typecheck
 
+      # Turbo lints and type-checks the workspace packages only. The scripts at
+      # the root are the other gates and the release tools, and `tsx` runs them
+      # without a type check.
+      - name: Scripts check
+        run: pnpm run check:scripts
+
       - name: Test
         run: pnpm run test
 
