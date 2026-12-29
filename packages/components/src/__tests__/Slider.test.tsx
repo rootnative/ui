@@ -1,7 +1,8 @@
 import { lightTheme } from '@rootnative/core'
 import { useInterpolatedStyle, useMotionValue } from '@rootnative/inertia'
 import { renderSettled, renderWithTheme } from '@rootnative/utils/test'
-import { fireEvent, screen } from '@testing-library/react-native'
+import { act, fireEvent, screen } from '@testing-library/react-native'
+import { useState } from 'react'
 import { I18nManager, StyleSheet } from 'react-native'
 import { PRESSED_HALF, REST_HALF } from '../slider/geometry'
 import { Slider } from '../slider/Slider'
@@ -12,7 +13,7 @@ import {
   SLIDER_TICK_SIZE,
   SLIDER_TRACK_HEIGHT,
 } from '../slider/styles'
-import type { SliderProps } from '../slider/types'
+import type { SliderProps, SliderValue } from '../slider/types'
 
 // Spy on the real hook rather than replacing it: the assertion below is about
 // the options `ThumbSlot` passes, and the component must still render.
@@ -210,6 +211,132 @@ describe('Slider', () => {
 
       expect(ticksOf(lightTheme.colors.onPrimary)).toHaveLength(4)
       expect(ticksOf(lightTheme.colors.onSurfaceVariant)).toHaveLength(7)
+    })
+  })
+
+  describe('when the parent owns the value', () => {
+    const step = (name: 'increment' | 'decrement', index = 0) =>
+      fireEvent(
+        screen.getAllByRole('adjustable')[index],
+        'accessibilityAction',
+        { nativeEvent: { actionName: name } },
+      )
+
+    const valuesOf = (onValueChange: jest.Mock) =>
+      onValueChange.mock.calls.map(([value]) => value)
+
+    function Accepting({ onValueChange }: Pick<SliderProps, 'onValueChange'>) {
+      const [value, setValue] = useState<SliderValue>(50)
+      return (
+        <Slider
+          maximumValue={100}
+          step={10}
+          value={value}
+          onValueChange={(next) => {
+            onValueChange?.(next)
+            setValue(next)
+          }}
+        />
+      )
+    }
+
+    const track = () =>
+      screen.root.findAll(
+        (node) =>
+          typeof node.type === 'string' &&
+          typeof node.props.onLayout === 'function',
+      )[0]
+    const layOutTrack = () =>
+      fireEvent(track(), 'layout', {
+        nativeEvent: { layout: { x: 0, y: 0, width: 104, height: 48 } },
+      })
+
+    // PanResponder reads the touch history, and drops a move whose time stamp
+    // it has seen.
+    let time = 0
+    const touch = (type: 'Grant' | 'Move' | 'Release', x: number) => {
+      time += 1
+      fireEvent(track(), `responder${type}`, {
+        nativeEvent: { locationX: x },
+        touchHistory: {
+          touchBank: [],
+          numberActiveTouches: 0,
+          indexOfSingleActiveTouch: -1,
+          mostRecentTimeStamp: time,
+        },
+      })
+    }
+
+    it('starts the next step from the value of the parent after a rejected change', () => {
+      const onValueChange = jest.fn()
+      renderWithTheme(
+        <Slider
+          maximumValue={100}
+          step={10}
+          value={50}
+          onValueChange={onValueChange}
+        />,
+      )
+      step('increment')
+      step('increment')
+      expect(valuesOf(onValueChange)).toEqual([60, 60])
+    })
+
+    it('keeps a rejected value of one thumb out of a change of the other', () => {
+      const onValueChange = jest.fn()
+      renderWithTheme(
+        <Slider
+          maximumValue={100}
+          step={10}
+          value={[20, 80]}
+          onValueChange={onValueChange}
+        />,
+      )
+      step('increment', 0)
+      step('decrement', 1)
+      expect(valuesOf(onValueChange)).toEqual([
+        [30, 80],
+        [20, 70],
+      ])
+    })
+
+    it('reports a second drag to a value that the parent rejected', () => {
+      const onValueChange = jest.fn()
+      renderWithTheme(
+        <Slider
+          maximumValue={100}
+          step={10}
+          value={50}
+          onValueChange={onValueChange}
+        />,
+      )
+      layOutTrack()
+      touch('Grant', 82)
+      touch('Release', 82)
+      onValueChange.mockClear()
+      touch('Grant', 82)
+      expect(valuesOf(onValueChange)).toEqual([80])
+    })
+
+    it('reports a step once when two moves come before the parent renders', () => {
+      const onValueChange = jest.fn()
+      renderWithTheme(<Accepting onValueChange={onValueChange} />)
+      layOutTrack()
+      act(() => {
+        touch('Grant', 82)
+        touch('Move', 83)
+      })
+      expect(valuesOf(onValueChange)).toEqual([80])
+    })
+
+    it('adds up two steps that come before the parent renders', () => {
+      const onValueChange = jest.fn()
+      renderWithTheme(<Accepting onValueChange={onValueChange} />)
+      act(() => {
+        step('increment')
+        step('increment')
+      })
+      expect(valuesOf(onValueChange)).toEqual([60, 70])
     })
   })
 

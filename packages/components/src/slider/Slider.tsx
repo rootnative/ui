@@ -11,6 +11,7 @@ import {
   useCallback,
   useEffect,
   useMemo,
+  useReducer,
   useRef,
   useState,
 } from 'react'
@@ -148,10 +149,14 @@ export function Slider({
   const [internalValue, setInternalValue] = useState<SliderValue>(initialValue)
   const value = controlledValue ?? internalValue
 
+  // `commitValue` writes the next value here before the parent renders, so two
+  // quick moves report a step once. A parent that rejects the change leaves
+  // `value` as it was, so the count runs the effect that puts it back.
   const valueRef = useRef<SliderValue>(value)
+  const [reportCount, countReport] = useReducer((n: number) => n + 1, 0)
   useEffect(() => {
     valueRef.current = value
-  }, [value])
+  }, [value, reportCount])
 
   const [trackWidth, setTrackWidth] = useState(0)
   const trackWidthRef = useRef(0)
@@ -231,6 +236,8 @@ export function Slider({
       if (changed) {
         if (controlledValue === undefined) {
           setInternalValue(next)
+        } else {
+          countReport()
         }
         valueRef.current = next
         onValueChange?.(next)
