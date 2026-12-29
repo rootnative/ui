@@ -16,6 +16,7 @@ import {
   useSnackbar,
   useSnackbarOffset,
 } from '../snackbar'
+import { SnackbarStore } from '../snackbar/store'
 import { SNACKBAR_SLIDE } from '../snackbar/styles'
 
 let api: SnackbarApi
@@ -322,6 +323,109 @@ describe('Snackbar queue', () => {
 // `initial` (opacity 0, translated down by SNACKBAR_SLIDE) and stays there.
 // Nothing in the snackbar API carries a `testID` down — the queue is driven by
 // `show()`, not by props — so the layer has a fixed handle.
+describe('Snackbar — calls from onDismiss', () => {
+  let store: SnackbarStore
+
+  /** The message on screen, then the number of waiting ones. */
+  const state = () => [
+    store.getSnapshot()?.message ?? null,
+    store.getQueueLength(),
+  ]
+
+  beforeEach(() => {
+    store = new SnackbarStore()
+  })
+
+  it('shows a replacement after a timeout, and reports one dismissal', () => {
+    jest.useFakeTimers()
+    renderProvider()
+    const onDismiss = jest.fn(() => {
+      api.show({ message: 'Next', replace: true })
+    })
+    show({ message: 'Saved', onDismiss })
+
+    act(() => {
+      jest.advanceTimersByTime(4000)
+    })
+
+    expect(onDismiss.mock.calls).toEqual([['timeout']])
+    expect(screen.getByText('Next')).toBeTruthy()
+
+    act(() => {
+      jest.runOnlyPendingTimers()
+    })
+    jest.useRealTimers()
+  })
+
+  it.each([
+    ['hide', () => store.hide()],
+    ['clear', () => store.clear()],
+  ])('reports one dismissal when the callback calls %s()', (_, call) => {
+    const onDismiss = jest.fn(call)
+    store.show({ message: 'A', onDismiss })
+    store.hide()
+
+    expect(onDismiss.mock.calls).toEqual([['manual']])
+    expect(state()).toEqual([null, 0])
+  })
+
+  it('replaces the replacement', () => {
+    const onDismissA = jest.fn(() => {
+      store.show({ message: 'C', replace: true })
+    })
+    const onDismissB = jest.fn()
+    store.show({ message: 'A', onDismiss: onDismissA })
+    store.show({ message: 'B', replace: true, onDismiss: onDismissB })
+
+    expect(onDismissA.mock.calls).toEqual([['replaced']])
+    expect(onDismissB.mock.calls).toEqual([['replaced']])
+    expect(state()).toEqual(['C', 0])
+  })
+
+  it('queues a new snackbar behind the waiting ones', () => {
+    store.show({ message: 'A', onDismiss: () => store.show({ message: 'C' }) })
+    store.show({ message: 'B' })
+    store.hide()
+
+    expect(state()).toEqual(['B', 1])
+  })
+
+  it('keeps a snackbar that the callback shows during clear()', () => {
+    const onDismissA = jest.fn(() => {
+      store.show({ message: 'New', onDismiss: onDismissNew })
+    })
+    const onDismissB = jest.fn()
+    const onDismissNew = jest.fn()
+    store.show({ message: 'A', onDismiss: onDismissA })
+    store.show({ message: 'B', onDismiss: onDismissB })
+    store.clear()
+
+    expect(onDismissA.mock.calls).toEqual([['manual']])
+    expect(onDismissB.mock.calls).toEqual([['manual']])
+    expect(onDismissNew).not.toHaveBeenCalled()
+    expect(state()).toEqual(['New', 0])
+  })
+
+  it.each([
+    ['hide', () => store.hide()],
+    ['clear', () => store.clear()],
+    ['a replacement', () => store.show({ message: 'B', replace: true })],
+  ])('does not keep a snackbar whose callback throws: %s', (_, call) => {
+    const listener = jest.fn()
+    store.show({
+      message: 'A',
+      onDismiss: () => {
+        throw new Error('app bug')
+      },
+    })
+    store.subscribe(listener)
+
+    expect(call).toThrow('app bug')
+    expect(store.getSnapshot()?.message).not.toBe('A')
+    expect(listener).toHaveBeenCalledTimes(1)
+  })
+})
+
 describe('Snackbar — settled entrance', () => {
   beforeEach(() => {
     jest.useFakeTimers()

@@ -83,16 +83,15 @@ export class SnackbarStore {
       }
     }
 
-    if (!this.current) {
-      this.current = entry
-    } else if (options.replace) {
-      this.settle(this.current, 'replaced')
+    const replaced = options.replace ? this.current : null
+    if (!this.current || options.replace) {
       this.current = entry
     } else {
       this.queue.push(entry)
     }
 
     this.emit()
+    if (replaced) this.settle(replaced, 'replaced')
     return id
   }
 
@@ -103,24 +102,25 @@ export class SnackbarStore {
       if (next.length === this.queue.length) return
       const removed = this.queue.find((entry) => entry.id === id)
       this.queue = next
-      if (removed) this.settle(removed, reason)
       this.emit()
+      if (removed) this.settle(removed, reason)
       return
     }
 
-    if (!this.current) return
-    this.settle(this.current, reason)
+    const dismissed = this.current
+    if (!dismissed) return
     this.current = this.queue.shift() ?? null
     this.emit()
+    this.settle(dismissed, reason)
   }
 
   clear = (): void => {
-    if (!this.current && this.queue.length === 0) return
-    if (this.current) this.settle(this.current, 'manual')
-    for (const entry of this.queue) this.settle(entry, 'manual')
+    const dismissed = this.current ? [this.current, ...this.queue] : []
+    if (dismissed.length === 0) return
     this.current = null
     this.queue = []
     this.emit()
+    for (const entry of dismissed) this.settle(entry, 'manual')
   }
 
   subscribe = (listener: () => void): (() => void) => {
@@ -179,6 +179,12 @@ export class SnackbarStore {
     }
   }
 
+  /**
+   * Tells the app that a snackbar left. Call it last, when the new state is in
+   * place and emitted. The app can call `show`, `hide` or `clear` from
+   * `onDismiss`, and those must not find the old snackbar. A callback that
+   * throws must not leave it on screen either.
+   */
   private settle(entry: SnackbarEntry, reason: SnackbarDismissReason): void {
     entry.onDismiss?.(reason)
   }
