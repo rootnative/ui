@@ -41,8 +41,8 @@
  *   2. `packages/components/package.json` peer ranges — what a consumer's
  *      package manager actually enforces at install time.
  *
- * `expo` itself is in neither, so it is compared against `example/package.json`,
- * which is the app this repo develops and tests against.
+ * `expo`, `typescript` and `@types/react` are in neither, so they are compared
+ * against `example/package.json`, the app this repo develops and tests against.
  *
  * Usage:
  *   npx tsx scripts/check-template-pins.ts [--list]
@@ -231,7 +231,20 @@ for (const name of TEMPLATES) {
     problems.push(`${label}: no \`expo\` dependency`)
   }
 
-  // 3. Every required peer of `@rootnative/components` must be declared, and
+  // 3. The TypeScript version and the React types come with an Expo SDK, but its
+  //    version map doesn't list them. So the example app is the referent too.
+  for (const dep of ['typescript', '@types/react']) {
+    const expected = example.devDependencies?.[dep]
+    const declared = template.devDependencies?.[dep]
+    if (!expected || !declared) {
+      const where = expected ? label : 'example'
+      problems.push(`${where}: no \`${dep}\` devDependency`)
+      continue
+    }
+    check(label, dep, declared, expected, 'the example app')
+  }
+
+  // 4. Every required peer of `@rootnative/components` must be declared, and
   //    every declared peer must satisfy its range — this is what a consumer's
   //    package manager enforces on `npm install`.
   for (const [dep, peerRange] of Object.entries(peers)) {
@@ -251,7 +264,7 @@ for (const name of TEMPLATES) {
     check(label, dep, declared, peerRange, 'the components peer range')
   }
 
-  notes.push(`${label}: ${Object.keys(deps).length} dependencies checked`)
+  notes.push(`${label}: ${Object.keys(deps).length + 2} dependencies checked`)
 }
 
 // ---------------------------------------------------------------------------
