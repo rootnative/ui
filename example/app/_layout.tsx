@@ -34,6 +34,14 @@ if (Platform.OS === 'web' && typeof localStorage !== 'undefined') {
   }
 }
 
+// The docs home page shows this app in a frame (`?embed=1`). The frame and the
+// docs page share one history list, and on iOS `history.back()` in the frame
+// moves the docs page to its previous page.
+const isInFrame =
+  Platform.OS === 'web' &&
+  typeof window !== 'undefined' &&
+  window.self !== window.top
+
 /**
  * The last named segment. A group `(name)` is invisible, and a dynamic
  * segment `[slug]` takes the name of its parent, so `/showcase/[slug]` is
@@ -208,9 +216,15 @@ function RootLayoutContent() {
             elevated
             title={title}
             canGoBack={canGoBack}
-            onBackPress={() =>
-              router.canGoBack() ? router.back() : router.replace('/')
-            }
+            onBackPress={() => {
+              if (isInFrame) {
+                router.replace({ pathname: '/', params: { embed: '1' } })
+              } else if (router.canGoBack()) {
+                router.back()
+              } else {
+                router.replace('/')
+              }
+            }}
             trailing={appBarTrailing}
             insetTop
           />
