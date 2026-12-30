@@ -10,6 +10,82 @@ Versions follow modified semver: a breaking change bumps the middle digit
 When a release deprecates a name, your editor marks it. A deprecated
 function or object also prints one warning in development mode.
 
+## 0.2.3 — 2026-12-30
+
+**This release adds the segmented list of Material 3 Expressive, and
+selected rows, to `List`.** It also fixes `Slider`, `Snackbar`, `Chip` and
+the CLI. No breaking changes. The `@rootnative/core` peer of `components`
+and `icons` is now `~0.2.3`, so update the packages together:
+
+```bash
+npm install @rootnative/core@~0.2.3 @rootnative/components@~0.2.3
+```
+
+If you use `@rootnative/icons`, add `@rootnative/icons@~0.2.3`. If you copy
+the components with the CLI, run `npx rootnative@latest upgrade --all`
+instead. It replaces the copied files, so commit your own changes to them
+first.
+
+- **New: `variant="segmented"` on `List`.** Each row is a surface of its
+  own, with a 2 dp gap. The first and the last row have larger outer
+  corners, and the corners of a row move on press, hover and keyboard
+  focus. `containerColor` on `List` sets the color of the rows. The standard
+  list stays the default. See
+  [Segmented list](https://rootnative.org/ui/components/list/#segmented-list).
+
+- **New: `selected` and `checked` on `ListItem`.** A row with `onPress` and
+  `selected` is one choice of a group, and a row with `checked` is one of
+  many choices. The row gets the selected colors, the role and the state
+  for screen readers. An `Icon` in the row takes the content color of the
+  row. See
+  [Selected items](https://rootnative.org/ui/components/list/#selected-items).
+
+- **New: `List.ItemContainer`, for a row with content of your own.** It
+  gives the row its place in a segmented list, and leaves the press to the
+  content, such as a `Slider`. It's also exported as `ListItemContainer`.
+
+- **New: `getListItemPosition(index, count)` and `SEGMENTED_LIST_GAP`,** for
+  segmented rows in a `FlatList`. Pass the result to `position` on
+  `ListItem`.
+
+- **New: the `theme`, `create-theme` and `dynamic-color` subpaths of
+  `@rootnative/components`.** They export the MD3 themes,
+  `createMaterialTheme` and `useDynamicTheme`. The same names in
+  `@rootnative/core` and in `@rootnative/dynamic-color` still work.
+  `dynamic-color` needs `@expo/ui`, so `expo` and `@expo/ui` are now
+  optional peers of `components`.
+
+- **Fix: the content of a disabled `ListItem` sits in the middle of its
+  row.** Before, a leading icon sat at the top.
+
+- **Fix: `Slider` with a decimal `step`.** The step values have no float
+  error, and the default value label shows the decimals of the step. The
+  slider also keeps the value of its parent when the parent rejects a
+  change.
+
+- **Fix: `onDismiss` of a snackbar can show, hide or clear another
+  snackbar.**
+
+- **Fix: the close button of a `Chip` has a name when the label comes in
+  parts,** such as a text and a number.
+
+- **Fix: a theme pair that you write inline in `ThemeProvider` no longer
+  renders each reader of the theme mode again.**
+
+- **Fix: the CLI exits with 1 when a command fails,** so a script or a CI
+  job stops there. `update` has a `--yes` flag.
+
+- **Fix: `rootnative add` installs versions that the library supports,**
+  keeps a util file that you changed, and puts the files where the `paths`
+  of your `tsconfig.json` send the alias.
+
+- **Fix: `rootnative create` downloads the template before it changes a
+  file.** A download now stops after 30 seconds, and the error names the
+  URL.
+
+- **Fix: `rootnative doctor` checks only the peers that your project
+  loads.**
+
 ## 0.2.2 — 2026-12-27
 
 **This release adds Material You dynamic color for Android, in the new
