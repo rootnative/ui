@@ -189,6 +189,9 @@ const bundled = readJson<Record<string, string>>(bundledPath)
 const components = readJson<Pkg>('packages/components/package.json')
 const example = readJson<Pkg>('example/package.json')
 
+const material3Peers =
+  readJson<Pkg>('packages/material3/package.json').peerDependencies ?? {}
+
 const peers = components.peerDependencies ?? {}
 const optionalPeers = new Set(
   Object.entries(components.peerDependenciesMeta ?? {})
@@ -262,6 +265,12 @@ for (const name of TEMPLATES) {
       continue
     }
     check(label, dep, declared, peerRange, 'the components peer range')
+  }
+
+  // 5. The templates import `@rootnative/material3`. Yarn installs no peers, so
+  //    a template that leaves out a peer of it doesn't run there.
+  for (const dep of ['@rootnative/material3', ...Object.keys(material3Peers)]) {
+    if (!deps[dep]) problems.push(`${label}: does not declare ${dep}`)
   }
 
   notes.push(`${label}: ${Object.keys(deps).length + 2} dependencies checked`)

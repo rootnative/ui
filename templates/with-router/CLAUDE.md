@@ -6,7 +6,7 @@ This project uses [Root Native UI](https://rootnative.org/ui/) (`@rootnative/*`)
 
 Read these before writing code that uses Root Native components:
 
-- `node_modules/@rootnative/components/llms.txt` — all component props for the exact installed version (works offline)
+- `node_modules/@rootnative/material3/llms.txt` — all component props for the exact installed version (works offline)
 - `node_modules/@rootnative/core/llms.txt` — theme system API (`ThemeProvider`, `useTheme`, `defineTheme`)
 - https://rootnative.org/ui/llms.txt — hosted overview (latest release)
 - https://rootnative.org/ui/llms-full.txt — hosted complete API reference (latest release)

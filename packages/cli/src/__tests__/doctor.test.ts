@@ -59,7 +59,7 @@ afterEach(async () => {
   await fs.remove(cwd)
 })
 
-describe('doctor, the peers that @rootnative/components loads', () => {
+describe('doctor, the peers that the component package loads', () => {
   it.each([
     [SVG, SAFE_AREA],
     [SAFE_AREA, SVG],
@@ -77,6 +77,17 @@ describe('doctor, the peers that @rootnative/components loads', () => {
     await project(['@rootnative/components'], [SVG, SAFE_AREA])
 
     expect((await doctor()).failed).toBe(false)
+  })
+
+  it('names @rootnative/material3 when the project uses it', async () => {
+    await project(
+      ['@rootnative/components', '@rootnative/material3'],
+      [SAFE_AREA],
+    )
+    const { lines, failed } = await doctor()
+
+    expect(failed).toBe(true)
+    expect(lines.join('\n')).toContain('@rootnative/material3 loads it')
   })
 
   it('needs neither when no copied component imports them', async () => {

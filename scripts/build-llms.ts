@@ -29,6 +29,9 @@ const CORE_VERSION: string = readPkg('packages/core/package.json').version
 const COMPONENTS_VERSION: string = readPkg(
   'packages/components/package.json',
 ).version
+const MATERIAL3_VERSION: string = readPkg(
+  'packages/material3/package.json',
+).version
 const CLI_VERSION: string = readPkg('packages/cli/package.json').version
 const ICONS_VERSION: string = readPkg('packages/icons/package.json').version
 const DYNAMIC_COLOR_VERSION: string = readPkg(
@@ -94,6 +97,11 @@ const COMPONENTS_WORKLETS: string = peerOf(
 const COMPONENTS_VECTOR_ICONS: string = peerOf(
   'components',
   '@react-native-vector-icons/material-design-icons',
+)
+
+const MATERIAL3_COMPONENTS_PEER: string = peerOf(
+  'material3',
+  '@rootnative/components',
 )
 
 const ICONS_CORE_PEER: string = peerOf('icons', '@rootnative/core')
@@ -652,13 +660,13 @@ const COMPONENT_NAMES: Record<string, string> = {
 
 const COMPONENT_EXAMPLES: Record<string, string> = {
   typography: `\`\`\`tsx
-import { Typography } from '@rootnative/components/typography'
+import { Typography } from '@rootnative/material3/typography'
 
 <Typography variant="headlineMedium" color="#333">Hello</Typography>
 \`\`\``,
 
   button: `\`\`\`tsx
-import { Button } from '@rootnative/components/button'
+import { Button } from '@rootnative/material3/button'
 import { Link } from 'expo-router'
 
 <Button variant="filled" leadingIcon="plus" onPress={handlePress}>Create</Button>
@@ -677,7 +685,7 @@ import { Link } from 'expo-router'
 \`\`\``,
 
   'button-group': `\`\`\`tsx
-import { ButtonGroup } from '@rootnative/components/button-group'
+import { ButtonGroup } from '@rootnative/material3/button-group'
 
 // Single-select connected group (replaces deprecated MD3 segmented button).
 <ButtonGroup
@@ -716,8 +724,8 @@ import { ButtonGroup } from '@rootnative/components/button-group'
 \`\`\``,
 
   'split-button': `\`\`\`tsx
-import { Menu } from '@rootnative/components/menu'
-import { SplitButton } from '@rootnative/components/split-button'
+import { Menu } from '@rootnative/material3/menu'
+import { SplitButton } from '@rootnative/material3/split-button'
 
 // The MD3 Expressive split button: a leading button for the main action and
 // a trailing icon button that opens a menu of related actions. Both take one
@@ -756,14 +764,14 @@ import { SplitButton } from '@rootnative/components/split-button'
 \`\`\``,
 
   'icon-button': `\`\`\`tsx
-import { IconButton } from '@rootnative/components/icon-button'
+import { IconButton } from '@rootnative/material3/icon-button'
 
 <IconButton icon="heart" variant="filled" accessibilityLabel="Like" onPress={handleLike} />
 <IconButton icon="heart-outline" selectedIcon="heart" selected={liked} variant="tonal" accessibilityLabel="Like" onPress={toggle} />
 \`\`\``,
 
   icon: `\`\`\`tsx
-import { Icon } from '@rootnative/components/icon'
+import { Icon } from '@rootnative/material3/icon'
 
 // Renders an IconSource through the theme's iconResolver: 24dp, onSurface by default.
 <Icon source="star" />
@@ -778,7 +786,7 @@ import { Icon } from '@rootnative/components/icon'
 \`\`\``,
 
   'fab-menu': `\`\`\`tsx
-import { FABMenu } from '@rootnative/components/fab-menu'
+import { FABMenu } from '@rootnative/material3/fab-menu'
 
 // The MD3 Expressive FAB menu: the FAB opens a list of actions above it and
 // turns into a close button. Place it at the bottom end of the screen.
@@ -806,7 +814,7 @@ import { FABMenu } from '@rootnative/components/fab-menu'
 \`\`\``,
 
   fab: `\`\`\`tsx
-import { FAB } from '@rootnative/components/fab'
+import { FAB } from '@rootnative/material3/fab'
 
 // Icon-only: accessibilityLabel is required. Sizes: small 40, baseline 56 (default), medium 80, large 96
 <FAB icon="plus" accessibilityLabel="Add" onPress={handleAdd} />
@@ -824,7 +832,7 @@ import { FAB } from '@rootnative/components/fab'
 \`\`\``,
 
   'bottom-app-bar': `\`\`\`tsx
-import { BottomAppBar } from '@rootnative/components/bottom-app-bar'
+import { BottomAppBar } from '@rootnative/material3/bottom-app-bar'
 
 // MD3 Expressive recommends <Toolbar variant="docked"> in place of this bar.
 // BottomAppBar stays, with no change.
@@ -861,7 +869,7 @@ const { scrollY, onScroll } = useScroll() // from '@rootnative/inertia'
 \`\`\``,
 
   toolbar: `\`\`\`tsx
-import { Toolbar } from '@rootnative/components/toolbar'
+import { Toolbar } from '@rootnative/material3/toolbar'
 
 // The MD3 Expressive floating toolbar (the default variant): a 64dp pill on
 // surfaceContainer at elevation level 3. It sizes to its content and doesn't
@@ -932,7 +940,7 @@ const { scrollY, onScroll } = useScroll() // from '@rootnative/inertia'
 \`\`\``,
 
   appbar: `\`\`\`tsx
-import { AppBar, useAppBarContentColor } from '@rootnative/components/appbar'
+import { AppBar, useAppBarContentColor } from '@rootnative/material3/appbar'
 
 <AppBar title="Home" variant="small" />
 <AppBar title="Details" canGoBack onBackPress={router.back} insetTop />
@@ -965,7 +973,7 @@ function SyncState() {
 \`\`\``,
 
   card: `\`\`\`tsx
-import { Card } from '@rootnative/components/card'
+import { Card } from '@rootnative/material3/card'
 
 // Region slots carry the MD3 spacing. Card itself applies no padding.
 <Card variant="elevated">
@@ -986,7 +994,7 @@ import { Card } from '@rootnative/components/card'
 \`\`\``,
 
   chip: `\`\`\`tsx
-import { Chip } from '@rootnative/components/chip'
+import { Chip } from '@rootnative/material3/chip'
 
 <Chip variant="assist" leadingIcon="calendar">Today</Chip>
 <Chip variant="filter" selected={isSelected} onPress={toggle}>Active</Chip>
@@ -995,26 +1003,26 @@ import { Chip } from '@rootnative/components/chip'
 \`\`\``,
 
   checkbox: `\`\`\`tsx
-import { Checkbox } from '@rootnative/components/checkbox'
+import { Checkbox } from '@rootnative/material3/checkbox'
 
 <Checkbox value={checked} onValueChange={setChecked} />
 \`\`\``,
 
   radio: `\`\`\`tsx
-import { Radio } from '@rootnative/components/radio'
+import { Radio } from '@rootnative/material3/radio'
 
 <Radio value={selected} onValueChange={setSelected} />
 \`\`\``,
 
   switch: `\`\`\`tsx
-import { Switch } from '@rootnative/components/switch'
+import { Switch } from '@rootnative/material3/switch'
 
 <Switch value={on} onValueChange={setOn} />
 <Switch value={on} onValueChange={setOn} selectedIcon="check" unselectedIcon="close" />
 \`\`\``,
 
   'text-field': `\`\`\`tsx
-import { TextField } from '@rootnative/components/text-field'
+import { TextField } from '@rootnative/material3/text-field'
 
 <TextField label="Email" variant="outlined" value={email} onChangeText={setEmail} />
 <TextField label="Password" variant="filled" error errorText="Required" />
@@ -1022,7 +1030,7 @@ import { TextField } from '@rootnative/components/text-field'
 \`\`\``,
 
   'search-bar': `\`\`\`tsx
-import { SearchBar } from '@rootnative/components/search-bar'
+import { SearchBar } from '@rootnative/material3/search-bar'
 
 // MD3 search bar: 56dp pill, leading search icon, clear button while it holds text.
 <SearchBar placeholder="Search mail" value={query} onChangeText={setQuery} onSearch={runSearch} />
@@ -1044,7 +1052,7 @@ import { SearchBar } from '@rootnative/components/search-bar'
 \`\`\``,
 
   'search-view': `\`\`\`tsx
-import { SearchView } from '@rootnative/components/search-view'
+import { SearchView } from '@rootnative/material3/search-view'
 
 // MD3 search view: the panel that opens from a SearchBar. Full screen on a
 // compact window, docked on a wider one. Renders through Portal.
@@ -1067,7 +1075,7 @@ const anchorRef = useRef<View>(null)
 \`\`\``,
 
   divider: `\`\`\`tsx
-import { Divider } from '@rootnative/components/divider'
+import { Divider } from '@rootnative/material3/divider'
 
 // Full-bleed 1dp rule
 <Divider />
@@ -1088,7 +1096,7 @@ import { Divider } from '@rootnative/components/divider'
 \`\`\``,
 
   list: `\`\`\`tsx
-import { List, ListItem, ListDivider } from '@rootnative/components/list'
+import { List, ListItem, ListDivider } from '@rootnative/material3/list'
 
 <List>
   <ListItem headlineText="Title" supportingText="Subtitle" onPress={handlePress} />
@@ -1102,7 +1110,7 @@ import { List, ListItem, ListDivider } from '@rootnative/components/list'
 \`\`\``,
 
   'keyboard-avoiding-wrapper': `\`\`\`tsx
-import { KeyboardAvoidingWrapper } from '@rootnative/components/keyboard-avoiding-wrapper'
+import { KeyboardAvoidingWrapper } from '@rootnative/material3/keyboard-avoiding-wrapper'
 
 <KeyboardAvoidingWrapper>
   <TextField label="Name" />
@@ -1111,7 +1119,7 @@ import { KeyboardAvoidingWrapper } from '@rootnative/components/keyboard-avoidin
 \`\`\``,
 
   portal: `\`\`\`tsx
-import { Portal, PortalHost, PORTAL_LAYERS } from '@rootnative/components/portal'
+import { Portal, PortalHost, PORTAL_LAYERS } from '@rootnative/material3/portal'
 
 // Mount once at the app root, inside ThemeProvider
 <PortalHost>
@@ -1133,8 +1141,8 @@ import { Portal, PortalHost, PORTAL_LAYERS } from '@rootnative/components/portal
 \`\`\``,
 
   dialog: `\`\`\`tsx
-import { Dialog } from '@rootnative/components/dialog'
-import { Button } from '@rootnative/components/button'
+import { Dialog } from '@rootnative/material3/dialog'
+import { Button } from '@rootnative/material3/button'
 
 // Requires a <PortalHost> at the app root. Slots may be written in any order —
 // Dialog places them in MD3 order itself.
@@ -1160,7 +1168,7 @@ import { Button } from '@rootnative/components/button'
 \`\`\``,
 
   'bottom-sheet': `\`\`\`tsx
-import { BottomSheet } from '@rootnative/components/bottom-sheet'
+import { BottomSheet } from '@rootnative/material3/bottom-sheet'
 
 // Requires a <PortalHost> at the app root. Content-sized, drag the handle
 // down (or tap the scrim / Android back) to dismiss. On iOS and Android it
@@ -1190,7 +1198,7 @@ import { BottomSheet } from '@rootnative/components/bottom-sheet'
 \`\`\``,
 
   'side-sheet': `\`\`\`tsx
-import { SideSheet } from '@rootnative/components/side-sheet'
+import { SideSheet } from '@rootnative/material3/side-sheet'
 
 // Modal (default): renders through Portal behind a 32% scrim and slides in
 // from the end edge (the right edge in LTR). The close button, a scrim press,
@@ -1236,9 +1244,9 @@ import {
   snackbarOffsetFor,
   useSnackbar,
   useSnackbarOffset,
-} from '@rootnative/components/snackbar'
-import { FAB_SIZES } from '@rootnative/components/fab'
-import { NAVIGATION_BAR_HEIGHT } from '@rootnative/components/navigation-bar'
+} from '@rootnative/material3/snackbar'
+import { FAB_SIZES } from '@rootnative/material3/fab'
+import { NAVIGATION_BAR_HEIGHT } from '@rootnative/material3/navigation-bar'
 
 // Mount once, inside <ThemeProvider> and inside <PortalHost>.
 // \`bottomOffset\` is the app-wide default. Use it when every screen has the
@@ -1287,8 +1295,8 @@ snackbar.clear()    // visible + queue
 \`\`\``,
 
   menu: `\`\`\`tsx
-import { Menu } from '@rootnative/components/menu'
-import { Divider } from '@rootnative/components/divider'
+import { Menu } from '@rootnative/material3/menu'
+import { Divider } from '@rootnative/material3/divider'
 
 // Self-managing: no \`visible\` prop. Menu hooks the anchor's press to open and
 // closes on an outside press, an item press, or Android back. The anchor must
@@ -1366,7 +1374,7 @@ import { Divider } from '@rootnative/components/divider'
 \`\`\``,
 
   tooltip: `\`\`\`tsx
-import { Tooltip } from '@rootnative/components/tooltip'
+import { Tooltip } from '@rootnative/material3/tooltip'
 
 // Plain: hover on the web, long press on touch, down again after 1.5s. The anchor
 // must accept \`onLongPress\` (every Root Native pressable does); its own
@@ -1400,7 +1408,7 @@ import { Tooltip } from '@rootnative/components/tooltip'
 \`\`\``,
 
   carousel: `\`\`\`tsx
-import { Carousel } from '@rootnative/components/carousel'
+import { Carousel } from '@rootnative/material3/carousel'
 import { useInterpolatedStyle } from '@rootnative/inertia'
 import { Motion } from '@rootnative/inertia'
 
@@ -1465,7 +1473,7 @@ changes: a user scroll reports each item on the way, and a new \`index\` or a
 \`scrollToIndex\` call reports only the item that it scrolls to.`,
 
   tabs: `\`\`\`tsx
-import { Tabs } from '@rootnative/components/tabs'
+import { Tabs } from '@rootnative/material3/tabs'
 
 // A bar, not a navigator: Tabs reports the press, you own the panels/routes.
 // Controlled…
@@ -1496,7 +1504,7 @@ import { Tabs } from '@rootnative/components/tabs'
 \`\`\``,
 
   'navigation-bar': `\`\`\`tsx
-import { NavigationBar } from '@rootnative/components/navigation-bar'
+import { NavigationBar } from '@rootnative/material3/navigation-bar'
 
 // A bar, not a navigator: it reports the press, you own the screens/routes.
 // For the system tab bar (Expo Router native tabs): https://rootnative.org/ui/native-tabs/
@@ -1526,7 +1534,7 @@ import { NavigationBar } from '@rootnative/components/navigation-bar'
 \`\`\``,
 
   'navigation-rail': `\`\`\`tsx
-import { NavigationRail } from '@rootnative/components/navigation-rail'
+import { NavigationRail } from '@rootnative/material3/navigation-rail'
 
 // A rail, not a navigator: it reports the press, you own the screens/routes.
 // Same item shape as NavigationBar, so one array serves both widths.
@@ -1555,7 +1563,7 @@ import { NavigationRail } from '@rootnative/components/navigation-rail'
 \`\`\``,
 
   'navigation-drawer': `\`\`\`tsx
-import { NavigationDrawer } from '@rootnative/components/navigation-drawer'
+import { NavigationDrawer } from '@rootnative/material3/navigation-drawer'
 
 // Modal (default): renders through Portal behind a 32% scrim, slides in from the
 // start edge, closes on scrim press / Android back / Escape, and after a
@@ -1590,7 +1598,7 @@ import { NavigationDrawer } from '@rootnative/components/navigation-drawer'
 \`\`\``,
 
   avatar: `\`\`\`tsx
-import { Avatar } from '@rootnative/components/avatar'
+import { Avatar } from '@rootnative/material3/avatar'
 
 <Avatar imageUri="https://example.com/photo.jpg" size="large" />
 <Avatar icon="account" size="medium" containerColor="#E8DEF8" />
@@ -1599,7 +1607,7 @@ import { Avatar } from '@rootnative/components/avatar'
 \`\`\``,
 
   badge: `\`\`\`tsx
-import { Badge } from '@rootnative/components/badge'
+import { Badge } from '@rootnative/material3/badge'
 
 // No label: a 6dp dot. Give it a label for screen readers.
 <Badge accessibilityLabel="New activity">
@@ -1623,7 +1631,7 @@ import { Badge } from '@rootnative/components/badge'
 \`\`\``,
 
   slider: `\`\`\`tsx
-import { Slider } from '@rootnative/components/slider'
+import { Slider } from '@rootnative/material3/slider'
 
 // Continuous (single thumb)
 <Slider value={value} onValueChange={setValue} />
@@ -1653,7 +1661,7 @@ import { Slider } from '@rootnative/components/slider'
 \`\`\``,
 
   progress: `\`\`\`tsx
-import { LinearProgress, CircularProgress } from '@rootnative/components/progress'
+import { LinearProgress, CircularProgress } from '@rootnative/material3/progress'
 
 // Determinate (progress 0..1)
 <LinearProgress progress={0.4} />
@@ -1673,7 +1681,7 @@ import { LinearProgress, CircularProgress } from '@rootnative/components/progres
 \`\`\``,
 
   'loading-indicator': `\`\`\`tsx
-import { LoadingIndicator } from '@rootnative/components/loading-indicator'
+import { LoadingIndicator } from '@rootnative/material3/loading-indicator'
 
 // Indeterminate shape-morph spinner (default)
 <LoadingIndicator accessibilityLabel="Loading" />
@@ -1689,7 +1697,7 @@ import { LoadingIndicator } from '@rootnative/components/loading-indicator'
 \`\`\``,
 
   skeleton: `\`\`\`tsx
-import { Skeleton } from '@rootnative/components/skeleton'
+import { Skeleton } from '@rootnative/material3/skeleton'
 
 // One line of text (100% wide, 16dp tall, pulsing)
 <Skeleton />
@@ -1734,7 +1742,7 @@ function generateComponentSection(dirName: string): string {
         title: '#### Layout',
         desc: 'Full-screen safe area wrapper.',
         example: `\`\`\`tsx
-import { Layout } from '@rootnative/components/layout'
+import { Layout } from '@rootnative/material3/layout'
 
 <Layout>{children}</Layout>
 <Layout immersive>{/* No safe area insets */}</Layout>
@@ -1746,7 +1754,7 @@ import { Layout } from '@rootnative/components/layout'
         title: '#### Box',
         desc: 'Base layout primitive with spacing shorthand props.',
         example: `\`\`\`tsx
-import { Box } from '@rootnative/components/layout'
+import { Box } from '@rootnative/material3/layout'
 
 <Box p="md" bg={theme.colors.surface}>{children}</Box>
 <Box px="lg" py="sm" gap="md">{children}</Box>
@@ -1757,7 +1765,7 @@ import { Box } from '@rootnative/components/layout'
         title: '#### Row',
         desc: 'Horizontal flex container (extends Box).',
         example: `\`\`\`tsx
-import { Row } from '@rootnative/components/layout'
+import { Row } from '@rootnative/material3/layout'
 
 <Row gap="sm" align="center">{children}</Row>
 <Row wrap>{/* Wraps to next line */}</Row>
@@ -1768,7 +1776,7 @@ import { Row } from '@rootnative/components/layout'
         title: '#### Column',
         desc: 'Vertical flex container (extends Box). `align` maps to flexbox `alignItems`, so `align="center"` sizes each child to its own content rather than stretching it. A wrapper you insert between the Column and a child — an animation layer, most often — becomes the aligned child, so a block that centres its own text or lays out its own row collapses to that text. Give the wrapper `alignSelf: \'stretch\'`. `Row` does the same on its cross axis, where `align` controls height.',
         example: `\`\`\`tsx
-import { Column } from '@rootnative/components/layout'
+import { Column } from '@rootnative/material3/layout'
 
 <Column gap="md">{children}</Column>
 
@@ -1786,7 +1794,7 @@ import { Column } from '@rootnative/components/layout'
         title: '#### Container',
         desc: 'Centred Column with a maximum width (extends Column). `width` names a breakpoint band, and the Container stops growing at the lower bound of that band: `medium` (default) 600dp, `expanded` 840, `large` 1200, `extraLarge` 1600. Below that width it fills its parent. The limit includes the padding. Use it as the one child of a ScrollView, with the screen padding on it, so every screen shares one content column.',
         example: `\`\`\`tsx
-import { Container } from '@rootnative/components/layout'
+import { Container } from '@rootnative/material3/layout'
 
 <ScrollView>
   <Container p="lg" gap="md">{children}</Container>
@@ -1799,7 +1807,7 @@ import { Container } from '@rootnative/components/layout'
         title: '#### Grid',
         desc: 'Equal-width column grid (extends Row). `columns` and the `span` of a `Grid.Cell` take a number or a breakpoint map. On `@rootnative/web` 0.2.1 and later, a map becomes CSS media queries, so a static export has the correct columns before hydration.',
         example: `\`\`\`tsx
-import { Grid } from '@rootnative/components/layout'
+import { Grid } from '@rootnative/material3/layout'
 
 <Grid columns={3} gap="sm">{children}</Grid>
 \`\`\``,
@@ -1809,7 +1817,7 @@ import { Grid } from '@rootnative/components/layout'
         title: '#### Grid.Cell',
         desc: 'Grid child that spans more than one column. A plain Grid child spans exactly one. Also exported as GridCell.',
         example: `\`\`\`tsx
-import { Grid } from '@rootnative/components/layout'
+import { Grid } from '@rootnative/material3/layout'
 
 <Grid columns={12} gap="md">
   <Grid.Cell span={8}>{main}</Grid.Cell>
@@ -2687,8 +2695,8 @@ import { Grid } from '@rootnative/components/layout'
 function componentsContent(): string {
   let output = ''
 
-  output += `Import via subpath (preferred): \`import { X } from '@rootnative/components/x'\`
-Import via root: \`import { X } from '@rootnative/components'\`
+  output += `Import via subpath (preferred): \`import { X } from '@rootnative/material3/x'\`
+Import via root: \`import { X } from '@rootnative/material3'\`
 
 ### When to pick which
 
@@ -2772,7 +2780,7 @@ and a full webpack config.
    \`ThemeProvider\`. For MaterialDesignIcons, install
    \`@react-native-vector-icons/material-design-icons\` and \`expo-font\`, which run on
    web without the rest of Expo, and pass \`mdiResolver\` from
-   \`@rootnative/components/mdi\`. For your own icons, register your resolver
+   \`@rootnative/material3/mdi\`. For your own icons, register your resolver
    and skip the install: only the \`mdi\` subpath imports the icon package,
    so no alias is needed.
 
@@ -2826,10 +2834,11 @@ function appRootContent(): string {
 below is also documented on its own; this is the assembled result.
 
 \`\`\`tsx
-import { mdiResolver } from '@rootnative/components/mdi'
-import { PortalHost } from '@rootnative/components/portal'
-import { SnackbarProvider } from '@rootnative/components/snackbar'
-import { ThemeProvider, darkTheme, lightTheme } from '@rootnative/core'
+import { mdiResolver } from '@rootnative/material3/mdi'
+import { PortalHost } from '@rootnative/material3/portal'
+import { SnackbarProvider } from '@rootnative/material3/snackbar'
+import { ThemeProvider } from '@rootnative/core'
+import { darkTheme, lightTheme } from '@rootnative/material3/theme'
 
 export default function App() {
   return (
@@ -2986,7 +2995,7 @@ Ask this first. Every path below ends in the same \`<ThemeProvider theme={...}>\
 | You want | Reach for |
 | --- | --- |
 | MD3 defaults, no setup | \`<ThemeProvider>\` alone (light), or \`theme={{ light: lightTheme, dark: darkTheme }}\` to follow the OS |
-| A full MD3 palette from one brand color | \`createMaterialTheme(seed)\` from \`@rootnative/core/create-theme\` |
+| A full MD3 palette from one brand color | \`createMaterialTheme(seed)\` from \`@rootnative/material3/create-theme\` |
 | MD3 with a few token overrides | Spread over \`lightTheme\` / \`darkTheme\` (see the custom-theme example under ThemeProvider) |
 | MD3 with sharper or rounder corners | The \`roundness\` option on \`createMaterialTheme\`, or \`applyRoundness()\` on an existing theme |
 | A neutral look: grey surfaces, one accent color, no shadows | \`createMaterialTheme(seed, { surfaceTone: 'neutral', seedAdjustments: { secondary: 0 }, roundness: 0.5 })\`, then spread each theme and set \`elevation.level1\` to \`level5\` to \`level0\`. Use outlined variants and \`shape="square"\` on \`Button\` and \`IconButton\`, and put a border on \`Dialog\` and \`Menu\` through \`style\` |
@@ -2999,10 +3008,11 @@ Ask this first. Every path below ends in the same \`<ThemeProvider theme={...}>\
 
 ### ThemeProvider
 
-Wrap your app root to supply the theme to all components. Takes an MD3 theme, or a theme with your own role names for your own components. The components of \`@rootnative/components\` read the MD3 color and typography roles, so they need a theme that keeps them, or an MD3 theme under the \`material\` key of yours. Defaults to the MD3 light theme when no theme is provided.
+Wrap your app root to supply the theme to all components. Takes an MD3 theme, or a theme with your own role names for your own components. The components of \`@rootnative/material3\` read the MD3 color and typography roles, so they need a theme that keeps them, or an MD3 theme under the \`material\` key of yours. Defaults to the MD3 light theme when no theme is provided.
 
 \`\`\`tsx
-import { ThemeProvider, darkTheme } from '@rootnative/core'
+import { ThemeProvider } from '@rootnative/core'
+import { darkTheme } from '@rootnative/material3/theme'
 
 // Light theme (default)
 <ThemeProvider>{children}</ThemeProvider>
@@ -3011,7 +3021,7 @@ import { ThemeProvider, darkTheme } from '@rootnative/core'
 <ThemeProvider theme={darkTheme}>{children}</ThemeProvider>
 
 // Light/dark, following the OS setting
-import { lightTheme } from '@rootnative/core'
+import { lightTheme } from '@rootnative/material3/theme'
 
 <ThemeProvider theme={{ light: lightTheme, dark: darkTheme }}>
   {children}
@@ -3028,7 +3038,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage'
 </ThemeProvider>
 
 // Custom theme
-import type { MaterialTheme } from '@rootnative/core'
+import type { MaterialTheme } from '@rootnative/material3/theme'
 
 const custom: MaterialTheme = {
   ...lightTheme,
@@ -3043,7 +3053,7 @@ Props:
 - \`defaultMode?: 'system' | 'light' | 'dark'\` — Initial mode when uncontrolled. Default: \`'system'\`. On a nested provider, setting it gives the provider a mode of its own
 - \`onModeChange?: (mode: ThemeMode) => void\`
 - \`storage?: { getItem, setItem }\` — Persists the mode. Any AsyncStorage-shaped object; sync or async. Nothing is persisted unless you pass this. On a nested provider, setting it gives the provider a mode of its own, and it overwrites the mode the root stored: every provider uses the key \`THEME_MODE_STORAGE_KEY\` (\`'rootnative.theme-mode'\`)
-- \`iconResolver?: IconResolver\` — Renders string icon names. Pass \`mdiResolver\` from \`@rootnative/components/mdi\` for MaterialDesignIcons, or your own. Without it a string name renders nothing and logs one warning. A nested provider without it uses the resolver of its parent
+- \`iconResolver?: IconResolver\` — Renders string icon names. Pass \`mdiResolver\` from \`@rootnative/material3/mdi\` for MaterialDesignIcons, or your own. Without it a string name renders nothing and logs one warning. A nested provider without it uses the resolver of its parent
 - \`children: ReactNode\`
 
 ### useThemeMode()
@@ -3089,7 +3099,7 @@ const scheme = useThemeScheme() // 'light' | 'dark' | null
 A second \`ThemeProvider\` inside the root one gives one part of the app its own theme, for example the colors of an image:
 
 \`\`\`tsx
-import { createMaterialTheme } from '@rootnative/core/create-theme'
+import { createMaterialTheme } from '@rootnative/material3/create-theme'
 
 const themes = useMemo(() => {
   const { lightTheme: light, darkTheme: dark } = createMaterialTheme(seed)
@@ -3126,7 +3136,7 @@ function MyPortal({ children }) {
 
 ### Portal and PortalHost
 
-The overlay layer that each Root Native component package shares. In an app that uses \`@rootnative/components\`, import \`Portal\` and \`PortalHost\` from \`@rootnative/components\`: it is the same layer, and its \`PortalHost\` also adds a \`SafeAreaProvider\`. Import them from \`@rootnative/core\` only in an app or a package without \`@rootnative/components\`. Core also exports \`PORTAL_LAYERS\` and \`DEFAULT_PORTAL_HOST\`. The subpath \`@rootnative/core/portal\` has the same names.
+The overlay layer that each Root Native component package shares. In an app that uses \`@rootnative/material3\`, import \`Portal\` and \`PortalHost\` from \`@rootnative/material3\`: it is the same layer, and its \`PortalHost\` also adds a \`SafeAreaProvider\`. Import them from \`@rootnative/core\` only in an app or a package without \`@rootnative/material3\`. Core also exports \`PORTAL_LAYERS\` and \`DEFAULT_PORTAL_HOST\`. The subpath \`@rootnative/core/portal\` has the same names.
 
 ### useTheme()
 
@@ -3207,7 +3217,7 @@ Use \`fidelity\`, \`content\`, or \`tonalSpot\` to keep the seed hue. Pick \`exp
 **Separate entry point** — keeps the ~60 kB dependency out of the main bundle:
 
 \`\`\`tsx
-import { createMaterialTheme } from '@rootnative/core/create-theme'
+import { createMaterialTheme } from '@rootnative/material3/create-theme'
 import { ThemeProvider } from '@rootnative/core'
 
 // Pure MD3 default (TonalSpot variant)
@@ -3245,12 +3255,12 @@ Returns: \`{ lightTheme: MaterialTheme, darkTheme: MaterialTheme }\`
 
 The generated themes include all 49 MD3 color roles plus shared tokens (typography, shape, spacing, stateLayer, elevation, motion, topAppBar).
 
-No extra install is needed: \`@material/material-color-utilities\` is bundled inside \`@rootnative/core\`, behind the \`create-theme\` subpath. Projects that never import the subpath never load it.
+No extra install is needed: \`@material/material-color-utilities\` comes bundled behind the \`create-theme\` subpath. Projects that never import the subpath never load it.
 
 The subpath also imports nothing from \`react-native\`, so it runs in plain Node — print a palette from a script, check a theme in CI, or feed the roles to a design-token pipeline:
 
 \`\`\`bash
-node -e "import('@rootnative/core/create-theme').then(({ createMaterialTheme }) => console.log(createMaterialTheme('#006A6A').lightTheme.colors))"
+node -e "import('@rootnative/material3/create-theme').then(({ createMaterialTheme }) => console.log(createMaterialTheme('#006A6A').lightTheme.colors))"
 \`\`\`
 
 ### applyRoundness(roundness)
@@ -3262,7 +3272,7 @@ Scales the MD3 corner radius tokens by a multiplier. Returns a complete \`Shape\
 - \`roundness: 2\` — double the rounding
 
 \`\`\`tsx
-import { applyRoundness, lightTheme } from '@rootnative/core'
+import { applyRoundness, lightTheme } from '@rootnative/material3/theme'
 
 // Use with spread to override shape on an existing theme
 const sharpTheme = { ...lightTheme, shape: applyRoundness(0) }
@@ -3360,7 +3370,7 @@ react-native-web writes each theme color into the HTML as an inline style, and C
 \`@rootnative/core/static-export\` hides that light page. Put its script and its CSS in the HTML shell (\`app/+html.tsx\` with Expo Router). The script must come before the body:
 
 \`\`\`tsx
-import { darkTheme } from '@rootnative/core'
+import { darkTheme } from '@rootnative/material3/theme'
 import {
   schemeGuardCss,
   schemeGuardScript,
@@ -3521,7 +3531,7 @@ Check project health: config validity, core installation, RN version, file integ
 function utilsContent(): string {
   return `## @rootnative/utils
 
-Shared utilities used by \`@rootnative/components\` and available for custom component development.
+Shared utilities used by \`@rootnative/material3\` and available for custom component development.
 
 > **Not published to npm.** \`@rootnative/utils\` is a private workspace package —
 > \`npm install @rootnative/utils\` will 404. Do not add it to a project's
@@ -3573,17 +3583,17 @@ function iconsContent(): string {
 
 Every icon prop accepts an \`IconSource\` (\`import type { IconSource } from '@rootnative/core'\`) — one of three forms:
 
-1. **String name** — resolved through the theme's \`iconResolver\`. Pass \`mdiResolver\` from \`@rootnative/components/mdi\` for \`MaterialDesignIcons\` (browse names at https://pictogrammers.com/library/mdi/), or another resolver. Without a resolver a string name renders nothing and logs one warning.
+1. **String name** — resolved through the theme's \`iconResolver\`. Pass \`mdiResolver\` from \`@rootnative/material3/mdi\` for \`MaterialDesignIcons\` (browse names at https://pictogrammers.com/library/mdi/), or another resolver. Without a resolver a string name renders nothing and logs one warning.
 2. **ReactElement** — a pre-rendered icon (\`leadingIcon={<Check size={18} color="#fff" />}\`). The component doesn't override size/color.
 3. **Render function** — \`(props: { size: number; color?: string }) => ReactNode\`. Receives the component's resolved icon size and color, so the icon stays consistent with theme/variant state.
 
-Per-call elements/functions always take precedence over the resolver. Only \`@rootnative/components/mdi\` imports \`@react-native-vector-icons/material-design-icons\`; the root entry and every other subpath don't. An app with its own resolver never installs the package, and a bundler without Expo needs no alias (docs page: Web without Expo).
+Per-call elements/functions always take precedence over the resolver. Only \`@rootnative/material3/mdi\` imports \`@react-native-vector-icons/material-design-icons\`; the root entry and every other subpath don't. An app with its own resolver never installs the package, and a bundler without Expo needs no alias (docs page: Web without Expo).
 
 ### When to pick which
 
 | Situation | Reach for |
 | --- | --- |
-| MaterialDesignIcons names (\`@react-native-vector-icons/material-design-icons\`) | \`mdiResolver\` from \`@rootnative/components/mdi\` |
+| MaterialDesignIcons names (\`@react-native-vector-icons/material-design-icons\`) | \`mdiResolver\` from \`@rootnative/material3/mdi\` |
 | Lucide icons | \`createLucideResolver\` |
 | Phosphor icons | \`createPhosphorResolver\` |
 | Any other \`@react-native-vector-icons/*\` set (Ionicons, FontAwesome, …), or the MDI \`/static\` export | \`createVectorIconsResolver\` |
@@ -3706,7 +3716,7 @@ function codeStyleContent(): string {
 
 - No semicolons, single quotes, trailing commas
 - TypeScript strict mode
-- Subpath imports preferred: \`@rootnative/components/button\` over \`@rootnative/components\`
+- Subpath imports preferred: \`@rootnative/material3/button\` over \`@rootnative/material3\`
 `
 }
 
@@ -3741,15 +3751,21 @@ ${coreContent()}
 `
 }
 
-function generateComponentsLlms(): string {
-  return `# @rootnative/components — MD3 UI Components for React Native
+/**
+ * The themes of `@rootnative/material3`. The options of `createMaterialTheme`
+ * and the token structure are in the content of `@rootnative/core`.
+ */
+function themesContent(): string {
+  return `## Themes
 
-> Version: ${COMPONENTS_VERSION}
-> Peer deps: @rootnative/core ${COMPONENTS_CORE_PEER}, @rootnative/inertia ${COMPONENTS_INERTIA_PEER} (required — every animation runs on it), react ${COMPONENTS_REACT}, react-native ${COMPONENTS_RN}, react-native-safe-area-context ${COMPONENTS_SAFE_AREA}, react-native-reanimated ${COMPONENTS_REANIMATED}, react-native-worklets ${COMPONENTS_WORKLETS} (Expo SDK ${EXPO_SDK} configures its Babel plugin automatically; on bare React Native add react-native-worklets/plugin last in babel.config.js)
-> Optional peer: @react-native-vector-icons/material-design-icons ${COMPONENTS_VECTOR_ICONS} (plus expo-font on Expo), imported only by the @rootnative/components/mdi subpath (mdiResolver, the MaterialDesignIcons resolver for string icon names). An app with its own iconResolver doesn't install it
-> Do not use @expo/vector-icons: Expo is retiring it, and it registers the same font, so the glyphs render as ?. Use @react-native-vector-icons/* (see Icons)
+- \`@rootnative/material3/theme\` — the values \`lightTheme\`, \`darkTheme\`, \`applyRoundness\`, \`defaultTopAppBarTokens\` and \`motionTransitions\`, and the types \`MaterialTheme\`, \`Colors\`, \`Typography\`, \`Shape\`, \`Spacing\`, \`StateLayer\`, \`Elevation\`, \`ElevationLevel\`, \`ShadowOffset\`, \`Motion\`, \`MotionSpring\` and \`TopAppBarTokens\`. The root entry doesn't export them: its \`Typography\` is the component.
+- \`@rootnative/material3/create-theme\` — \`createMaterialTheme(seedColor, options?)\`, which makes a light and a dark theme from one color.
+- \`ThemeProvider\`, \`useTheme\` and \`defineTheme\` come from \`@rootnative/core\`. Its \`llms.txt\` has the options of \`createMaterialTheme\` and each theme token.
+`
+}
 
-## App root setup
+function componentsBody(): string {
+  return `## App root setup
 
 ${appRootContent()}
 
@@ -3780,7 +3796,48 @@ ${componentsContent()}
 
 ---
 
-${iconsContent()}`
+${iconsContent()}
+---
+
+${themesContent()}
+---
+
+${dynamicColorContent()}`
+}
+
+const COMPONENTS_PEERS = `@rootnative/core ${COMPONENTS_CORE_PEER}, @rootnative/inertia ${COMPONENTS_INERTIA_PEER} (required — every animation runs on it), react ${COMPONENTS_REACT}, react-native ${COMPONENTS_RN}, react-native-safe-area-context ${COMPONENTS_SAFE_AREA}, react-native-reanimated ${COMPONENTS_REANIMATED}, react-native-worklets ${COMPONENTS_WORKLETS} (Expo SDK ${EXPO_SDK} configures its Babel plugin automatically; on bare React Native add react-native-worklets/plugin last in babel.config.js)`
+
+function optionalPeerNotes(): string {
+  return `> Optional peer: @react-native-vector-icons/material-design-icons ${COMPONENTS_VECTOR_ICONS} (plus expo-font on Expo), imported only by the @rootnative/material3/mdi subpath (mdiResolver, the MaterialDesignIcons resolver for string icon names). An app with its own iconResolver doesn't install it
+> Do not use @expo/vector-icons: Expo is retiring it, and it registers the same font, so the glyphs render as ?. Use @react-native-vector-icons/* (see Icons)`
+}
+
+function generateMaterial3Llms(): string {
+  return `# @rootnative/material3 — Material Design 3 for React Native
+
+> Version: ${MATERIAL3_VERSION}
+> Peer deps: @rootnative/components ${MATERIAL3_COMPONENTS_PEER} (the code that this package exports; npm and pnpm install it for you, and with Yarn you add it by hand). Import from @rootnative/material3, not from it
+> Peer deps of @rootnative/components: ${COMPONENTS_PEERS}
+${optionalPeerNotes()}
+
+${componentsBody()}`
+}
+
+/**
+ * An app on `@rootnative/components` reads this file. Its entries have the
+ * names of `@rootnative/material3`, so only the package name differs.
+ */
+function generateComponentsLlms(): string {
+  return `# @rootnative/components — MD3 UI Components for React Native
+
+> Version: ${COMPONENTS_VERSION}
+> Peer deps: ${COMPONENTS_PEERS}
+${optionalPeerNotes()}
+
+${componentsBody()}`.replaceAll(
+    '@rootnative/material3',
+    '@rootnative/components',
+  )
 }
 
 function generateCliLlms(): string {
@@ -3819,18 +3876,18 @@ ${iconsContent()}`
 function dynamicColorContent(): string {
   return `## Dynamic color (Material You)
 
-\`@rootnative/dynamic-color\` (v${DYNAMIC_COLOR_VERSION}) is an optional package. On Android 12 and later, it gives the system color palette to your themes: the colors that Android makes from the wallpaper, or that the user picks in Settings.
+On Android 12 and later, \`@rootnative/material3/dynamic-color\` gives the system color palette to your themes: the colors that Android makes from the wallpaper, or that the user picks in Settings.
 
 \`\`\`bash
-npm install @rootnative/dynamic-color
 npx expo install @expo/ui
 \`\`\`
 
-It reads the palette through the native module of \`@expo/ui\`, so the app needs Expo modules. Expo Go has the module built in. A development build or a release build needs a new build after the install. Don't import \`@expo/ui\` for this: the package never loads its JS.
+It reads the palette through the native module of \`@expo/ui\`, so the app needs Expo modules. Expo Go has the module built in. A development build or a release build needs a new build after the install. Don't import \`@expo/ui\` for this: the subpath never loads its JS.
 
 \`\`\`tsx
-import { ThemeProvider, darkTheme, lightTheme } from '@rootnative/core'
-import { useDynamicTheme } from '@rootnative/dynamic-color'
+import { ThemeProvider } from '@rootnative/core'
+import { darkTheme, lightTheme } from '@rootnative/material3/theme'
+import { useDynamicTheme } from '@rootnative/material3/dynamic-color'
 
 export default function Root() {
   const theme = useDynamicTheme({ light: lightTheme, dark: darkTheme })
@@ -3874,6 +3931,11 @@ function generateDynamicColorLlms(): string {
 > Optional peer dep: @expo/ui ${DYNAMIC_COLOR_EXPO_UI}. Install it with \`npx expo install @expo/ui\`: a build needs its native module
 
 ${dynamicColorContent()}`
+    .replaceAll(
+      '@rootnative/material3/dynamic-color',
+      '@rootnative/dynamic-color',
+    )
+    .replaceAll('@rootnative/material3/theme', '@rootnative/core')
 }
 
 // ============================================================
@@ -3892,11 +3954,11 @@ function generateFullLlms(): string {
   return `# Root Native UI — Full API Reference
 
 > React Native components in your design. Material Design 3 is the default look, and you can change the theme, one component, or its source code.
-> Versions: \`@rootnative/core\` ${CORE_VERSION} · \`@rootnative/components\` ${COMPONENTS_VERSION} · \`@rootnative/icons\` ${ICONS_VERSION} · \`@rootnative/dynamic-color\` ${DYNAMIC_COLOR_VERSION} · \`@rootnative/cli\` ${CLI_VERSION}
+> Versions: \`@rootnative/core\` ${CORE_VERSION} · \`@rootnative/material3\` ${MATERIAL3_VERSION} · \`@rootnative/icons\` ${ICONS_VERSION} · \`@rootnative/cli\` ${CLI_VERSION}
 > Requirements: react-native ${COMPONENTS_RN}, react ${COMPONENTS_REACT}, Expo SDK ${EXPO_SDK}
 > Platforms: iOS, Android, and web on \`@rootnative/web\` (recommended) or \`react-native-web\` (web also needs \`react-dom\`). Web without Expo (Vite, webpack, Electron) needs the config in the "Web without Expo" section below. Electron, macOS, Windows, and other React Native hosts are not tested.
 > Peer deps: \`react-native-safe-area-context ${COMPONENTS_SAFE_AREA}\`, \`react-native-reanimated ${COMPONENTS_REANIMATED}\`, \`react-native-worklets ${COMPONENTS_WORKLETS}\` (Reanimated 4 runtime — Expo SDK ${EXPO_SDK} configures its Babel plugin automatically; on bare React Native add \`react-native-worklets/plugin\` last in \`babel.config.js\`)
-> Optional peer: \`@react-native-vector-icons/material-design-icons ${COMPONENTS_VECTOR_ICONS}\` (plus \`expo-font\` on Expo), imported only by the \`@rootnative/components/mdi\` subpath (\`mdiResolver\`, the MaterialDesignIcons resolver for string icon names). An app with its own \`iconResolver\` doesn't install it
+> Optional peer: \`@react-native-vector-icons/material-design-icons ${COMPONENTS_VECTOR_ICONS}\` (plus \`expo-font\` on Expo), imported only by the \`@rootnative/material3/mdi\` subpath (\`mdiResolver\`, the MaterialDesignIcons resolver for string icon names). An app with its own \`iconResolver\` doesn't install it
 > Do not use \`@expo/vector-icons\`: Expo is retiring it, and it registers the same font, so the glyphs render as \`?\`. Use \`@react-native-vector-icons/*\` (see Icons)
 
 ---
@@ -3921,10 +3983,10 @@ Pass name directly: \`npx rootnative create my-app\`
 ## Installation (existing project)
 
 \`\`\`bash
-pnpm add @rootnative/core @rootnative/components @rootnative/inertia react-native-safe-area-context react-native-svg react-native-reanimated react-native-worklets @react-native-vector-icons/material-design-icons
+pnpm add @rootnative/core @rootnative/material3 @rootnative/inertia react-native-safe-area-context react-native-svg react-native-reanimated react-native-worklets @react-native-vector-icons/material-design-icons
 \`\`\`
 
-Each package in this line is required, except the icon font. \`ThemeProvider\` imports \`@rootnative/inertia\`, and inertia imports Reanimated, so each app needs Reanimated and Worklets.
+Each package in this line is required, except the icon font. With Yarn, add \`@rootnative/components\` too: it's a required peer of \`@rootnative/material3\`, and Yarn installs no peers. \`ThemeProvider\` imports \`@rootnative/inertia\`, and inertia imports Reanimated, so each app needs Reanimated and Worklets.
 
 On Expo, add \`expo-font\` too: the icon font loads through it at run time. On the web, an app whose \`main\` is \`expo/AppEntry.js\` also needs \`import 'expo-font'\` once in \`App.tsx\`, or each icon draws as an empty box. On bare React Native, don't install \`expo-font\`. Run \`npx rnvi-update-plist package.json ios/<AppName>/Info.plist\` and \`pod install\`, then build the app again: the native build embeds the icon font.
 
@@ -3963,8 +4025,9 @@ ${utilsContent()}
 ${coreContent()}
 ---
 
-## @rootnative/components
+## @rootnative/material3
 
+${themesContent()}
 ${componentsContent()}
 
 ---
@@ -3990,6 +4053,7 @@ console.log('Building LLM documentation...\n')
 
 const outputs = [
   { file: 'packages/core/llms.txt', content: generateCoreLlms() },
+  { file: 'packages/material3/llms.txt', content: generateMaterial3Llms() },
   { file: 'packages/components/llms.txt', content: generateComponentsLlms() },
   { file: 'packages/cli/llms.txt', content: generateCliLlms() },
   { file: 'packages/icons/llms.txt', content: generateIconsLlms() },

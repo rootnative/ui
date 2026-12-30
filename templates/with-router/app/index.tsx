@@ -1,5 +1,5 @@
-import { Box, Column, Typography, Card } from '@rootnative/components'
 import { useTheme } from '@rootnative/core'
+import { Box, Column, Typography, Card } from '@rootnative/material3'
 import { StyleSheet } from 'react-native'
 
 export default function HomeScreen() {

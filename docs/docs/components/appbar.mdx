@@ -13,8 +13,8 @@ The component follows the [Material Design 3 Top App Bar](https://m3.material.io
 <SnackExample
   name="Root Native AppBar — Usage"
   code={`
-  import { AppBar } from '@rootnative/components'
-  import { mdiResolver } from '@rootnative/components/mdi'
+  import { AppBar } from '@rootnative/material3'
+  import { mdiResolver } from '@rootnative/material3/mdi'
   import { ThemeProvider } from '@rootnative/core'
   import { SafeAreaProvider } from 'react-native-safe-area-context'
   import { View } from 'react-native'
@@ -47,8 +47,8 @@ The component follows the [Material Design 3 Top App Bar](https://m3.material.io
 <SnackExample
   name="Root Native AppBar — Back Button"
   code={`
-  import { AppBar } from '@rootnative/components'
-  import { mdiResolver } from '@rootnative/components/mdi'
+  import { AppBar } from '@rootnative/material3'
+  import { mdiResolver } from '@rootnative/material3/mdi'
   import { ThemeProvider } from '@rootnative/core'
   import { SafeAreaProvider } from 'react-native-safe-area-context'
   import { Alert, View } from 'react-native'
@@ -81,8 +81,8 @@ both icons.
 <SnackExample
   name="Root Native AppBar — Close Button"
   code={`
-  import { AppBar } from '@rootnative/components'
-  import { mdiResolver } from '@rootnative/components/mdi'
+  import { AppBar } from '@rootnative/material3'
+  import { mdiResolver } from '@rootnative/material3/mdi'
   import { ThemeProvider } from '@rootnative/core'
   import { SafeAreaProvider } from 'react-native-safe-area-context'
   import { Alert, View } from 'react-native'
@@ -115,8 +115,8 @@ wrapper.
 <SnackExample
   name="Root Native AppBar — Actions"
   code={`
-  import { AppBar } from '@rootnative/components'
-  import { mdiResolver } from '@rootnative/components/mdi'
+  import { AppBar } from '@rootnative/material3'
+  import { mdiResolver } from '@rootnative/material3/mdi'
   import { ThemeProvider } from '@rootnative/core'
   import { SafeAreaProvider } from 'react-native-safe-area-context'
   import { Alert, View } from 'react-native'
@@ -196,8 +196,8 @@ color.
     Menu,
     PortalHost,
     useAppBarContentColor,
-  } from '@rootnative/components'
-  import { mdiResolver } from '@rootnative/components/mdi'
+  } from '@rootnative/material3'
+  import { mdiResolver } from '@rootnative/material3/mdi'
   import { ThemeProvider } from '@rootnative/core'
   import { SafeAreaProvider } from 'react-native-safe-area-context'
   import { Alert, View } from 'react-native'
@@ -265,8 +265,8 @@ scheme's content color.
 <SnackExample
   name="Root Native AppBar — Subtitle"
   code={`
-  import { AppBar } from '@rootnative/components'
-  import { mdiResolver } from '@rootnative/components/mdi'
+  import { AppBar } from '@rootnative/material3'
+  import { mdiResolver } from '@rootnative/material3/mdi'
   import { ThemeProvider } from '@rootnative/core'
   import { SafeAreaProvider } from 'react-native-safe-area-context'
   import { View } from 'react-native'
@@ -328,8 +328,8 @@ scroll listener.
 <SnackExample
   name="Root Native AppBar — Collapse on Scroll"
   code={`
-  import { AppBar, Typography } from '@rootnative/components'
-  import { mdiResolver } from '@rootnative/components/mdi'
+  import { AppBar, Typography } from '@rootnative/material3'
+  import { mdiResolver } from '@rootnative/material3/mdi'
   import { ThemeProvider } from '@rootnative/core'
   import { Motion, useScroll } from '@rootnative/inertia'
   import { SafeAreaProvider } from 'react-native-safe-area-context'
@@ -389,8 +389,8 @@ pair of token values puts both on one wider gutter. For a page with a wider
 gutter, keep the tokens and pad the bar with `style`. For a 32dp gutter:
 
 ```tsx
-import { AppBar } from '@rootnative/components/appbar'
-import { defaultTopAppBarTokens } from '@rootnative/core'
+import { AppBar } from '@rootnative/material3/appbar'
+import { defaultTopAppBarTokens } from '@rootnative/material3/theme'
 import { StyleSheet } from 'react-native'
 
 const GUTTER = 32
@@ -419,9 +419,9 @@ only, and its background doesn't cover the rail. Start and end follow the
 layout direction, so the same prop works in RTL.
 
 ```tsx
-import { AppBar } from '@rootnative/components/appbar'
-import { Layout } from '@rootnative/components/layout'
-import { NavigationRail } from '@rootnative/components/navigation-rail'
+import { AppBar } from '@rootnative/material3/appbar'
+import { Layout } from '@rootnative/material3/layout'
+import { NavigationRail } from '@rootnative/material3/navigation-rail'
 import { View } from 'react-native'
 
 <Layout>

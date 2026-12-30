@@ -32,7 +32,16 @@ function logCheck(status: Status, message: string): void {
 }
 
 /**
- * Peers that the root entry of `@rootnative/components` loads, so an import of
+ * The packages with the components. `@rootnative/material3` re-exports the
+ * other one.
+ */
+const COMPONENT_PACKAGES = [
+  '@rootnative/material3',
+  '@rootnative/components',
+] as const
+
+/**
+ * Peers that the root entry of a component package loads, so an import of
  * any component from it fails to resolve without them. The bundler reports a
  * missing one against an Expo-internal path, which names neither Root Native
  * nor the fix, so a new user has nothing to go on.
@@ -253,7 +262,8 @@ export async function doctorCommand(cwd: string): Promise<void> {
   // 9. Check the peers that the project loads: through the root entry of the
   // package, or through a component that `add` copied. A project that copied
   // only Typography needs neither, so a missing peer is no issue there.
-  const usesPackage = '@rootnative/components' in getProjectDeps(cwd)
+  const projectDeps = getProjectDeps(cwd)
+  const usedPackage = COMPONENT_PACKAGES.find((name) => name in projectDeps)
   const copiedSource = config
     ? await readCopiedSource(resolveAliasPath(config.aliases.components, cwd))
     : ''
@@ -265,10 +275,10 @@ export async function doctorCommand(cwd: string): Promise<void> {
     }
 
     const importedByCopy = copiedSource.includes(`from '${peer}'`)
-    if (!usesPackage && !importedByCopy) continue
+    if (!usedPackage && !importedByCopy) continue
 
-    const reason = usesPackage
-      ? '@rootnative/components loads it with every import from the root entry'
+    const reason = usedPackage
+      ? `${usedPackage} loads it with every import from the root entry`
       : 'a component that you added imports it'
     logCheck('fail', `${peer} is not installed — ${reason}.`)
     console.log(

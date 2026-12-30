@@ -26,8 +26,8 @@ keeps the active tab itself and starts on the first item.
 <SnackExample
   name="Root Native Tabs — Usage"
   code={`
-  import { Tabs } from '@rootnative/components'
-  import { mdiResolver } from '@rootnative/components/mdi'
+  import { Tabs } from '@rootnative/material3'
+  import { mdiResolver } from '@rootnative/material3/mdi'
   import { ThemeProvider } from '@rootnative/core'
   import { SafeAreaProvider } from 'react-native-safe-area-context'
   import { useState } from 'react'
@@ -74,8 +74,8 @@ keeps the active tab itself and starts on the first item.
 <SnackExample
   name="Root Native Tabs — Variants"
   code={`
-  import { Tabs } from '@rootnative/components'
-  import { mdiResolver } from '@rootnative/components/mdi'
+  import { Tabs } from '@rootnative/material3'
+  import { mdiResolver } from '@rootnative/material3/mdi'
   import { ThemeProvider } from '@rootnative/core'
   import { SafeAreaProvider } from 'react-native-safe-area-context'
   import { View } from 'react-native'
@@ -148,7 +148,7 @@ broken, and that is why there is no "no selection" state.
 Tabs stops at the bar on purpose. With `expo-router`, drive it from the current route:
 
 ```tsx
-import { Tabs } from '@rootnative/components'
+import { Tabs } from '@rootnative/material3'
 import { usePathname, useRouter } from 'expo-router'
 
 const SECTIONS = [
@@ -182,7 +182,7 @@ write it from the Reanimated `onPageScroll` handler, so the indicator doesn't la
 when the JS thread is busy:
 
 ```tsx
-import { Tabs } from '@rootnative/components'
+import { Tabs } from '@rootnative/material3'
 import { useMotionValue } from '@rootnative/inertia'
 import { Animated } from '@rootnative/inertia/reanimated'
 import { useRef, useState } from 'react'

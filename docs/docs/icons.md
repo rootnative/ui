@@ -5,7 +5,7 @@ description: Pass icons as a string name, a React element, or a render function 
 
 # Icons
 
-Root Native components accept an icon in three forms: a string name, a pre-rendered React element, or a render function. A string name resolves through the `iconResolver` of the theme. Pass `mdiResolver` from `@rootnative/components/mdi` for MaterialDesignIcons, or plug in **any** icon library (Lucide, SF Symbols, custom SVGs) with the same prop. For one call, pass an element or a function instead.
+Root Native components accept an icon in three forms: a string name, a pre-rendered React element, or a render function. A string name resolves through the `iconResolver` of the theme. Pass `mdiResolver` from `@rootnative/material3/mdi` for MaterialDesignIcons, or plug in **any** icon library (Lucide, SF Symbols, custom SVGs) with the same prop. For one call, pass an element or a function instead.
 
 This makes the library independent of the design system. An Apple HIG app can use SF Symbols, a brand-driven app can ship custom SVGs, and an MD3 app gets MaterialDesignIcons with one prop.
 
@@ -35,8 +35,8 @@ Pick the form that matches your situation:
 Install `@react-native-vector-icons/material-design-icons` (and `expo-font` on Expo), and pass `mdiResolver` to `ThemeProvider`. Then every string icon name resolves to an [MDI glyph](https://pictogrammers.com/library/mdi/):
 
 ```tsx
-import { Button, IconButton } from '@rootnative/components'
-import { mdiResolver } from '@rootnative/components/mdi'
+import { Button, IconButton } from '@rootnative/material3'
+import { mdiResolver } from '@rootnative/material3/mdi'
 import { ThemeProvider } from '@rootnative/core'
 
 <ThemeProvider iconResolver={mdiResolver}>
@@ -45,7 +45,7 @@ import { ThemeProvider } from '@rootnative/core'
 </ThemeProvider>
 ```
 
-`@rootnative/components/mdi` is the only module in the library that imports `@react-native-vector-icons/material-design-icons`, and the root entry never loads it. So the package is an optional peer. An app that passes another resolver, or no string icon names, doesn't install it, and a bundler without Expo needs no alias for it.
+`@rootnative/material3/mdi` is the only module in the library that imports `@react-native-vector-icons/material-design-icons`, and the root entry never loads it. So the package is an optional peer. An app that passes another resolver, or no string icon names, doesn't install it, and a bundler without Expo needs no alias for it.
 
 The package is the one Expo recommends in place of `@expo/vector-icons` ([Expo blog](https://expo.dev/blog/moving-away-from-expo-vector-icons)). The root import loads the font at run time through `expo-font`, which works in Expo Go, in a development build and on the web. On the web, one entry file needs one more line: see [The web with `expo/AppEntry.js`](#the-web-with-expoappentryjs). A development build can embed the font instead: pass the `/static` export to `createVectorIconsResolver` from `@rootnative/icons`, and add the package to the `plugins` array of `app.json`. Don't keep `@expo/vector-icons` installed next to it: both register the same font, and the glyphs render as `?` or as empty squares. `npx @react-native-vector-icons/codemod` rewrites app code that still imports the old package.
 
@@ -86,7 +86,7 @@ Without a resolver, a string icon name renders nothing, and the library logs one
 You need no configuration to use a different icon library. Pass the element directly:
 
 ```tsx
-import { Button } from '@rootnative/components'
+import { Button } from '@rootnative/material3'
 import { Check, ArrowRight } from 'lucide-react-native'
 
 <Button leadingIcon={<Check size={18} color="#fff" />}>
@@ -105,7 +105,7 @@ In this form you set the size and the color. The component won't override what y
 If you want the icon to receive the **resolved size and color of the component** (so it picks up `iconSize`, `contentColor`, the disabled state, the variant defaults, and so on), pass a function:
 
 ```tsx
-import { Button } from '@rootnative/components'
+import { Button } from '@rootnative/material3'
 import { Check } from 'lucide-react-native'
 
 <Button leadingIcon={({ size, color }) => <Check size={size} color={color} />}>
@@ -287,8 +287,8 @@ A component you write can accept string icon names the same way the library comp
 
 ```tsx
 import { useIconResolver, useTheme } from '@rootnative/core'
-import { Row } from '@rootnative/components/layout'
-import { Typography } from '@rootnative/components/typography'
+import { Row } from '@rootnative/material3/layout'
+import { Typography } from '@rootnative/material3/typography'
 
 function Badge({ icon, label }: { icon: string; label: string }) {
   const theme = useTheme()
@@ -428,7 +428,7 @@ You have two ways to handle this when you adopt a custom resolver:
 2. **Override per component** with an explicit `IconSource`, where the component offers a prop for it (the right-hand column above). `Checkbox` exposes `checkIcon?: IconSource`:
 
 ```tsx
-import { Checkbox } from '@rootnative/components'
+import { Checkbox } from '@rootnative/material3'
 import { Check } from 'lucide-react-native'
 
 <Checkbox

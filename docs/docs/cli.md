@@ -14,7 +14,7 @@ npx rootnative add button card
 
 ## Why use the CLI?
 
-With the standard `@rootnative/components` package, the components live in `node_modules`, and you import them as they are. The CLI takes a different approach:
+With the standard `@rootnative/material3` package, the components live in `node_modules`, and you import them as they are. The CLI takes a different approach:
 
 - **Full ownership**: the component source files live in your project, not in `node_modules`
 - **Customizable**: change the styles, change the behavior, or remove what you don't need
@@ -78,7 +78,7 @@ export default function App() {
 ```
 
 A string icon name such as `leadingIcon="check"` needs an `iconResolver` on
-`ThemeProvider`. A copy-paste project doesn't install `@rootnative/components`,
+`ThemeProvider`. A copy-paste project doesn't install `@rootnative/material3`,
 so it doesn't get `mdiResolver` from the npm package. Write the resolver in the
 project instead:
 
@@ -102,7 +102,7 @@ Expo, next to it. See the [Icons guide](./icons.md) for other icon sets.
 In a static web export (`web.output: 'static'`), this resolver causes a
 hydration mismatch. The icon set draws the glyph on the server, but on the
 client it draws nothing until the font loads. Render the icon with no name
-while the page hydrates, as `mdiResolver` from `@rootnative/components/mdi`
+while the page hydrates, as `mdiResolver` from `@rootnative/material3/mdi`
 does.
 
 ## Commands
@@ -293,7 +293,7 @@ The checks:
 | Component integrity | Every installed component directory has an `index.ts`. Skipped without a config | warn |
 | Utility barrel | `rootnative-utils.ts` exists. Skipped without a config | warn |
 | Animation engine | `@rootnative/inertia` is installed — every animated component imports it — and its version is in the range of your `@rootnative/core`. A mismatch prints the install command that fixes it | fail |
-| Required peers | `react-native-svg` and `react-native-safe-area-context` are installed. Skipped when the project doesn't use `@rootnative/components` and no component that you added imports them | fail |
+| Required peers | `react-native-svg` and `react-native-safe-area-context` are installed. Skipped when the project doesn't use `@rootnative/material3` and no component that you added imports them | fail |
 | Optional peers | `@react-native-vector-icons/material-design-icons` status (needed only by `mdiResolver`) | warn |
 
 Only the `fail` rows count in the issue total of the summary line. The `info` rows never
@@ -471,12 +471,12 @@ what `npx rootnative list` prints, because both read the same registry.
 
 ## Comparison with npm packages
 
-| | CLI (`npx rootnative add`) | npm (`@rootnative/components`) |
+| | CLI (`npx rootnative add`) | npm (`@rootnative/material3`) |
 |---|---|---|
 | Component code lives in | Your project (`src/`) | `node_modules/` |
 | Customization | Edit the source directly | Override through props and the theme only |
 | Updates | Run `add --force` again when you choose | `npm update` |
 | Bundle size | Only what you add | Tree-shaking at build time |
-| Setup | `npx rootnative init` | `pnpm add @rootnative/components` |
+| Setup | `npx rootnative init` | `pnpm add @rootnative/material3` |
 
 Both approaches use `@rootnative/core` for the theme. They are fully compatible, and you can mix them in one project.

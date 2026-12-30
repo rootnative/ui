@@ -23,7 +23,7 @@ describe('ensureLlmDocsPointer', () => {
     expect(result).toBe('created')
     const content = await fs.readFile(claudeMdPath(), 'utf8')
     expect(content).toContain('# CLAUDE.md')
-    expect(content).toContain('node_modules/@rootnative/components/llms.txt')
+    expect(content).toContain('node_modules/@rootnative/material3/llms.txt')
     expect(content).toContain('https://rootnative.org/ui/llms-full.txt')
   })
 
@@ -60,7 +60,7 @@ describe('ensureLlmDocsPointer', () => {
     expect(after).toBe(before)
   })
 
-  it('detects a hand-written pointer via the llms.txt path', async () => {
+  it('detects a pointer to the llms.txt of @rootnative/components', async () => {
     await fs.outputFile(
       claudeMdPath(),
       '# Docs\n\nRead node_modules/@rootnative/components/llms.txt first.\n',
@@ -73,7 +73,7 @@ describe('ensureLlmDocsPointer', () => {
 
   it('exports a pointer snippet that mentions all doc locations', () => {
     expect(LLM_DOCS_POINTER).toContain(
-      'node_modules/@rootnative/components/llms.txt',
+      'node_modules/@rootnative/material3/llms.txt',
     )
     expect(LLM_DOCS_POINTER).toContain('node_modules/@rootnative/core/llms.txt')
     expect(LLM_DOCS_POINTER).toContain('https://rootnative.org/ui/llms.txt')

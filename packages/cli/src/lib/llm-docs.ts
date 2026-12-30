@@ -3,14 +3,18 @@ import fs from 'fs-extra'
 
 const CLAUDE_MD = 'CLAUDE.md'
 
-// Presence of this path in CLAUDE.md means the pointer is already there
-const POINTER_MARKER = '@rootnative/components/llms.txt'
+// One of these paths in CLAUDE.md means the pointer is already there. The
+// second one is in the pointer of older versions.
+const POINTER_MARKERS = [
+  '@rootnative/material3/llms.txt',
+  '@rootnative/components/llms.txt',
+]
 
 export const LLM_DOCS_POINTER = `## Root Native UI docs for AI agents
 
 This project uses Root Native UI (\`@rootnative/*\`). LLM-optimized docs:
 
-- \`node_modules/@rootnative/components/llms.txt\` — all component props for the exact installed version (works offline)
+- \`node_modules/@rootnative/material3/llms.txt\` — all component props for the exact installed version (works offline)
 - \`node_modules/@rootnative/core/llms.txt\` — theme system API (\`ThemeProvider\`, \`useTheme\`, \`defineTheme\`)
 - https://rootnative.org/ui/llms.txt — hosted overview (latest release)
 - https://rootnative.org/ui/llms-full.txt — hosted complete API reference (latest release)
@@ -37,7 +41,7 @@ export async function ensureLlmDocsPointer(
 
   const existing = await fs.readFile(filePath, 'utf8')
 
-  if (existing.includes(POINTER_MARKER)) {
+  if (POINTER_MARKERS.some((marker) => existing.includes(marker))) {
     return 'already-present'
   }
 

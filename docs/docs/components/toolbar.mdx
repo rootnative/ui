@@ -27,8 +27,8 @@ with no prop. Each icon button needs an `accessibilityLabel`.
 <SnackExample
   name="Root Native Toolbar — Usage"
   code={`
-  import { IconButton, Toolbar } from '@rootnative/components'
-  import { mdiResolver } from '@rootnative/components/mdi'
+  import { IconButton, Toolbar } from '@rootnative/material3'
+  import { mdiResolver } from '@rootnative/material3/mdi'
   import { ThemeProvider } from '@rootnative/core'
   import { useState } from 'react'
   import { SafeAreaProvider } from 'react-native-safe-area-context'
@@ -288,10 +288,10 @@ The toolbar moves and the content doesn't, so place the toolbar over the content
 ## Other content
 
 A toolbar can hold buttons and other controls too. To color custom content, read the icon color
-with `useAppBarContentColor()` from `@rootnative/components/appbar`.
+with `useAppBarContentColor()` from `@rootnative/material3/appbar`.
 
 ```tsx
-import { useAppBarContentColor } from '@rootnative/components/appbar'
+import { useAppBarContentColor } from '@rootnative/material3/appbar'
 
 function WordCount({ count }: { count: number }) {
   const color = useAppBarContentColor()

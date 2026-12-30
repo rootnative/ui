@@ -35,7 +35,7 @@ Returns the name of the current breakpoint.
 
 ```tsx
 import { useBreakpoint } from '@rootnative/core'
-import { NavigationBar } from '@rootnative/components/navigation-bar'
+import { NavigationBar } from '@rootnative/material3/navigation-bar'
 
 function Shell({ children }) {
   const breakpoint = useBreakpoint()
@@ -57,7 +57,7 @@ Returns one value per breakpoint. A missing breakpoint falls back to the nearest
 
 ```tsx
 import { useBreakpointValue } from '@rootnative/core'
-import { Grid } from '@rootnative/components/layout'
+import { Grid } from '@rootnative/material3/layout'
 
 function PhotoGrid({ photos }) {
   const columns = useBreakpointValue({ compact: 1, medium: 2, expanded: 4 })

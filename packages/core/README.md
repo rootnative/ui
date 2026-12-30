@@ -22,7 +22,7 @@ it by hand there.
 
 `createMaterialTheme` needs no extra install. Its MD3 color engine
 (`@material/material-color-utilities`) is bundled behind the
-`@rootnative/core/create-theme` subpath.
+`@rootnative/material3/create-theme` subpath.
 
 ## Quick start (Material Design 3)
 
@@ -91,11 +91,12 @@ const myTheme = defineTheme({
 })
 ```
 
-The components of `@rootnative/components` read the MD3 color and typography
+The components of `@rootnative/material3` read the MD3 color and typography
 roles. For them, keep the MD3 theme and add your tokens beside it:
 
 ```tsx
-import { defineTheme, lightTheme } from '@rootnative/core'
+import { defineTheme } from '@rootnative/core'
+import { lightTheme } from '@rootnative/material3/theme'
 
 const appTheme = defineTheme({
   ...lightTheme,
@@ -108,7 +109,7 @@ const appTheme = defineTheme({
 Makes a complete MD3 light and dark theme from one seed color, with Google's HCT color space.
 
 ```tsx
-import { createMaterialTheme } from '@rootnative/core/create-theme'
+import { createMaterialTheme } from '@rootnative/material3/create-theme'
 import { ThemeProvider } from '@rootnative/core'
 
 const { lightTheme, darkTheme } = createMaterialTheme('#006A6A')
@@ -125,7 +126,7 @@ or check a theme in CI.
 Scales the MD3 corner radius tokens by a multiplier: `0` = sharp corners, `1` = the MD3 default, `2` = double rounding. `cornerNone` stays `0` and `cornerFull` stays `999`.
 
 ```tsx
-import { lightTheme, applyRoundness } from '@rootnative/core'
+import { lightTheme, applyRoundness } from '@rootnative/material3/theme'
 
 const sharp: MaterialTheme = { ...lightTheme, shape: applyRoundness(0.5) }
 ```
@@ -150,8 +151,8 @@ const sharp: MaterialTheme = { ...lightTheme, shape: applyRoundness(0.5) }
 ### Custom MD3 theme
 
 ```tsx
-import { lightTheme } from '@rootnative/core'
-import type { MaterialTheme } from '@rootnative/core'
+import { lightTheme } from '@rootnative/material3/theme'
+import type { MaterialTheme } from '@rootnative/material3/theme'
 
 const custom: MaterialTheme = {
   ...lightTheme,
@@ -164,7 +165,8 @@ const custom: MaterialTheme = {
 ### Dark theme
 
 ```tsx
-import { ThemeProvider, darkTheme } from '@rootnative/core'
+import { ThemeProvider } from '@rootnative/core'
+import { darkTheme } from '@rootnative/material3/theme'
 
 <ThemeProvider theme={darkTheme}>{children}</ThemeProvider>
 ```
@@ -189,7 +191,7 @@ system setting sees the light page until hydration ends. The
 (`app/+html.tsx` with Expo Router), before the body:
 
 ```tsx
-import { darkTheme } from '@rootnative/core'
+import { darkTheme } from '@rootnative/material3/theme'
 import {
   schemeGuardCss,
   schemeGuardScript,
@@ -234,9 +236,9 @@ const { width } = useWindowDimensions()
 - `useIconResolver`: reads the configured icon resolver
 - `useThemeScope` / `ThemeScopeProvider`: read the providers of one place as one value, and provide them again at another place, for content rendered through a portal
 - `defineTheme`: makes a custom theme with full type checks
-- `createMaterialTheme`: makes MD3 themes from a seed color (import from `@rootnative/core/create-theme`)
+- `createMaterialTheme`: makes MD3 themes from a seed color (import from `@rootnative/material3/create-theme`)
 - `schemeGuardScript` / `schemeGuardCss`: hide the light first paint of a static web export from a dark-scheme reader (import from `@rootnative/core/static-export`, with `SCHEME_ATTRIBUTE` and `THEME_READY_ATTRIBUTE`)
-- `Portal` / `PortalHost`: the overlay layer that the component packages share (also in `@rootnative/core/portal`). With `@rootnative/components`, import them from there: that `PortalHost` also adds a `SafeAreaProvider`
+- `Portal` / `PortalHost`: the overlay layer that the component packages share (also in `@rootnative/core/portal`). With `@rootnative/material3`, import them from there: that `PortalHost` also adds a `SafeAreaProvider`
 - `applyRoundness`: scales the MD3 corner radius tokens by a multiplier
 - `useBreakpoint` / `breakpoints`: the current window size class
 - `useBreakpointValue`: responsive values

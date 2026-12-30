@@ -17,7 +17,7 @@
 <p align="center">
   <a href="https://github.com/rootnative/ui/actions/workflows/ci.yml"><img src="https://github.com/rootnative/ui/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI status" /></a>
   <a href="https://github.com/rootnative/ui/actions/workflows/compat.yml"><img src="https://github.com/rootnative/ui/actions/workflows/compat.yml/badge.svg?branch=main" alt="Expo SDK compatibility status" /></a>
-  <a href="https://www.npmjs.com/package/@rootnative/components"><img src="https://img.shields.io/npm/v/@rootnative/components?label=npm&logo=npm&color=2563EB" alt="npm version of @rootnative/components" /></a>
+  <a href="https://www.npmjs.com/package/@rootnative/material3"><img src="https://img.shields.io/npm/v/@rootnative/material3?label=npm&logo=npm&color=2563EB" alt="npm version of @rootnative/material3" /></a>
   <img src="https://img.shields.io/badge/Expo_SDK-57_%7C_58_%7C_59-000020?logo=expo&logoColor=white" alt="Expo SDK 57, 58 and 59" />
   <img src="https://img.shields.io/badge/React_Native-0.86_%7C_0.88_%7C_0.89-20232A?logo=react&logoColor=61DAFB" alt="React Native 0.86, 0.88 and 0.89" />
   <img src="https://img.shields.io/badge/platforms-iOS_%7C_Android_%7C_Web-2563EB" alt="Platforms: iOS, Android, and web" />
@@ -133,7 +133,7 @@ new app has `ThemeProvider` set up and a home screen to start from.
 ### Add it to an existing app
 
 ```bash
-npm install @rootnative/core @rootnative/components
+npm install @rootnative/core @rootnative/material3
 npx expo install react-native-safe-area-context react-native-svg react-native-reanimated react-native-worklets
 npx expo install @react-native-vector-icons/material-design-icons expo-font   # optional: MaterialDesignIcons
 ```
@@ -151,8 +151,9 @@ Wrap your app in `ThemeProvider`. With Expo Router, that's the root layout,
 `src/app/_layout.tsx` in a new app:
 
 ```tsx
-import { mdiResolver } from '@rootnative/components/mdi'
-import { ThemeProvider, darkTheme, lightTheme } from '@rootnative/core'
+import { mdiResolver } from '@rootnative/material3/mdi'
+import { ThemeProvider } from '@rootnative/core'
+import { darkTheme, lightTheme } from '@rootnative/material3/theme'
 import { Stack } from 'expo-router'
 
 export default function RootLayout() {
@@ -172,7 +173,7 @@ Without Expo Router, wrap your `App` component the same way.
 Then use the components on a screen, for example `src/app/index.tsx`:
 
 ```tsx
-import { Box, Button, Typography } from '@rootnative/components'
+import { Box, Button, Typography } from '@rootnative/material3'
 import { useTheme } from '@rootnative/core'
 
 export default function HomeScreen() {
@@ -202,7 +203,7 @@ gives it the surface colour of the theme, in light and in dark mode.
 > The current versions support Expo SDK 57, 58 and 59. See [Expo SDK compatibility](#-expo-sdk-compatibility).
 
 > [!TIP]
-> Import from a subpath, such as `@rootnative/components/button`. Then the
+> Import from a subpath, such as `@rootnative/material3/button`. Then the
 > bundle loads only the components you use, and you need only their peers.
 
 ## 🧭 How it works
@@ -235,10 +236,10 @@ the [motion guide](https://rootnative.org/ui/motion/).
 
 | Package | What it holds |
 | --- | --- |
-| [`@rootnative/core`](packages/core) | The theme engine and its contracts, the Material Design 3 themes, `ThemeProvider`, `useTheme`, and the responsive hooks. |
-| [`@rootnative/components`](packages/components) | The components, with one subpath export each. |
+| [`@rootnative/core`](packages/core) | The theme engine and its contracts, `ThemeProvider`, `useTheme`, and the responsive hooks. |
+| [`@rootnative/material3`](packages/material3) | Material Design 3 in one package: the components with one subpath export each, the themes, and the dynamic color. |
+| [`@rootnative/components`](packages/components) | The code of the components. `@rootnative/material3` exports it, so import from there. |
 | [`@rootnative/icons`](packages/icons) | Icon resolvers for Lucide, Phosphor, and `@react-native-vector-icons/*`, with helpers for MaterialDesignIcons names. |
-| [`@rootnative/dynamic-color`](packages/dynamic-color) | Material You dynamic color: the system color palette of Android 12 and later, as the colors of your themes. |
 | [`@rootnative/cli`](packages/cli) | The `rootnative` CLI. It makes a new app, or copies components into an app. |
 | [`rootnative`](packages/rootnative) | A short name for `@rootnative/cli`, so `npx rootnative` works. |
 
@@ -263,7 +264,7 @@ install.
 
 Each published package ships an [llms.txt](https://llmstxt.org/) file with the
 exact API of its version, for example
-`node_modules/@rootnative/components/llms.txt`. The docs site serves
+`node_modules/@rootnative/material3/llms.txt`. The docs site serves
 [llms.txt](https://rootnative.org/ui/llms.txt), an overview, and
 [llms-full.txt](https://rootnative.org/ui/llms-full.txt), the full API
 reference. The [For AI agents](https://rootnative.org/ui/llms/) page has a

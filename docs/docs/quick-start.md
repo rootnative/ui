@@ -91,7 +91,7 @@ install the icon package and pass the resolver. In `blank` that's `App.tsx`:
 
 ```tsx
 // App.tsx
-import { mdiResolver } from '@rootnative/components/mdi'
+import { mdiResolver } from '@rootnative/material3/mdi'
 import { ThemeProvider } from '@rootnative/core'
 import { StatusBar } from 'expo-status-bar'
 
@@ -109,7 +109,7 @@ In `with-router` it's `app/_layout.tsx`, around the `Stack`:
 
 ```tsx
 // app/_layout.tsx
-import { mdiResolver } from '@rootnative/components/mdi'
+import { mdiResolver } from '@rootnative/material3/mdi'
 import { ThemeProvider } from '@rootnative/core'
 import { Stack } from 'expo-router'
 import { StatusBar } from 'expo-status-bar'

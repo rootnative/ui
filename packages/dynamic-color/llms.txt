@@ -6,17 +6,17 @@
 
 ## Dynamic color (Material You)
 
-`@rootnative/dynamic-color` (v0.2.2) is an optional package. On Android 12 and later, it gives the system color palette to your themes: the colors that Android makes from the wallpaper, or that the user picks in Settings.
+On Android 12 and later, `@rootnative/dynamic-color` gives the system color palette to your themes: the colors that Android makes from the wallpaper, or that the user picks in Settings.
 
 ```bash
-npm install @rootnative/dynamic-color
 npx expo install @expo/ui
 ```
 
-It reads the palette through the native module of `@expo/ui`, so the app needs Expo modules. Expo Go has the module built in. A development build or a release build needs a new build after the install. Don't import `@expo/ui` for this: the package never loads its JS.
+It reads the palette through the native module of `@expo/ui`, so the app needs Expo modules. Expo Go has the module built in. A development build or a release build needs a new build after the install. Don't import `@expo/ui` for this: the subpath never loads its JS.
 
 ```tsx
-import { ThemeProvider, darkTheme, lightTheme } from '@rootnative/core'
+import { ThemeProvider } from '@rootnative/core'
+import { darkTheme, lightTheme } from '@rootnative/core'
 import { useDynamicTheme } from '@rootnative/dynamic-color'
 
 export default function Root() {

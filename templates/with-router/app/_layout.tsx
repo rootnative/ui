@@ -1,11 +1,7 @@
-import { mdiResolver } from '@rootnative/components/mdi'
-import { PortalHost } from '@rootnative/components/portal'
-import {
-  ThemeProvider,
-  darkTheme,
-  lightTheme,
-  useThemeMode,
-} from '@rootnative/core'
+import { ThemeProvider, useThemeMode } from '@rootnative/core'
+import { mdiResolver } from '@rootnative/material3/mdi'
+import { PortalHost } from '@rootnative/material3/portal'
+import { darkTheme, lightTheme } from '@rootnative/material3/theme'
 import { Stack } from 'expo-router'
 import { StatusBar } from 'expo-status-bar'
 

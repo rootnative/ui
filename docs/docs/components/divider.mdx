@@ -13,8 +13,8 @@ It follows the [Material Design 3 Divider](https://m3.material.io/components/div
 <SnackExample
   name="Root Native Divider — Usage"
   code={`
-  import { Column, Divider, Typography } from '@rootnative/components'
-  import { mdiResolver } from '@rootnative/components/mdi'
+  import { Column, Divider, Typography } from '@rootnative/material3'
+  import { mdiResolver } from '@rootnative/material3/mdi'
   import { ThemeProvider } from '@rootnative/core'
   import { SafeAreaProvider } from 'react-native-safe-area-context'
 
@@ -50,8 +50,8 @@ aligns a divider with list text that follows a 24dp leading icon.
 <SnackExample
   name="Root Native Divider — Insets"
   code={`
-  import { Column, Divider, Typography } from '@rootnative/components'
-  import { mdiResolver } from '@rootnative/components/mdi'
+  import { Column, Divider, Typography } from '@rootnative/material3'
+  import { mdiResolver } from '@rootnative/material3/mdi'
   import { ThemeProvider } from '@rootnative/core'
   import { SafeAreaProvider } from 'react-native-safe-area-context'
 
@@ -84,8 +84,8 @@ the top and bottom edges.
 <SnackExample
   name="Root Native Divider — Vertical"
   code={`
-  import { Divider, Row, Typography } from '@rootnative/components'
-  import { mdiResolver } from '@rootnative/components/mdi'
+  import { Divider, Row, Typography } from '@rootnative/material3'
+  import { mdiResolver } from '@rootnative/material3/mdi'
   import { ThemeProvider } from '@rootnative/core'
   import { SafeAreaProvider } from 'react-native-safe-area-context'
 
@@ -116,8 +116,8 @@ rule, not for ordinary content separation.
 <SnackExample
   name="Root Native Divider — Thickness & Color"
   code={`
-  import { Column, Divider } from '@rootnative/components'
-  import { mdiResolver } from '@rootnative/components/mdi'
+  import { Column, Divider } from '@rootnative/material3'
+  import { mdiResolver } from '@rootnative/material3/mdi'
   import { ThemeProvider, useTheme } from '@rootnative/core'
   import { SafeAreaProvider } from 'react-native-safe-area-context'
 
@@ -146,7 +146,7 @@ rule, not for ordinary content separation.
 
 ## Relationship to `ListDivider`
 
-`ListDivider`, exported from `@rootnative/components/list`, is an alias of `Divider`
+`ListDivider`, exported from `@rootnative/material3/list`, is an alias of `Divider`
 with the same props. It stays exported so existing list code keeps working. In new
 code, import `Divider` directly.
 

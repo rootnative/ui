@@ -202,7 +202,7 @@ The checks include:
 - The React Native version is compatible
 - The installed component files are complete
 - `@rootnative/inertia` is installed (a hard failure when it is missing, because every animated component needs it), and its version is in the range of your `@rootnative/core` (a hard failure too, with the install command that fixes it)
-- `react-native-svg` and `react-native-safe-area-context` are installed (a hard failure when one is missing and the project uses `@rootnative/components`, or a component that you added imports it)
+- `react-native-svg` and `react-native-safe-area-context` are installed (a hard failure when one is missing and the project uses `@rootnative/material3`, or a component that you added imports it)
 - The optional peer dependency (`@react-native-vector-icons/material-design-icons` for `mdiResolver`), reported as a warning
 
 ## Configuration

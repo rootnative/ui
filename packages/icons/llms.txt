@@ -15,17 +15,17 @@ pnpm add @rootnative/icons
 
 Every icon prop accepts an `IconSource` (`import type { IconSource } from '@rootnative/core'`) — one of three forms:
 
-1. **String name** — resolved through the theme's `iconResolver`. Pass `mdiResolver` from `@rootnative/components/mdi` for `MaterialDesignIcons` (browse names at https://pictogrammers.com/library/mdi/), or another resolver. Without a resolver a string name renders nothing and logs one warning.
+1. **String name** — resolved through the theme's `iconResolver`. Pass `mdiResolver` from `@rootnative/material3/mdi` for `MaterialDesignIcons` (browse names at https://pictogrammers.com/library/mdi/), or another resolver. Without a resolver a string name renders nothing and logs one warning.
 2. **ReactElement** — a pre-rendered icon (`leadingIcon={<Check size={18} color="#fff" />}`). The component doesn't override size/color.
 3. **Render function** — `(props: { size: number; color?: string }) => ReactNode`. Receives the component's resolved icon size and color, so the icon stays consistent with theme/variant state.
 
-Per-call elements/functions always take precedence over the resolver. Only `@rootnative/components/mdi` imports `@react-native-vector-icons/material-design-icons`; the root entry and every other subpath don't. An app with its own resolver never installs the package, and a bundler without Expo needs no alias (docs page: Web without Expo).
+Per-call elements/functions always take precedence over the resolver. Only `@rootnative/material3/mdi` imports `@react-native-vector-icons/material-design-icons`; the root entry and every other subpath don't. An app with its own resolver never installs the package, and a bundler without Expo needs no alias (docs page: Web without Expo).
 
 ### When to pick which
 
 | Situation | Reach for |
 | --- | --- |
-| MaterialDesignIcons names (`@react-native-vector-icons/material-design-icons`) | `mdiResolver` from `@rootnative/components/mdi` |
+| MaterialDesignIcons names (`@react-native-vector-icons/material-design-icons`) | `mdiResolver` from `@rootnative/material3/mdi` |
 | Lucide icons | `createLucideResolver` |
 | Phosphor icons | `createPhosphorResolver` |
 | Any other `@react-native-vector-icons/*` set (Ionicons, FontAwesome, …), or the MDI `/static` export | `createVectorIconsResolver` |

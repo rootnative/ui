@@ -1,0 +1,2756 @@
+# @rootnative/material3 — Material Design 3 for React Native
+
+> Version: 0.2.2
+> Peer deps: @rootnative/components ~0.2.2 (the code that this package exports; npm and pnpm install it for you, and with Yarn you add it by hand). Import from @rootnative/material3, not from it
+> Peer deps of @rootnative/components: @rootnative/core ~0.2.2, @rootnative/inertia ~0.1.0 (required — every animation runs on it), react ~19.2.3 || >=19.3.0 <20.0.0, react-native ~0.86.0 || ~0.88.0 || ~0.89.0, react-native-safe-area-context >=4.0.0, react-native-reanimated ~4.5.0 || ~4.7.0 || ~4.8.0, react-native-worklets ~0.10.0 || ~0.13.0 || ~0.14.0 (Expo SDK 58 configures its Babel plugin automatically; on bare React Native add react-native-worklets/plugin last in babel.config.js)
+> Optional peer: @react-native-vector-icons/material-design-icons >=13.0.0 (plus expo-font on Expo), imported only by the @rootnative/material3/mdi subpath (mdiResolver, the MaterialDesignIcons resolver for string icon names). An app with its own iconResolver doesn't install it
+> Do not use @expo/vector-icons: Expo is retiring it, and it registers the same font, so the glyphs render as ?. Use @react-native-vector-icons/* (see Icons)
+
+## App root setup
+
+Mount the providers once, at the app root, in this order. Each provider
+below is also documented on its own; this is the assembled result.
+
+```tsx
+import { mdiResolver } from '@rootnative/material3/mdi'
+import { PortalHost } from '@rootnative/material3/portal'
+import { SnackbarProvider } from '@rootnative/material3/snackbar'
+import { ThemeProvider } from '@rootnative/core'
+import { darkTheme, lightTheme } from '@rootnative/material3/theme'
+
+export default function App() {
+  return (
+    <ThemeProvider
+      theme={{ light: lightTheme, dark: darkTheme }}
+      iconResolver={mdiResolver}
+    >
+      <PortalHost>
+        <SnackbarProvider>
+          {/* Your app */}
+        </SnackbarProvider>
+      </PortalHost>
+    </ThemeProvider>
+  )
+}
+```
+
+That is the whole stack — three providers, and **no `SafeAreaProvider` of your
+own**. `react-native-safe-area-context` is a required peer dep. On iOS and
+Android, `PortalHost` adds a `SafeAreaProvider` when the app has none (Expo
+Router adds one already). So the components that apply insets (`Layout`,
+`AppBar`, `NavigationBar`, `BottomSheet`, `Snackbar`) read the insets from its
+context, and in RTL each side inset lands on its own side. A component outside
+`PortalHost` and outside any provider falls back to the package's native
+`SafeAreaView`, and in RTL that puts the side insets on the wrong side, so it
+warns once in development. On the web, `PortalHost` adds no provider: without
+one the components apply zero insets, because a browser has no insets to
+measure there. Add a `SafeAreaProvider` on
+web when the page needs the `env(safe-area-inset-*)` values of a notched
+device, or when your own code calls `useSafeAreaInsets`.
+
+Why that order:
+
+- **`ThemeProvider`** — above every component, since all of them read the theme.
+  Passing the `{ light, dark }` pair (rather than one theme) is what enables
+  `useThemeMode()` in descendants; it then follows the OS setting on its own. Add
+  `storage={AsyncStorage}` to remember an explicit choice across launches. On
+  web, pass `localStorage` itself: a `getItem` or `setItem` that throws is
+  caught and the mode stays at `defaultMode`, so no wrapper is needed.
+  `iconResolver` renders string icon names; `mdiResolver` is the
+  MaterialDesignIcons one and the only module that imports
+  `@react-native-vector-icons/material-design-icons`. Pass your own resolver
+  instead to drop that peer.
+- **`PortalHost`** — inside `ThemeProvider`, so portalled overlays are themed
+  too, and above your screens, so overlays get the whole window. One host at the
+  root; `Dialog`, `BottomSheet`, `Menu`, `Tooltip` and `Snackbar` all need it.
+  Nesting an unnamed host inside another **shadows** the outer one — use
+  `name` for a scoped host.
+- **`SnackbarProvider`** — inside both, because it renders through a `Portal` and
+  its snackbars are themed. It owns the queue; `useSnackbar()` works anywhere
+  below it. No `bottomOffset` is needed here unless every screen carries the same
+  bottom furniture: the provider already applies the bottom safe-area inset **and**
+  the snackbar's own 16dp margin, so the offset covers only what sits on top of
+  those. A screen with a FAB should call `useSnackbarOffset(snackbarOffsetFor(
+  FAB_SIZES.baseline))` instead, which applies while that screen is mounted and
+  reverts on unmount. Where you render a `NavigationBar` or a `BottomAppBar`,
+  call `useSnackbarOffset(NAVIGATION_BAR_HEIGHT)` or
+  `useSnackbarOffset(BOTTOM_APP_BAR_HEIGHT)`, or the snackbar covers the bar.
+  Compute the number rather than hard-coding one — a literal
+  `88` double-counts the 16dp margin the layer already added.
+
+**No gesture-handler setup is required.** `react-native-gesture-handler` isn't a
+peer dependency of any `@rootnative/*` package, so there is no
+`GestureHandlerRootView` in the stack above. `BottomSheet` drag runs on
+`@rootnative/inertia/touch`, which is built on React Native's own `PanResponder`
+for exactly this reason; every other interaction uses `Pressable`.
+
+Nothing else belongs at the root. Every other component works wherever you
+render it.
+
+## Jest setup
+
+Every `@rootnative/*` package ships ESM. A consumer's Jest suite needs
+two things to load them, and the second one is the step people miss.
+
+```js
+// jest.config.js
+module.exports = {
+  preset: require.resolve('@rootnative/inertia/jest-preset'),
+  transform: {
+    // The parent preset matches only .js, .ts and .tsx, so .mjs needs its own entry.
+    '^.+\\.mjs$': 'babel-jest',
+  },
+  transformIgnorePatterns: [
+    'node_modules/(?!(react-native|@react-native|@rootnative|@material/material-color-utilities)/)',
+  ],
+}
+```
+
+**`transformIgnorePatterns` alone isn't enough, and that is the trap.** The two
+settings do different jobs, and only one of them is widely known:
+
+- `transformIgnorePatterns` says a file is *allowed* to be transformed.
+- `transform` says a file *matches a transformer*.
+
+A file that matches no transformer is never transformed — allowed or not. The
+`react-native` preset transforms `^.+\.(js|ts|tsx)$`, which doesn't include
+`.mjs`, and `@rootnative/inertia` ships `.mjs` in its `dist/`. So widening only
+`transformIgnorePatterns` leaves the import failing with a syntax error on
+`export` — inside `node_modules`, in a package the reader didn't write, which
+is why it reads as a broken package rather than a missing config line.
+
+**The transform entry needs a Babel config that transpiles ESM, and both halves
+are required.** Measured on all four combinations: the transform entry with no
+applicable Babel config still fails on `export`, because `babel-jest` then
+passes the file through unchanged; a Babel config with no transform entry fails
+too, because nothing routes `.mjs` to it. An Expo app already has a
+`babel.config.js` with `babel-preset-expo`, so in practice the transform entry
+is the missing half — but if you run Jest somewhere without one, add
+`@babel/preset-env` targeting the current Node.
+
+`@material/material-color-utilities` needs the same allowance whenever
+`createMaterialTheme` is on a tested path; it is ESM-only too.
+
+**Two version pins, whatever the SDK.** Both cost a debugging cycle in
+a real consumer, and neither failure names its cause:
+
+- **Jest 29, not 30.** `jest-expo` depends on Jest 29 packages. On Jest 30
+  every suite dies with `this._moduleMocker.clearMocksOnScope is not a function`.
+- **`@testing-library/react-native` 13, not 14.** Version 14 replaces
+  `react-test-renderer` with the `test-renderer` package; under this preset its
+  `render` returns an empty object while `screen` reports
+  `\`render\` function has not been called`.
+
+**Screens need the providers.** A component that reads the theme fails inside
+`useTheme` when rendered bare. Wrap `render` in the same stack as the app root
+(see App root setup) and export that wrapper as your test utility, rather than
+repeating the providers in every file.
+
+## The animation layer lives in a separate package
+
+Every animation runs on `@rootnative/inertia`, which ships its own reference at
+`node_modules/@rootnative/inertia/llms.txt`. Read it when an example here uses a
+symbol this file doesn't define — `Motion.*`, `useScroll`, `Presence`,
+`MotionConfig` and the value-layer hooks are all documented there, not here.
+
+`Motion` and the hooks are exported from the **package root**:
+
+```tsx
+import { Motion, useScroll } from '@rootnative/inertia'
+```
+
+inertia's subpaths (`./view`, `./scroll-view`, `./flat-list`, …) exist for
+tree-shaking and export differently named symbols (`MotionScrollView`, not
+`Motion.ScrollView`). There is no `@rootnative/inertia/motion`.
+
+## Usage
+
+Import via subpath (preferred): `import { X } from '@rootnative/material3/x'`
+Import via root: `import { X } from '@rootnative/material3'`
+
+### When to pick which
+
+**Overlays** — all five render through `Portal` and need the root `PortalHost` (see App root setup):
+
+| You want | Component |
+| --- | --- |
+| A blocking decision or confirmation | `Dialog` |
+| A task panel or options sheet from the bottom edge | `BottomSheet` |
+| A list of contextual actions anchored to a control | `Menu` |
+| A short label on hover / long-press | `Tooltip` |
+| A transient, passive message with an optional action | `Snackbar` (via `useSnackbar()`) |
+
+**Loading and progress:**
+
+| You want | Component |
+| --- | --- |
+| Determinate or indeterminate progress on a bar | `LinearProgress` |
+| The same, in a circle | `CircularProgress` |
+| An indeterminate MD3 Expressive wait indicator | `LoadingIndicator` |
+| A placeholder shaped like the content it stands in for (image, text row) | `Skeleton` |
+
+### Component override pattern
+
+All interactive components follow a 3-tier override system. Merge order: theme defaults → variant → semantic props → style props (last wins).
+
+Standard override props on interactive components:
+- `containerColor?: string` — Root container background. Hover/press state-layer colors auto-derived.
+- `contentColor?: string` — Content (label + icons) color. State-layer colors auto-derived.
+- `labelStyle?: StyleProp<TextStyle>` — Text-specific overrides (doesn't affect icons).
+- `style` — Root container style.
+
+Disabled state always uses standard MD3 disabled treatment (38% onSurface) regardless of overrides.
+
+---
+
+### Typography
+
+```tsx
+import { Typography } from '@rootnative/material3/typography'
+
+<Typography variant="headlineMedium" color="#333">Hello</Typography>
+```
+
+Props:
+- `children: ReactNode` — Content to display. Accepts strings, numbers, or nested elements.
+- `variant?: 'displayLarge' | 'displayMedium' | 'displaySmall' | 'headlineLarge' | 'headlineMedium' | 'headlineSmall' | 'titleLarge' | 'titleMedium' | 'titleSmall' | 'bodyLarge' | 'bodyMedium' | 'bodySmall' | 'labelLarge' | 'labelMedium' | 'labelSmall' | 'displayLargeEmphasized' | 'displayMediumEmphasized' | 'displaySmallEmphasized' | 'headlineLargeEmphasized' | 'headlineMediumEmphasized' | 'headlineSmallEmphasized' | 'titleLargeEmphasized' | 'titleMediumEmphasized' | 'titleSmallEmphasized' | 'bodyLargeEmphasized' | 'bodyMediumEmphasized' | 'bodySmallEmphasized' | 'labelLargeEmphasized' | 'labelMediumEmphasized' | 'labelSmallEmphasized'` — Default: `'bodyMedium'`. MD3 type scale role. Controls font size, weight, line height, and letter spacing.
+- `color?: keyof Colors | (string & {})` — Override the text color: an MD3 color role of the theme, such as `'onSurfaceVariant'` for supporting text, or any color string. A role follows a light or dark theme. Takes priority over `style.color`. Defaults to the theme's `onSurface` color.
+- `style?: StyleProp<TextStyle>` — Additional text styles. Can override the default theme color via `style.color` when no `color` prop is set.
+- `as?: ComponentType<TextProps>` — Default: `Text`. Override the underlying text component (e.g. Animated.Text).
+- `level?: 1 | 2 | 3 | 4 | 5 | 6` — The outline level of a heading. Sets the header role and `aria-level`, so the web renders `<h1>` to `<h6>` and a crawler reads the outline. Without it, a display or headline variant, plain or `Emphasized`, announces a header on native only: on the web a level-less header is always `<h1>`, and a page with five display texts had five `<h1>`.
+- Inherits `TextProps` (except `children`, `style`)
+
+---
+
+### Button
+
+```tsx
+import { Button } from '@rootnative/material3/button'
+import { Link } from 'expo-router'
+
+<Button variant="filled" leadingIcon="plus" onPress={handlePress}>Create</Button>
+<Button variant="outlined">Cancel</Button>
+<Button variant="tonal" containerColor="#E8DEF8" contentColor="#1D192B">Custom</Button>
+
+// A toggle: selected + onSelectedChange (controlled) or defaultSelected
+// (uncontrolled). The text variant has no toggle.
+<Button leadingIcon="format-bold" selected={isBold} onSelectedChange={setIsBold}>Bold</Button>
+
+// A link: Link from expo-router gives the button role="link" and href, so the
+// web renders <a href>, which a crawler follows. hrefAttrs opens a new tab.
+<Link href="https://github.com/rootnative" asChild>
+  <Button variant="text" hrefAttrs={{ target: '_blank', rel: 'noopener' }}>GitHub</Button>
+</Link>
+```
+
+Props:
+- `children: string` — Text label rendered inside the button.
+- `variant?: 'filled' | 'elevated' | 'outlined' | 'text' | 'tonal'` — Default: `'filled'`. Visual variant. Controls background, border, and text color.
+- `size?: 'extraSmall' | 'small' | 'medium' | 'large' | 'extraLarge'` — Default: `'small'`. MD3 Expressive size — one of `'extraSmall' | 'small' | 'medium' | 'large' | 'extraLarge'`. Sets container height, padding, icon size, and label typography.
+- `shape?: 'round' | 'square'` — Default: `'round'`. Container shape. `'round'` is a full pill; `'square'` rests at the theme corner of the size: `cornerMedium` at `extraSmall` and `small`, `cornerLarge` at `medium`, and `cornerExtraLarge` at `large` and `extraLarge`. Both morph squarer on press. A selected toggle inverts the shape.
+- `selected?: boolean` — Makes the button a toggle and controls it. A selected toggle takes the MD3 selected colors of its variant and inverts its shape. Pair it with `onSelectedChange`, or use `defaultSelected` for an uncontrolled toggle. MD3 has no `'text'` toggle, so a text button ignores the toggle props and warns in development.
+- `defaultSelected?: boolean` — Makes the button a toggle without controlling it: the button flips its own state on press and reports it through `onSelectedChange`.
+- `onSelectedChange?: (selected: boolean) => void` — Called with the next state when a toggle button is pressed.
+- `leadingIcon?: IconSource` — Icon rendered before the label. Accepts a string name (resolved via the theme's `iconResolver`, for example `mdiResolver`), a pre-rendered element, or a render function that receives `{ size, color }`.
+- `trailingIcon?: IconSource` — Icon rendered after the label. Accepts a string name (resolved via the theme's `iconResolver`, for example `mdiResolver`), a pre-rendered element, or a render function that receives `{ size, color }`.
+- `iconSize?: number` — Size of leading and trailing icons in dp. Used when resolving string icon names or invoking the render-function form. Pre-rendered elements are not resized. Defaults to the icon size for the current `size` (20 for `extraSmall` and `small`, 24 for `medium`, 32 for `large`, 40 for `extraLarge`).
+- `containerColor?: string` — Override the container (background) color. State-layer colors (hover, press) are derived automatically. A toggle uses it in both states, so pass a value for each state if they must differ.
+- `contentColor?: string` — Override the content (label and icon) color. State-layer colors are derived automatically when no containerColor is set. A toggle uses it in both states.
+- `labelStyle?: StyleProp<TextStyle>` — Additional style applied to the label text.
+- `loading?: boolean` — Default: `false`. Show an indeterminate `CircularProgress` in place of `leadingIcon`, at the icon size and in the label color. The button keeps its colors and its focus, ignores `onPress` and `onLongPress`, shows no hover or press state, and sets `aria-busy`. MD3 has no loading button, so this is a library addition. With no `leadingIcon`, the spinner adds the icon and its gap, so the button gets wider while it loads. Give it a `width` in `style` to keep the size. Pass `disabled` as well if the button must also look disabled.
+- `style?: StyleProp<ViewStyle>` — Style for the component. The keys that place or size it in its parent — `alignSelf`, `flex`, `flexGrow`, `flexShrink`, `flexBasis`, `width`, the margins, `position`, the insets and `zIndex` — go to the outer wrapper, so the focus ring and the shadow move with it. `minWidth` and `maxWidth` go with a `width`; alone, they style the container. The wrapper sets no `alignSelf`, so the parent's `alignItems` places the component. In a parent that stretches its children, the component keeps its own width at the start edge. Every other key styles the container. Static form only — the function form `(state) => style` is not supported because the component drives its container background through Reanimated. Use `containerColor` / `contentColor` for state-aware styling.
+- Inherits `PressableProps` (except `children`, `style`)
+
+---
+
+### ButtonGroup
+
+```tsx
+import { ButtonGroup } from '@rootnative/material3/button-group'
+
+// Single-select connected group (replaces deprecated MD3 segmented button).
+<ButtonGroup
+  variant="connected"
+  selectionMode="single"
+  value={alignment}
+  onValueChange={setAlignment}
+  items={[
+    { value: 'left', label: 'Left', leadingIcon: 'format-align-left' },
+    { value: 'center', label: 'Center', leadingIcon: 'format-align-center' },
+    { value: 'right', label: 'Right', leadingIcon: 'format-align-right' },
+  ]}
+/>
+
+// Multi-select standard group.
+<ButtonGroup
+  variant="standard"
+  selectionMode="multiple"
+  value={formatting}
+  onValueChange={setFormatting}
+  items={[
+    { value: 'bold', label: 'Bold', leadingIcon: 'format-bold' },
+    { value: 'italic', label: 'Italic', leadingIcon: 'format-italic' },
+  ]}
+/>
+
+// Action-only group: no selection state.
+<ButtonGroup
+  selectionMode="none"
+  onItemPress={handleAction}
+  items={[
+    { value: 'reply', label: 'Reply', leadingIcon: 'reply' },
+    { value: 'forward', label: 'Forward', leadingIcon: 'share' },
+  ]}
+/>
+```
+
+Props:
+- `items: ButtonGroupItem[]` — The buttons to render in the group.
+- `variant?: 'standard' | 'connected'` — Default: `'standard'`. Visual variant.
+- `size?: 'extraSmall' | 'small' | 'medium' | 'large' | 'extraLarge'` — Default: `'small'`. Button size.
+- `iconSize?: number` — Override the icon size (in dp) for all items. Defaults to a size that matches the group `size`.
+- `disabled?: boolean` — Disable the entire group. Per-item `disabled` is also honored.
+- `containerColor?: string` — Override the container (background) color of unselected items. State-layer colors (hover, press) are derived automatically.
+- `contentColor?: string` — Override the content (label and icon) color of unselected items.
+- `selectedContainerColor?: string` — Override the container color of selected items.
+- `selectedContentColor?: string` — Override the content color of selected items.
+- `labelStyle?: StyleProp<TextStyle>` — Style applied to each item label.
+- `style?: StyleProp<ViewStyle>` — Style applied to the root container.
+- `accessibilityLabel?: string` — Accessibility label for the group container.
+- `testID?: string` — Test ID forwarded to the root container.
+- `selectionMode?: 'none' | 'single' | 'multiple'` — Default: `'none'`. Discriminates the props below. `'single'` selects one item, `'multiple'` selects several, `'none'` is an action-only group with no selection state.
+- `value?: string | null | string[]` — Selected item value(s), controlled. `string | null` when `selectionMode` is `'single'`, `string[]` when `'multiple'`. Rejected when `'none'`.
+- `defaultValue?: string | null | string[]` — Initial selected value(s), uncontrolled. Same type per mode as `value`.
+- `onValueChange?: (value: string | null | string[]) => void` — Called when the selection changes. Same type per mode as `value`. Rejected when `selectionMode` is `'none'`.
+- `onItemPress?: (value: string) => void` — Called when an item is pressed, in every mode. The only press callback available when `selectionMode` is `'none'`.
+- Inherits `ViewProps` (except `children`)
+
+ButtonGroupItem:
+- `value: string` — Stable identifier used for selection state and the press callback.
+- `label?: string` — Text label rendered inside the button.
+- `leadingIcon?: IconSource` — Icon rendered before the label. Accepts a string name (resolved via the theme's `iconResolver`), a pre-rendered element, or a render function receiving `{ size, color }`.
+- `trailingIcon?: IconSource` — Icon rendered after the label.
+- `disabled?: boolean` — Disable this item only.
+- `accessibilityLabel?: string` — Accessibility label override (defaults to `label`).
+
+---
+
+### SplitButton
+
+```tsx
+import { Menu } from '@rootnative/material3/menu'
+import { SplitButton } from '@rootnative/material3/split-button'
+
+// The MD3 Expressive split button: a leading button for the main action and
+// a trailing icon button that opens a menu of related actions. Both take one
+// variant ('filled' | 'tonal' | 'elevated' | 'outlined') and one size.
+// The trailing button is fully round while `expanded` is true.
+<Menu
+  visible={open}
+  onDismiss={() => setOpen(false)}
+  align="end"
+  anchor={
+    <SplitButton
+      leadingIcon="content-save-outline"
+      onPress={save}
+      expanded={open}
+      onExpandedChange={setOpen}
+      trailingAccessibilityLabel="More save options"
+    >
+      Save
+    </SplitButton>
+  }
+>
+  <Menu.Item label="Save as" onPress={saveAs} />
+  <Menu.Item label="Save all" onPress={saveAll} />
+</Menu>
+
+// Uncontrolled: the trailing button keeps its own state.
+<SplitButton
+  variant="tonal"
+  size="medium"
+  onPress={send}
+  onExpandedChange={setOpen}
+  trailingAccessibilityLabel="More send options"
+>
+  Send
+</SplitButton>
+```
+
+Props:
+- `children?: string` — Text label of the leading button. Omit it for an icon-only leading button, and then pass `accessibilityLabel`.
+- `variant?: 'filled' | 'tonal' | 'elevated' | 'outlined'` — Default: `'filled'`. Visual variant of both buttons.
+- `size?: 'extraSmall' | 'small' | 'medium' | 'large' | 'extraLarge'` — Default: `'small'`. MD3 Expressive size of both buttons: 32, 40, 56, 96 or 136 dp tall.
+- `leadingIcon?: IconSource` — Icon of the leading button, before the label. Accepts a string name (resolved via the theme's `iconResolver`, for example `mdiResolver`), a pre-rendered element, or a render function that receives `{ size, color }`.
+- `iconSize?: number` — Size of the leading icon in dp. Defaults to the icon size of the `size` (20 for `extraSmall` and `small`, 24 for `medium`, 32 for `large`, 40 for `extraLarge`). The trailing icon keeps the size of its token.
+- `trailingIcon?: IconSource` — Default: `'chevron-down'`. Icon of the trailing button. Accepts the same forms as `leadingIcon`. The default chevron turns 180° while `expanded` is true. An icon that you pass doesn't turn.
+- `onPress?: PressableProps['onPress']` — Called when the leading button is pressed.
+- `onLongPress?: PressableProps['onLongPress']` — Called when the leading button is long-pressed.
+- `expanded?: boolean` — Controls the trailing button: `true` while the menu that it opens is visible. The trailing button then becomes fully round. Pair it with `onExpandedChange`, or use `defaultExpanded` for an uncontrolled button.
+- `defaultExpanded?: boolean` — Default: `false`. Initial state of an uncontrolled trailing button: it flips its own state on press and reports it through `onExpandedChange`.
+- `onExpandedChange?: (expanded: boolean) => void` — Called with the next state when the trailing button is pressed.
+- `accessibilityLabel?: string` — Accessibility label of the leading button. Defaults to the label text.
+- `trailingAccessibilityLabel: string` — Accessibility label of the trailing button, which has no text. Say what the menu holds, for example "More save options".
+- `disabled?: boolean` — Default: `false`. Disables both buttons.
+- `containerColor?: string` — Override the container (background) color of both buttons. State-layer colors (hover, press) are derived automatically.
+- `contentColor?: string` — Override the content (label and icon) color of both buttons. State-layer colors are derived automatically when no containerColor is set.
+- `labelStyle?: StyleProp<TextStyle>` — Additional style applied to the label text.
+- `style?: StyleProp<ViewStyle>` — Style applied to the row that holds the two buttons.
+- Inherits `ViewProps` (except `children`, `style`)
+
+---
+
+### IconButton
+
+```tsx
+import { IconButton } from '@rootnative/material3/icon-button'
+
+<IconButton icon="heart" variant="filled" accessibilityLabel="Like" onPress={handleLike} />
+<IconButton icon="heart-outline" selectedIcon="heart" selected={liked} variant="tonal" accessibilityLabel="Like" onPress={toggle} />
+```
+
+Props:
+- `icon: IconSource` — Icon to display. Accepts a string name (resolved via the theme's `iconResolver`, for example `mdiResolver`), a pre-rendered element, or a render function that receives `{ size, color }`.
+- `selectedIcon?: IconSource` — Icon to display when `selected` is `true` (toggle mode).
+- `iconColor?: string` — Overrides the automatic icon color derived from the variant and state. In the `leading` or `trailing` slot of an `AppBar`, the automatic color of a `'standard'` button is the icon color of that slot, and its hover and press layers derive from that color. A selected toggle keeps `primary`. In a `Toolbar`, a `'standard'` button takes the toolbar color, and a selected toggle takes the selected container and icon colors of the toolbar.
+- `contentColor?: string` — Override the content (icon) color. Takes precedence over `iconColor` when both are provided.
+- `containerColor?: string` — Override the container (background) color. State-layer colors (hover, press) are derived automatically.
+- `style?: StyleProp<ViewStyle>` — Style for the component. The keys that place or size it in its parent — `alignSelf`, `flex`, `flexGrow`, `flexShrink`, `flexBasis`, `width`, the margins, `position`, the insets and `zIndex` — go to the outer wrapper, so the focus ring and the shadow move with it. `minWidth` and `maxWidth` go with a `width`; alone, they style the container. The wrapper sets no `alignSelf`, so the parent's `alignItems` places the component. In a parent that stretches its children, the component keeps its own width at the start edge. Every other key styles the container. Static form only — the function form `(state) => style` is not supported because the component drives its container background through Reanimated. Use `containerColor` / `contentColor` for state-aware styling.
+- `onPress?: () => void` — Called when the button is pressed.
+- `disabled?: boolean` — Default: `false`. Disables the button.
+- `variant?: 'filled' | 'tonal' | 'outlined' | 'standard'` — Default: `'filled'`. Visual style variant.
+- `selected?: boolean` — Enables toggle mode and controls it. The button changes appearance based on the selected/unselected state. Pair with `onSelectedChange`, or use `defaultSelected` for an uncontrolled toggle.
+- `defaultSelected?: boolean` — Enables toggle mode without controlling it: the button flips its own state on press and reports it through `onSelectedChange`.
+- `onSelectedChange?: (selected: boolean) => void` — Called with the next state when a toggle button is pressed.
+- `size?: 'extraSmall' | 'small' | 'medium' | 'large' | 'extraLarge'` — Default: `'small'`. MD3 Expressive size — one of `'extraSmall' | 'small' | 'medium' | 'large' | 'extraLarge'`. Sets container height and icon size.
+- `width?: 'narrow' | 'uniform' | 'wide'` — Default: `'uniform'`. Width variant. `'uniform'` is a square container; `'narrow'`/`'wide'` adjust horizontal padding around the icon.
+- `shape?: 'round' | 'square'` — Default: `'round'`. Container shape. `'round'` is a pill/circle; `'square'` rests at the theme corner of the size: `cornerMedium` at `extraSmall` and `small`, `cornerLarge` at `medium`, and `cornerExtraLarge` at `large` and `extraLarge`. Toggle buttons invert the shape when selected.
+- `accessibilityLabel: string` — Required — icon-only buttons must have a label for screen readers.
+- Inherits `PressableProps` (except `children`, `onPress`, `style`, `accessibilityLabel`)
+
+---
+
+### Icon
+
+```tsx
+import { Icon } from '@rootnative/material3/icon'
+
+// Renders an IconSource through the theme's iconResolver: 24dp, onSurface by default.
+<Icon source="star" />
+<Icon source="heart" size={32} color={theme.colors.primary} />
+
+// Decorative by default (hidden from assistive technology). A label exposes it as an image.
+<Icon source="wifi-strength-4" accessibilityLabel="Wi-Fi connected" />
+
+// An element renders as is; a render function receives { size, color }.
+<Icon source={<MySvg width={24} height={24} />} />
+<Icon size={32} source={({ size, color }) => <MySvg width={size} height={size} fill={color} />} />
+```
+
+Props:
+- `source: IconSource` — The icon. A string name is resolved through the theme's `iconResolver` (`mdiResolver` for MaterialDesignIcons); a pre-rendered element renders as is; a render function receives `{ size, color }`.
+- `size?: number` — Default: `24`. Icon size in dp. The box is square at this size.
+- `color?: string` — Default: `onSurface`. Icon color.
+- `accessibilityLabel?: string` — Screen-reader label. Without one the icon is decorative and hidden from assistive technology. With one, the icon is exposed as an image with this name.
+- `style?: StyleProp<ViewStyle>` — Style applied to the icon box.
+- Inherits `ViewProps` (except `children`)
+
+---
+
+### FAB
+
+```tsx
+import { FAB } from '@rootnative/material3/fab'
+
+// Icon-only: accessibilityLabel is required. Sizes: small 40, baseline 56 (default), medium 80, large 96
+<FAB icon="plus" accessibilityLabel="Add" onPress={handleAdd} />
+<FAB icon="plus" size="large" variant="tertiary" accessibilityLabel="Add" onPress={handleAdd} />
+
+// Extended: the label is also the accessible name. 56dp at small and baseline, 80 at medium, 96 at large
+<FAB icon="pencil-outline" label="Edit" variant="surface" onPress={handleEdit} />
+<FAB icon="pencil-outline" label="Edit" size="medium" onPress={handleEdit} />
+
+// Collapses to the icon, the FAB of the same height, while false, for example while a list scrolls
+<FAB icon="pencil-outline" label="Compose" expanded={atTop} onPress={handleCompose} />
+
+// Flat: no shadow and no lift on hover, as MD3 places it in a bottom app bar
+<FAB icon="plus" variant="secondary" elevated={false} accessibilityLabel="Add" onPress={handleAdd} />
+```
+
+Props:
+- `icon: IconSource` — Icon to display. Accepts a string name (resolved via the theme's `iconResolver`, for example `mdiResolver`), a pre-rendered element, or a render function that receives `{ size, color }`.
+- `label?: string` — Optional text label. When provided, renders an extended FAB, as tall as its `size`. The label is also used as the accessible name unless `accessibilityLabel` is also set.
+- `expanded?: boolean` — Default: `true`. Extended FAB only. `false` collapses it to its icon, the FAB of the same height, for example while the user scrolls a list. The width and the label animate. The label stays the accessible name.
+- `variant?: 'primary' | 'secondary' | 'tertiary' | 'surface'` — Default: `'primary'`. Color variant. Controls container and content colors.
+- `size?: 'small' | 'baseline' | 'medium' | 'large'` — Default: `'baseline'`. Physical size: `small` 40dp, `baseline` 56dp, `medium` 80dp, `large` 96dp. An extended FAB has no 40dp form: `small` gives 56dp.
+- `containerColor?: string` — Override the container (background) color. State-layer colors (hover, press) are derived automatically.
+- `contentColor?: string` — Override the content (icon + label) color. State-layer colors are derived automatically when no `containerColor` is set.
+- `labelStyle?: StyleProp<TextStyle>` — Style applied to the label text. Only used when `label` is set.
+- `style?: StyleProp<ViewStyle>` — Style for the component. The keys that place or size it in its parent — `alignSelf`, `flex`, `flexGrow`, `flexShrink`, `flexBasis`, `width`, the margins, `position`, the insets and `zIndex` — go to the outer wrapper, so the focus ring and the shadow move with it. `minWidth` and `maxWidth` go with a `width`; alone, they style the container. The wrapper sets no `alignSelf`, so the parent's `alignItems` places the component. In a parent that stretches its children, the component keeps its own width at the start edge. Every other key styles the container. Static form only — the function form `(state) => style` is not supported because the component drives its container background through Reanimated. Use `containerColor` / `contentColor` for state-aware styling.
+- `onPress?: () => void` — Called when the FAB is pressed.
+- `disabled?: boolean` — Default: `false`. Disables the FAB.
+- `elevated?: boolean` — Default: `true`. When `false`, the FAB draws no shadow and does not lift on hover. MD3 places a flat FAB in a `BottomAppBar`, which sets this for you. The container color and the state layers do not change.
+- `accessibilityLabel?: string` — Accessible name for screen readers. Required for icon-only FABs. When `label` is set, defaults to the label and may be omitted (override only if you need a more descriptive name).
+- Inherits `PressableProps` (except `children`, `onPress`, `style`, `accessibilityLabel`)
+
+---
+
+### FABMenu
+
+```tsx
+import { FABMenu } from '@rootnative/material3/fab-menu'
+
+// The MD3 Expressive FAB menu: the FAB opens a list of actions above it and
+// turns into a close button. Place it at the bottom end of the screen.
+<FABMenu
+  icon="plus"
+  accessibilityLabel="Actions"
+  style={{ position: 'absolute', end: 16, bottom: 16 }}
+>
+  <FABMenu.Item icon="message-reply-outline" label="Reply" onPress={reply} />
+  <FABMenu.Item icon="forward" label="Forward" onPress={forward} />
+  <FABMenu.Item icon="archive-outline" label="Archive" onPress={archive} />
+</FABMenu>
+
+// Controlled, 80dp, tertiary colors
+<FABMenu
+  icon="pencil-outline"
+  accessibilityLabel="Create"
+  size="medium"
+  variant="tertiary"
+  open={open}
+  onOpenChange={setOpen}
+>
+  <FABMenu.Item icon="note-outline" label="Note" onPress={newNote} />
+</FABMenu>
+```
+
+Props:
+- `icon: IconSource` — Icon of the FAB while the menu is closed.
+- `closeIcon?: IconSource` — Default: `'close'`. Icon of the close button while the menu is open.
+- `accessibilityLabel: string` — Accessible name of the FAB that opens and closes the menu, for example "Actions". The FAB also reports whether the menu is open.
+- `open?: boolean` — Controlled open state. Pass it with `onOpenChange`.
+- `defaultOpen?: boolean` — Default: `false`. The open state of an uncontrolled menu on mount.
+- `onOpenChange?: (open: boolean) => void` — Called with the next open state when the FAB is pressed, when an item is pressed (the menu closes), on Escape on the web, and on the Android back button while the menu is open.
+- `size?: 'baseline' | 'medium' | 'large'` — Default: `'baseline'`. Size of the FAB while the menu is closed.
+- `variant?: 'primary' | 'secondary' | 'tertiary'` — Default: `'primary'`. Color set of the FAB, the close button and the items.
+- `align?: 'start' | 'end'` — Default: `'end'`. The edge that the items and the close button line up with. Place the menu at the same edge of the screen.
+- `containerColor?: string` — Container color of the FAB and of the close button. With it, the color stays the same while the menu opens. State-layer colors are derived.
+- `contentColor?: string` — Icon color of the FAB and of the close button.
+- `style?: StyleProp<ViewStyle>` — Style of the menu. Place it with `position`, the insets and the margins, for example at the bottom end of the screen.
+- `children?: ReactNode` — The `FABMenu.Item` elements, top to bottom. MD3 shows up to six. They count when they are direct children, in an array, or in a fragment.
+- Inherits `ViewProps` (except `children`, `style`)
+
+#### FABMenu.Item
+
+One action: a 56dp pill with an icon and a `titleMedium` label. Pressing it runs `onPress`, then closes the menu. The items show one by one from the FAB up, and hide from the top down.
+
+Props:
+- `icon: IconSource` — Icon in front of the label.
+- `label: string` — The label, also the accessible name unless `accessibilityLabel` is set.
+- `onPress?: () => void` — Called on press. Then the menu closes.
+- `containerColor?: string` — Override the container color of the item. State-layer colors are derived.
+- `contentColor?: string` — Override the color of the icon and the label.
+- `labelStyle?: StyleProp<TextStyle>` — Text-specific overrides on the label. Doesn't affect the icon.
+- `style?: StyleProp<ViewStyle>` — Style of the item. Static form only: the item animates its width and its background.
+- `accessibilityLabel?: string` — Accessible name. Defaults to `label`.
+- Inherits `PressableProps` (except `children`, `onPress`, `style`, `accessibilityLabel`, `disabled`)
+
+---
+
+### AppBar
+
+```tsx
+import { AppBar, useAppBarContentColor } from '@rootnative/material3/appbar'
+
+<AppBar title="Home" variant="small" />
+<AppBar title="Details" canGoBack onBackPress={router.back} insetTop />
+<AppBar title="About" canGoBack navigationIcon="close" onBackPress={router.back} />
+// One line under the title; a medium bar grows from 112 to 136dp for it
+<AppBar title="Processes" subtitle="The list updates every 3 seconds." variant="medium" />
+<AppBar title="Settings" variant="center-aligned" actions={[
+  { icon: 'magnify', accessibilityLabel: 'Search', onPress: onSearch },
+  { icon: 'dots-vertical', accessibilityLabel: 'More', onPress: onMore },
+]} />
+
+// A standard IconButton in a slot takes the slot's icon color, and its hover
+// and press layers derive from it. leading: the title color. trailing:
+// onSurfaceVariant on the surface schemes, the title color on primary and
+// primaryContainer. contentColor replaces both. A selected toggle keeps
+// primary. Content that a Portal renders, such as the open menu, doesn't.
+<AppBar title="Notes" colorScheme="primary" trailing={
+  <Menu align="end" anchor={
+    <IconButton icon="dots-vertical" variant="standard" accessibilityLabel="More options" />
+  }>
+    <Menu.Item label="Settings" onPress={openSettings} />
+  </Menu>
+} />
+
+// Other custom content reads the slot color. It is undefined outside the slots.
+function SyncState() {
+  const color = useAppBarContentColor()
+  return <Icon source="cloud-check-outline" color={color} accessibilityLabel="Synced" />
+}
+```
+
+Props:
+- `title: string` — Title text displayed in the bar.
+- `subtitle?: string` — One line of supporting text under the title. Its type role follows the variant: `labelMedium` on `'small'` and `'center-aligned'`, `labelLarge` on `'medium'`, and `titleMedium` on `'large'`. Its color is `onSurfaceVariant`, or the scheme's content color on the `'primary'` and `'primaryContainer'` schemes. At a large text size, each variant caps the title and subtitle at 1.45x, so both lines fit the 64dp of a small or collapsed bar. A `'medium'` bar grows by 24dp and a `'large'` bar by 32dp. A bar that collapses with `scrollOffset` takes the subtitle to `labelMedium` with the title.
+- `variant?: 'small' | 'center-aligned' | 'medium' | 'large'` — Default: `'small'`. Layout variant. At a large text size, a `'medium'` or `'large'` bar grows past its MD3 height, so its title stays under the icons of the top row.
+- `colorScheme?: 'surface' | 'surfaceContainerLowest' | 'surfaceContainerLow' | 'surfaceContainer' | 'surfaceContainerHigh' | 'surfaceContainerHighest' | 'primary' | 'primaryContainer'` — Default: `'surface'`. Color scheme that determines the default container and content colors. `containerColor` and `contentColor` props override these defaults. The trailing icons take `onSurfaceVariant` on the surface schemes, as the MD3 tokens give them, and the content color on `'primary'` and `'primaryContainer'`.
+- `canGoBack?: boolean` — Default: `false`. When `true`, renders the navigation button in the leading slot. Its icon is set by `navigationIcon`. Inside a `PortalHost`, the button shows its label as a plain tooltip.
+- `navigationIcon?: 'back' | 'close'` — Default: `'back'`. Icon of the navigation button that `canGoBack` renders. Use `'close'` for a modal. The accessibility label follows the icon: "Go back" or "Close".
+- `onBackPress?: () => void` — Called when the auto-rendered navigation button is pressed.
+- `tooltipHostName?: string` — Name of the `PortalHost` that receives the tooltips of the navigation button and of the icon actions. The default is the root host. On iOS a `transparentModal` route covers the root host, so a bar in one passes the name of a host inside the modal.
+- `insetTop?: boolean` — Default: `false`. When `true`, pads the bar by the top safe-area inset. Inside a `SafeAreaProvider` the inset comes from context, so it is correct on the first paint of a modal route. Without a provider the bar falls back to the native `SafeAreaView`, and on web it applies no inset.
+- `insetSides?: boolean | 'start' | 'end'` — Default: `true`. When `true`, pads the bar by the left and right safe-area insets, and inside a `Layout` that pads the sides pulls the background back through that padding. In landscape the bar stays full-bleed and the title and the actions stay clear of the notch; in portrait both insets are 0. Set it to `false` for a bar nested inside content, where the pulled-out background would show beyond its container. Set it to `'start'` or `'end'` for a bar that touches one screen edge only: a bar beside a `NavigationRail` takes `'end'`, so its background doesn't cover the rail. Start and end follow the layout direction.
+- `elevated?: boolean` — Default: `false`. When `true`, applies the MD3 on-scroll tonal shift: the container color animates from its resting color to its elevated color (`surface` → `surfaceContainer` for the default `'surface'` color scheme). No shadow is added. Only the `'surface'` scheme defines a distinct elevated color; other schemes keep the same container color. Toggle this from your scroll handler when content scrolls under the bar. When `scrollOffset` is provided on a `'medium'`/`'large'` bar, the tonal shift is driven from the scroll position automatically and this prop only forces the elevated color on.
+- `scrollOffset?: SharedValue<number>` — Vertical scroll offset (in px) of the content scrolling under the bar, as a Reanimated shared value. Pass `scrollY` from `@rootnative/inertia`'s `useScroll()` and give the matching `onScroll` to your scroll view: ```tsx // `Motion` and `useScroll` both come from the inertia package root. // There is no `@rootnative/inertia/motion` subpath. import { Motion, useScroll } from '@rootnative/inertia' const { scrollY, onScroll } = useScroll() <AppBar variant="large" title="Title" scrollOffset={scrollY} /> <Motion.ScrollView onScroll={onScroll} scrollEventThrottle={16}> ``` Drives the MD3 collapse-on-scroll behavior of the `'medium'` and `'large'` variants: the container collapses to the small (64dp) form and the title interpolates to `titleLarge` as the user scrolls, with the on-scroll tonal shift riding the same progress. Ignored by the `'small'` and `'center-aligned'` variants.
+- `leading?: ReactNode` — Custom leading content. When provided, overrides `canGoBack` and `navigationIcon`. A standard `IconButton` in the slot takes the title color; other content reads it with `useAppBarContentColor()`.
+- `containerColor?: string` — Override the container (background) color. Applied to both normal and elevated states.
+- `contentColor?: string` — Override the content (title and icon) color. It replaces the icon color of both slots, so it also reaches each standard `IconButton` in `leading` and `trailing`. The subtitle keeps its own color; set it with `subtitleStyle`.
+- `titleStyle?: StyleProp<TextStyle>` — Additional style applied to the title text.
+- `subtitleStyle?: StyleProp<TextStyle>` — Additional style applied to the subtitle text.
+- `titleLevel?: 1 | 2 | 3 | 4 | 5 | 6` — Default: `1`. The outline level of the title. The bar title is the page heading, so the web renders it as `<h1>`. Pass `2` when a heading above the bar is the page heading.
+- `style?: StyleProp<ViewStyle>` — Custom style applied to the root container.
+- `actions?: AppBarAction[]` — Array of actions rendered in the trailing slot. Each entry is either an icon action (`{ icon }`) or a text action (`{ label }`, e.g. "Save"). Inside a `PortalHost`, an icon action shows a plain tooltip with its `accessibilityLabel`; `tooltip: string` replaces the text and `tooltip: false` removes it. Mutually exclusive with `trailing`.
+- `trailing?: ReactNode` — Custom trailing content. Use instead of `actions` when the slot needs something `actions` can't build, such as a `Menu` anchor. A standard `IconButton` in the slot takes the trailing icon color (see `colorScheme`); other content reads it with `useAppBarContentColor()`. Mutually exclusive with `actions` — the type rejects both together.
+- Inherits `ViewProps` (except `children`)
+
+---
+
+### BottomAppBar
+
+```tsx
+import { BottomAppBar } from '@rootnative/material3/bottom-app-bar'
+
+// MD3 Expressive recommends <Toolbar variant="docked"> in place of this bar.
+// BottomAppBar stays, with no change.
+// Up to four icon actions at the start, a flat secondary FAB at the end.
+// 80dp on surfaceContainer at elevation level 2. A toolbar, not a navigator.
+<BottomAppBar
+  actions={[
+    { icon: 'magnify', accessibilityLabel: 'Search', onPress: search },
+    { icon: 'delete-outline', accessibilityLabel: 'Delete', onPress: remove },
+  ]}
+  fab={{ icon: 'plus', accessibilityLabel: 'Add', onPress: add }}
+  insetBottom // adds the safe-area bottom inset below the 80dp bar
+/>
+
+// An extended FAB from `label`, and a FAB variant other than secondary.
+<BottomAppBar fab={{ icon: 'pencil-outline', label: 'Compose', variant: 'tertiary', onPress: compose }} />
+
+// `leading` replaces `actions` for content they can't build, such as a Menu
+// anchor. A standard IconButton there takes the action color; other content
+// reads it with useAppBarContentColor().
+<BottomAppBar leading={<Menu anchor={<IconButton icon="dots-vertical" accessibilityLabel="More" />}>...</Menu>} />
+
+// Hide on scroll: pass the offset from inertia's useScroll(). The bar moves
+// down by its height while the content scrolls down, and back while it scrolls
+// up. The content doesn't grow into the space, so place the bar over the
+// content and pad the end of the content by the bar height.
+const { scrollY, onScroll } = useScroll() // from '@rootnative/inertia'
+<Motion.ScrollView onScroll={onScroll} scrollEventThrottle={16} contentContainerStyle={{ paddingBottom: 80 }}>...</Motion.ScrollView>
+<BottomAppBar actions={actions} scrollOffset={scrollY} style={{ position: 'absolute', start: 0, end: 0, bottom: 0 }} />
+
+// Overrides: containerColor (bar), contentColor (action icons). The FAB keeps
+// the colors of its variant.
+<BottomAppBar containerColor="#FFD8E4" contentColor="#31111D" actions={actions} />
+```
+
+Props:
+- `fab?: BottomAppBarFab` — The FAB at the end of the bar. Leave it off for a bar of actions only.
+- `insetBottom?: boolean` — Default: `false`. When `true`, wraps the row in a SafeAreaView that adds the bottom inset below the bar's 80dp, so it clears the home indicator. Leave it off when an ancestor (e.g. `Layout` with a `bottom` edge) already handles it.
+- `insetSides?: boolean` — Default: `true`. When `true`, pads the row by the left and right safe-area insets, and inside a `Layout` that pads the sides pulls the background back through that padding. In landscape the bar stays full-bleed and the actions stay clear of the notch; in portrait both insets are 0. Set it to `false` for a bar nested inside content, where the pulled-out background would show beyond its container.
+- `scrollOffset?: SharedValue<number>` — Vertical scroll offset (in px) of the content behind the bar, as a Reanimated shared value. Pass `scrollY` from `@rootnative/inertia`'s `useScroll()` and give the matching `onScroll` to your scroll view: ```tsx import { Motion, useScroll } from '@rootnative/inertia' const { scrollY, onScroll } = useScroll() <Motion.ScrollView onScroll={onScroll} scrollEventThrottle={16}> <BottomAppBar actions={actions} scrollOffset={scrollY} /> ``` Drives the MD3 hide-on-scroll behavior: the bar moves down by its own height while the content scrolls down, and comes back while the content scrolls up. The bar moves and the content does not, so place the bar over the content and pad the end of the content by the bar height. On iOS, keep `contentInsetAdjustmentBehavior` at `'never'` and pad the content instead: with `'automatic'`, the scroll event leaves out the bottom safe-area inset, and the last stretch of the content (about 34 pt) does not move the bar. While a screen reader is on (iOS and Android), the bar stays in place. On web, focus on a control in the bar brings the bar back.
+- `containerColor?: string` — Default: `surfaceContainer`. Override the bar background.
+- `contentColor?: string` — Default: `onSurfaceVariant`. Override the icon color of the actions. It reaches each standard `IconButton` in `leading` too. The FAB keeps the colors of its variant.
+- `style?: StyleProp<ViewStyle>` — Style applied to the bar container.
+- `actions?: BottomAppBarAction[]` — Icon actions rendered at the start of the bar. MD3 recommends up to four. Mutually exclusive with `leading`.
+- `leading?: ReactNode` — Custom start content. Use instead of `actions` when the slot needs something `actions` can't build, such as a `Menu` anchor or a `Tooltip`. A standard `IconButton` in the slot takes the action color; other content reads it with `useAppBarContentColor()`. Mutually exclusive with `actions` — the type rejects both together.
+- Inherits `ViewProps` (except `children`)
+
+#### BottomAppBarAction
+
+One icon action at the start of the bar.
+
+Props:
+- `icon: string` — Icon to render. Accepts the same forms as `IconButton.icon` — a string name (resolved via the theme's `iconResolver`, for example `mdiResolver`), a pre-rendered element, or a render function.
+- `accessibilityLabel: string` — Accessibility label for screen readers (required).
+- `onPress?: () => void` — Called when the action is pressed.
+- `disabled?: boolean` — Default: `false`. Disables the action.
+#### BottomAppBarFab
+
+The FAB at the end of the bar. It renders a flat `FAB`: no shadow and no lift on hover.
+
+Props:
+- `icon: FABProps['icon']` — Icon of the FAB. Accepts the same forms as `FAB.icon`.
+- `label?: string` — Optional text label. When provided, the bar renders an extended FAB, and the label is the accessible name unless `accessibilityLabel` is set.
+- `variant?: FABVariant` — Default: `'secondary'`. Color variant of the FAB.
+- `onPress?: () => void` — Called when the FAB is pressed.
+- `disabled?: boolean` — Default: `false`. Disables the FAB.
+- `accessibilityLabel?: string` — Accessible name for screen readers. Required when `label` is not set.
+
+---
+
+### Toolbar
+
+```tsx
+import { Toolbar } from '@rootnative/material3/toolbar'
+
+// The MD3 Expressive floating toolbar (the default variant): a 64dp pill on
+// surfaceContainer at elevation level 3. It sizes to its content and doesn't
+// place itself.
+// A standard IconButton takes the toolbar colors with no prop.
+<Toolbar>
+  <IconButton variant="standard" icon="format-bold" accessibilityLabel="Bold" />
+  <IconButton variant="standard" icon="format-italic" accessibilityLabel="Italic" />
+</Toolbar>
+
+// Vibrant: primaryContainer. A selected standard toggle fills with the
+// selected container of the color style (secondaryContainer when standard,
+// surfaceContainer when vibrant).
+<Toolbar colorStyle="vibrant">
+  <IconButton variant="standard" icon="format-bold" accessibilityLabel="Bold" selected={bold} onSelectedChange={setBold} />
+</Toolbar>
+
+// Place it over the content: 16dp from the edge of the screen, as MD3 specifies.
+<Toolbar style={{ position: 'absolute', bottom: 16, alignSelf: 'center' }}>...</Toolbar>
+
+// Vertical: the items in a column, in a pill 64dp wide. MD3 puts it 24dp from
+// the side of the screen. On the web it sets aria-orientation="vertical".
+<Toolbar orientation="vertical">
+  <IconButton variant="standard" icon="pencil-outline" accessibilityLabel="Draw" selected={tool === 'draw'} onSelectedChange={() => setTool('draw')} />
+  <IconButton variant="standard" icon="eraser" accessibilityLabel="Erase" selected={tool === 'erase'} onSelectedChange={() => setTool('erase')} />
+</Toolbar>
+
+// Docked: a full-width 64dp bar at the bottom edge, with no corner and no
+// shadow. MD3 recommends it in place of the bottom app bar. The items are
+// spaced between by default; arrangement="fixed" centres them 32dp apart.
+<Toolbar variant="docked" insetBottom>
+  <IconButton variant="standard" icon="arrow-left" accessibilityLabel="Back" />
+  <IconButton variant="standard" icon="share-variant" accessibilityLabel="Share" />
+</Toolbar>
+
+// Expand and collapse: leading and trailing show only while expanded. The
+// children are the middle content, which always shows.
+<Toolbar
+  expanded={expanded}
+  leading={<IconButton variant="standard" icon="undo" accessibilityLabel="Undo" />}
+  trailing={<IconButton variant="standard" icon="dots-vertical" accessibilityLabel="More" />}
+>
+  <IconButton variant="standard" icon="pencil" accessibilityLabel="Edit" />
+</Toolbar>
+
+// A FAB beside the toolbar (secondaryContainer, or tertiaryContainer when
+// vibrant). Collapsed, the toolbar closes toward the FAB and the FAB grows from
+// 56dp to 80dp. fab is a type error together with leading or trailing.
+<Toolbar
+  expanded={expanded}
+  fab={{ icon: 'plus', accessibilityLabel: 'New', onPress: create }}
+  fabPosition="end" // the default; 'start' puts it before the toolbar
+>
+  <IconButton variant="standard" icon="pencil" accessibilityLabel="Edit" />
+</Toolbar>
+
+// Hide on scroll: pass the offset from inertia's useScroll(). A floating
+// toolbar leaves by hideEdge ('bottom' by default, 'end' when vertical): its
+// size + 16dp (24dp vertical) + the safe-area inset of that edge. A docked
+// toolbar moves down by its height. The content doesn't move, so place the
+// toolbar over it. With a screen reader on, the toolbar stays.
+const { scrollY, onScroll } = useScroll() // from '@rootnative/inertia'
+<Motion.ScrollView onScroll={onScroll} scrollEventThrottle={16}>...</Motion.ScrollView>
+<Toolbar scrollOffset={scrollY} style={{ position: 'absolute', bottom: 16, alignSelf: 'center' }}>...</Toolbar>
+
+// Overrides: containerColor (toolbar), contentColor (icons that aren't selected).
+<Toolbar containerColor="#FFD8E4" contentColor="#31111D">...</Toolbar>
+```
+
+Props:
+- `children?: ReactNode` — The content of the toolbar, in one row or one column: icon buttons, buttons, or a text field. With `leading` or `trailing`, it is the middle content, which always shows. A `'standard'` `IconButton` takes the toolbar colors with no prop, also as a selected toggle. Other content reads the icon color with `useAppBarContentColor()`.
+- `colorStyle?: 'standard' | 'vibrant'` — Default: `'standard'`. The MD3 color style.
+- `containerColor?: string` — Default: `surfaceContainer, or primaryContainer when vibrant`. Override the toolbar background.
+- `contentColor?: string` — Default: `onSurfaceVariant, or onPrimaryContainer when vibrant`. Override the icon color of the content. It reaches each `'standard'` `IconButton` that isn't selected. A selected toggle keeps the selected colors of the color style.
+- `scrollOffset?: SharedValue<number>` — Vertical scroll offset (in px) of the content behind the toolbar, as a Reanimated shared value. Pass `scrollY` from `@rootnative/inertia`'s `useScroll()` and give the matching `onScroll` to your scroll view. Drives the MD3 hide-on-scroll behavior: the toolbar moves out of view while the content scrolls down, and comes back while the content scrolls up. A docked toolbar moves down by its own height. A floating toolbar leaves by `hideEdge`. The toolbar moves and the content does not, so place the toolbar over the content. While a screen reader is on (iOS and Android), the toolbar stays in place. On web, focus on a control in the toolbar brings it back.
+- `style?: StyleProp<ViewStyle>` — Style applied to the toolbar container.
+- `variant?: 'floating' | 'docked'` — Default: `'floating'`. The MD3 toolbar type. `floating` is a 64dp pill at elevation level 3 that sizes to its content. `docked` is a full-width 64dp bar with no corner and no shadow, which MD3 recommends in place of the bottom app bar.
+- `orientation?: 'horizontal' | 'vertical'` — Default: `'horizontal'`. Floating only. `vertical` lays the items out in a column, in a pill 64dp wide.
+- `hideEdge?: 'bottom' | 'top' | 'start' | 'end'` — Default: `'bottom'`, or `'end'` when vertical. Floating only. The screen edge the toolbar leaves by on scroll, with `scrollOffset`. It moves by its own size, the MD3 distance to the edge (16dp, or 24dp when vertical) and the safe-area inset of that edge.
+- `leading?: ReactNode` — Floating only. Content before the middle content (start, or top when vertical), shown only while `expanded`.
+- `trailing?: ReactNode` — Floating only. Content after the middle content (end, or bottom when vertical), shown only while `expanded`.
+- `expanded?: boolean` — Default: `true`. Floating only. Without a FAB, whether `leading` and `trailing` show; a change opens or closes them with the fast spatial spring, as a clip from their outer edge. With a FAB, whether the toolbar shows at all: collapsed, only the FAB stays, at 80dp. A closed part leaves the screen-reader tree and the tab order. While a screen reader is on (iOS and Android), the toolbar stays expanded.
+- `fab?: ToolbarFab` — Floating only. A FAB beside the toolbar, 8dp away: 56dp while expanded, 80dp while collapsed, in `secondaryContainer` (or `tertiaryContainer` when vibrant). The type rejects it together with `leading` or `trailing`.
+- `fabPosition?: 'start' | 'end'` — Default: `'end'`. Floating only. Where the FAB sits: `start` is before the toolbar (start, or top when vertical), `end` after it.
+- `arrangement?: 'space-between' | 'fixed'` — Default: `'space-between'`. Docked only. `space-between` puts the first item at the start and the last at the end, at least 4dp apart. `fixed` centres the items 32dp apart.
+- `insetBottom?: boolean` — Default: `false`. Docked only. Adds the bottom safe-area inset below the 64dp row.
+- `insetSides?: boolean` — Default: `true`. Docked only. Pads the row by the side safe-area insets, and inside a `Layout` that pads the sides pulls the background back through that padding.
+- The docked-only props are a type error on a floating toolbar, and the floating-only props are a type error on a docked one.
+- Inherits `ViewProps`
+
+#### ToolbarFab
+
+The FAB beside a floating toolbar. The toolbar sizes and colors it.
+
+Props:
+- `icon: IconSource` — Icon of the FAB. Accepts a string name (resolved via the theme's `iconResolver`, for example `mdiResolver`), a pre-rendered element, or a render function that receives `{ size, color }`.
+- `accessibilityLabel: string` — Accessible name for screen readers (required).
+- `onPress?: () => void` — Called when the FAB is pressed.
+- `disabled?: boolean` — Default: `false`. Disables the FAB.
+
+---
+
+### Card
+
+```tsx
+import { Card } from '@rootnative/material3/card'
+
+// Region slots carry the MD3 spacing. Card itself applies no padding.
+<Card variant="elevated">
+  <Card.Media height={160}>
+    <Image source={{ uri }} resizeMode="cover" />
+  </Card.Media>
+  <Card.Content>
+    <Typography variant="titleMedium">Title</Typography>
+    <Typography variant="bodyMedium">Supporting text.</Typography>
+  </Card.Content>
+  <Card.Actions>
+    <Button variant="text" onPress={handleShare}>Share</Button>
+  </Card.Actions>
+</Card>
+
+// Raw children still work and stay unpadded. You own the spacing.
+<Card variant="outlined" onPress={handlePress}>{children}</Card>
+```
+
+Props:
+- `children: ReactNode` — Content rendered inside the card surface. The card applies no padding of its own. Use the region slots — `Card.Media`, `Card.Content` and `Card.Actions` — to get the MD3 spacing without repeating it at every call site. Raw children remain fully supported and unpadded, so you own the spacing when you pass them.
+- `variant?: 'elevated' | 'filled' | 'outlined'` — Default: `'elevated'`. Surface style variant.
+- `onPress?: () => void` — When provided, the card becomes interactive (Pressable) with `role="button"`. Omit to render as a plain View. A `role` you pass replaces the default. Expo Router's `<Link asChild>` passes `role="link"` and `href`, so the card renders as an `<a>` on the web.
+- `disabled?: boolean` — Default: `false`. Disables the press interaction and reduces opacity. Only effective when `onPress` is provided.
+- `containerColor?: string` — Override the container (background) color. State-layer colors (hover, press) are derived automatically.
+- `style?: StyleProp<ViewStyle>` — Style for the card. With no `onPress`, every key styles the one surface node. With `onPress`, the card wraps its surface in an outer view that also holds the focus ring and the shadow. The keys that place or size the card in its parent — `alignSelf`, `flex`, `flexGrow`, `flexShrink`, `flexBasis`, `width`, the margins, `position`, the insets and `zIndex` — go to that outer view, so the ring and the shadow move with the card. `minWidth` and `maxWidth` go with a `width`. When `flex` or `flexGrow` is above 0, or `alignSelf` is `'stretch'`, the surface fills the outer view. Every other key styles the surface.
+- Inherits `ViewProps`
+
+#### Card.Media
+
+Edge-to-edge media. No padding of its own, and the card clips it to the corner radius. Size it with `height` or `aspectRatio`; children then stretch to fill.
+
+Props:
+- `children: ReactNode` — Media to render — an `Image`, `expo-image`, a video surface, or any other node. The slot does not own the image, so any library works. With `height` or `aspectRatio`, each child fills the slot, so a plain `Image` needs no style of its own. The children stack in order, so a second child is an overlay. A child's own `width` or `height` wins.
+- `height?: number` — Fixed height of the media region in dp. Omit to let the media size itself (for example an `Image` with an `aspectRatio` style).
+- `aspectRatio?: number` — Aspect ratio of the media region (width / height). Ignored when `height` is set.
+- Inherits `ViewProps`
+
+#### Card.Content
+
+Padded text block — 16dp on every side, with a small gap between children.
+
+Props:
+- `children: ReactNode` — Content rendered inside the padded region.
+- Inherits `ViewProps`
+
+#### Card.Actions
+
+Row of action buttons, 8dp gap, aligned to the trailing edge by default.
+
+Props:
+- `children: ReactNode` — Action buttons, laid out in a row.
+- `align?: 'start' | 'end' | 'center' | 'space-between'` — Default: `'end'`. Horizontal placement of the actions.
+- Inherits `ViewProps`
+
+
+---
+
+### Chip
+
+```tsx
+import { Chip } from '@rootnative/material3/chip'
+
+<Chip variant="assist" leadingIcon="calendar">Today</Chip>
+<Chip variant="filter" selected={isSelected} onPress={toggle}>Active</Chip>
+<Chip variant="input" avatar={<Avatar />} onClose={handleRemove}>John</Chip>
+<Chip variant="suggestion" onPress={handleSuggest}>Try this</Chip>
+```
+
+`ChipProps` is a discriminated union on `variant`. Each variant exposes only its valid props — `selected` is filter-only, `elevated` is unavailable on `input`, and on `input` `avatar` and `leadingIcon` are mutually exclusive at the type level.
+
+Common props (every variant):
+- `children: string` — Text label rendered inside the chip.
+- `onPress?: (event: GestureResponderEvent) => void` — Called when the chip is pressed. With no `onPress`, `onLongPress` or `href`, an assist, suggestion or input chip is a static label: no button role and no tab stop. A filter chip is always a button, because a press toggles it. Expo Router's `<Link asChild>` passes `role="link"` and `href`, so the chip renders as an `<a>` on the web.
+- `iconSize?: number` — Default: `18`. Size of the leading icon in dp.
+- `containerColor?: string` — Override the container (background) color. State-layer colors auto-derived.
+- `contentColor?: string` — Override the content (label and icon) color. State-layer colors auto-derived when no `containerColor` is set.
+- `labelStyle?: StyleProp<TextStyle>` — Additional style applied to the label text.
+- `closeAccessibilityLabel?: string` — Default: `` `Remove ${children}` ``. Accessible name for the trailing close affordance, which is a separate a11y target from the chip itself.
+- `style?: StyleProp<ViewStyle>` — Style for the chip. The keys that place or size it in its parent — `alignSelf`, `flex`, `flexGrow`, `flexShrink`, `flexBasis`, `width`, the margins, `position`, the insets and `zIndex` — go to the outer wrapper, so the focus ring and the shadow move with it. `minWidth` and `maxWidth` go with a `width`; alone, they style the container. The wrapper sets no `alignSelf`, so the `alignItems` of the parent places the chip. In a parent that stretches its children, the chip keeps its own width at the start edge. Every other key styles the container. Static form only.
+- Inherits `PressableProps` (except `children`)
+
+#### Assist (default)
+
+Smart, contextual actions related to the surrounding content.
+
+Props:
+- `variant?: 'assist'`
+- `elevated?: boolean` — Default: `false`. Whether the chip uses an elevated surface instead of an outline border.
+- `leadingIcon?: IconSource` — Icon rendered before the label. Accepts a string name (resolved via the theme's `iconResolver`, for example `mdiResolver`), a pre-rendered element, or a render function that receives `{ size, color }`.
+
+#### Filter
+
+Toggleable chip used to refine or narrow content. Supports a `selected` state and an optional close icon while selected.
+
+Props:
+- `variant: 'filter'`
+- `elevated?: boolean` — Default: `false`. Whether the chip uses an elevated surface instead of an outline border.
+- `selected?: boolean` — Whether the chip is selected (toggled on). Pair with `onSelectedChange`, or use `defaultSelected` for an uncontrolled filter chip.
+- `defaultSelected?: boolean` — Initial selection for an uncontrolled filter chip. The chip flips its own state on press and reports it through `onSelectedChange`.
+- `onSelectedChange?: (selected: boolean) => void` — Called with the next state when a filter chip is pressed.
+- `leadingIcon?: IconSource` — Icon rendered before the label. When the chip is selected and no `leadingIcon` is provided, a checkmark is shown automatically.
+- `onClose?: () => void` — Callback fired when the close icon is pressed. The close icon only renders when the chip is selected.
+
+#### Suggestion
+
+Dynamic recommendations or follow-up actions.
+
+Props:
+- `variant: 'suggestion'`
+- `elevated?: boolean` — Default: `false`. Whether the chip uses an elevated surface instead of an outline border.
+- `leadingIcon?: IconSource` — Icon rendered before the label.
+
+#### Input
+
+User-entered information such as a tag or contact. Always outlined; supports either `avatar` or `leadingIcon` (mutually exclusive) plus an optional close icon.
+
+Variant-specific props:
+- `variant: 'input'`
+- `avatar?: ReactNode` — Custom avatar content (e.g. a small Image or View) before the label. Mutually exclusive with `leadingIcon`.
+- `leadingIcon?: IconSource` — Icon rendered before the label. Mutually exclusive with `avatar`.
+- `onClose?: () => void` — Callback fired when the close/remove icon is pressed. When provided, renders a trailing close icon.
+
+---
+
+### Checkbox
+
+```tsx
+import { Checkbox } from '@rootnative/material3/checkbox'
+
+<Checkbox value={checked} onValueChange={setChecked} />
+```
+
+Props:
+- `value?: boolean` — Whether the checkbox is checked (controlled). Pass this together with `onValueChange` to own the state. Omit it and the component manages its own state, starting from `defaultValue`.
+- `defaultValue?: boolean` — Default: `false`. Initial value when uncontrolled. Ignored once `value` is passed.
+- `onValueChange?: (value: boolean) => void` — Callback fired when the checkbox is toggled. Receives the new value. With `value` set and no `onValueChange`, the checkbox only shows the state. It takes no press, leaves the tab order, and is hidden from assistive technology. Use this in a pressable `ListItem`, and give the row `role="checkbox"` and `aria-checked`. The row then carries the press and the state. A disabled checkbox is never hidden.
+- `indeterminate?: boolean` — Default: `false`. Render the MD3 indeterminate ("mixed") state — a dash mark on the selected container colors. Wins over `value` visually, and reports `checked: 'mixed'` to accessibility.
+- `error?: boolean` — Default: `false`. Render the MD3 error state: `error`-colored outline when unchecked, and an `error` container with `onError` mark when checked or indeterminate. State-layer (hover, focus, press) colors also use `error`. The standard disabled treatment wins over the error state.
+- `checkIcon?: IconSource` — Default: `'check'`. Icon shown when the checkbox is checked. Accepts a string name (resolved via the theme's `iconResolver`, for example `mdiResolver`), a pre-rendered element, or a render function that receives `{ size, color }`. Override this when your `iconResolver` doesn't map the default `'check'` name (e.g. a Lucide-only resolver).
+- `containerColor?: string` — Override the container (box) color when checked. State-layer colors (hover, press) are derived automatically.
+- `contentColor?: string` — Override the checkmark icon color.
+- `style?: StyleProp<ViewStyle>` — Style applied to the root container. Static form only — the function form `(state) => style` is not supported because the component drives its container background through Reanimated. Use `containerColor` / `contentColor` for state-aware styling.
+- Inherits `PressableProps` (except `children`, `style`)
+
+---
+
+### Radio
+
+```tsx
+import { Radio } from '@rootnative/material3/radio'
+
+<Radio value={selected} onValueChange={setSelected} />
+```
+
+Props:
+- `value?: boolean` — Whether the radio button is selected (controlled). Pass this together with `onValueChange` to own the state. Omit it and the component manages its own state, starting from `defaultValue`.
+- `defaultValue?: boolean` — Default: `false`. Initial value when uncontrolled. Ignored once `value` is passed. A radio is select-only, so an uncontrolled one latches on: only a controlling parent can turn it back off.
+- `onValueChange?: (value: boolean) => void` — Callback fired when an unselected radio is pressed. Always receives `true` — radios are select-only, so pressing an already-selected radio is a no-op. With `value` set and no `onValueChange`, the radio only shows the state. It takes no press, leaves the tab order, and is hidden from assistive technology. Use this in a pressable `ListItem`, and give the row `role="radio"` and `aria-checked`. The row then carries the press and the state. A disabled radio is never hidden.
+- `containerColor?: string` — Override the outer ring and inner dot color when selected. State-layer colors (hover, press) are derived automatically.
+- `contentColor?: string` — Override the outer ring color when unselected.
+- `style?: StyleProp<ViewStyle>` — Style applied to the root container. Static form only — the function form `(state) => style` is not supported because the component drives its container background through Reanimated. Use `containerColor` / `contentColor` for state-aware styling.
+- Inherits `PressableProps` (except `children`, `style`)
+
+---
+
+### Switch
+
+```tsx
+import { Switch } from '@rootnative/material3/switch'
+
+<Switch value={on} onValueChange={setOn} />
+<Switch value={on} onValueChange={setOn} selectedIcon="check" unselectedIcon="close" />
+```
+
+Props:
+- `value?: boolean` — Whether the switch is toggled on (controlled). Pass this together with `onValueChange` to own the state. Omit it and the component manages its own state, starting from `defaultValue`.
+- `defaultValue?: boolean` — Default: `false`. Initial value when uncontrolled. Ignored once `value` is passed.
+- `onValueChange?: (value: boolean) => void` — Callback fired when the switch is toggled. Receives the new value. With `value` set and no `onValueChange`, the switch only shows the state. It takes no press, leaves the tab order, and is hidden from assistive technology. Use this in a pressable `ListItem`, and give the row `role="switch"` and `aria-checked`. The row then carries the press and the state. A disabled switch is never hidden.
+- `selectedIcon?: IconSource` — Icon shown on the thumb when selected. Accepts a string name (resolved via the theme's `iconResolver`, for example `mdiResolver`), a pre-rendered element, or a render function that receives `{ size, color }`. Opt-in: the MD3 default switch renders no icons — pass `'check'` for the spec's "switch with icon" variant.
+- `unselectedIcon?: IconSource` — Icon shown on the thumb when unselected. When provided, the thumb renders at the larger selected size. Same accepted forms as `selectedIcon`.
+- `containerColor?: string` — Override the track color. State-layer colors (hover, press) are derived automatically.
+- `contentColor?: string` — Override the thumb and icon color.
+- `style?: StyleProp<ViewStyle>` — Style for the switch. The keys that place it in its parent — `alignSelf`, `flex`, `flexGrow`, `flexShrink`, `flexBasis`, `width`, the margins, `position`, the insets and `zIndex` — go to an outer view, so the focus ring moves with the track. `minWidth` and `maxWidth` go with a `width`. The track keeps its MD3 size at the start edge of the outer view, because the thumb travel is fixed. Every other key styles the track. Static form only — the function form `(state) => style` is not supported because the component drives its container background through Reanimated. Use `containerColor` / `contentColor` for state-aware styling.
+- Inherits `PressableProps` (except `children`, `style`)
+
+---
+
+### TextField
+
+```tsx
+import { TextField } from '@rootnative/material3/text-field'
+
+<TextField label="Email" variant="outlined" value={email} onChangeText={setEmail} />
+<TextField label="Password" variant="filled" error errorText="Required" />
+<TextField label="Search" leadingIcon="magnify" trailingIcon="close" onTrailingIconPress={clear} />
+```
+
+Props:
+- `label?: string` — Floating label text. Animates above the input when focused or filled.
+- `variant?: 'filled' | 'outlined'` — Default: `'filled'`. Container style.
+- `supportingText?: string` — Helper text displayed below the field. Hidden when `error` or `errorText` is active.
+- `errorText?: string` — Error message. When provided, implicitly sets `error` to `true` and replaces `supportingText`.
+- `error?: boolean` — Default: `false`. When `true`, renders the field in error state with error colors.
+- `disabled?: boolean` — Default: `false`. Disables text input and reduces opacity.
+- `leadingIcon?: IconSource` — Icon rendered at the start of the field. Accepts a string name (resolved via the theme's `iconResolver`, for example `mdiResolver`), a pre-rendered element, or a render function that receives `{ size, color }`.
+- `trailingIcon?: IconSource` — Icon rendered at the end of the field. Same accepted forms as `leadingIcon`.
+- `onTrailingIconPress?: () => void` — Called when the trailing icon is pressed.
+- `trailingIconAccessibilityLabel?: string` — Accessibility label announced by screen readers for the trailing icon pressable (e.g. "Show password").
+- `showCharacterCounter?: boolean` — Default: `true (when `maxLength` is set)`. Shows a `{length}/{maxLength}` character counter at the end of the supporting-text row. Only rendered when `maxLength` is set — without a `maxLength` the counter is always hidden.
+- `containerColor?: string` — Override the container (background) color. Disabled state still uses the standard disabled appearance.
+- `contentColor?: string` — Override the content (input text and icon) color. Error and disabled states take precedence.
+- `inputStyle?: StyleProp<TextStyle>` — Additional style applied to the text input element.
+- `ref?: Ref<TextInputInstance>` — Ref to the inner `TextInput`, for imperative `focus()`, `blur()` and `setSelection()` calls. The field keeps its own press-to-focus.
+- Inherits `TextInputProps` (except `placeholderTextColor`, `editable`)
+
+---
+
+### SearchBar
+
+```tsx
+import { SearchBar } from '@rootnative/material3/search-bar'
+
+// MD3 search bar: 56dp pill, leading search icon, clear button while it holds text.
+<SearchBar placeholder="Search mail" value={query} onChangeText={setQuery} onSearch={runSearch} />
+
+// Navigation icon as the leading button, plus trailing icon actions.
+<SearchBar
+  placeholder="Search"
+  leadingIcon="menu"
+  onLeadingIconPress={openDrawer}
+  leadingIconAccessibilityLabel="Open menu"
+  actions={[{ icon: 'microphone', accessibilityLabel: 'Voice search', onPress: listen }]}
+/>
+
+// Custom trailing content, such as an avatar.
+<SearchBar placeholder="Search" trailing={<Avatar size="extraSmall" label="JD" />} />
+
+// A bar that opens a SearchView: one button, read-only input.
+<SearchBar placeholder="Search" value={query} onPress={() => setOpen(true)} />
+```
+
+Props:
+- `leadingIcon?: IconSource` — Default: `'magnify'`. Icon rendered at the start of the bar. Accepts a string name (resolved via the theme's `iconResolver`, for example `mdiResolver`), a pre-rendered element, or a render function that receives `{ size, color }`.
+- `onLeadingIconPress?: () => void` — Makes the leading icon a button — for a navigation icon such as a menu or a back arrow. Label it with `leadingIconAccessibilityLabel`.
+- `leadingIconAccessibilityLabel?: string` — Accessibility label for the leading icon when it is a button.
+- `onSearch?: (query: string) => void` — Called with the current query when the user submits from the keyboard.
+- `onPress?: () => void` — Makes the bar a button, for a bar that opens a `SearchView`. The bar is then one tab stop with the `button` role, a press or Enter calls this, and the input is read-only and out of the tab order. It still shows `value` and the placeholder. The clear button and the trailing actions stay buttons of their own.
+- `density?: 0 | -1 | -2 | -3 | -4` — Default: `0`. Density of the bar, on the Material density scale. `0` is the MD3 bar at 56dp. Each step below removes 4dp: `-1` is 52dp, `-2` is 48dp, `-3` is 44dp, and `-4` is 40dp, the frame of the icon buttons, so it is the floor. Use a negative density in a desktop toolbar with small controls. Text and icon sizes do not change.
+- `showClearButton?: boolean` — Default: `true`. Shows a clear button while the bar holds text.
+- `clearButtonAccessibilityLabel?: string` — Default: `'Clear search'`. Accessibility label for the clear button.
+- `onClear?: () => void` — Called after the clear button empties the bar.
+- `disabled?: boolean` — Default: `false`. Disables the input and every button in the bar.
+- `containerColor?: string` — Override the container (background) color. Hover and focus state-layer colors are derived from it. Disabled state keeps the standard appearance.
+- `contentColor?: string` — Override the content (input text and icon) color. Disabled state keeps the standard appearance.
+- `inputStyle?: StyleProp<TextStyle>` — Additional style applied to the text input element.
+- `style?: StyleProp<ViewStyle>` — Style applied to the root container. The MD3 maximum width is 720 dp — set `maxWidth` here to change it.
+- `ref?: Ref<TextInputInstance>` — Ref to the inner `TextInput`, for imperative `focus()`, `blur()` and `clear()` calls.
+- Inherits `TextInputProps` (except `editable`, `style`)
+- `actions?: SearchBarAction[]` — Icon buttons rendered in the trailing slot, such as a voice action. Mutually exclusive with `trailing`.
+- `trailing?: ReactNode` — Custom trailing content, such as an `Avatar`. Mutually exclusive with `actions` — the type rejects both together. The clear button isn't part of the slot: it shows before either one while the bar holds text.
+- Inherits `TextInputProps` (except `editable`, `style`)
+
+SearchBarAction:
+- `icon: IconSource` — Icon to render. Accepts the same forms as `IconButton.icon` — a string name (resolved via the theme's `iconResolver`, for example `mdiResolver`), a pre-rendered element, or a render function.
+- `accessibilityLabel: string` — Accessibility label for screen readers (required).
+- `onPress?: () => void` — Called when the action is pressed.
+- `disabled?: boolean` — Default: `false`. Disables the action.
+
+This is the MD3 search **bar**. `SearchView` is the MD3 search **view**, the panel that opens from the bar.
+
+---
+
+### SearchView
+
+```tsx
+import { SearchView } from '@rootnative/material3/search-view'
+
+// MD3 search view: the panel that opens from a SearchBar. Full screen on a
+// compact window, docked on a wider one. Renders through Portal.
+const anchorRef = useRef<View>(null)
+
+<View ref={anchorRef}>
+  <SearchBar placeholder="Search mail" value={query} onPress={() => setOpen(true)} />
+</View>
+<SearchView
+  visible={open}
+  onDismiss={() => setOpen(false)}
+  anchor={anchorRef}
+  placeholder="Search mail"
+  value={query}
+  onChangeText={setQuery}
+  onSearch={(text) => { runSearch(text); setOpen(false) }}
+>
+  <List>{suggestions.map((s) => <ListItem key={s} headlineText={s} onPress={() => pick(s)} />)}</List>
+</SearchView>
+```
+
+Props:
+- `visible: boolean` — Whether the view is open. The view mounts when this becomes `true`.
+- `onDismiss: () => void` — Called when the view asks to close: the back button, the Android back button, Escape on web, or a press outside a docked view. Set `visible` to `false` in response.
+- `layout?: 'auto' | 'fullscreen' | 'docked'` — Default: `'auto'`. The layout. `'auto'` is full screen on a compact window and docked on a wider one.
+- `anchor?: RefObject<ViewInstance | null>` — The view the docked layout opens from, usually a `View` around the `SearchBar`. The docked view takes its left edge, top edge and width, so the header covers the bar. Without it, a docked view sits at the top of the screen, centered, 720 dp wide at most.
+- `value?: string` — Controlled query. Pair it with `onChangeText`.
+- `defaultValue?: string` — Initial query for the uncontrolled case.
+- `onChangeText?: (text: string) => void` — Called on every change to the query.
+- `placeholder?: string` — Placeholder of the input, and its accessible name by default.
+- `placeholderTextColor?: string` — Default: `theme.colors.onSurfaceVariant`. Override the placeholder color.
+- `onSearch?: (query: string) => void` — Called with the current query when the user submits from the keyboard.
+- `backIcon?: IconSource` — Default: `'arrow-left' ('arrow-right' in RTL)`. Icon of the back button at the start of the header.
+- `backAccessibilityLabel?: string` — Default: `'Back'`. Accessibility label of the back button.
+- `showClearButton?: boolean` — Default: `true`. Shows a clear button while the input holds text.
+- `clearButtonAccessibilityLabel?: string` — Default: `'Clear search'`. Accessibility label of the clear button.
+- `onClear?: () => void` — Called after the clear button empties the input.
+- `actions?: SearchBarAction[]` — Icon buttons at the end of the header, such as a voice action. The clear button shows before them while the input holds text.
+- `dismissAccessibilityLabel?: string` — Default: `'Close search'`. Accessibility label of the area outside a docked view, which closes the view on press.
+- `containerColor?: string` — Default: `theme.colors.surfaceContainerHigh`. Override the container (background) color of the view.
+- `contentColor?: string` — Override the color of the input text and the header icons.
+- `inputStyle?: StyleProp<TextStyle>` — Additional style applied to the text input element.
+- `style?: StyleProp<ViewStyle>` — Style applied to the surface. A docked view reads `maxHeight` from it, the default is two thirds of the window height.
+- `inputProps?: Omit<TextInputProps, 'value' | 'defaultValue' | 'onChangeText' | 'placeholder' | 'placeholderTextColor' | 'editable' | 'style' | 'ref' | 'autoFocus'>` — Other props of the `TextInput`, such as `autoCapitalize`.
+- `ref?: Ref<TextInputInstance>` — Ref to the inner `TextInput`, for imperative `focus()`, `blur()` and `clear()` calls.
+- `children?: ReactNode` — The body below the header: suggestions, recent queries, or results. It fills the rest of the view. Put a scrollable list here when it can grow past the view.
+- Inherits `ViewProps` (except `style`)
+
+---
+
+### Layout Components
+
+#### Layout
+
+Full-screen safe area wrapper.
+
+```tsx
+import { Layout } from '@rootnative/material3/layout'
+
+<Layout>{children}</Layout>
+<Layout immersive>{/* No safe area insets */}</Layout>
+<Layout edges={['top', 'bottom']}>{children}</Layout>
+```
+
+Props:
+- `immersive?: boolean` — Default: `false`. When `true`, removes all safe area insets for full-screen layout.
+- `edges?: Edge[]` — Default: `['left', 'right', 'bottom']`. Explicit set of safe-area edges to apply. Overrides `immersive` when provided. The top edge is left out by default, because `AppBar` usually owns the top inset — pass `['top', 'left', 'right', 'bottom']` on a screen with no AppBar, or a title placed under the status bar will be clipped. The side edges are in the default: they are 0 in portrait, and in landscape they keep the content clear of the notch or the Dynamic Island.
+- `style?: StyleProp<ViewStyle>` — Additional styles applied to the SafeAreaView container. `Layout` always paints `theme.colors.background` and drops `backgroundColor` from this style. To draw a different background, nest a `Box` or a `View` inside it.
+- Inherits `ViewProps`
+
+#### Box
+
+Base layout primitive with spacing shorthand props.
+
+```tsx
+import { Box } from '@rootnative/material3/layout'
+
+<Box p="md" bg={theme.colors.surface}>{children}</Box>
+<Box px="lg" py="sm" gap="md">{children}</Box>
+```
+
+Props:
+- `p?: 'xs' | 'sm' | 'md' | 'lg' | 'xl' | number` — Padding on all sides
+- `px?: 'xs' | 'sm' | 'md' | 'lg' | 'xl' | number` — Horizontal padding (paddingStart + paddingEnd)
+- `py?: 'xs' | 'sm' | 'md' | 'lg' | 'xl' | number` — Vertical padding (paddingTop + paddingBottom)
+- `pt?: 'xs' | 'sm' | 'md' | 'lg' | 'xl' | number` — Padding top
+- `pb?: 'xs' | 'sm' | 'md' | 'lg' | 'xl' | number` — Padding bottom
+- `ps?: 'xs' | 'sm' | 'md' | 'lg' | 'xl' | number` — Padding start (left in LTR, right in RTL)
+- `pe?: 'xs' | 'sm' | 'md' | 'lg' | 'xl' | number` — Padding end (right in LTR, left in RTL)
+- `m?: 'xs' | 'sm' | 'md' | 'lg' | 'xl' | number` — Margin on all sides
+- `mx?: 'xs' | 'sm' | 'md' | 'lg' | 'xl' | number` — Horizontal margin (marginStart + marginEnd)
+- `my?: 'xs' | 'sm' | 'md' | 'lg' | 'xl' | number` — Vertical margin (marginTop + marginBottom)
+- `mt?: 'xs' | 'sm' | 'md' | 'lg' | 'xl' | number` — Margin top
+- `mb?: 'xs' | 'sm' | 'md' | 'lg' | 'xl' | number` — Margin bottom
+- `ms?: 'xs' | 'sm' | 'md' | 'lg' | 'xl' | number` — Margin start
+- `me?: 'xs' | 'sm' | 'md' | 'lg' | 'xl' | number` — Margin end
+- `gap?: 'xs' | 'sm' | 'md' | 'lg' | 'xl' | number` — Gap between children
+- `rowGap?: 'xs' | 'sm' | 'md' | 'lg' | 'xl' | number` — Row gap between children
+- `columnGap?: 'xs' | 'sm' | 'md' | 'lg' | 'xl' | number` — Column gap between children
+- `flex?: number` — Flex value
+- `align?: FlexAlignType` — Align items along the cross axis
+- `justify?: 'flex-start' | 'flex-end' | 'center' | 'space-between' | 'space-around' | 'space-evenly'` — Justify content along the main axis
+- `bg?: string` — Background color
+- Inherits `ViewProps`
+
+#### Row
+
+Horizontal flex container (extends Box).
+
+```tsx
+import { Row } from '@rootnative/material3/layout'
+
+<Row gap="sm" align="center">{children}</Row>
+<Row wrap>{/* Wraps to next line */}</Row>
+```
+
+Props:
+- `wrap?: boolean` — Default: `false`. Whether children should wrap to the next line when they overflow.
+- `inverted?: boolean` — Default: `false`. Reverses the layout direction (`row-reverse`).
+
+#### Column
+
+Vertical flex container (extends Box). `align` maps to flexbox `alignItems`, so `align="center"` sizes each child to its own content rather than stretching it. A wrapper you insert between the Column and a child — an animation layer, most often — becomes the aligned child, so a block that centres its own text or lays out its own row collapses to that text. Give the wrapper `alignSelf: 'stretch'`. `Row` does the same on its cross axis, where `align` controls height.
+
+```tsx
+import { Column } from '@rootnative/material3/layout'
+
+<Column gap="md">{children}</Column>
+
+// align="center" sizes children to their content. A wrapper needs
+// alignSelf: 'stretch' to give its own child the full width back.
+<Column align="center">
+  <Motion.View style={{ alignSelf: 'stretch' }}>
+    <Typography variant="displayMedium">Centred heading</Typography>
+  </Motion.View>
+</Column>
+```
+
+Props:
+- `inverted?: boolean` — Default: `false`. Reverses the layout direction (`column-reverse`).
+
+#### Container
+
+Centred Column with a maximum width (extends Column). `width` names a breakpoint band, and the Container stops growing at the lower bound of that band: `medium` (default) 600dp, `expanded` 840, `large` 1200, `extraLarge` 1600. Below that width it fills its parent. The limit includes the padding. Use it as the one child of a ScrollView, with the screen padding on it, so every screen shares one content column.
+
+```tsx
+import { Container } from '@rootnative/material3/layout'
+
+<ScrollView>
+  <Container p="lg" gap="md">{children}</Container>
+</ScrollView>
+<Container width="large" p="lg">{dashboard}</Container>
+```
+
+Props:
+- `width?: Exclude<Breakpoint, 'compact'>` — Default: `'medium'`. The widest the Container grows, padding included. Below that width it fills its parent.
+
+#### Grid
+
+Equal-width column grid (extends Row). `columns` and the `span` of a `Grid.Cell` take a number or a breakpoint map. On `@rootnative/web` 0.2.1 and later, a map becomes CSS media queries, so a static export has the correct columns before hydration.
+
+```tsx
+import { Grid } from '@rootnative/material3/layout'
+
+<Grid columns={3} gap="sm">{children}</Grid>
+```
+
+Props:
+- `columns: number | BreakpointValues<number>` — Number of equal-width columns, or a breakpoint map of column counts. A map cascades down to the nearest smaller breakpoint, so `{ compact: 1, expanded: 4 }` gives 1 column below 840dp and 4 at or above.
+
+#### Grid.Cell
+
+Grid child that spans more than one column. A plain Grid child spans exactly one. Also exported as GridCell.
+
+```tsx
+import { Grid } from '@rootnative/material3/layout'
+
+<Grid columns={12} gap="md">
+  <Grid.Cell span={8}>{main}</Grid.Cell>
+  <Grid.Cell span={4}>{aside}</Grid.Cell>
+</Grid>
+```
+
+Props:
+- `span?: number | BreakpointValues<number>` — Default: `1`. Number of grid columns this cell spans, or a breakpoint map of spans. Clamped to the parent Grid's column count, so an oversized span fills the row instead of overflowing it.
+- Inherits `ViewProps`
+
+
+---
+
+### Divider
+
+```tsx
+import { Divider } from '@rootnative/material3/divider'
+
+// Full-bleed 1dp rule
+<Divider />
+
+// Leading inset: `true` is the MD3 list inset (56dp), or pass dp
+<Divider insetStart />
+<Divider insetStart={16} insetEnd={16} />
+
+// Vertical: stretches to the height of its row
+<Row>
+  <Text>Left</Text>
+  <Divider orientation="vertical" />
+  <Text>Right</Text>
+</Row>
+
+// Thickness / color overrides
+<Divider thickness={2} containerColor="#B00020" />
+```
+
+Props:
+- `orientation?: 'horizontal' | 'vertical'` — Default: `'horizontal'`. Axis the divider is drawn along. A vertical divider stretches to the height of its parent, so it must sit inside a row-direction container.
+- `insetStart?: boolean | number` — Default: `false`. Inset from the leading edge (start for horizontal, top for vertical). `true` applies the MD3 list inset (56dp), which aligns the divider with list text that follows a leading icon. A number sets the inset in dp.
+- `insetEnd?: boolean | number` — Default: `false`. Inset from the trailing edge (end for horizontal, bottom for vertical). Same units as `insetStart`.
+- `thickness?: number` — Default: `1`. Line thickness in dp.
+- `containerColor?: string` — Default: `theme.colors.outlineVariant`. Override the line color.
+- `style?: StyleProp<ViewStyle>`
+- Inherits `ViewProps`
+
+---
+
+### List
+
+```tsx
+import { List, ListItem, ListDivider } from '@rootnative/material3/list'
+
+<List>
+  <ListItem headlineText="Title" supportingText="Subtitle" onPress={handlePress} />
+  <ListDivider />
+  <ListItem
+    headlineText="With Icon"
+    leadingContent={<Icon name="star" />}
+    trailingContent={<Switch value={on} onValueChange={setOn} />}
+  />
+</List>
+```
+
+#### List
+
+Container for list items.
+
+Props:
+- `children: ReactNode` — Content rendered inside the list container.
+- `headline?: string` — Section headline in `titleSmall` and `onSurfaceVariant`, above the items. It has the same start and end padding as `ListItem`. Omit it for a list with no title. For a `FlatList`, put `List.Headline` in its `ListHeaderComponent` instead.
+- `headingLevel?: 1 | 2 | 3 | 4 | 5 | 6` — Default: `2`. The outline level of the headline on web, where it renders as `<hN>`. Native has no heading levels and ignores it.
+- `headlineStyle?: StyleProp<TextStyle>` — Style applied to the headline `Text`.
+- `style?: StyleProp<ViewStyle>`
+- Inherits `ViewProps`
+
+#### List.Headline
+
+The `List` headline as its own component. A `FlatList` inside `List` gets no bounded height, so a long list puts `List.Headline` in the `ListHeaderComponent` of a `FlatList`, with `ListItem` rows.
+
+Props:
+- `children: ReactNode` — The headline text.
+- `headingLevel?: 1 | 2 | 3 | 4 | 5 | 6` — Default: `2`. The outline level of the headline on web, where it renders as `<hN>`. Native has no heading levels and ignores it.
+- `style?: StyleProp<TextStyle>`
+- Inherits `TextProps` (except `children`, `style`)
+
+#### ListItem
+
+Props:
+- `headlineText: string` — Primary text displayed on the list item.
+- `supportingText?: string` — Secondary text displayed below the headline.
+- `overlineText?: string` — Text displayed above the headline (e.g. category label).
+- `trailingSupportingText?: string` — Short text displayed at the trailing edge (e.g. "100+", timestamp).
+- `leadingContent?: ReactNode` — Content rendered before the text block (icon, avatar, image, checkbox).
+- `trailingContent?: ReactNode` — Content rendered after the text block (icon, switch, checkbox).
+- `onPress?: () => void` — When provided, the item becomes interactive (Pressable). Omit to render as a plain View.
+- `disabled?: boolean` — Default: `false`. Disables the press interaction and reduces opacity. Only effective when `onPress` is provided.
+- `containerColor?: string` — Override the container (background) color. State-layer colors (hover, press) are derived automatically.
+- `contentColor?: string` — Override the headline text color. Overline, supporting, and trailing-supporting text keep their MD3 muted variants (`onSurfaceVariant`) — those are intentionally distinct from the primary content color.
+- `supportingTextNumberOfLines?: number` — Default: `1`. Maximum number of lines for supportingText before truncating. `0` removes the limit. A value above 1, or `0`, changes the item to the three-line template.
+- `headlineNumberOfLines?: number` — Default: `1`. Maximum number of lines for `headlineText` before truncating. `0` removes the limit. The item grows to fit the lines. Unlike `supportingTextNumberOfLines`, a value above 1 does not change the item to the three-line template.
+- `overlineNumberOfLines?: number` — Default: `1`. Maximum number of lines for `overlineText` before truncating. `0` removes the limit. The item grows to fit the lines. Unlike `supportingTextNumberOfLines`, a value above 1 does not change the item to the three-line template.
+- `style?: StyleProp<ViewStyle>`
+- Inherits `ViewProps`
+
+#### ListDivider
+
+Alias of the standalone `Divider` component — same props. See the Divider section above.
+
+---
+
+### KeyboardAvoidingWrapper
+
+```tsx
+import { KeyboardAvoidingWrapper } from '@rootnative/material3/keyboard-avoiding-wrapper'
+
+<KeyboardAvoidingWrapper>
+  <TextField label="Name" />
+  <TextField label="Email" />
+</KeyboardAvoidingWrapper>
+```
+
+Props:
+- `behavior?: 'padding' | 'height' | 'position'` — Default: `'padding'`. Keyboard avoidance strategy.
+- `keyboardVerticalOffset?: number` — Default: `0`. Extra offset added to the keyboard height calculation. Useful for accounting for headers or tab bars.
+- `enabled?: boolean` — Default: `true`. Enable or disable the keyboard avoiding behavior.
+- `scrollViewProps?: ScrollViewProps` — Props forwarded to the inner `ScrollView`.
+- `onKeyboardShow?: (event: KeyboardEvent) => void` — Called when the keyboard is about to show (iOS) or has shown (Android).
+- `onKeyboardHide?: (event: KeyboardEvent) => void` — Called when the keyboard is about to hide (iOS) or has hidden (Android).
+- `style?: StyleProp<ViewStyle>` — Style applied to the outer `KeyboardAvoidingView`.
+- `contentContainerStyle?: StyleProp<ViewStyle>` — Style applied to the inner `ScrollView` contentContainerStyle.
+- Inherits `ViewProps`
+
+---
+
+### Portal
+
+```tsx
+import { Portal, PortalHost, PORTAL_LAYERS } from '@rootnative/material3/portal'
+
+// Mount once at the app root, inside ThemeProvider
+<PortalHost>
+  <App />
+</PortalHost>
+
+// Anywhere below it: renders into the host's overlay layer
+{open ? (
+  <Portal priority={PORTAL_LAYERS.dialog}>
+    <MyDialog onDismiss={close} />
+  </Portal>
+) : null}
+
+// Scope overlays to part of the tree with a named host
+<PortalHost name="sheet-area" />
+<Portal hostName="sheet-area">
+  <MySheet />
+</Portal>
+```
+
+#### Portal
+
+Teleports its children into a host overlay layer. Renders nothing inline. With no `<PortalHost>` ancestor it falls back to rendering its children inline and logs a `console.error` in dev — check the console first if a `BottomSheet`, `Dialog`, `Snackbar`, `Menu` or `Tooltip` renders nothing at all.
+
+Props:
+- `children: ReactNode` — Content teleported into the host's overlay layer.
+- `hostName?: string` — Default: `'default'`. Name of the host to render into. Falls back to the default host when no host with this name is mounted.
+- `priority?: number` — Default: `0`. Stack order within the host — higher renders above lower, ties broken by mount order. Use the `PORTAL_LAYERS` constants for the layers Root Native itself defines.
+
+#### PortalHost
+
+Mount once at the app root. A `name` makes it a scoped slot that `<Portal hostName>` can target.
+
+Props:
+- `children?: ReactNode` — Content rendered inside the host. Optional on a named (slot) host.
+- `name?: string` — Registers this host under a name that `<Portal hostName="…">` can target. A named host must sit inside a root `<PortalHost>` — it renders its portals where it appears in the tree instead of in the root overlay, which is the point of naming one (scoping overlays to a screen or a nested navigator). Cross-host stacking therefore follows tree position, not `priority`; `priority` only orders portals inside the same host. Anything that has to participate in the app-wide z-order belongs in the default host with a `priority` from `PORTAL_LAYERS`.
+- `style?: StyleProp<ViewStyle>` — Style applied to the root container on a root host, or to the overlay container on a named host (which absolute-fills its parent by default).
+- Inherits `ViewProps`
+
+#### React context
+
+`Portal` carries only the theme, the mode, the icon resolver and the named transitions of its call site. The content renders at the host, so it can't read any other provider that sits between the host and the `Portal`, such as a form provider or the navigation context of a screen. This also applies to `Dialog`, `Menu`, `BottomSheet` and each other overlay that renders through `Portal`. A provider above the `PortalHost` works. For a provider below it, call the hook in the component that renders the overlay and pass the value in, or provide the value again inside the overlay. In a `Dialog`, put the provider inside `Dialog.Content` or `Dialog.Actions`, not around the slots: `Dialog` treats a wrapped slot as body content.
+
+#### PORTAL_LAYERS
+
+Z-order contract for overlays in the same host — portals stack by ascending `priority`, ties broken by mount order. Default `priority` is `0`.
+
+- `sheet: 100` — bottom/side sheets and their scrim
+- `dialog: 200` — dialogs and their scrim
+- `snackbar: 300` — snackbars, above an open dialog
+- `menu: 400` — menus and dropdowns
+- `tooltip: 500` — tooltips, topmost
+
+The 100-point gaps let you slot custom overlays between layers (`PORTAL_LAYERS.dialog + 1`). `priority` orders portals within one host only — stacking between hosts follows tree position.
+
+---
+
+### Dialog
+
+```tsx
+import { Dialog } from '@rootnative/material3/dialog'
+import { Button } from '@rootnative/material3/button'
+
+// Requires a <PortalHost> at the app root. Slots may be written in any order —
+// Dialog places them in MD3 order itself.
+<Dialog visible={open} onDismiss={close}>
+  <Dialog.Icon icon="alert-circle-outline" />
+  <Dialog.Title>Delete file?</Dialog.Title>
+  <Dialog.Content>This cannot be undone.</Dialog.Content>
+  <Dialog.Actions>
+    <Button variant="text" onPress={close}>Cancel</Button>
+    <Button variant="text" onPress={confirm}>Delete</Button>
+  </Dialog.Actions>
+</Dialog>
+
+// Only an action closes it. The scrim and Android back don't dismiss it.
+<Dialog visible={open} onDismiss={close} dismissable={false}>…</Dialog>
+
+// Full-screen: Dialog builds the header (close button + title + actions)
+<Dialog visible={open} variant="fullscreen" onDismiss={close}>
+  <Dialog.Title>Edit profile</Dialog.Title>
+  <Dialog.Actions><Button variant="text" onPress={save}>Save</Button></Dialog.Actions>
+  <Dialog.Content><ProfileForm /></Dialog.Content>
+</Dialog>
+```
+
+Props:
+- `visible: boolean` — Whether the dialog is shown. Exit animations run before it unmounts.
+- `onDismiss: () => void` — Called when the user dismisses the dialog — scrim tap, Android back button, or the fullscreen close button. Actions inside `Dialog.Actions` are wired up by the consumer, not by this callback.
+- `children?: ReactNode` — `Dialog.Icon`, `Dialog.Title`, `Dialog.Content`, `Dialog.Actions`.
+- `variant?: 'basic' | 'fullscreen'` — Default: `'basic'`. Dialog anatomy.
+- `dismissable?: boolean` — Default: `true`. Whether a scrim tap and the Android back button dismiss the dialog. Set `false` for a dialog the user must resolve with one of its actions.
+- `containerColor?: string` — Default: `surfaceContainerHigh (basic) / surface (fullscreen)`. Override the container (surface) color.
+- `closeIcon?: IconSource` — Default: `'close'`. Icon for the fullscreen variant's leading close button.
+- `closeAccessibilityLabel?: string` — Screen-reader label for the fullscreen close button. @default 'Close'
+- `scrimAccessibilityLabel?: string` — Screen-reader label for the scrim's dismiss action. @default 'Close dialog'
+- `role?: ViewProps['role']` — Default: `'dialog'`. Announced role. An MD3 dialog is a plain `'dialog'`; pass `'alertdialog'` only for one that interrupts the user with something they must resolve (destructive confirmation, error), since assistive technology treats that role as urgent.
+- `accessibilityLabel?: string` — Accessible name for the dialog. Derived from `Dialog.Title` when its headline is plain text, also text with `{expressions}`, so this is only needed when the headline is built from nodes or the dialog has no title.
+- `style?: StyleProp<ViewStyle>` — Style applied to the dialog surface.
+- `scrimStyle?: StyleProp<ViewStyle>` — Style applied to the scrim. Ignored by the fullscreen variant.
+- `testID?: string` — Test id applied to the dialog surface.
+- Inherits `ViewProps`
+
+#### Dialog.Icon
+
+Optional 24dp hero icon in `secondary`. Its presence centers the headline.
+
+Props:
+- `icon: IconSource` — Icon to display. Accepts a string name (resolved via the theme's `iconResolver`), a pre-rendered element, or a render function.
+- `color?: string` — Override the icon color. @default theme.colors.secondary
+- `size?: number` — Override the icon size in dp. @default 24
+- `style?: StyleProp<ViewStyle>`
+
+#### Dialog.Title
+
+Headline — `headlineSmall` in the basic variant, `titleLarge` in the fullscreen header.
+
+Props:
+- `children: ReactNode` — Headline text, or arbitrary nodes when a plain string isn't enough.
+- `color?: string` — Override the headline color. @default theme.colors.onSurface
+- `style?: StyleProp<TextStyle>`
+
+#### Dialog.Content
+
+Supporting text (strings get `bodyMedium` / `onSurfaceVariant`) or arbitrary content.
+
+Props:
+- `children: ReactNode` — Supporting text or arbitrary content. Strings and numbers, also text with `{expressions}`, are wrapped in MD3 supporting-text styling. Anything else renders as given, so text beside an element needs its own `Text`.
+- `color?: string` — Override the supporting-text color. @default theme.colors.onSurfaceVariant
+- `style?: StyleProp<ViewStyle>`
+
+#### Dialog.Actions
+
+End-aligned row of text buttons, 8dp gap. Moves into the header in the fullscreen variant.
+
+Props:
+- `children: ReactNode` — Action buttons — text `Button`s per MD3.
+- `style?: StyleProp<ViewStyle>`
+
+
+---
+
+### BottomSheet
+
+```tsx
+import { BottomSheet } from '@rootnative/material3/bottom-sheet'
+
+// Requires a <PortalHost> at the app root. Content-sized, drag the handle
+// down (or tap the scrim / Android back) to dismiss. On iOS and Android it
+// lays out above the on-screen keyboard: no KeyboardAvoidingView needed.
+<BottomSheet visible={open} onDismiss={close}>
+  <ShareActions />
+</BottomSheet>
+
+// Snap points: dp numbers or percentages of the portal host's height.
+// Indices are ascending by resolved height; below the lowest one, a
+// release dismisses. Scrollable content brings its own ScrollView. The
+// drag gesture is on the handle, so the two never conflict.
+<BottomSheet
+  visible={open}
+  onDismiss={close}
+  snapPoints={['50%', '90%']}
+  onSnapIndexChange={setIndex}
+>
+  <ScrollView><Places /></ScrollView>
+</BottomSheet>
+
+// Standard sheet: no scrim, screen behind stays interactive
+<BottomSheet visible={open} onDismiss={close} variant="standard">…</BottomSheet>
+
+// Only an action closes it. A drag springs back, and the scrim does nothing.
+<BottomSheet visible={open} onDismiss={close} dismissable={false}>…</BottomSheet>
+```
+
+Props:
+- `visible: boolean` — Whether the sheet is shown. Exit animations run before it unmounts.
+- `onDismiss: () => void` — Called when the user dismisses the sheet — a drag below the lowest snap point, a scrim tap, or the Android back button. Set `visible` to `false` in response, or the sheet stays mounted off screen.
+- `children?: ReactNode` — Sheet content. Renders below the drag handle; scrolling is yours.
+- `variant?: 'modal' | 'standard'` — Default: `'modal'`. Sheet behavior.
+- `snapPoints?: BottomSheetSnapPoint[]` — Resting heights the sheet snaps to, e.g. `[240, '90%']`. A percentage is of the portal host's height below the status bar. The sheet is sized to the tallest one; indices used by `snapIndex` / `defaultSnapIndex` / `onSnapIndexChange` refer to the points sorted ascending by resolved height. Omit to size the sheet to its content with a single snap.
+- `snapIndex?: number` — Snap index to settle at. Changing it animates the sheet there; the user can still drag to other snaps, reported through `onSnapIndexChange`.
+- `defaultSnapIndex?: number` — Default: `0`. Snap index the sheet opens at.
+- `onSnapIndexChange?: (index: number) => void` — Called when the sheet settles at a different snap point.
+- `dismissable?: boolean` — Default: `true`. Whether the scrim tap, the Android back button, and a downward drag past the lowest snap point dismiss the sheet. When `false`, drags below the lowest snap rubber-band back.
+- `showDragHandle?: boolean` — Default: `true`. Whether the drag handle is shown. Without it the sheet cannot be dragged — dismissal is limited to the scrim and the back button.
+- `insetBottom?: boolean` — Default: `true`. Whether the sheet's content is padded by the bottom safe-area inset. The container color still extends under the inset.
+- `containerColor?: string` — Default: `surfaceContainerLow`. Override the container (surface) color.
+- `hostName?: string` — Render into a specific named `PortalHost`.
+- `style?: StyleProp<ViewStyle>` — Style applied to the sheet surface.
+- `scrimStyle?: StyleProp<ViewStyle>` — Style applied to the scrim. Ignored by the standard variant.
+- `scrimAccessibilityLabel?: string` — Screen-reader label for the scrim's dismiss action. @default 'Close sheet'
+- `dragHandleAccessibilityLabel?: string` — Screen-reader label for the drag handle. @default 'Drag handle'
+- `testID?: string` — Test id applied to the sheet surface.
+- Inherits `ViewProps`
+
+---
+
+### SideSheet
+
+```tsx
+import { SideSheet } from '@rootnative/material3/side-sheet'
+
+// Modal (default): renders through Portal behind a 32% scrim and slides in
+// from the end edge (the right edge in LTR). The close button, a scrim press,
+// Android back and Escape call onDismiss. Needs a root PortalHost.
+<SideSheet
+  visible={open}
+  onDismiss={() => setOpen(false)}
+  headline="Filters"
+  actions={
+    <>
+      <Button onPress={apply}>Save</Button>
+      <Button variant="outlined" onPress={() => setOpen(false)}>Cancel</Button>
+    </>
+  }
+>
+  <FilterForm />  {/* scrolls between the header and the actions */}
+</SideSheet>
+
+// A second level: onBack adds a back button before the headline.
+<SideSheet visible={open} onDismiss={close} headline="Price" onBack={showFilters}>…</SideSheet>
+
+// edge="start" enters from the start edge. detached adds a 16dp margin and
+// rounds all four corners. width sets the width and the slide distance.
+<SideSheet visible={open} onDismiss={close} edge="start" detached width={320}>…</SideSheet>
+
+// Standard: renders in place, beside the main content, which stays
+// interactive. Put it in a row. onDismiss is optional and only drives the
+// close button; the type rejects the other modal props.
+<View style={{ flex: 1, flexDirection: 'row' }}>
+  <MainContent style={{ flex: 1 }} />
+  <Divider orientation="vertical" />
+  {open ? (
+    <SideSheet variant="standard" headline="Details" onDismiss={() => setOpen(false)}>
+      <Details />
+    </SideSheet>
+  ) : null}
+</View>
+```
+
+Props:
+- `children?: ReactNode` — Sheet content. It scrolls between the header and the actions.
+- `headline?: string` — Headline in `titleLarge` at the top of the sheet. It is also the accessible name of the sheet when `accessibilityLabel` is not set.
+- `headingLevel?: 1 | 2 | 3 | 4 | 5 | 6` — Default: `2`. The outline level of the headline on web, where it renders as `<hN>`. Native has no heading levels and ignores it.
+- `onBack?: () => void` — Shows a back button before the headline and calls this on press. Use it when the sheet shows a second level of content.
+- `backIcon?: IconSource` — Default: `'arrow-left' ('arrow-right' in RTL)`. Icon for the back button.
+- `backAccessibilityLabel?: string` — Default: `'Back'`. Screen-reader label for the back button.
+- `closeIcon?: IconSource` — Default: `'close'`. Icon for the close button. The close button shows when the sheet has an `onDismiss`.
+- `closeAccessibilityLabel?: string` — Default: `'Close'`. Screen-reader label for the close button.
+- `actions?: ReactNode` — Action buttons in a row below the content, such as a filled "Save" and an outlined "Cancel". The row stays in place while the content scrolls.
+- `showActionsDivider?: boolean` — Default: `true`. Whether a divider separates the actions from the content. Ignored without `actions`.
+- `detached?: boolean` — Default: `false`. Whether the sheet is detached from the screen edges by a 16dp margin, with all four corners rounded. On each edge that `insetTop`, `insetBottom` or `insetSides` turns on, the margin starts at the safe-area inset, so the whole sheet stays clear of the notch.
+- `width?: number` — Default: `256`. Width of the sheet in dp. A modal sheet shrinks on a narrow window, so a strip of scrim stays visible. Set the width here and not in `style`: the slide distance of a modal sheet comes from this value.
+- `insetTop?: boolean` — Default: `true for 'modal', false for 'standard'`. Whether the sheet's content is padded by the top safe-area inset. The container color still extends under the inset. A detached sheet adds the inset to its margin instead.
+- `insetBottom?: boolean` — Default: `true for 'modal', false for 'standard'`. Whether the sheet's content is padded by the bottom safe-area inset. A detached sheet adds the inset to its margin instead.
+- `insetSides?: boolean` — Default: `true for 'modal', false for 'standard'`. Whether the sheet's content is padded by the safe-area inset of the screen edge it sits on, which `edge` picks. In landscape this keeps the content clear of the notch. The inset is 0 in portrait. A detached sheet adds the inset to its margin instead.
+- `containerColor?: string` — Default: `surfaceContainerLow for 'modal', surface for 'standard'`. Override the sheet background.
+- `contentColor?: string` — Default: `onSurface for the headline, onSurfaceVariant for the icons`. Override the color of the headline and of the back and close icons. The hover and press layers of the two buttons derive from it.
+- `headlineStyle?: StyleProp<TextStyle>` — Style applied to the headline `Text`.
+- `style?: StyleProp<ViewStyle>` — Style applied to the sheet surface.
+- `accessibilityLabel?: string` — Screen-reader label for the sheet. Defaults to `headline`. A modal sheet is announced as a dialog, so it needs a name.
+- `testID?: string` — Test id applied to the sheet surface. A modal sheet's scrim carries `<testID>-scrim`, and the layer that slides carries `<testID>-layer`.
+- `variant?: 'modal' | 'standard'` — Default: `'modal'`. `'modal'` slides in over the content behind a scrim and renders through `Portal`. `'standard'` renders in place, beside the main content, which stays interactive.
+- `visible: boolean` — **Modal only, required.** Whether the sheet is shown. Exit animations run before it unmounts.
+- `onDismiss: () => void` — **Required on a modal sheet, optional on a standard one.** Called by the close button, which shows only when `onDismiss` is set. On a modal sheet a scrim press, Android back and Escape on the web also call it.
+- `dismissable?: boolean` — Modal only. Default: `true`. Whether the scrim press, Android back, and Escape dismiss the sheet. The close button always calls `onDismiss`.
+- `edge?: 'start' | 'end'` — Modal only. Default: `'end'`. Screen edge the sheet enters from; `'end'` is the right edge in LTR.
+- `hostName?: string` — Modal only. Render into a named `PortalHost`.
+- `scrimStyle?: StyleProp<ViewStyle>` — Modal only. Style for the scrim.
+- `scrimAccessibilityLabel?: string` — Modal only. Default: `'Close side sheet'`.
+The type rejects every modal-only prop on `variant="standard"`.
+- Inherits `ViewProps` (except `children`, `style`)
+
+---
+
+### Snackbar
+
+```tsx
+import {
+  SnackbarProvider,
+  snackbarOffsetFor,
+  useSnackbar,
+  useSnackbarOffset,
+} from '@rootnative/material3/snackbar'
+import { FAB_SIZES } from '@rootnative/material3/fab'
+import { NAVIGATION_BAR_HEIGHT } from '@rootnative/material3/navigation-bar'
+
+// Mount once, inside <ThemeProvider> and inside <PortalHost>.
+// `bottomOffset` is the app-wide default. Use it when every screen has the
+// same bars at the bottom. The layer already adds its own 16dp margin and the
+// safe-area inset, so don't include either in the number.
+<PortalHost>
+  <SnackbarProvider bottomOffset={0}>
+    <App />
+  </SnackbarProvider>
+</PortalHost>
+
+// When only SOME screens carry a FAB, raise the offset from the screen that
+// owns it instead. It applies while that screen is mounted and reverts on
+// unmount, so the constant lives next to the component that determines it.
+function ComposeScreen() {
+  useSnackbarOffset(snackbarOffsetFor(FAB_SIZES.baseline))   // 56 + 16 = 72
+  return <FAB icon="plus" accessibilityLabel="Compose" onPress={compose} />
+}
+
+// A bar sits on the bottom edge, so its height is the offset as it is. Not
+// through snackbarOffsetFor: that adds a FAB's 16dp margin (a 32dp gap).
+// BOTTOM_APP_BAR_HEIGHT does the same for a BottomAppBar.
+function BottomNav() {
+  useSnackbarOffset(NAVIGATION_BAR_HEIGHT)                    // 80
+  return <NavigationBar items={destinations} value={tab} onValueChange={setTab} />
+}
+
+// Imperative only: there is no <Snackbar visible> component.
+const snackbar = useSnackbar()
+
+snackbar.show({ message: 'Photo saved' })                      // 4s
+snackbar.show({ message: 'Saved', duration: 'long' })          // 10s
+
+// An action makes it indefinite by default
+snackbar.show({ message: 'Message deleted', actionLabel: 'Undo', onAction: undo })
+
+// Indefinite with no action needs a way out
+snackbar.show({ message: 'Offline', duration: 'indefinite', showCloseIcon: true })
+
+// One at a time, FIFO. `replace` jumps the visible one.
+const id = snackbar.show({ message: 'First' })
+snackbar.show({ message: 'Urgent', replace: true })
+snackbar.hide(id)   // specific, visible or queued
+snackbar.hide()     // whatever is visible
+snackbar.clear()    // visible + queue
+```
+
+#### SnackbarProvider
+
+Owns the queue. Mount once, inside `ThemeProvider` and inside `PortalHost`.
+
+Props:
+- `children: ReactNode`
+- `bottomOffset?: number` — Default: `0`. Extra space below the snackbar, on top of the safe-area bottom inset. Set this to clear a FAB or a bottom navigation bar.
+- `style?: StyleProp<ViewStyle>` — Style applied to the snackbar surface.
+
+#### useSnackbar().show(options)
+
+Enqueues a snackbar and returns its id. `hide(id?)` dismisses one (visible or queued); `clear()` drops everything.
+
+Props:
+- `message: string` — The message. One line where possible, two at most per MD3.
+- `actionLabel?: string` — Label for the single trailing action.
+- `onAction?: () => void` — Called when the action is pressed. The snackbar dismisses afterwards.
+- `duration?: 'short' | 'long' | 'indefinite' | number` — Default: `'short' — or `'indefinite'` when `actionLabel` is set, since an`. Visible duration. action the user never sees is worse than one that waits.
+- `showCloseIcon?: boolean` — Default: `false`. Show a trailing close button. Required reading for an `'indefinite'` snackbar with no action — otherwise there is no way out.
+- `closeIcon?: IconSource` — Icon for the close button. @default 'close'
+- `closeAccessibilityLabel?: string` — Screen-reader label for the close button. @default 'Dismiss'
+- `onDismiss?: (reason: SnackbarDismissReason) => void` — Called once the snackbar leaves, with the reason it left.
+- `containerColor?: string` — Override the container color. @default theme.colors.inverseSurface
+- `contentColor?: string` — Override the message color. @default theme.colors.inverseOnSurface
+- `actionColor?: string` — Override the action label color. @default theme.colors.inversePrimary
+- `replace?: boolean` — Default: `false`. Replace the visible snackbar instead of queueing behind it. The replaced one dismisses with reason `'replaced'`.
+
+---
+
+### Menu
+
+```tsx
+import { Menu } from '@rootnative/material3/menu'
+import { Divider } from '@rootnative/material3/divider'
+
+// Self-managing: no `visible` prop. Menu hooks the anchor's press to open and
+// closes on an outside press, an item press, or Android back. The anchor must
+// be a single element that accepts `onPress`; its own onPress still fires.
+<Menu align="end" anchor={<IconButton icon="dots-vertical" accessibilityLabel="More" />}>
+  <Menu.Item label="Edit" leadingIcon="pencil-outline" onPress={edit} />
+  <Menu.Item label="Duplicate" leadingIcon="content-copy" onPress={duplicate} />
+  <Divider />
+  <Menu.Item label="Delete" leadingIcon="trash-can-outline" contentColor={theme.colors.error} onPress={del} />
+</Menu>
+
+// Controlled: you own visibility, and Menu never toggles itself.
+<Menu
+  visible={open}
+  onDismiss={() => setOpen(false)}
+  anchor={<Button onPress={() => setOpen(true)}>Sort</Button>}
+>
+  {/* selected draws the MD3 selected item and sets aria-checked;
+      closeOnPress={false} keeps the menu open while you choose */}
+  <Menu.Item label="Name" selected={sort === 'name'} closeOnPress={false} onPress={() => setSort('name')} />
+  <Menu.Item label="Size" selected={sort === 'size'} closeOnPress={false} onPress={() => setSort('size')} />
+  <Divider />
+  {/* checked is an on/off setting; flip it in onPress */}
+  <Menu.Item label="Show hidden files" checked={showHidden} closeOnPress={false} onPress={() => setShowHidden(!showHidden)} />
+</Menu>
+
+// The MD3 Expressive vertical menu: a 16dp corner, items 4dp in from the edge,
+// 12dp outer corners on the first and the last item, and a tertiaryContainer
+// selection. The menu sets each item's corners from its place, so pass the
+// items directly, in an array, or in a fragment.
+<Menu variant="vertical" anchor={anchor}>
+  <Menu.Item label="Edit" leadingIcon="pencil-outline" onPress={edit} />
+  <Menu.Item label="Delete" leadingIcon="trash-can-outline" onPress={del} />
+</Menu>
+
+// Groups, in a vertical menu only. Two or more groups each get their own
+// surface, 2dp apart, and the menu surface is a clear column. The label is the
+// group name for a screen reader. Children outside a Menu.Group form a group
+// of their own.
+<Menu variant="vertical" anchor={anchor}>
+  <Menu.Group label="Sort by">
+    <Menu.Item label="Name" selected={sort === 'name'} closeOnPress={false} onPress={() => setSort('name')} />
+    <Menu.Item label="Size" selected={sort === 'size'} closeOnPress={false} onPress={() => setSort('size')} />
+  </Menu.Group>
+  <Menu.Group>
+    <Menu.Item label="Show hidden files" checked={showHidden} closeOnPress={false} onPress={() => setShowHidden(!showHidden)} />
+  </Menu.Group>
+</Menu>
+
+// colorStyle="vibrant", in a vertical menu only: the groups on tertiaryContainer
+// with onTertiaryContainer content, and a selected item on tertiary.
+<Menu variant="vertical" colorStyle="vibrant" anchor={anchor}>
+  <Menu.Item label="Edit" leadingIcon="pencil-outline" onPress={edit} />
+  <Menu.Item label="Pin" leadingIcon="pin-outline" checked={pinned} onPress={togglePin} />
+</Menu>
+
+// A vertical item also takes supportingText (bodyMedium, under the label) and
+// selectedLeadingIcon, the leading icon while it is selected or checked. With
+// no leadingIcon, the selected icon grows in and fades in. A baseline menu
+// ignores both and warns in dev.
+<Menu variant="vertical" anchor={anchor}>
+  <Menu.Item label="Name" selected={sort === 'name'} selectedLeadingIcon="check" onPress={() => setSort('name')} />
+  <Menu.Item label="Archive" leadingIcon="archive-outline" supportingText="Hide it from the list" onPress={archive} />
+</Menu>
+
+// Placement is a preference: a menu that doesn't fit flips to the roomier side,
+// shifts back inside the screen margin horizontally, and scrolls when capped.
+// `align` is logical: 'start' is the left edge in LTR and the right edge in RTL.
+<Menu side="top" align="center" offset={8} anchor={anchor}>…</Menu>
+
+// Item anatomy
+<Menu.Item label="New window" leadingIcon="window-maximize" trailingText="⌘N" />
+<Menu.Item label="Open recent" leadingIcon="history" trailingIcon="chevron-right" />
+<Menu.Item label="Paste" disabled />
+```
+
+Props:
+- `anchor: ReactNode` — The trigger. Rendered where the `<Menu>` sits in the tree, wrapped in a measuring `View`. When `visible` is omitted the menu manages its own open state, and it needs to hook the trigger's press: pass a single element that accepts `onPress` (any Root Native pressable does). The element's own `onPress` still fires.
+- `children?: ReactNode` — `Menu.Item`s, `Divider`s, or arbitrary content. A vertical menu also takes `Menu.Group`s.
+- `variant?: 'baseline' | 'vertical'` — Default: `'baseline'`. The MD3 menu style. `'baseline'` has a 4dp corner, and its items span the full width. `'vertical'`, the MD3 Expressive menu, has a 16dp corner, and its items sit 4dp in from the edge with their own rounded corners. In a vertical menu, the place of a `Menu.Item` sets its corners, and the place of a `Menu.Group` sets the corners of its surface. The menu sees an item or a group that is a direct child, in an array, or in a fragment. An item inside another component of yours takes the middle shape.
+- `colorStyle?: 'standard' | 'vibrant'` — Default: `'standard'`. The colors of a vertical menu. `'standard'` puts the groups on `surfaceContainerLow`, and a selected item on `tertiaryContainer`. `'vibrant'` puts the groups on `tertiaryContainer`, with `onTertiaryContainer` content, and a selected item on `tertiary`. Vertical menu only: a baseline menu ignores it and warns in development.
+- `visible?: boolean` — Controlled visibility. Omit to let the menu open itself on an anchor press and close itself on an outside press, an item press, or Android back.
+- `onDismiss?: () => void` — Called when the menu closes — outside press, item press, or Android back. Required to close a controlled menu; optional otherwise.
+- `side?: 'top' | 'bottom'` — Default: `'bottom'`. Side of the anchor the menu prefers. It flips to the other side when it does not fit and that side is roomier.
+- `align?: 'start' | 'center' | 'end'` — Default: `'start'`. Cross-axis alignment against the anchor.
+- `offset?: number` — Default: `0`. Gap between the anchor edge and the menu, in dp.
+- `screenMargin?: number` — Default: `8`. Minimum distance the menu keeps from every screen edge, in dp. The edges are inside the safe-area insets, so the menu stays off the system bars.
+- `maxHeight?: number` — Cap the menu's height in dp, scrolling past it. Only ever makes the menu shorter: the space available on the resolved side still wins, since a menu taller than that would put items where they cannot be seen. Reach for it when a long menu *could* fill the screen but shouldn't — 30 items with room for all of them is a wall of text, and `maxHeight={280}` reads better.
+- `containerColor?: string` — Override the container (surface) color. The default is `surfaceContainer`, or in the vertical variant `surfaceContainerLow` (`tertiaryContainer` when vibrant). In a vertical menu of two or more groups, it colors each group.
+- `hostName?: string` — Name of the `PortalHost` to render into. Defaults to the root host, which is what puts the menu above every other layer.
+- `style?: StyleProp<ViewStyle>` — Style applied to the menu surface. In a vertical menu of two or more groups, the surface is a clear column, and each group draws its own.
+- `anchorStyle?: StyleProp<ViewStyle>` — Style applied to the `View` wrapping the anchor.
+- `dismissAccessibilityLabel?: string` — Default: `'Close menu'`. Screen-reader label for the full-screen region that closes the menu on an outside press.
+- `testID?: string` — Test id applied to the menu surface.
+- Inherits `ViewProps`
+
+#### Menu.Item
+
+One choice. Pressing it closes the menu unless `closeOnPress` is `false`.
+
+Props:
+- `label: string` — Item text.
+- `leadingIcon?: IconSource` — Leading icon at 24dp, or 20dp in a vertical menu. Accepts a string name (resolved via the theme's `iconResolver`), a pre-rendered element, or a render function.
+- `trailingIcon?: IconSource` — Trailing icon at 24dp, or 20dp in a vertical menu. Mutually exclusive with `trailingText` in practice.
+- `trailingText?: string` — Trailing text — a keyboard shortcut or a short status.
+- `supportingText?: string` — Supporting text under the label, in `bodyMedium`. It wraps when it is longer than the menu is wide. Vertical menu only: a baseline menu ignores it and warns in development.
+- `selectedLeadingIcon?: IconSource` — Leading icon at 20dp while the item is selected or checked. With a `leadingIcon`, it replaces that icon while the item is selected. With no `leadingIcon`, it grows in and fades in on selection, and the label moves to make room. Vertical menu only: a baseline menu ignores it and warns in development.
+- `onPress?: () => void` — Called when the item is pressed.
+- `closeOnPress?: boolean` — Default: `true`. Whether pressing the item closes the menu. Set `false` for an item that toggles something and should stay open.
+- `disabled?: boolean` — Greys the item out at 38% and stops it responding.
+- `containerColor?: string` — Override the item's container background. Hover/press/focus state-layer colors are derived from it automatically. It also replaces the container of a selected or checked item.
+- `contentColor?: string` — Override every piece of content the item renders — label, both icons, and trailing text — and the state-layer colors derived from it. Defaults are `onSurface` for the label and `onSurfaceVariant` for the rest, or `onTertiaryContainer` for all of it in a vibrant menu. On a selected or checked item, all of it is `onSecondaryContainer`, or `onTertiaryContainer` in a vertical menu (`onTertiary` when vibrant).
+- `labelStyle?: StyleProp<TextStyle>` — Style applied to the label `Text` only — does not affect the icons.
+- `style?: StyleProp<ViewStyle>` — Style applied to the item container. Static form only — the function form `(state) => style` is not supported because the item drives its background through Reanimated. Use `containerColor` / `contentColor` instead.
+- `testID?: string` — Test id applied to the item container.
+- `selected?: boolean` — Makes the item one choice of a single-choice group, such as a sort order. `true` draws the MD3 selected item: `secondaryContainer` with `onSecondaryContainer` content, or in a vertical menu `tertiaryContainer` with `onTertiaryContainer` content and 12dp corners (`tertiary` with `onTertiary` content when vibrant). A screen reader hears `aria-checked`; the web renders `role="menuitemradio"`. Set it on every item of the group. Controlled only. Mutually exclusive with `checked`.
+- `checked?: boolean` — Makes the item an on/off setting, such as "Show hidden files". Same colors and `aria-checked`; the web renders `role="menuitemcheckbox"`. Controlled only: flip it in `onPress`. Mutually exclusive with `selected` — the type rejects both together.
+
+#### Menu.Group
+
+A group of items with an optional label, in a vertical menu only. Two or more groups each draw their own surface with their position shape. One group stays on the menu surface. In a baseline menu it renders its children with no label, and warns in dev.
+
+Props:
+- `label?: string` — The group label, in `labelLarge`, above the items. A screen reader hears it as the name of the group.
+- `children?: ReactNode` — The `Menu.Item`s of the group, `Divider`s, or arbitrary content.
+- `style?: StyleProp<ViewStyle>` — Style applied to the group. In a menu of two or more groups, that is the group surface.
+- `testID?: string` — Test id applied to the group.
+- Inherits `ViewProps`
+
+---
+
+### Tooltip
+
+```tsx
+import { Tooltip } from '@rootnative/material3/tooltip'
+
+// Plain: hover on the web, long press on touch, down again after 1.5s. The anchor
+// must accept `onLongPress` (every Root Native pressable does); its own
+// onLongPress still fires. A press on the anchor hides the tooltip.
+<Tooltip anchor={<IconButton icon="heart-outline" accessibilityLabel="Favourite" />}>
+  Add to favourites
+</Tooltip>
+
+// Placement is a preference: a tooltip that doesn't fit flips to the roomier
+// side and shifts back inside the screen margin. `align` is logical —
+// 'start' is the left edge in LTR, the right edge in RTL.
+<Tooltip side="bottom" align="start" offset={8} anchor={anchor}>Move to archive</Tooltip>
+
+// duration={0} keeps a plain tooltip up until a hover out or a press.
+<Tooltip duration={0} anchor={anchor}>Stays up</Tooltip>
+
+// Rich: subhead + actions, persistent until an outside press, an action, or
+// Android back. `subhead`/`actions` are ignored by the plain variant.
+<Tooltip
+  variant="rich"
+  subhead="Rich tooltip"
+  actions={<Button variant="text" onPress={learnMore}>Learn more</Button>}
+  anchor={<IconButton icon="information-outline" accessibilityLabel="About sync" />}
+>
+  Rich tooltips bring attention to a feature that warrants a sentence.
+</Tooltip>
+
+// Controlled: the anchor stops opening it, but the timeout, an outside press,
+// and Android back still report through onDismiss.
+<Tooltip visible={open} onDismiss={() => setOpen(false)} anchor={anchor}>Saved</Tooltip>
+```
+
+Props:
+- `anchor: ReactNode` — The control the tooltip describes. Rendered where the `<Tooltip>` sits in the tree, wrapped in a measuring view that watches for hover. Touch devices open the tooltip on a long press, which needs the anchor to accept `onLongPress` — every Root Native pressable does. Its own `onLongPress` still fires. On web, react-native-web cancels the click of a mouse press that is held for the long-press delay, so the tooltip adds the long press only on a device with no hover, or to an anchor that has its own `onLongPress`.
+- `children?: ReactNode` — Supporting text, or arbitrary nodes when a plain string isn't enough. Strings and numbers, also text with `{expressions}`, are wrapped in the variant's supporting-text styling. Text beside an element needs its own `Text`.
+- `variant?: 'plain' | 'rich'` — Default: `'plain'`. Tooltip anatomy.
+- `subhead?: string` — Subhead above the supporting text. Rich tooltips only.
+- `actions?: ReactNode` — Action buttons below the supporting text — text `Button`s per MD3. Rich tooltips only.
+- `visible?: boolean` — Controlled visibility. Omit to let the tooltip show itself on hover or a long press, and hide itself on hover out, on an anchor press, after `duration` (plain), or on an outside press / Android back (rich).
+- `onDismiss?: () => void` — Called when the tooltip hides — hover out, anchor press, the plain variant's timeout, or a rich tooltip's outside press / Android back. Required to close a controlled tooltip; optional otherwise.
+- `side?: 'top' | 'bottom'` — Default: `'top'`. Side of the anchor the tooltip prefers. It flips to the other side when it does not fit and that side is roomier.
+- `align?: 'start' | 'center' | 'end'` — Default: `'center'`. Cross-axis alignment against the anchor.
+- `offset?: number` — Default: `4`. Gap between the anchor edge and the tooltip, in dp.
+- `screenMargin?: number` — Default: `8`. Minimum distance the tooltip keeps from every screen edge, in dp. The edges are inside the safe-area insets, so the tooltip stays off the system bars.
+- `duration?: number` — Default: `1500`. How long a plain tooltip stays up, in milliseconds. `0` keeps it up until something else hides it. Ignored by the rich variant, which is persistent by definition.
+- `containerColor?: string` — Default: `inverseSurface (plain) / surfaceContainer (rich)`. Override the container (surface) color.
+- `contentColor?: string` — Default: `inverseOnSurface (plain) / onSurfaceVariant (rich)`. Override the text color — the supporting text, plus the subhead on a rich tooltip. Nodes passed as `children` or `actions` are yours to color.
+- `hostName?: string` — Name of the `PortalHost` to render into. Defaults to the root host, which is what puts the tooltip above every other layer.
+- `style?: StyleProp<ViewStyle>` — Style applied to the tooltip surface.
+- `textStyle?: StyleProp<TextStyle>` — Style applied to the supporting-text `Text` only.
+- `anchorStyle?: StyleProp<ViewStyle>` — Style applied to the view wrapping the anchor.
+- `dismissAccessibilityLabel?: string` — Default: `'Close tooltip'`. Screen-reader label for the region that closes a rich tooltip on an outside press. Plain tooltips never render one.
+- `testID?: string` — Test id applied to the tooltip surface.
+- Inherits `ViewProps`
+
+---
+
+### Tabs
+
+```tsx
+import { Tabs } from '@rootnative/material3/tabs'
+
+// A bar, not a navigator: Tabs reports the press, you own the panels/routes.
+// Controlled…
+<Tabs
+  items={[
+    { value: 'flights', label: 'Flights' },
+    { value: 'trips', label: 'Trips' },
+    { value: 'explore', label: 'Explore' },
+  ]}
+  value={section}
+  onValueChange={setSection}
+/>
+
+// …or uncontrolled, starting on `defaultValue` (falls back to the first item).
+<Tabs items={items} defaultValue="trips" onValueChange={load} />
+
+// Primary stacks an icon above the label (64dp) and matches the indicator to
+// the label; secondary keeps the icon inline (48dp) with a full-width 2dp one.
+<Tabs variant="secondary" items={[{ value: 'a', label: 'Albums', icon: 'album' }]} />
+
+// Scrollable: natural tab widths (min 90dp) instead of an equal split, with the
+// active tab scrolled into view. `edgePadding` pads before/after the row.
+<Tabs scrollable items={manyItems} edgePadding={16} />
+
+// Overrides: containerColor (row), contentColor (inactive), selectedContentColor
+// (active), indicatorColor, labelStyle. Disabled items stay at the MD3 38%.
+<Tabs items={[{ value: 'x', label: 'Deleted', disabled: true }]} showDivider={false} />
+```
+
+Props:
+- `items: TabItem[]` — The tabs to render.
+- `value?: string` — Value of the active tab (controlled).
+- `defaultValue?: string` — Value of the initially active tab (uncontrolled). Defaults to the first item — a tab row with nothing active reads as broken.
+- `onValueChange?: (value: string) => void` — Called with the value of the tab that was pressed.
+- `position?: SharedValue<number>` — The page position of a pager under the row, as the index of the page plus the fraction of the swipe toward the next one, on the UI thread. When set, the indicator moves with the finger between the tabs on each side of the position, in `items` order, instead of springing to the active tab when `value` changes. Keep `value` in sync from the pager's page-selected event: it still drives the active tab colors, and it scrolls a scrollable row to the selected tab. Pass a Reanimated shared value written from the pager's UI-thread scroll handler; a value written from the JS thread lags behind the finger under load.
+- `variant?: 'primary' | 'secondary'` — Default: `'primary'`. Tab anatomy.
+- `scrollable?: boolean` — Default: `false`. Lay the tabs out at their natural width and scroll horizontally, instead of dividing the row equally between them. Reach for it past four tabs, or when the labels are long enough to truncate.
+- `edgePadding?: number` — Default: `52`. Padding before the first and after the last tab, in dp. Scrollable rows only — a fixed row divides the full width between its tabs.
+- `showDivider?: boolean` — Default: `true`. Whether the 1dp divider is drawn along the bottom of the row.
+- `containerColor?: string` — Default: `surface`. Override the row background.
+- `contentColor?: string` — Default: `onSurfaceVariant`. Override the label and icon color of inactive tabs.
+- `selectedContentColor?: string` — Default: `primary (primary variant) / onSurface (secondary variant)`. Override the label and icon color of the active tab. State-layer colors are derived from it automatically.
+- `indicatorColor?: string` — Default: `primary`. Override the active indicator color.
+- `labelStyle?: StyleProp<TextStyle>` — Style applied to every tab's label `Text` — does not affect the icons.
+- `style?: StyleProp<ViewStyle>` — Style applied to the row container.
+- `accessibilityLabel?: string` — Screen-reader label for the tab row itself.
+- `testID?: string` — Test id applied to the row container.
+- Inherits `ViewProps` (except `children`)
+
+#### TabItem
+
+One tab. `value` is what `onValueChange` reports and what `value` / `defaultValue` match against.
+
+Props:
+- `value: string` — Stable identifier used for selection state and the change callback.
+- `label?: string` — Text label. One line — a label that doesn't fit is truncated.
+- `icon?: IconSource` — Icon at 24dp. Accepts a string name (resolved via the theme's `iconResolver`), a pre-rendered element, or a render function. A primary tab stacks the icon above the label and grows to 64dp; a secondary tab puts it before the label and stays 48dp.
+- `disabled?: boolean` — Greys the tab out at 38% and stops it responding.
+- `accessibilityLabel?: string` — Screen-reader label. Defaults to `label`.
+
+---
+
+### Carousel
+
+```tsx
+import { Carousel } from '@rootnative/material3/carousel'
+import { useInterpolatedStyle } from '@rootnative/inertia'
+import { Motion } from '@rootnative/inertia'
+
+const PLACES = [
+  { id: 'a', title: 'Cabin', uri: 'https://example.com/a.jpg' },
+  { id: 'b', title: 'Shore', uri: 'https://example.com/b.jpg' },
+]
+
+// Multi-browse (default): large, medium and small items that change size
+// as they scroll. 205dp tall, items 186dp wide at most, 8dp apart.
+<Carousel
+  items={PLACES}
+  keyExtractor={(place) => place.id}
+  contentPadding={16}
+  renderItem={({ item }) => (
+    <Image source={{ uri: item.uri }} style={{ flex: 1 }} />
+  )}
+/>
+
+// A label that fades out as the item shrinks
+function Place({ item, progress }) {
+  const fade = useInterpolatedStyle(progress, { opacity: [0, 1] })
+  return (
+    <>
+      <Image source={{ uri: item.uri }} style={StyleSheet.absoluteFill} />
+      <Motion.View style={[{ padding: 16 }, fade]}>
+        <Text>{item.title}</Text>
+      </Motion.View>
+    </>
+  )
+}
+
+// Hero: one large item and a 56dp preview of the next one
+<Carousel variant="hero" items={PLACES} renderItem={Place} />
+
+// Uncontained: one width, no size change, items run past the edge
+<Carousel variant="uncontained" itemWidth={240} items={PLACES} renderItem={Place} />
+
+// Full-screen: vertical, one item per screen. Needs a height.
+<Carousel variant="full-screen" style={{ flex: 1 }} items={PLACES} renderItem={Place} />
+
+// Pressable items, a controlled index, and the imperative handle
+const ref = useRef<CarouselRef>(null)
+<Carousel
+  ref={ref}
+  items={PLACES}
+  index={index}
+  onIndexChange={setIndex}
+  onItemPress={(place) => open(place)}
+  itemAccessibilityLabel={(place) => place.title}
+  renderItem={Place}
+/>
+ref.current?.scrollToIndex(1)
+```
+
+Items clip to `shape.cornerExtraLarge` (28dp) and sit on
+`surfaceContainerHighest`. The multi-browse and hero layouts follow the
+Compose keyline strategy: items mask from both sides around their center,
+the last item ends large at the end edge, and the scroll snaps one item to
+the first large position. `onIndexChange` fires when the first large item
+changes: a user scroll reports each item on the way, and a new `index` or a
+`scrollToIndex` call reports only the item that it scrolls to.
+
+Props:
+- `items: readonly T[]` — The items to show.
+- `renderItem: (info: CarouselItemInfo<T>) => ReactNode` — Draw one item. The node fills the item container, which clips it to the MD3 extra-large corner. Content keeps the large width while the item shrinks; the container masks it from both sides.
+- `keyExtractor?: (item: T, index: number) => string` — Key of an item. Defaults to its index.
+- `variant?: 'multi-browse' | 'hero' | 'uncontained' | 'full-screen'` — Default: `'multi-browse'`. Carousel layout.
+- `itemWidth?: number` — Default: `186`. Preferred width of a large item, in dp. The arrangement scales it so the visible items fill the width. `hero` ignores it: the large item takes the width that the preview leaves. `full-screen` ignores it too.
+- `itemHeight?: number` — Default: `205`. Height of the carousel, in dp. `full-screen` ignores it and takes the height of its `style`, so give that variant a `flex: 1` or a height.
+- `gap?: number` — Default: `8`. Space between two items, in dp.
+- `contentPadding?: number` — Default: `0`. Space before the first item and after the last one, along the scroll axis, in dp.
+- `index?: number` — Index of the first large item (controlled).
+- `defaultIndex?: number` — Default: `0`. Index of the first large item at mount (uncontrolled).
+- `onIndexChange?: (index: number) => void` — Called with the index of the first large item when it changes. A user scroll reports each item that reaches the first large position. A new `index` or a `scrollToIndex` call reports only the item that it scrolls to.
+- `onItemPress?: (item: T, index: number) => void` — Makes every item a button. The item shows the MD3 state layers and a focus ring, and calls this with the item on press.
+- `itemAccessibilityLabel?: (item: T, index: number) => string` — Screen-reader label of an item. Give it with `onItemPress` when the item content has no text of its own.
+- `containerColor?: string` — Default: `surfaceContainerHighest`. Override the item container color, behind the item content. The state layers of a pressable item are derived from it.
+- `style?: StyleProp<ViewStyle>` — Style applied to the carousel.
+- `testID?: string` — Test id applied to the carousel. Each item gets `${testID}-item-${index}`.
+- `ref?: Ref<CarouselRef>` — The imperative handle.
+- Inherits `ViewProps` (except `children`)
+
+---
+
+### NavigationBar
+
+```tsx
+import { NavigationBar } from '@rootnative/material3/navigation-bar'
+
+// A bar, not a navigator: it reports the press, you own the screens/routes.
+// For the system tab bar (Expo Router native tabs): https://rootnative.org/ui/native-tabs/
+// MD3 recommends 3–5 destinations. `selectedIcon` swaps in while active.
+<NavigationBar
+  items={[
+    { value: 'home', label: 'Home', icon: 'home-outline', selectedIcon: 'home' },
+    { value: 'search', label: 'Search', icon: 'magnify' },
+    { value: 'library', label: 'Library', icon: 'bookshelf' },
+  ]}
+  value={destination}
+  onValueChange={setDestination}
+  insetBottom // adds the safe-area bottom inset below the 80dp bar
+/>
+
+// Uncontrolled, starting on `defaultValue` (falls back to the first item).
+<NavigationBar items={items} defaultValue="search" onValueChange={go} />
+
+// Label modes: 'always' (default), 'selected' (only the active label, faded
+// in), 'never' (icons only). The label still names the item for screen readers.
+<NavigationBar labelVisibility="selected" items={items} />
+
+// Overrides: containerColor (bar), contentColor (inactive), selectedContentColor
+// (active icon+label), indicatorColor (pill), labelStyle. Disabled items stay
+// at the MD3 38%.
+<NavigationBar indicatorColor="#FFD8E4" items={items} />
+```
+
+Props:
+- `items: NavigationBarItem[]` — The destinations to render. MD3 recommends 3–5.
+- `value?: string` — Value of the active destination (controlled).
+- `defaultValue?: string` — Value of the initially active destination (uncontrolled). Defaults to the first item — a navigation bar with nothing active reads as broken.
+- `onValueChange?: (value: string) => void` — Called with the value of the destination that was pressed.
+- `labelVisibility?: 'always' | 'selected' | 'never'` — Default: `'always'`. When destination labels are shown.
+- `insetBottom?: boolean` — Default: `false`. When `true`, wraps the row in a SafeAreaView that adds the bottom inset below the bar's 80dp, so it clears the home indicator. Leave it off when an ancestor (e.g. `Layout` with a `bottom` edge) already handles it.
+- `insetSides?: boolean` — Default: `true`. When `true`, pads the row by the left and right safe-area insets, and inside a `Layout` that pads the sides pulls the background back through that padding. In landscape the bar stays full-bleed and the destinations stay clear of the notch; in portrait both insets are 0. Set it to `false` for a bar nested inside content, where the pulled-out background would show beyond its container.
+- `containerColor?: string` — Default: `surfaceContainer`. Override the bar background.
+- `contentColor?: string` — Default: `onSurfaceVariant`. Override the icon and label color of inactive destinations.
+- `selectedContentColor?: string` — Default: `onSecondaryContainer (icon) / secondary (label)`. Override the icon and label color of the active destination. State-layer colors are derived from it automatically.
+- `indicatorColor?: string` — Default: `secondaryContainer`. Override the active indicator pill color.
+- `labelStyle?: StyleProp<TextStyle>` — Style applied to every destination's label `Text` — does not affect the icons.
+- `style?: StyleProp<ViewStyle>` — Style applied to the bar container.
+- `accessibilityLabel?: string` — Screen-reader label for the bar itself.
+- `testID?: string` — Test id applied to the bar container. Each destination carries `<testID>-item-<value>` and its indicator `<testID>-item-<value>-indicator`.
+- Inherits `ViewProps` (except `children`)
+
+#### NavigationBarItem
+
+One destination. `value` is what `onValueChange` reports and what `value` / `defaultValue` match against.
+
+Props:
+- `value: string` — Stable identifier used for selection state and the change callback.
+- `label: string` — Text label under the icon. One line — a label that doesn't fit is truncated. It grows with the user's text size up to 1.3x, then stops. Also the destination's screen-reader name, so it stays required even when `labelVisibility` hides it.
+- `icon: IconSource` — Icon at 24dp. Accepts a string name (resolved via the theme's `iconResolver`), a pre-rendered element, or a render function.
+- `selectedIcon?: IconSource` — Icon shown while the destination is active — MD3 pairs an outlined resting icon with its filled counterpart. Falls back to `icon`.
+- `badge?: boolean | number | string` — Badge on the icon. `true` renders a small dot. A number or a short string renders a large badge with that content, capped at `999+`. The badge is decorative: put the count in `accessibilityLabel` so a screen reader announces it.
+- `disabled?: boolean` — Greys the destination out at 38% and stops it responding.
+- `accessibilityLabel?: string` — Screen-reader label. Defaults to `label`.
+
+---
+
+### NavigationRail
+
+```tsx
+import { NavigationRail } from '@rootnative/material3/navigation-rail'
+
+// A rail, not a navigator: it reports the press, you own the screens/routes.
+// Same item shape as NavigationBar, so one array serves both widths.
+// MD3 recommends 3–7 destinations. Place it at the start of a full-height row.
+<NavigationRail
+  items={[
+    { value: 'home', label: 'Home', icon: 'home-outline', selectedIcon: 'home' },
+    { value: 'search', label: 'Search', icon: 'magnify' },
+    { value: 'library', label: 'Library', icon: 'bookshelf', badge: 3 },
+  ]}
+  value={destination}
+  onValueChange={setDestination}
+  header={<FAB icon="pencil-outline" accessibilityLabel="Compose" />} // menu button and/or FAB
+/>
+
+// Uncontrolled, starting on `defaultValue` (falls back to the first item).
+<NavigationRail items={items} defaultValue="search" onValueChange={go} />
+
+// `align`: 'top' (default) | 'center' | 'bottom'. The header stays at the top.
+// `labelVisibility`: 'always' | 'selected' | 'never' (indicator grows to a 56dp circle).
+<NavigationRail items={items} align="center" labelVisibility="never" />
+
+// Overrides: containerColor (rail), contentColor (inactive), selectedContentColor
+// (active icon+label), indicatorColor (pill), labelStyle.
+<NavigationRail indicatorColor="#FFD8E4" items={items} />
+```
+
+Props:
+- `items: NavigationRailItem[]` — The destinations to render. MD3 recommends 3–7.
+- `value?: string` — Value of the active destination (controlled).
+- `defaultValue?: string` — Value of the initially active destination (uncontrolled). Defaults to the first item — a rail with nothing active reads as broken.
+- `onValueChange?: (value: string) => void` — Called with the value of the destination that was pressed.
+- `labelVisibility?: NavigationBarLabelVisibility` — Default: `'always'`. When destination labels are shown.
+- `align?: 'top' | 'center' | 'bottom'` — Default: `'top'`. Where the destinations sit along the rail. The header, when given, stays at the top in every mode.
+- `header?: ReactNode` — Content above the destinations: a menu `IconButton`, a `FAB`, or both in a `Column`. MD3 places the FAB here when the screen has one.
+- `containerColor?: string` — Default: `surface`. Override the rail background.
+- `contentColor?: string` — Default: `onSurfaceVariant`. Override the icon and label color of inactive destinations.
+- `selectedContentColor?: string` — Default: `onSecondaryContainer (icon) / secondary (label)`. Override the icon and label color of the active destination. State-layer colors are derived from it automatically.
+- `indicatorColor?: string` — Default: `secondaryContainer`. Override the active indicator pill color.
+- `labelStyle?: StyleProp<TextStyle>` — Style applied to every destination's label `Text` — does not affect the icons.
+- `style?: StyleProp<ViewStyle>` — Style applied to the rail container.
+- `accessibilityLabel?: string` — Screen-reader label for the rail itself.
+- `testID?: string` — Test id applied to the rail container. The destinations column carries `<testID>-destinations`, each destination `<testID>-item-<value>`, and its indicator `<testID>-item-<value>-indicator`.
+- Inherits `ViewProps` (except `children`)
+
+#### NavigationRailItem
+
+The same shape as `NavigationBarItem` (see NavigationBar above): `value`, `label`, `icon`, `selectedIcon?`, `badge?`, `disabled?`, `accessibilityLabel?`. One array can feed a `NavigationBar` on a compact window and a `NavigationRail` on a wider one.
+
+---
+
+### NavigationDrawer
+
+```tsx
+import { NavigationDrawer } from '@rootnative/material3/navigation-drawer'
+
+// Modal (default): renders through Portal behind a 32% scrim, slides in from the
+// start edge, closes on scrim press / Android back / Escape, and after a
+// destination press (dismissOnSelect). Needs a root PortalHost.
+<NavigationDrawer
+  visible={open}
+  onDismiss={() => setOpen(false)}
+  value={route}
+  onValueChange={go}
+  accessibilityLabel="Main navigation"
+>
+  <Typography variant="titleLarge" style={{ padding: 16 }}>Mail</Typography>
+  <NavigationDrawer.Section headline="Mail">
+    <NavigationDrawer.Item value="inbox" label="Inbox" icon="inbox-outline" selectedIcon="inbox" badge={24} />
+    <NavigationDrawer.Item value="outbox" label="Outbox" icon="send-outline" />
+  </NavigationDrawer.Section>
+  <NavigationDrawer.Divider />
+  <NavigationDrawer.Section headline="Labels">
+    <NavigationDrawer.Item value="family" label="Family" />  {/* icon is optional */}
+    <NavigationDrawer.Item value="work" label="Work" disabled />
+  </NavigationDrawer.Section>
+</NavigationDrawer>
+
+// Standard: renders in place as a permanent 360dp panel. No visible/onDismiss —
+// the type rejects every modal prop on it.
+<NavigationDrawer variant="standard" value={route} onValueChange={go}>
+  <NavigationDrawer.Item value="inbox" label="Inbox" icon="inbox" />
+</NavigationDrawer>
+
+// Uncontrolled: `defaultValue`, or omit it for no active destination.
+<NavigationDrawer visible={open} onDismiss={close} defaultValue="inbox">{items}</NavigationDrawer>
+```
+
+Props:
+- `children?: ReactNode` — `NavigationDrawer.Item`s, grouped with `NavigationDrawer.Section` and separated with `NavigationDrawer.Divider`. Arbitrary content, such as a `Typography` headline at the top, is rendered as is.
+- `value?: string` — Value of the active destination (controlled).
+- `defaultValue?: string` — Value of the initially active destination (uncontrolled). Omit it for a drawer with no active destination.
+- `onValueChange?: (value: string) => void` — Called with the value of the destination that was pressed.
+- `insetTop?: boolean` — Default: `true for 'modal', false for 'standard'`. Whether the drawer's content is padded by the top safe-area inset. The container color still extends under the inset.
+- `insetBottom?: boolean` — Default: `true for 'modal', false for 'standard'`. Whether the drawer's content is padded by the bottom safe-area inset.
+- `insetSides?: boolean` — Default: `true for 'modal', false for 'standard'`. Whether the drawer's content is padded by the safe-area inset of the screen edge it sits on: the left in LTR, the right in RTL. In landscape this keeps the items clear of the notch. The inset is 0 in portrait.
+- `containerColor?: string` — Default: `surfaceContainerLow for 'modal', surface for 'standard'`. Override the drawer background.
+- `contentColor?: string` — Default: `onSurfaceVariant`. Override the icon, label, and badge color of inactive destinations, and the section headlines.
+- `selectedContentColor?: string` — Default: `onSecondaryContainer`. Override the icon, label, and badge color of the active destination. State-layer colors are derived from it automatically.
+- `indicatorColor?: string` — Default: `secondaryContainer`. Override the active indicator color.
+- `labelStyle?: StyleProp<TextStyle>` — Style applied to every destination's label `Text` — does not affect the icons or the badges.
+- `style?: StyleProp<ViewStyle>` — Style applied to the drawer surface.
+- `accessibilityLabel?: string` — Screen-reader label for the drawer. A modal drawer is announced as a dialog, so it needs a name such as "Main navigation".
+- `testID?: string` — Test id applied to the drawer surface. A modal drawer's scrim carries `<testID>-scrim`. Each `NavigationDrawer.Item` takes its own `testID`.
+- `variant?: 'modal' | 'standard'` — Default: `'modal'`. `'modal'` slides in over the content from the start edge, behind a scrim, and renders through `Portal`. `'standard'` renders in place as a permanent side panel.
+- `visible: boolean` — **Modal only, required.** Whether the drawer is shown. Exit animations run before it unmounts.
+- `onDismiss: () => void` — **Modal only, required.** Called on a scrim press, Android back, Escape on the web, or a destination press when `dismissOnSelect` is on. Set `visible` to `false` in response.
+- `dismissable?: boolean` — Modal only. Default: `true`. Whether the scrim press, Android back, and Escape dismiss the drawer.
+- `dismissOnSelect?: boolean` — Modal only. Default: `true`. Whether a destination press also calls `onDismiss`.
+- `hostName?: string` — Modal only. Render into a named `PortalHost`.
+- `scrimStyle?: StyleProp<ViewStyle>` — Modal only. Style for the scrim.
+- `scrimAccessibilityLabel?: string` — Modal only. Default: `'Close navigation drawer'`.
+The type rejects every modal prop on `variant="standard"`.
+- Inherits `ViewProps` (except `children`, `style`)
+
+#### NavigationDrawer.Item
+
+One destination: a 56dp row with an optional 24dp icon, a `labelLarge` label, and an optional trailing badge text. Active when `value` matches the drawer selection.
+
+Props:
+- `value: string` — Stable identifier used for selection state and the change callback.
+- `label: string` — Text label. One line — a label that doesn't fit is truncated.
+- `icon?: IconSource` — Leading icon at 24dp. Accepts a string name (resolved via the theme's `iconResolver`), a pre-rendered element, or a render function. MD3 allows a drawer destination with no icon.
+- `selectedIcon?: IconSource` — Icon shown while the destination is active — MD3 pairs an outlined resting icon with its filled counterpart. Falls back to `icon`.
+- `badge?: number | string` — Trailing badge text, such as an unread count. Rendered as text at the end of the row, per the MD3 drawer anatomy. Add it to `accessibilityLabel` so a screen reader announces it.
+- `onPress?: () => void` — Called when the destination is pressed, after the drawer's `onValueChange`.
+- `disabled?: boolean` — Greys the destination out at 38% and stops it responding.
+- `labelStyle?: StyleProp<TextStyle>` — Style applied to this destination's label `Text`. Merged over the drawer's `labelStyle`.
+- `style?: StyleProp<ViewStyle>` — Style applied to the destination row.
+- `accessibilityLabel?: string` — Screen-reader label. Defaults to `label`.
+- `testID?: string` — Test id applied to the row. The indicator carries `<testID>-indicator`.
+- Inherits `PressableProps` (except `children`, `style`, `onPress`, `disabled`, `role`)
+
+#### NavigationDrawer.Section
+
+A group of destinations with an optional `titleSmall` headline, 56dp tall and inset 28dp from the sheet edge.
+
+Props:
+- `headline?: string` — Section headline in `titleSmall`, above the destinations. Omit it for a group with no title.
+- `headingLevel?: 1 | 2 | 3 | 4 | 5 | 6` — Default: `2`. The outline level of the headline on web, where it renders as `<hN>`. Native has no heading levels and ignores it.
+- `children?: ReactNode` — The section's `NavigationDrawer.Item`s.
+- `headlineStyle?: StyleProp<TextStyle>` — Style applied to the headline `Text`.
+- `style?: StyleProp<ViewStyle>` — Style applied to the section container.
+- Inherits `ViewProps` (except `children`, `style`)
+
+#### NavigationDrawer.Divider
+
+A `Divider` inset 28dp from both sheet edges, for use between sections. Takes `DividerProps` except `orientation`, `insetStart` and `insetEnd`, which are fixed.
+
+---
+
+### Avatar
+
+```tsx
+import { Avatar } from '@rootnative/material3/avatar'
+
+<Avatar imageUri="https://example.com/photo.jpg" size="large" />
+<Avatar icon="account" size="medium" containerColor="#E8DEF8" />
+<Avatar label="JD" size="small" />
+<Avatar icon="plus" onPress={handleAdd} accessibilityLabel="Add user" />
+```
+
+Props:
+- `imageUri?: string` — URI of the image to display. Takes priority over `icon` and `label`.
+- `icon?: IconSource` — Icon to display. Accepts a string name (resolved via the theme's `iconResolver`, for example `mdiResolver`), a pre-rendered element, or a render function that receives `{ size, color }`. Takes priority over `label` when `imageUri` is not set.
+- `label?: string` — Text initials to display (1–2 characters recommended). Shown when `imageUri` and `icon` are not set.
+- `size?: 'extraSmall' | 'small' | 'medium' | 'large' | 'extraLarge'` — Default: `'medium'`. Size of the avatar.
+- `containerColor?: string` — Override the container (background) color. State-layer colors (hover, press) are derived automatically when `onPress` is set.
+- `contentColor?: string` — Override the content (icon / initials) color.
+- `style?: StyleProp<ViewStyle>` — Custom style applied to the root container. Static form only — the function form `(state) => style` is not supported because the component drives its container background through Reanimated. Use `containerColor` / `contentColor` for state-aware styling.
+- `onPress?: () => void` — When provided, the avatar becomes interactive (Pressable).
+- `disabled?: boolean` — Default: `false`. Whether the avatar is disabled. Blocks interaction, renders the content at 38% opacity, and reports `accessibilityState: { disabled: true }`. Only applies when `onPress` is set.
+- `accessibilityLabel?: string` — Required when `onPress` is provided — labels the button for screen readers.
+- Inherits `ViewProps` (except `style`)
+
+---
+
+### Badge
+
+```tsx
+import { Badge } from '@rootnative/material3/badge'
+
+// No label: a 6dp dot. Give it a label for screen readers.
+<Badge accessibilityLabel="New activity">
+  <MaterialDesignIcons name="bell-outline" size={24} />
+</Badge>
+
+// Label: a 16dp pill. Numbers above max (default 999) render as "999+".
+<Badge label={3}>
+  <MaterialDesignIcons name="email-outline" size={24} />
+</Badge>
+<Badge label={1200} max={99}>
+  <MaterialDesignIcons name="message-outline" size={24} />
+</Badge>
+
+// Hidden badge keeps the anchor layout. No children renders inline.
+<Badge label={count} visible={count > 0}>{icon}</Badge>
+<Badge label={12} />
+
+// NavigationBar items take `badge`: true for a dot, a number or string for a count.
+<NavigationBar items={[{ value: 'inbox', label: 'Inbox', icon: 'email-outline', badge: 7 }]} />
+```
+
+Props:
+- `label?: string | number` — Content of the badge. A number or a short string, for example a count. Omit it for a small dot. A number above `max` renders as `{max}+`.
+- `max?: number` — Default: `999`. The largest number the badge shows before it truncates to `{max}+`. Applies to numeric labels only.
+- `visible?: boolean` — Default: `true`. Whether the badge renders. When `false`, the anchor still renders and keeps its layout, so a badge can appear later without a shift.
+- `children?: ReactNode` — The element the badge anchors to, usually a 24dp icon. The badge sits at the anchor's top-end corner per the MD3 offsets. Without children the badge renders inline on its own.
+- `containerColor?: string` — Default: `error`. Override the badge fill.
+- `contentColor?: string` — Default: `onError`. Override the label color.
+- `style?: StyleProp<ViewStyle>` — Style applied to the badge itself, not to the anchor wrapper.
+- `wrapperStyle?: StyleProp<ViewStyle>` — Style applied to the wrapper that holds the anchor and the badge.
+- `accessibilityLabel?: string` — Screen-reader text for the badge, for example "3 unread messages". A small badge has no text of its own, so without this label a screen reader does not announce it.
+- `testID?: string` — Test id applied to the badge. The anchor wrapper, when children are given, carries `<testID>-wrapper`.
+- Inherits `ViewProps` (except `children`, `style`)
+
+---
+
+### Slider
+
+```tsx
+import { Slider } from '@rootnative/material3/slider'
+
+// Continuous (single thumb)
+<Slider value={value} onValueChange={setValue} />
+
+// Discrete (snaps to step, tick marks shown automatically)
+<Slider
+  value={volume}
+  onValueChange={setVolume}
+  minimumValue={0}
+  maximumValue={100}
+  step={10}
+/>
+
+// Range (pass a tuple for two thumbs)
+<Slider
+  value={range}
+  onValueChange={setRange}
+  minimumValue={0}
+  maximumValue={100}
+/>
+
+// Centered: the active track fills from the midpoint to the thumb
+<Slider value={balance} onValueChange={setBalance} minimumValue={-50} maximumValue={50} centered />
+
+// With start/end icon decorations
+<Slider value={vol} onValueChange={setVol} startIcon="volume-low" endIcon="volume-high" />
+```
+
+Props:
+- `value?: number | [number, number]` — Current value. Pass a number for single-thumb mode or `[low, high]` for range mode. Use `defaultValue` for uncontrolled usage.
+- `defaultValue?: number | [number, number]` — Initial value for uncontrolled usage. Pass a `[low, high]` tuple to enable range mode.
+- `startThumbAccessibilityLabel?: string` — Default: `'Minimum'`. Screen reader label of the start thumb of a range slider, the thumb of `value[0]`. Each thumb is its own control, so a screen reader can move either one. With `accessibilityLabel`, the thumb reads "<accessibilityLabel>, <this label>". Range mode only.
+- `endThumbAccessibilityLabel?: string` — Default: `'Maximum'`. Screen reader label of the end thumb of a range slider, the thumb of `value[1]`. With `accessibilityLabel`, the thumb reads "<accessibilityLabel>, <this label>". Range mode only.
+- `onValueChange?: (value: SliderValue) => void` — Called continuously during a drag with the latest value.
+- `onSlidingComplete?: (value: SliderValue) => void` — Called once when the user releases the thumb.
+- `minimumValue?: number` — Default: `0`. Lowest allowed value.
+- `maximumValue?: number` — Default: `1`. Highest allowed value.
+- `step?: number` — Default: `0`. Step interval. Set to a positive number to enable discrete mode (values snap to multiples of `step` and tick marks are shown by default). Omit or set to `0` for a continuous slider.
+- `centered?: boolean` — Default: `false`. Centered slider — the active track fills from the midpoint to the thumb instead of from the start. Useful for symmetric values like balance or EQ adjustments. Single-thumb mode only; ignored for range sliders.
+- `showTickMarks?: boolean` — Whether to render tick marks along the track. Defaults to `true` when `step > 0`, otherwise `false`. Pass an explicit boolean to override.
+- `showValueLabel?: boolean | 'always'` — Default: `true`. Show the value bubble above the thumb. `true` shows it during drag only, `'always'` keeps it visible, `false` hides it entirely.
+- `formatValueLabel?: (value: number) => string` — Custom formatter for the value-label text. The default shows the decimals of `step` and `minimumValue` for a discrete slider, and rounds to 2 decimals for a continuous slider.
+- `startIcon?: IconSource` — Optional icon decoration shown at the start (leading edge) of the track. Accepts a string name (resolved via the theme's `iconResolver`), a pre-rendered element, or a render function.
+- `endIcon?: IconSource` — Optional icon decoration shown at the end (trailing edge) of the track.
+- `containerColor?: string` — Override the active track color.
+- `contentColor?: string` — Override the thumb color.
+- `inactiveTrackColor?: string` — Override the inactive track color.
+- `disabled?: boolean` — Default: `false`. Disable interaction. Renders the standard MD3 disabled treatment (38% `onSurface`); `containerColor`/`contentColor` are ignored.
+- `style?: StyleProp<ViewStyle>` — Style applied to the root container.
+- Inherits `ViewProps` (except `children`)
+
+---
+
+### Progress
+
+```tsx
+import { LinearProgress, CircularProgress } from '@rootnative/material3/progress'
+
+// Determinate (progress 0..1)
+<LinearProgress progress={0.4} />
+<CircularProgress progress={0.4} />
+
+// Indeterminate (omit progress)
+<LinearProgress />
+<CircularProgress />
+
+// Custom sizing / colors
+<LinearProgress progress={value} thickness={8} containerColor="#C8E6C9" contentColor="#2E7D32" />
+<CircularProgress progress={value} size={56} thickness={5} />
+
+// Wavy (MD3 Expressive): the active indicator is a travelling wave
+<LinearProgress progress={value} wavy />
+<CircularProgress progress={value} wavy />
+```
+
+#### LinearProgress
+
+Horizontal progress indicator. Omit `progress` for indeterminate mode.
+
+Props:
+- `progress?: number` — Progress value from 0 to 1. When omitted, the indicator shows the indeterminate animation.
+- `containerColor?: string` — Default: `theme.colors.secondaryContainer`. Override the inactive track color — the indicator's container.
+- `contentColor?: string` — Default: `theme.colors.primary`. Override the active indicator color.
+- `thickness?: number` — Default: `4`. Track / indicator thickness in dp.
+- `stopIndicator?: boolean` — Default: `true`. Show the trailing stop indicator dot. Only applies in determinate mode and is hidden when `progress` reaches 1.
+- `wavy?: boolean` — Default: `false`. Draw the active indicator as a travelling wave (MD3 Expressive). The wave is flat below 10% and above 95%, and the inactive track stays flat. The wavy bar is 6dp taller than `thickness`.
+- Inherits `ViewProps` (except `children`)
+
+#### CircularProgress
+
+Circular progress indicator. Omit `progress` for indeterminate mode.
+
+Props:
+- `progress?: number` — Progress value from 0 to 1. When omitted, the indicator shows the indeterminate animation.
+- `containerColor?: string` — Default: `theme.colors.secondaryContainer`. Override the inactive track color — the indicator's container.
+- `contentColor?: string` — Default: `theme.colors.primary`. Override the active indicator color.
+- `size?: number` — Default: `48`. Outer diameter in dp.
+- `thickness?: number` — Default: `4`. Stroke thickness in dp.
+- `wavy?: boolean` — Default: `false`. Draw the active arc as a travelling wave (MD3 Expressive). The wave is flat below 10% and above 95%, and the inactive track stays flat. The wave sits inside `size`, so the ring radius shrinks by 2dp.
+- Inherits `ViewProps` (except `children`)
+
+---
+
+### LoadingIndicator
+
+```tsx
+import { LoadingIndicator } from '@rootnative/material3/loading-indicator'
+
+// Indeterminate shape-morph spinner (default)
+<LoadingIndicator accessibilityLabel="Loading" />
+
+// Contained (filled circular background)
+<LoadingIndicator contained accessibilityLabel="Loading" />
+
+// Determinate (circle -> soft-burst morph as progress advances)
+<LoadingIndicator progress={0.6} accessibilityLabel="Loading" />
+
+// Custom size / colors
+<LoadingIndicator size={72} contentColor="#00796B" accessibilityLabel="Loading" />
+```
+
+Props:
+- `progress?: number` — Determinate progress from 0 to 1. When omitted, the indicator runs the indeterminate shape-morph cycle. In determinate mode the polygon morphs from a circle toward the soft-burst shape as progress advances.
+- `contained?: boolean` — Default: `false`. When `true`, renders the morphing polygon on a filled circular container (MD3 `ContainedLoadingIndicator`). When `false` (default) the container is transparent.
+- `size?: number` — Default: `48`. Diameter of the container in dp. The morphing polygon fills ~79% of it, matching the MD3 38dp-active / 48dp-container ratio.
+- `contentColor?: string` — Override the morphing-indicator color. Defaults to `primary` (uncontained) or `onPrimaryContainer` (contained).
+- `containerColor?: string` — Override the container fill color (contained variant only). Defaults to `primaryContainer`.
+- `style?: StyleProp<ViewStyle>` — Root container style.
+- `accessibilityLabel?: string` — Accessibility label announced for the busy/progress state.
+- Inherits `ViewProps` (except `children`)
+
+---
+
+### Skeleton
+
+```tsx
+import { Skeleton } from '@rootnative/material3/skeleton'
+
+// One line of text (100% wide, 16dp tall, pulsing)
+<Skeleton />
+<Skeleton width="70%" />
+
+// Match the content it stands in for
+<Skeleton shape="circle" width={40} height={40} />  // avatar
+<Skeleton height={160} />                           // image
+<Skeleton shape="rectangle" width={96} height={48} />
+
+// Static block / custom color
+<Skeleton animated={false} />
+<Skeleton containerColor="#E8DEF8" />
+```
+
+The block reads `surfaceContainerHighest` and pulses with a repeating timing
+loop from `theme.motion.durationExtraLong4` + `theme.motion.easingStandard`.
+It is hidden from the accessibility tree — announce loading on the container.
+Under reduced motion, the block doesn't pulse.
+
+Props:
+- `width?: DimensionValue` — Default: `'100%'`. Block width, in dp or as a percentage of the parent.
+- `height?: DimensionValue` — Default: `16`. Block height, in dp or as a percentage of the parent.
+- `shape?: 'rounded' | 'circle' | 'rectangle'` — Default: `'rounded'`. Corner treatment. `'rounded'` uses `theme.shape.cornerSmall`, `'circle'` uses `theme.shape.cornerFull` (pass an equal `width` and `height` for a true circle), `'rectangle'` uses square corners.
+- `containerColor?: string` — Default: `theme.colors.surfaceContainerHighest`. Override the block color.
+- `animated?: boolean` — Default: `true`. Run the opacity pulse. Set `false` for a static block — for example when many skeletons render at once and one pulse is enough.
+- Inherits `ViewProps` (except `children`)
+
+
+---
+
+## Icons
+
+Every icon prop accepts an `IconSource` (`import type { IconSource } from '@rootnative/core'`) — one of three forms:
+
+1. **String name** — resolved through the theme's `iconResolver`. Pass `mdiResolver` from `@rootnative/material3/mdi` for `MaterialDesignIcons` (browse names at https://pictogrammers.com/library/mdi/), or another resolver. Without a resolver a string name renders nothing and logs one warning.
+2. **ReactElement** — a pre-rendered icon (`leadingIcon={<Check size={18} color="#fff" />}`). The component doesn't override size/color.
+3. **Render function** — `(props: { size: number; color?: string }) => ReactNode`. Receives the component's resolved icon size and color, so the icon stays consistent with theme/variant state.
+
+Per-call elements/functions always take precedence over the resolver. Only `@rootnative/material3/mdi` imports `@react-native-vector-icons/material-design-icons`; the root entry and every other subpath don't. An app with its own resolver never installs the package, and a bundler without Expo needs no alias (docs page: Web without Expo).
+
+### When to pick which
+
+| Situation | Reach for |
+| --- | --- |
+| MaterialDesignIcons names (`@react-native-vector-icons/material-design-icons`) | `mdiResolver` from `@rootnative/material3/mdi` |
+| Lucide icons | `createLucideResolver` |
+| Phosphor icons | `createPhosphorResolver` |
+| Any other `@react-native-vector-icons/*` set (Ionicons, FontAwesome, …), or the MDI `/static` export | `createVectorIconsResolver` |
+| Your own SVGs, SF Symbols, or a one-off mapping | A manual `IconResolver` function — no adapter package needed |
+| A custom resolver, but existing call sites still use MDI names | `withLegacyMdiFallback(resolver)` |
+
+**Do not use `@expo/vector-icons`.** Expo is retiring it (https://expo.dev/blog/moving-away-from-expo-vector-icons). Use the `@react-native-vector-icons/*` package of the same icon family, and run `npx @react-native-vector-icons/codemod` to rewrite app code that imports the old package. Do not keep both installed: they register the same font, and the glyphs render as `?`. An `@expo/vector-icons` set also fails to type-check as the `IconSet` of `createVectorIconsResolver` (TS2322), because the set is a class.
+
+### `@rootnative/icons` adapter package (v0.2.2)
+
+Built-in resolver factories for the most common React Native icon libraries. Install only the icon library you actually use. Lucide and Phosphor are optional peer deps. `createVectorIconsResolver` takes the `@react-native-vector-icons/*` set you pass, so the package declares no peer for it.
+
+```bash
+pnpm add @rootnative/icons
+```
+
+| Helper | For |
+|--------|-----|
+| `createLucideResolver({ icons })` | [Lucide](https://lucide.dev) (`lucide-react-native`) |
+| `createPhosphorResolver({ icons })` | [Phosphor](https://phosphoricons.com) (`phosphor-react-native`) |
+| `createVectorIconsResolver({ IconSet })` | Any `@react-native-vector-icons/*` set (`Ionicons`, `FontAwesome7`, …). Not an `@expo/vector-icons` set |
+| `withLegacyMdiFallback(resolver)` | Wrap any custom resolver to add MDI-name compatibility |
+
+#### Lucide
+
+```tsx
+import { ThemeProvider } from '@rootnative/core'
+import { createLucideResolver } from '@rootnative/icons'
+import { Check, Search, ArrowRight } from 'lucide-react-native'
+
+const resolver = createLucideResolver({
+  icons: { check: Check, search: Search, 'arrow-right': ArrowRight },
+  mdiCompat: true,        // accept legacy MDI names like "magnify"
+  strokeWidth: 1.75,      // optional — Lucide default is 2
+})
+
+<ThemeProvider iconResolver={resolver}>{children}</ThemeProvider>
+```
+
+#### Phosphor
+
+```tsx
+import { ThemeProvider } from '@rootnative/core'
+import { createPhosphorResolver } from '@rootnative/icons'
+import { Check, MagnifyingGlass } from 'phosphor-react-native'
+
+const resolver = createPhosphorResolver({
+  icons: { Check, MagnifyingGlass },
+  weight: 'regular',     // 'thin' | 'light' | 'regular' | 'bold' | 'fill' | 'duotone'
+  mdiCompat: true,
+})
+```
+
+#### `@react-native-vector-icons/*`
+
+```tsx
+import { Ionicons } from '@react-native-vector-icons/ionicons'
+import { createVectorIconsResolver } from '@rootnative/icons'
+
+const resolver = createVectorIconsResolver({
+  IconSet: Ionicons,
+  aliases: { check: 'checkmark', close: 'close', 'arrow-right': 'arrow-forward' },
+})
+```
+
+#### Custom resolver + MDI compatibility
+
+`withLegacyMdiFallback` wraps any `IconResolver` so that legacy MaterialDesignIcons names (`magnify`, `pencil`, `dots-vertical`, …) are rewritten to the wrapped resolver's vocabulary. The base resolver is always tried first; the alias map is consulted only when the base returns `null`.
+
+```tsx
+import { withLegacyMdiFallback } from '@rootnative/icons'
+import type { IconResolver } from '@rootnative/core'
+
+const baseResolver: IconResolver = (name, { size, color }) => {
+  const Svg = mySvgIcons[name]
+  return Svg ? <Svg width={size} height={size} fill={color} /> : null
+}
+
+// target: 'lucide' | 'phosphor' | Record<string, string>
+const resolver = withLegacyMdiFallback(baseResolver, { target: 'lucide' })
+```
+
+The first call with each legacy name emits a one-time `console.warn` so you know which call sites still need migrating. Pass `warn: false` to suppress.
+
+#### Adapter options reference
+
+All three name-mapped adapters (Lucide / Phosphor) accept:
+
+- `icons: Record<string, IconComponent>` — required. Names you'll pass to component props.
+- `mdiCompat?: boolean | Record<string, string | null>` — `true` enables the built-in MDI alias map; an object merges/overrides entries (`null` to suppress).
+- `onMissing?: 'warn' | 'silent' | IconResolver` — what to do when a name isn't registered. Defaults to `'warn'` (one-time `console.warn` per missing name). Pass another resolver to delegate.
+
+Lucide-specific: `strokeWidth?: number`. Phosphor-specific: `weight?: 'thin' | 'light' | 'regular' | 'bold' | 'fill' | 'duotone'`.
+
+#### Manual resolver (no adapter package)
+
+You don't need `@rootnative/icons` at all — `iconResolver` accepts any `(name, { size, color }) => ReactNode` function:
+
+```tsx
+import { ThemeProvider } from '@rootnative/core'
+import type { IconResolver } from '@rootnative/core'
+import { Check, Heart } from 'lucide-react-native'
+
+const icons = { check: Check, heart: Heart }
+
+const lucide: IconResolver = (name, { size, color }) => {
+  const Icon = icons[name as keyof typeof icons]
+  return Icon ? <Icon size={size} color={color} /> : null
+}
+
+<ThemeProvider iconResolver={lucide}>{/* string icon names route to Lucide */}</ThemeProvider>
+```
+
+Reach for the adapter package when you want `mdiCompat`, `onMissing` warning behavior, or a typed options surface; reach for the manual form for one-offs and SF Symbols / SVG sprite sheets.
+
+---
+
+## Themes
+
+- `@rootnative/material3/theme` — the values `lightTheme`, `darkTheme`, `applyRoundness`, `defaultTopAppBarTokens` and `motionTransitions`, and the types `MaterialTheme`, `Colors`, `Typography`, `Shape`, `Spacing`, `StateLayer`, `Elevation`, `ElevationLevel`, `ShadowOffset`, `Motion`, `MotionSpring` and `TopAppBarTokens`. The root entry doesn't export them: its `Typography` is the component.
+- `@rootnative/material3/create-theme` — `createMaterialTheme(seedColor, options?)`, which makes a light and a dark theme from one color.
+- `ThemeProvider`, `useTheme` and `defineTheme` come from `@rootnative/core`. Its `llms.txt` has the options of `createMaterialTheme` and each theme token.
+
+---
+
+## Dynamic color (Material You)
+
+On Android 12 and later, `@rootnative/material3/dynamic-color` gives the system color palette to your themes: the colors that Android makes from the wallpaper, or that the user picks in Settings.
+
+```bash
+npx expo install @expo/ui
+```
+
+It reads the palette through the native module of `@expo/ui`, so the app needs Expo modules. Expo Go has the module built in. A development build or a release build needs a new build after the install. Don't import `@expo/ui` for this: the subpath never loads its JS.
+
+```tsx
+import { ThemeProvider } from '@rootnative/core'
+import { darkTheme, lightTheme } from '@rootnative/material3/theme'
+import { useDynamicTheme } from '@rootnative/material3/dynamic-color'
+
+export default function Root() {
+  const theme = useDynamicTheme({ light: lightTheme, dark: darkTheme })
+
+  return (
+    <ThemeProvider theme={theme} defaultMode="system">
+      <App />
+    </ThemeProvider>
+  )
+}
+```
+
+### API
+
+- `useDynamicTheme<T extends ThemePair>(fallback: T): T` — takes a `{ light, dark }` pair and returns it with the system colors in `colors` of each theme. It replaces only `colors`. A color role that Android doesn't have (`shadow`, or a role of your own) stays as your theme sets it. It reads the palette in the first render and each time the app comes back to the foreground, and it returns the same object while nothing changes. Where no system palette exists, it returns `fallback` itself.
+- `getSystemColors(): SystemColorPair | null` — the system colors for the light and for the dark scheme, outside React. Each call reads the palette again.
+- `isDynamicColorAvailable(): boolean` — `true` on Android 12 and later in an app that has `@expo/ui`.
+- `SystemColors` — `Omit<Colors, 'shadow'>`: the 48 MD3 color roles that Android gives. `SystemColorPair` — `{ light: SystemColors; dark: SystemColors }`.
+
+### Where it applies
+
+| Where the app runs | Result |
+| --- | --- |
+| Android 12 and later | The system palette |
+| Android 11 and earlier | The fallback pair |
+| iOS and the web | The fallback pair |
+
+- Pass a pair, not one theme. A pair from `createMaterialTheme` works: rename `lightTheme` and `darkTheme` to `light` and `dark`.
+- Light and dark mode stay with `ThemeProvider` (`mode`, `defaultMode`, `useThemeMode`).
+- The error roles (`error`, `onError`, `errorContainer`, `onErrorContainer`) are the MD3 default colors: Android has no system palette for them.
+- A missing native module doesn't throw. The theme keeps its colors, and a development build prints one warning.
+- Expo Router loads `@expo/ui` for `Stack.Toolbar` on Android when the package is installed: about 320 KB more in the Android bundle. The theming docs have a Metro rule that leaves it out: https://rootnative.org/ui/theming#bundle-size-with-expo-router

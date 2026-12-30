@@ -27,7 +27,7 @@ Ask this first. Every path below ends in the same `<ThemeProvider theme={...}>`.
 | You want | Reach for |
 | --- | --- |
 | MD3 defaults, no setup | `<ThemeProvider>` alone (light), or `theme={{ light: lightTheme, dark: darkTheme }}` to follow the OS |
-| A full MD3 palette from one brand color | `createMaterialTheme(seed)` from `@rootnative/core/create-theme` |
+| A full MD3 palette from one brand color | `createMaterialTheme(seed)` from `@rootnative/material3/create-theme` |
 | MD3 with a few token overrides | Spread over `lightTheme` / `darkTheme` (see the custom-theme example under ThemeProvider) |
 | MD3 with sharper or rounder corners | The `roundness` option on `createMaterialTheme`, or `applyRoundness()` on an existing theme |
 | A neutral look: grey surfaces, one accent color, no shadows | `createMaterialTheme(seed, { surfaceTone: 'neutral', seedAdjustments: { secondary: 0 }, roundness: 0.5 })`, then spread each theme and set `elevation.level1` to `level5` to `level0`. Use outlined variants and `shape="square"` on `Button` and `IconButton`, and put a border on `Dialog` and `Menu` through `style` |
@@ -40,10 +40,11 @@ Ask this first. Every path below ends in the same `<ThemeProvider theme={...}>`.
 
 ### ThemeProvider
 
-Wrap your app root to supply the theme to all components. Takes an MD3 theme, or a theme with your own role names for your own components. The components of `@rootnative/components` read the MD3 color and typography roles, so they need a theme that keeps them, or an MD3 theme under the `material` key of yours. Defaults to the MD3 light theme when no theme is provided.
+Wrap your app root to supply the theme to all components. Takes an MD3 theme, or a theme with your own role names for your own components. The components of `@rootnative/material3` read the MD3 color and typography roles, so they need a theme that keeps them, or an MD3 theme under the `material` key of yours. Defaults to the MD3 light theme when no theme is provided.
 
 ```tsx
-import { ThemeProvider, darkTheme } from '@rootnative/core'
+import { ThemeProvider } from '@rootnative/core'
+import { darkTheme } from '@rootnative/material3/theme'
 
 // Light theme (default)
 <ThemeProvider>{children}</ThemeProvider>
@@ -52,7 +53,7 @@ import { ThemeProvider, darkTheme } from '@rootnative/core'
 <ThemeProvider theme={darkTheme}>{children}</ThemeProvider>
 
 // Light/dark, following the OS setting
-import { lightTheme } from '@rootnative/core'
+import { lightTheme } from '@rootnative/material3/theme'
 
 <ThemeProvider theme={{ light: lightTheme, dark: darkTheme }}>
   {children}
@@ -69,7 +70,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage'
 </ThemeProvider>
 
 // Custom theme
-import type { MaterialTheme } from '@rootnative/core'
+import type { MaterialTheme } from '@rootnative/material3/theme'
 
 const custom: MaterialTheme = {
   ...lightTheme,
@@ -84,7 +85,7 @@ Props:
 - `defaultMode?: 'system' | 'light' | 'dark'` — Initial mode when uncontrolled. Default: `'system'`. On a nested provider, setting it gives the provider a mode of its own
 - `onModeChange?: (mode: ThemeMode) => void`
 - `storage?: { getItem, setItem }` — Persists the mode. Any AsyncStorage-shaped object; sync or async. Nothing is persisted unless you pass this. On a nested provider, setting it gives the provider a mode of its own, and it overwrites the mode the root stored: every provider uses the key `THEME_MODE_STORAGE_KEY` (`'rootnative.theme-mode'`)
-- `iconResolver?: IconResolver` — Renders string icon names. Pass `mdiResolver` from `@rootnative/components/mdi` for MaterialDesignIcons, or your own. Without it a string name renders nothing and logs one warning. A nested provider without it uses the resolver of its parent
+- `iconResolver?: IconResolver` — Renders string icon names. Pass `mdiResolver` from `@rootnative/material3/mdi` for MaterialDesignIcons, or your own. Without it a string name renders nothing and logs one warning. A nested provider without it uses the resolver of its parent
 - `children: ReactNode`
 
 ### useThemeMode()
@@ -130,7 +131,7 @@ const scheme = useThemeScheme() // 'light' | 'dark' | null
 A second `ThemeProvider` inside the root one gives one part of the app its own theme, for example the colors of an image:
 
 ```tsx
-import { createMaterialTheme } from '@rootnative/core/create-theme'
+import { createMaterialTheme } from '@rootnative/material3/create-theme'
 
 const themes = useMemo(() => {
   const { lightTheme: light, darkTheme: dark } = createMaterialTheme(seed)
@@ -167,7 +168,7 @@ function MyPortal({ children }) {
 
 ### Portal and PortalHost
 
-The overlay layer that each Root Native component package shares. In an app that uses `@rootnative/components`, import `Portal` and `PortalHost` from `@rootnative/components`: it is the same layer, and its `PortalHost` also adds a `SafeAreaProvider`. Import them from `@rootnative/core` only in an app or a package without `@rootnative/components`. Core also exports `PORTAL_LAYERS` and `DEFAULT_PORTAL_HOST`. The subpath `@rootnative/core/portal` has the same names.
+The overlay layer that each Root Native component package shares. In an app that uses `@rootnative/material3`, import `Portal` and `PortalHost` from `@rootnative/material3`: it is the same layer, and its `PortalHost` also adds a `SafeAreaProvider`. Import them from `@rootnative/core` only in an app or a package without `@rootnative/material3`. Core also exports `PORTAL_LAYERS` and `DEFAULT_PORTAL_HOST`. The subpath `@rootnative/core/portal` has the same names.
 
 ### useTheme()
 
@@ -248,7 +249,7 @@ Use `fidelity`, `content`, or `tonalSpot` to keep the seed hue. Pick `expressive
 **Separate entry point** — keeps the ~60 kB dependency out of the main bundle:
 
 ```tsx
-import { createMaterialTheme } from '@rootnative/core/create-theme'
+import { createMaterialTheme } from '@rootnative/material3/create-theme'
 import { ThemeProvider } from '@rootnative/core'
 
 // Pure MD3 default (TonalSpot variant)
@@ -286,12 +287,12 @@ Returns: `{ lightTheme: MaterialTheme, darkTheme: MaterialTheme }`
 
 The generated themes include all 49 MD3 color roles plus shared tokens (typography, shape, spacing, stateLayer, elevation, motion, topAppBar).
 
-No extra install is needed: `@material/material-color-utilities` is bundled inside `@rootnative/core`, behind the `create-theme` subpath. Projects that never import the subpath never load it.
+No extra install is needed: `@material/material-color-utilities` comes bundled behind the `create-theme` subpath. Projects that never import the subpath never load it.
 
 The subpath also imports nothing from `react-native`, so it runs in plain Node — print a palette from a script, check a theme in CI, or feed the roles to a design-token pipeline:
 
 ```bash
-node -e "import('@rootnative/core/create-theme').then(({ createMaterialTheme }) => console.log(createMaterialTheme('#006A6A').lightTheme.colors))"
+node -e "import('@rootnative/material3/create-theme').then(({ createMaterialTheme }) => console.log(createMaterialTheme('#006A6A').lightTheme.colors))"
 ```
 
 ### applyRoundness(roundness)
@@ -303,7 +304,7 @@ Scales the MD3 corner radius tokens by a multiplier. Returns a complete `Shape` 
 - `roundness: 2` — double the rounding
 
 ```tsx
-import { applyRoundness, lightTheme } from '@rootnative/core'
+import { applyRoundness, lightTheme } from '@rootnative/material3/theme'
 
 // Use with spread to override shape on an existing theme
 const sharpTheme = { ...lightTheme, shape: applyRoundness(0) }
@@ -401,7 +402,7 @@ react-native-web writes each theme color into the HTML as an inline style, and C
 `@rootnative/core/static-export` hides that light page. Put its script and its CSS in the HTML shell (`app/+html.tsx` with Expo Router). The script must come before the body:
 
 ```tsx
-import { darkTheme } from '@rootnative/core'
+import { darkTheme } from '@rootnative/material3/theme'
 import {
   schemeGuardCss,
   schemeGuardScript,

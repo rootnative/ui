@@ -29,7 +29,7 @@ export default function App() {
 }
 ```
 
-`@rootnative/inertia` is a **required** peer of both `@rootnative/core` and `@rootnative/components`, so npm and pnpm install it for you. With Yarn classic, add it by hand; see [Installation](./installation.md#peer-dependencies).
+`@rootnative/inertia` is a **required** peer of both `@rootnative/core` and `@rootnative/material3`, so npm and pnpm install it for you. With Yarn classic, add it by hand; see [Installation](./installation.md#peer-dependencies).
 
 ## Motion tokens
 
@@ -84,7 +84,8 @@ The names are also TypeScript types, so they autocomplete, and a typo is a compi
 The mapping in the table above is a pure function. It is exported for the case where you mount a `<MotionConfig>` that has no `ThemeProvider` as its parent:
 
 ```tsx
-import { motionTransitions, useTheme } from '@rootnative/core'
+import { useTheme } from '@rootnative/core'
+import { motionTransitions } from '@rootnative/material3/theme'
 import { MotionConfig } from '@rootnative/inertia'
 
 function MotionIsland({ children }) {
@@ -104,7 +105,8 @@ function MotionIsland({ children }) {
 Motion is part of the theme, so a retune is a theme override:
 
 ```tsx
-import { ThemeProvider, lightTheme } from '@rootnative/core'
+import { ThemeProvider } from '@rootnative/core'
+import { lightTheme } from '@rootnative/material3/theme'
 
 const calmTheme = {
   ...lightTheme,

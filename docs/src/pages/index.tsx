@@ -482,7 +482,7 @@ function CodePreview() {
               <span className={styles.codeKeyword}>import</span>
               {' { Button } '}
               <span className={styles.codeKeyword}>from</span>
-              {" '@rootnative/components/button'\n\n"}
+              {" '@rootnative/material3/button'\n\n"}
               <span className={styles.codeKeyword}>export default</span>{' '}
               <span className={styles.codeFunction}>function</span>
               {' App() {\n'}
