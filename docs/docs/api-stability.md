@@ -22,9 +22,10 @@ Everything that you can reach through the declared `exports` of a package:
 | `@rootnative/icons` | `.` |
 | `@rootnative/cli` | command names, their flags, and the shape of `rootnative.json` |
 
-One entry resolves and isn't covered: `@rootnative/core/material`. It holds the
-Material Design 3 themes for the component packages, and it can go away in any
-release. Import the themes from `@rootnative/material3/theme`.
+Two entries resolve and aren't covered: `@rootnative/core/material` and
+`@rootnative/core/material/create-theme`. They hold the Material Design 3 themes
+for the component packages, and they can go away in any release. Import the
+themes from `@rootnative/material3/theme`.
 
 The Material Design 3 names in the root of `@rootnative/core` are deprecated:
 `lightTheme`, `darkTheme`, `defaultTopAppBarTokens`, `applyRoundness`,
@@ -32,6 +33,9 @@ The Material Design 3 names in the root of `@rootnative/core` are deprecated:
 work, and a later release removes them. In development, each value prints one
 warning when your code reads it. Import the same names from
 `@rootnative/material3/theme`.
+
+`createMaterialTheme` from `@rootnative/core/create-theme` is deprecated in the
+same way. Import it from `@rootnative/material3/create-theme`.
 
 There is no deep import. The `exports` maps resolve only the subpaths named
 above. Nothing under `dist/` or `src/` is addressable, so none of it is API.

@@ -1,5 +1,5 @@
-import * as coreCreateTheme from '@rootnative/core/create-theme'
 import * as coreMaterial from '@rootnative/core/material'
+import * as coreCreateTheme from '@rootnative/core/material/create-theme'
 import * as createThemeEntry from '../create-theme'
 import * as components from '../index'
 import * as themeEntry from '../theme'

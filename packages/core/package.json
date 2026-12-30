@@ -40,6 +40,12 @@
       "react-native": "./dist/material/index.mjs",
       "import": "./dist/material/index.mjs",
       "default": "./dist/material/index.mjs"
+    },
+    "./material/create-theme": {
+      "types": "./dist/material/create-theme/index.d.mts",
+      "react-native": "./dist/material/create-theme/index.mjs",
+      "import": "./dist/material/create-theme/index.mjs",
+      "default": "./dist/material/create-theme/index.mjs"
     }
   },
   "typesVersions": {
@@ -55,6 +61,9 @@
       ],
       "material": [
         "dist/material/index.d.mts"
+      ],
+      "material/create-theme": [
+        "dist/material/create-theme/index.d.mts"
       ]
     }
   },

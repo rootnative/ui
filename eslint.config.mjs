@@ -234,6 +234,11 @@ export default [
                 'For useTheme, use useMaterialTheme from internal/useMaterialTheme. It completes a theme that is not an MD3 theme. For an MD3 theme or type, import from @rootnative/core/material.',
             },
             {
+              name: '@rootnative/core/create-theme',
+              message:
+                'Import it from @rootnative/core/material/create-theme. The old entry prints a deprecation warning.',
+            },
+            {
               name: '@rootnative/core/portal',
               message:
                 'Import it from @rootnative/core. Expo Snack packs a private copy of core for a subpath, and the contexts in it never meet the ones of the app.',

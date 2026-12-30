@@ -1,6 +1,8 @@
+import * as coreCreateTheme from '../create-theme'
 import * as core from '../index'
 import { deprecatedFunction, deprecatedObject } from '../internal/deprecated'
 import * as material from '../material'
+import * as materialCreateTheme from '../material/create-theme'
 
 const OBJECTS = ['darkTheme', 'defaultTopAppBarTokens', 'lightTheme'] as const
 
@@ -44,6 +46,25 @@ describe('the Material Design 3 names in the root of core', () => {
     core.motionTransitions(motion)
     expect(warnSpy).toHaveBeenCalledTimes(1)
     expect(warnSpy.mock.calls[0][0]).toContain('`motionTransitions`')
+  })
+})
+
+describe('the create-theme entry of core', () => {
+  it('createMaterialTheme warns at the first call, one time', () => {
+    const { createMaterialTheme } = coreCreateTheme
+    expect(warnSpy).not.toHaveBeenCalled()
+
+    const options = { variant: 'vibrant', roundness: 2 } as const
+    expect(createMaterialTheme('#006A6A', options)).toEqual(
+      materialCreateTheme.createMaterialTheme('#006A6A', options),
+    )
+    createMaterialTheme('#006A6A')
+
+    expect(warnSpy).toHaveBeenCalledTimes(1)
+    expect(warnSpy.mock.calls[0][0]).toContain(
+      '`createMaterialTheme` from `@rootnative/core/create-theme` is ' +
+        'deprecated. Import it from `@rootnative/material3/create-theme`.',
+    )
   })
 })
 
