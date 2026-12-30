@@ -59,6 +59,21 @@ function SelectOnPressMenuItem({
   )
 }
 
+/** A segmented list item that becomes selected on its first press. */
+function SelectOnPressListItem() {
+  const [selected, setSelected] = useState(false)
+  return (
+    <ListItem
+      headlineText="Name"
+      variant="segmented"
+      position="middle"
+      selected={selected}
+      onPress={() => setSelected(true)}
+      testID="rm-choice"
+    />
+  )
+}
+
 /** Shows a snackbar on mount so the enter transition is under test. */
 function SnackbarOnMount() {
   const snackbar = useSnackbar()
@@ -250,6 +265,25 @@ const CASES: readonly ReducedMotionCase[] = [
       <ListItem headlineText="Inbox" onPress={() => {}} testID="rm-item" />
     ),
     settle: pressIn('rm-item'),
+  },
+  {
+    name: 'ListItem (segmented)',
+    render: () => (
+      <ListItem
+        headlineText="Inbox"
+        variant="segmented"
+        onPress={() => {}}
+        testID="rm-segment"
+      />
+    ),
+    settle: pressIn('rm-segment'),
+  },
+  {
+    name: 'ListItem (segmented, selection)',
+    render: () => <SelectOnPressListItem />,
+    settle: () => {
+      fireEvent.press(screen.getByTestId('rm-choice'))
+    },
   },
   {
     name: 'Avatar',

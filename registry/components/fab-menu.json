@@ -9,6 +9,7 @@
     "packages/components/src/fab-menu/styles.ts",
     "packages/components/src/fab-menu/types.ts",
     "packages/components/src/internal/AnimatedPressable.ts",
+    "packages/components/src/internal/childPlace.ts",
     "packages/components/src/internal/composeHandlers.ts",
     "packages/components/src/internal/focusOutline.ts",
     "packages/components/src/internal/focusRing.ts",

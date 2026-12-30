@@ -103,6 +103,36 @@ describe('aria-checked reaches the DOM', () => {
     expect(aria('checkbox', 'aria-checked', { index: 1 })).toBe('true')
   })
 
+  it('ListItem — selected is a radio, checked a checkbox', () => {
+    renderWeb(
+      <>
+        <ListItem headlineText="Chime" selected onPress={() => {}} />
+        <ListItem headlineText="Bell" selected={false} onPress={() => {}} />
+        <ListItem headlineText="News" checked onPress={() => {}} />
+        <ListItem headlineText="Sport" checked={false} onPress={() => {}} />
+        <ListItem headlineText="More" onPress={() => {}} />
+      </>,
+    )
+    expect(aria('radio', 'aria-checked', { index: 0 })).toBe('true')
+    expect(aria('radio', 'aria-checked', { index: 1 })).toBe('false')
+    expect(aria('checkbox', 'aria-checked', { index: 0 })).toBe('true')
+    expect(aria('checkbox', 'aria-checked', { index: 1 })).toBe('false')
+    expect(aria('button', 'aria-checked')).toBeNull()
+  })
+
+  it('ListItem — a consumer role keeps the checked state', () => {
+    renderWeb(
+      <ListItem
+        headlineText="Wi-Fi"
+        role="switch"
+        checked
+        onPress={() => {}}
+      />,
+    )
+    expect(aria('switch', 'aria-checked')).toBe('true')
+    expect(screen.queryByRole('checkbox')).toBeNull()
+  })
+
   // A `menu` owns only `menuitem`, `menuitemradio`, `menuitemcheckbox` and
   // `group`, so a choice in a menu can't borrow the `radio` or `checkbox` role.
   it('Menu.Item — a choice is a menuitemradio, a setting a menuitemcheckbox', () => {

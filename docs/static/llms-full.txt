@@ -1124,7 +1124,7 @@ import { Icon } from '@rootnative/material3/icon'
 Props:
 - `source: IconSource` — The icon. A string name is resolved through the theme's `iconResolver` (`mdiResolver` for MaterialDesignIcons); a pre-rendered element renders as is; a render function receives `{ size, color }`.
 - `size?: number` — Default: `24`. Icon size in dp. The box is square at this size.
-- `color?: string` — Default: `onSurface`. Icon color.
+- `color?: string` — Icon color. The default is `onSurface`. In a segmented or a selected `ListItem`, it is the color of the supporting text of the item.
 - `accessibilityLabel?: string` — Screen-reader label. Without one the icon is decorative and hidden from assistive technology. With one, the icon is exposed as an image with this name.
 - `style?: StyleProp<ViewStyle>` — Style applied to the icon box.
 - Inherits `ViewProps` (except `children`)
@@ -1999,7 +1999,9 @@ import { List, ListItem, ListDivider } from '@rootnative/material3/list'
 Container for list items.
 
 Props:
-- `children: ReactNode` — Content rendered inside the list container.
+- `children: ReactNode` — Content rendered inside the list container. In a segmented list each child is one row, except `ListDivider`, `Divider` and `List.Headline`. A fragment and an array count as their children. Put a row with a layout of its own in `List.ItemContainer`.
+- `variant?: 'standard' | 'segmented'` — Default: `'standard'`. `segmented` draws each item as a rounded block of its own, with a small gap between the items. The outer corners of the first and the last item are larger.
+- `containerColor?: string` — The container color of each item in the list. The `containerColor` of an item wins. The default is no fill for `standard`, and `surfaceContainer` for `segmented`.
 - `headline?: string` — Section headline in `titleSmall` and `onSurfaceVariant`, above the items. It has the same start and end padding as `ListItem`. Omit it for a list with no title. For a `FlatList`, put `List.Headline` in its `ListHeaderComponent` instead.
 - `headingLevel?: 1 | 2 | 3 | 4 | 5 | 6` — Default: `2`. The outline level of the headline on web, where it renders as `<hN>`. Native has no heading levels and ignores it.
 - `headlineStyle?: StyleProp<TextStyle>` — Style applied to the headline `Text`.
@@ -2025,14 +2027,30 @@ Props:
 - `trailingSupportingText?: string` — Short text displayed at the trailing edge (e.g. "100+", timestamp).
 - `leadingContent?: ReactNode` — Content rendered before the text block (icon, avatar, image, checkbox).
 - `trailingContent?: ReactNode` — Content rendered after the text block (icon, switch, checkbox).
+- `variant?: 'standard' | 'segmented'` — The look of the item. The default is the variant of its `List`, or `standard` outside a `List`. Set it in a `FlatList`, together with `position`.
+- `position?: 'first' | 'middle' | 'last' | 'single'` — The place of the item in a segmented list, which sets its corners. A segmented `List` gives it to each row. Set it in a `FlatList`, with `getListItemPosition`. The default outside a `List` is `single`. A standard item ignores it.
 - `onPress?: () => void` — When provided, the item becomes interactive (Pressable). Omit to render as a plain View.
 - `disabled?: boolean` — Default: `false`. Disables the press interaction and reduces opacity. Only effective when `onPress` is provided.
-- `containerColor?: string` — Override the container (background) color. State-layer colors (hover, press) are derived automatically.
-- `contentColor?: string` — Override the headline text color. Overline, supporting, and trailing-supporting text keep their MD3 muted variants (`onSurfaceVariant`) — those are intentionally distinct from the primary content color.
+- `containerColor?: string` — Override the container (background) color. It wins over the `containerColor` of the `List`, and it also replaces the container of a selected or checked item. State-layer colors (hover, press) are derived automatically.
+- `contentColor?: string` — Override the headline text color. Overline, supporting, and trailing-supporting text keep their MD3 muted variants (`onSurfaceVariant`) — those are intentionally distinct from the primary content color. On a selected or checked item, they are `onSecondaryContainer`.
 - `supportingTextNumberOfLines?: number` — Default: `1`. Maximum number of lines for supportingText before truncating. `0` removes the limit. A value above 1, or `0`, changes the item to the three-line template.
 - `headlineNumberOfLines?: number` — Default: `1`. Maximum number of lines for `headlineText` before truncating. `0` removes the limit. The item grows to fit the lines. Unlike `supportingTextNumberOfLines`, a value above 1 does not change the item to the three-line template.
 - `overlineNumberOfLines?: number` — Default: `1`. Maximum number of lines for `overlineText` before truncating. `0` removes the limit. The item grows to fit the lines. Unlike `supportingTextNumberOfLines`, a value above 1 does not change the item to the three-line template.
 - `style?: StyleProp<ViewStyle>`
+- Inherits `ViewProps`
+- `selected?: boolean` — Makes the item one choice of a single-choice list. `true` draws the MD3 selected item: `secondaryContainer` with `onSecondaryContainer` content and 16dp corners. With `onPress`, the item has the `radio` role and `aria-checked`. Set it on every item of the list. Controlled only. Mutually exclusive with `checked`.
+- `checked?: boolean` — Makes the item one choice of a list with many choices. Same look and `aria-checked`, with the `checkbox` role. A `role` on the item wins, such as `switch`. Controlled only: flip it in `onPress`. Mutually exclusive with `selected` — the type rejects both together.
+
+#### List.ItemContainer
+
+The surface of a list row, for content that `ListItem` can't lay out, such as a `Slider` with a title. It draws the fill and the corners of a row at rest, and it has no padding and no press. Also exported as `ListItemContainer`.
+
+Props:
+- `children?: ReactNode` — The content of the row. It sets its own padding.
+- `variant?: 'standard' | 'segmented'` — The look of the row. The default is the variant of its `List`, or `standard` outside a `List`. Set it in a `FlatList`, together with `position`.
+- `position?: 'first' | 'middle' | 'last' | 'single'` — The place of the row in a segmented list, which sets its corners. A segmented `List` gives it to each row. Set it in a `FlatList`, with `getListItemPosition`. The default outside a `List` is `single`. A standard row ignores it.
+- `containerColor?: string` — The fill of the row. It wins over the `containerColor` of the `List`.
+- `style?: StyleProp<ViewStyle>` — Style applied to the row. The row doesn't clip its content: add `overflow: 'hidden'` for an image that reaches the corners.
 - Inherits `ViewProps`
 
 #### ListDivider

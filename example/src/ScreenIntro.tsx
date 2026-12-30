@@ -73,7 +73,8 @@ export function ScreenIntro() {
     [theme.colors.surfaceContainerHigh],
   )
   // A Text in a row doesn't shrink by default. This one must, so the copy
-  // button stays in the pill.
+  // button stays in the pill. At a large text size the command wraps, and
+  // the pill grows with it: a command cut short is of no use.
   const commandTextStyle = useMemo(
     () => ({ fontFamily: monoFontFamily, flexShrink: 1 }),
     [],
@@ -116,7 +117,6 @@ export function ScreenIntro() {
               selectable
               color={theme.colors.onSurfaceVariant}
               style={commandTextStyle}
-              numberOfLines={1}
             >
               {command}
             </Typography>
@@ -163,6 +163,7 @@ const styles = StyleSheet.create({
     minHeight: 40,
     maxWidth: '100%',
     paddingStart: 12,
+    paddingVertical: 4,
   },
   // The copy button carries its own touch padding, so the end inset shrinks.
   commandSurfaceWithCopy: {

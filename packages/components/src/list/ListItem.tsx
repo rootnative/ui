@@ -1,15 +1,30 @@
 import { Animated } from '@rootnative/inertia/reanimated'
 import { resolveLogicalKey } from '@rootnative/utils'
-import { useMemo } from 'react'
+import { useContext, useMemo } from 'react'
+import type { ReactElement } from 'react'
 import { Text, View } from 'react-native'
+import { IconColorContext } from '../icon/context'
 import { AnimatedPressable } from '../internal/AnimatedPressable'
 import { composeHandlers } from '../internal/composeHandlers'
 import { webOutlineReset } from '../internal/focusOutline'
 import { pointerEvents } from '../internal/pointerEvents'
 import { useMaterialTheme } from '../internal/useMaterialTheme'
 import { useStateLayer } from '../internal/useStateLayer'
-import { contentGapStyle, createListItemStyles, sideInsetStyle } from './styles'
-import type { ListItemLines, ListItemProps } from './types'
+import { ListContext, ListItemPlaceContext } from './context'
+import {
+  contentGapStyle,
+  createListItemStyles,
+  resolveListItemColors,
+  sideInsetStyle,
+} from './styles'
+import type {
+  ListItemChoiceProps,
+  ListItemLines,
+  ListItemPosition,
+  ListItemProps,
+} from './types'
+import { useSegmentedShape } from './useSegmentedShape'
+import type { SegmentedShape } from './useSegmentedShape'
 
 function getLines(
   supportingText: string | undefined,
@@ -24,6 +39,23 @@ function getLines(
   return 1
 }
 
+interface WithSegmentedShapeProps {
+  position: ListItemPosition
+  isSelected: boolean
+  disabled: boolean
+  children: (shape: SegmentedShape) => ReactElement
+}
+
+/** A component of its own, so a standard item doesn't pay for the morph. */
+function WithSegmentedShape({
+  position,
+  isSelected,
+  disabled,
+  children,
+}: WithSegmentedShapeProps) {
+  return children(useSegmentedShape(position, isSelected, disabled))
+}
+
 export function ListItem({
   headlineText,
   supportingText,
@@ -31,6 +63,10 @@ export function ListItem({
   trailingSupportingText,
   leadingContent,
   trailingContent,
+  variant: variantProp,
+  position,
+  selected,
+  checked,
   onPress,
   disabled = false,
   containerColor,
@@ -40,18 +76,57 @@ export function ListItem({
   overlineNumberOfLines = 1,
   style,
   ...props
-}: ListItemProps) {
-  const isDisabled = Boolean(disabled)
+}: ListItemProps & ListItemChoiceProps) {
   const isInteractive = onPress !== undefined
+  const isDisabled = isInteractive && Boolean(disabled)
+  const choiceRole =
+    selected !== undefined
+      ? 'radio'
+      : checked !== undefined
+        ? 'checkbox'
+        : undefined
+  const isSelected = (selected ?? checked) === true
   const theme = useMaterialTheme()
+  const list = useContext(ListContext)
+  const place = useContext(ListItemPlaceContext)
+  const variant = variantProp ?? list.variant
+  const resolvedPosition = position ?? place ?? 'single'
+  const colors = useMemo(
+    () =>
+      resolveListItemColors(theme, {
+        variant,
+        isSelected,
+        isDisabled,
+        listContainerColor: list.containerColor,
+      }),
+    [theme, variant, isSelected, isDisabled, list.containerColor],
+  )
   const lines = getLines(
     supportingText,
     overlineText,
     supportingTextNumberOfLines,
   )
   const styles = useMemo(
-    () => createListItemStyles(theme, lines, containerColor, contentColor),
-    [theme, lines, containerColor, contentColor],
+    () =>
+      createListItemStyles(theme, {
+        lines,
+        variant,
+        position: resolvedPosition,
+        isSelected,
+        colors,
+        containerColor,
+        contentColor,
+      }),
+    [
+      theme,
+      lines,
+      variant,
+      resolvedPosition,
+      isSelected,
+      colors,
+      containerColor,
+      contentColor,
+    ],
   )
   // Keys resolved on each render, not in a memo, so the one-sided styles
   // follow a runtime change of the document `dir` on the web.
@@ -60,35 +135,37 @@ export function ListItem({
   const marginStartKey = resolveLogicalKey('marginStart')
   const marginEndKey = resolveLogicalKey('marginEnd')
   const inset = useMemo(
-    () => sideInsetStyle(theme, paddingStartKey, paddingEndKey),
-    [theme, paddingStartKey, paddingEndKey],
+    () => sideInsetStyle(theme, paddingStartKey, paddingEndKey, variant),
+    [theme, paddingStartKey, paddingEndKey, variant],
   )
   const leadingGap = useMemo(
-    () => contentGapStyle(theme, marginEndKey),
-    [theme, marginEndKey],
+    () => contentGapStyle(theme, marginEndKey, variant),
+    [theme, marginEndKey, variant],
   )
   const trailingBlockStyle = useMemo(
-    () => [styles.trailingBlock, contentGapStyle(theme, marginStartKey)],
-    [styles.trailingBlock, theme, marginStartKey],
+    () => [
+      styles.trailingBlock,
+      contentGapStyle(theme, marginStartKey, variant),
+    ],
+    [styles.trailingBlock, theme, marginStartKey, variant],
   )
 
   // State-layer crossfade (rest → focus → hover → press, press wins) with
   // keyboard-only focus gating, driven by the shared MD3 state-layer hook.
-  // Layers always derive from onSurface — contentColor only recolors the
-  // headline, never the state layers.
+  // Layers never derive from contentColor, which only recolors the headline.
   const {
     style: stateLayerStyle,
     handlers,
     focusRingStyle: animatedFocusRingStyle,
   } = useStateLayer({
-    rest: 'transparent',
-    content: theme.colors.onSurface,
+    rest: colors.container,
+    content: colors.stateLayer,
     containerColor,
     disabled: isDisabled,
   })
 
   const content = (
-    <>
+    <IconColorContext.Provider value={colors.icon}>
       {leadingContent != null && (
         <View style={leadingGap}>{leadingContent}</View>
       )}
@@ -123,7 +200,7 @@ export function ListItem({
           {trailingContent}
         </View>
       )}
-    </>
+    </IconColorContext.Provider>
   )
 
   if (!isInteractive) {
@@ -134,17 +211,22 @@ export function ListItem({
     )
   }
 
-  return (
+  const renderPressable = (shape?: SegmentedShape) => (
     <AnimatedPressable
-      // Default role — placed before the props spread so consumer-provided
-      // `accessibilityRole` / `role` props win (e.g. "link", "menuitem").
-      accessibilityRole="button"
+      // Default role and state — placed before the props spread so
+      // consumer-provided `accessibilityRole` / `role` / `aria-checked` props
+      // win (e.g. "link", "switch").
+      accessibilityRole={choiceRole ?? 'button'}
+      aria-checked={choiceRole && isSelected}
       {...props}
       aria-disabled={isDisabled}
       hitSlop={4}
       disabled={isDisabled}
       onPress={onPress}
-      {...composeHandlers(handlers, props)}
+      {...composeHandlers(
+        shape ? composeHandlers(handlers, shape.handlers) : handlers,
+        props,
+      )}
       style={[
         styles.container,
         inset,
@@ -154,12 +236,18 @@ export function ListItem({
         // must come after the static container background so Reanimated's
         // prop diff sees it.
         stateLayerStyle,
+        shape?.style,
         isDisabled ? styles.disabledContainer : undefined,
         style,
       ]}
     >
       <Animated.View
-        style={[styles.focusRing, animatedFocusRingStyle, pointerEvents.none]}
+        style={[
+          styles.focusRing,
+          shape?.ringStyle,
+          animatedFocusRingStyle,
+          pointerEvents.none,
+        ]}
       />
       {isDisabled ? (
         <View style={styles.disabledContentWrapper}>{content}</View>
@@ -167,5 +255,16 @@ export function ListItem({
         content
       )}
     </AnimatedPressable>
+  )
+
+  if (variant !== 'segmented') return renderPressable()
+  return (
+    <WithSegmentedShape
+      position={resolvedPosition}
+      isSelected={isSelected}
+      disabled={isDisabled}
+    >
+      {renderPressable}
+    </WithSegmentedShape>
   )
 }

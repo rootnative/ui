@@ -1,8 +1,9 @@
 import { isValidElement } from 'react'
 import type { ReactElement, ReactNode } from 'react'
+import { flattenChildren, placeOf } from '../internal/childPlace'
 import { MenuGroupPlaceContext } from './context'
 import { MenuGroup } from './MenuGroup'
-import { flatten, placeItems, placeOf } from './placeItems'
+import { placeItems } from './placeItems'
 
 function isMenuGroup(node: ReactNode): node is ReactElement {
   return isValidElement(node) && node.type === MenuGroup
@@ -23,7 +24,7 @@ interface MenuLayout {
  * children, in an array, or in a fragment.
  */
 export function placeGroups(children: ReactNode): MenuLayout {
-  const nodes = flatten(children)
+  const nodes = flattenChildren(children)
   if (!nodes.some(isMenuGroup)) {
     return { stacked: false, content: placeItems(children) }
   }

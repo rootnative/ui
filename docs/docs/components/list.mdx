@@ -271,6 +271,222 @@ state.
 A disabled control is never hidden. Give the control an `onValueChange` when
 it must take the press itself.
 
+## Selected items
+
+`selected` and `checked` show that the user chose an item. The item gets a
+`secondaryContainer` fill, `onSecondaryContainer` content and 16dp corners. Both
+props work in a standard list and in a segmented list.
+
+| Prop | Use it for | Role with `onPress` |
+|------|------------|---------------------|
+| `selected` | One choice from the list | `radio` |
+| `checked` | Many choices from the list | `checkbox` |
+
+An item takes one of the two props. Set it on each item of the list, with
+`false` on the items that aren't chosen: the role comes from the prop. The item
+doesn't keep the state, so change it in `onPress`.
+
+<SnackExample
+  name="Root Native List — Selected items"
+  code={`
+  import { Icon, List, ListItem } from '@rootnative/material3'
+  import { mdiResolver } from '@rootnative/material3/mdi'
+  import { ThemeProvider } from '@rootnative/core'
+  import { SafeAreaProvider } from 'react-native-safe-area-context'
+  import { useState } from 'react'
+
+  const RINGTONES = ['Chime', 'Marimba', 'Pulse']
+
+  export default function App() {
+    const [ringtone, setRingtone] = useState('Chime')
+    return (
+      <SafeAreaProvider>
+        <ThemeProvider iconResolver={mdiResolver}>
+          <List
+            variant="segmented"
+            role="radiogroup"
+            aria-label="Ringtone"
+            style={{ padding: 16 }}
+          >
+            {RINGTONES.map((name) => (
+              <ListItem
+                key={name}
+                headlineText={name}
+                leadingContent={
+                  <Icon source={name === ringtone ? 'check' : 'music-note'} />
+                }
+                selected={name === ringtone}
+                onPress={() => setRingtone(name)}
+              />
+            ))}
+          </List>
+        </ThemeProvider>
+      </SafeAreaProvider>
+    )
+  }
+`}
+/>
+
+`List` doesn't set a role of its own. For one choice, give it
+`role="radiogroup"` and an `aria-label`. A `role` on the item wins over the role
+from the prop, for example `role="switch"` with `checked`.
+
+## Segmented list
+
+`variant="segmented"` draws each item as a rounded block of its own, with a gap
+of 2dp between the items. It's the list style of MD3 Expressive. The default
+stays `standard`.
+
+<SnackExample
+  name="Root Native List — Segmented"
+  code={`
+  import { Icon, List, ListItem, Switch } from '@rootnative/material3'
+  import { mdiResolver } from '@rootnative/material3/mdi'
+  import { ThemeProvider } from '@rootnative/core'
+  import { SafeAreaProvider } from 'react-native-safe-area-context'
+  import { useState } from 'react'
+  import { Alert } from 'react-native'
+
+  export default function App() {
+    const [sound, setSound] = useState(true)
+    return (
+      <SafeAreaProvider>
+        <ThemeProvider iconResolver={mdiResolver}>
+          <List variant="segmented" headline="Settings" style={{ padding: 16 }}>
+            <ListItem
+              headlineText="Account"
+              supportingText="Name, email and password"
+              leadingContent={<Icon source="account-outline" />}
+              trailingContent={<Icon source="chevron-right" />}
+              onPress={() => Alert.alert('Account')}
+            />
+            <ListItem
+              headlineText="Sound"
+              leadingContent={<Icon source="volume-high" />}
+              role="switch"
+              aria-checked={sound}
+              onPress={() => setSound(!sound)}
+              trailingContent={<Switch value={sound} />}
+            />
+          </List>
+        </ThemeProvider>
+      </SafeAreaProvider>
+    )
+  }
+`}
+/>
+
+- The list finds the place of each row, and gives the first and the last row
+  larger outer corners. This also works for a fragment, an array, and a
+  component of yours that renders a `ListItem`.
+- An item with `onPress` moves its corners on hover, press and keyboard focus.
+- The gap separates the rows, so you don't need a `ListDivider`.
+- The list adds no side margin. Put it in a parent with padding.
+- The fill of a row is `surfaceContainer`. Set `containerColor` on the `List` to
+  change all rows, or on a `ListItem` to change one.
+
+:::note A component that renders nothing counts as a row
+
+The list counts its child elements, also a component that returns `null`. Put
+the condition in the list, as in `{show && <Row />}`. A component that renders
+two items gives both the same corners: set `position` on each item.
+
+:::
+
+### Segmented rows in a `FlatList`
+
+A `FlatList` row has no `List` around it, so set `variant` and `position` on each
+row. `getListItemPosition` gives the position from the index and the number of
+rows, and `SEGMENTED_LIST_GAP` is the gap for the separator:
+
+<SnackExample
+  name="Root Native List — Segmented FlatList"
+  code={`
+  import { FlatList, View } from 'react-native'
+  import {
+    List,
+    ListItem,
+    SEGMENTED_LIST_GAP,
+    getListItemPosition,
+  } from '@rootnative/material3'
+  import { mdiResolver } from '@rootnative/material3/mdi'
+  import { ThemeProvider } from '@rootnative/core'
+  import { SafeAreaProvider } from 'react-native-safe-area-context'
+
+  const SOURCES = ['ABC News', 'BBC News', 'CNN', 'NPR', 'Reuters']
+
+  const Gap = () => <View style={{ height: SEGMENTED_LIST_GAP }} />
+
+  export default function App() {
+    return (
+      <SafeAreaProvider>
+        <ThemeProvider iconResolver={mdiResolver}>
+          <FlatList
+            data={SOURCES}
+            keyExtractor={(item) => item}
+            ListHeaderComponent={<List.Headline>News sources</List.Headline>}
+            ItemSeparatorComponent={Gap}
+            renderItem={({ item, index }) => (
+              <ListItem
+                variant="segmented"
+                position={getListItemPosition(index, SOURCES.length)}
+                headlineText={item}
+              />
+            )}
+            contentContainerStyle={{ padding: 16 }}
+          />
+        </ThemeProvider>
+      </SafeAreaProvider>
+    )
+  }
+`}
+/>
+
+### Custom rows
+
+`List.ItemContainer` is a row for content that `ListItem` can't lay out, such as
+a `Slider` with a title. It draws the fill and the corners of its place in the
+list:
+
+<SnackExample
+  name="Root Native List — Custom rows"
+  code={`
+  import { List, ListItem, Slider, Typography } from '@rootnative/material3'
+  import { mdiResolver } from '@rootnative/material3/mdi'
+  import { ThemeProvider } from '@rootnative/core'
+  import { SafeAreaProvider } from 'react-native-safe-area-context'
+  import { useState } from 'react'
+
+  export default function App() {
+    const [volume, setVolume] = useState(40)
+    return (
+      <SafeAreaProvider>
+        <ThemeProvider iconResolver={mdiResolver}>
+          <List variant="segmented" style={{ padding: 16 }}>
+            <List.ItemContainer style={{ padding: 16 }}>
+              <Typography variant="bodyLarge">Volume</Typography>
+              <Slider
+                accessibilityLabel="Volume"
+                value={volume}
+                onValueChange={(v) => setVolume(v as number)}
+                minimumValue={0}
+                maximumValue={100}
+              />
+            </List.ItemContainer>
+            <ListItem headlineText="Output" supportingText="Speaker" />
+          </List>
+        </ThemeProvider>
+      </SafeAreaProvider>
+    )
+  }
+`}
+/>
+
+The row has no padding and no press, so its content sets the padding. It also
+doesn't clip its content. For an image that reaches the corners, add
+`overflow: 'hidden'` to its `style`. In a `FlatList`, set `variant` and
+`position` on it, the same as on a `ListItem`.
+
 ## Inset dividers
 
 Use `insetStart` to align the divider with text that follows a leading icon:
@@ -317,6 +533,10 @@ Use `insetStart` to align the divider with text that follows a leading icon:
 ## ListItem Props
 
 <PropTable name="ListItem" />
+
+## List.ItemContainer Props
+
+<PropTable name="ListItemContainer" />
 
 ## ListDivider Props
 

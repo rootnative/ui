@@ -1,8 +1,9 @@
 import { useIconResolver } from '@rootnative/core'
 import { renderIcon } from '@rootnative/utils'
-import { useMemo } from 'react'
+import { useContext, useMemo } from 'react'
 import { View } from 'react-native'
 import { useMaterialTheme } from '../internal/useMaterialTheme'
+import { IconColorContext } from './context'
 import { ICON_SIZE, createIconStyles } from './styles'
 import type { IconProps } from './types'
 
@@ -21,8 +22,9 @@ export function Icon({
 }: IconProps) {
   const theme = useMaterialTheme()
   const resolver = useIconResolver()
+  const contextColor = useContext(IconColorContext)
   const styles = useMemo(() => createIconStyles(size), [size])
-  const resolvedColor = color ?? theme.colors.onSurface
+  const resolvedColor = color ?? contextColor ?? theme.colors.onSurface
   const iconProps = useMemo(
     () => ({ size, color: resolvedColor }),
     [size, resolvedColor],

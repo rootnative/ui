@@ -2,20 +2,12 @@ import { useIconResolver } from '@rootnative/core'
 import { useInterpolatedStyle, useShadow } from '@rootnative/inertia'
 import { Animated } from '@rootnative/inertia/reanimated'
 import { renderIcon } from '@rootnative/utils'
-import {
-  Children,
-  Fragment,
-  cloneElement,
-  isValidElement,
-  useCallback,
-  useMemo,
-  useRef,
-  useState,
-} from 'react'
+import { isValidElement, useCallback, useMemo, useRef, useState } from 'react'
 import type { ReactElement, ReactNode } from 'react'
 import { Platform, View } from 'react-native'
 import { elevationShadowConfig } from '../elevation-shadow'
 import { AnimatedPressable } from '../internal/AnimatedPressable'
+import { flattenChildren } from '../internal/childPlace'
 import { webOutlineReset } from '../internal/focusOutline'
 import { pointerEvents } from '../internal/pointerEvents'
 import type { PressableKeyDownEvent } from '../internal/pressableKeyDown'
@@ -45,23 +37,6 @@ const SWAP_INPUT = [0, 0.49, 0.51, 1] as const
 
 function isItem(node: ReactNode): node is ReactElement {
   return isValidElement(node) && node.type === FABMenuItem
-}
-
-/**
- * `Children.toArray` opens the arrays that `.map` returns, but not a
- * fragment. Each node from inside a fragment gets the fragment key as a
- * prefix, so two fragments can't give the same key twice.
- */
-function flatten(children: ReactNode, prefix = ''): ReactNode[] {
-  return Children.toArray(children).flatMap((node) => {
-    if (!isValidElement(node)) return [node]
-    const key = `${prefix}${node.key ?? ''}`
-    if (node.type === Fragment) {
-      const { children: inner } = node.props as { children?: ReactNode }
-      return flatten(inner, key)
-    }
-    return [prefix ? cloneElement(node, { key }) : node]
-  })
 }
 
 export function FABMenu({
@@ -195,7 +170,7 @@ export function FABMenu({
   const handleToggle = useCallback(() => setOpen(!open), [setOpen, open])
 
   const [itemsHidden, setItemsHidden] = useState(!open)
-  const nodes = useMemo(() => flatten(children), [children])
+  const nodes = useMemo(() => flattenChildren(children), [children])
   const count = nodes.filter(isItem).length
   const shared = useMemo(
     () => ({
