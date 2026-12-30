@@ -5,13 +5,15 @@
     "build": {
       "inputs": [
         "$TURBO_EXTENDS$",
-        "$TURBO_ROOT$/packages/components/src/dynamic-color/**"
+        "$TURBO_ROOT$/packages/components/src/dynamic-color/**",
+        "$TURBO_ROOT$/packages/core/src/internal/deprecated.ts"
       ]
     },
     "typecheck": {
       "inputs": [
         "$TURBO_EXTENDS$",
-        "$TURBO_ROOT$/packages/components/src/dynamic-color/**"
+        "$TURBO_ROOT$/packages/components/src/dynamic-color/**",
+        "$TURBO_ROOT$/packages/core/src/internal/deprecated.ts"
       ]
     }
   }

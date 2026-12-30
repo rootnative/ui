@@ -1,12 +1,14 @@
 # @rootnative/dynamic-color — Material You Dynamic Color for Root Native UI
 
+> **Deprecated.** Use `@rootnative/material3/dynamic-color`: the same names with the same results. This package still works, and a later release removes it. To move, install `@rootnative/material3` and `@rootnative/components`, change the import, and remove `@rootnative/dynamic-color`. Keep `@expo/ui`.
+
 > Version: 0.2.3
 > Peer deps: @rootnative/core ~0.2.3, expo ^57.0.0 || ^58.0.0 || ^59.0.0, react ~19.2.3 || >=19.3.0 <20.0.0, react-native ~0.86.0 || ~0.88.0 || ~0.89.0
 > Optional peer dep: @expo/ui ^57.0.0 || ^58.0.0 || ^59.0.0. Install it with `npx expo install @expo/ui`: a build needs its native module
 
 ## Dynamic color (Material You)
 
-On Android 12 and later, `@rootnative/dynamic-color` gives the system color palette to your themes: the colors that Android makes from the wallpaper, or that the user picks in Settings.
+On Android 12 and later, `@rootnative/material3/dynamic-color` gives the system color palette to your themes: the colors that Android makes from the wallpaper, or that the user picks in Settings.
 
 ```bash
 npx expo install @expo/ui
@@ -16,8 +18,8 @@ It reads the palette through the native module of `@expo/ui`, so the app needs E
 
 ```tsx
 import { ThemeProvider } from '@rootnative/core'
-import { darkTheme, lightTheme } from '@rootnative/core'
-import { useDynamicTheme } from '@rootnative/dynamic-color'
+import { darkTheme, lightTheme } from '@rootnative/material3/theme'
+import { useDynamicTheme } from '@rootnative/material3/dynamic-color'
 
 export default function Root() {
   const theme = useDynamicTheme({ light: lightTheme, dark: darkTheme })

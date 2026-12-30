@@ -298,7 +298,7 @@ The checks:
 | Animation engine | `@rootnative/inertia` is installed — every animated component imports it — and its version is in the range of your `@rootnative/core`. A mismatch prints the install command that fixes it | fail |
 | Required peers | `react-native-svg` and `react-native-safe-area-context` are installed. Skipped when the project doesn't use `@rootnative/material3` and no component that you added imports them | fail |
 | Optional peers | `@react-native-vector-icons/material-design-icons` status (needed only by `mdiResolver`) | warn |
-| Deprecated imports | No file imports a name that a later release of `@rootnative/core` removes. `doctor` prints the file, the line and the new import of each one. Skipped when your version of core deprecates nothing | warn |
+| Deprecated imports | No file imports a name that a later release removes, from `@rootnative/core` or `@rootnative/dynamic-color`. `doctor` prints the file, the line and the new import of each one. Skipped when your version of core deprecates nothing | warn |
 
 Only the `fail` rows count in the issue total of the summary line. The `info` rows never
 do, so `doctor` runs and exits with zero on a project straight out of `create`.

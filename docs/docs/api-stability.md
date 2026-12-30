@@ -37,6 +37,9 @@ warning when your code reads it. Import the same names from
 `createMaterialTheme` from `@rootnative/core/create-theme` is deprecated in the
 same way. Import it from `@rootnative/material3/create-theme`.
 
+The `@rootnative/dynamic-color` package is deprecated too. Import the same names from
+`@rootnative/material3/dynamic-color`.
+
 `npx rootnative doctor` lists each old import in your project, with the new one. In a
 project that copies components, the themes and their types come from
 [your own theme file](./cli.md#the-theme-file).

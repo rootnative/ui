@@ -142,11 +142,29 @@ describe('doctor, the imports that core deprecates', () => {
     const { text, failed } = await run()
 
     expect(failed).toBe(false)
-    expect(text).toContain('App.tsx:1  lightTheme')
+    expect(text).toContain("App.tsx:1  lightTheme from '@rootnative/core'")
     expect(text).toContain('src/theme.ts:2  createMaterialTheme')
     expect(text).toContain("'@rootnative/material3/theme'")
     expect(text).toContain("'@rootnative/material3/create-theme'")
     expect(text).not.toContain('expo install')
+  })
+
+  it('names the subpath that replaces @rootnative/dynamic-color', async () => {
+    await project([], [])
+    await newCore()
+    await copied('')
+    await write(
+      'src/App.tsx',
+      "import { useDynamicTheme } from '@rootnative/dynamic-color'\n",
+    )
+    const { text } = await run()
+
+    expect(text).toContain("useDynamicTheme from '@rootnative/dynamic-color'")
+    expect(text).toContain(
+      "'@rootnative/material3/dynamic-color': useDynamicTheme",
+    )
+    expect(text).toContain('expo install @rootnative/material3')
+    expect(text).not.toContain('rootnative-theme')
   })
 
   it('gives the install command when the project lacks the package', async () => {

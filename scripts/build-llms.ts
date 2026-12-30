@@ -3559,7 +3559,7 @@ Show available components with install status.
 
 #### \`rootnative doctor\`
 
-Check project health: config validity, core installation, RN version, file integrity, peer deps, and deprecated imports from \`@rootnative/core\` (with the file, the line and the new import of each one). Fails when the installed \`@rootnative/inertia\` is outside the range of the installed core, and prints the install command that fixes it.
+Check project health: config validity, core installation, RN version, file integrity, peer deps, and deprecated imports from \`@rootnative/core\` and \`@rootnative/dynamic-color\` (with the file, the line and the new import of each one). Fails when the installed \`@rootnative/inertia\` is outside the range of the installed core, and prints the install command that fixes it.
 `
 }
 
@@ -3965,16 +3965,13 @@ export default function Root() {
 function generateDynamicColorLlms(): string {
   return `# @rootnative/dynamic-color — Material You Dynamic Color for Root Native UI
 
+> **Deprecated.** Use \`@rootnative/material3/dynamic-color\`: the same names with the same results. This package still works, and a later release removes it. To move, install \`@rootnative/material3\` and \`@rootnative/components\`, change the import, and remove \`@rootnative/dynamic-color\`. Keep \`@expo/ui\`.
+
 > Version: ${DYNAMIC_COLOR_VERSION}
 > Peer deps: @rootnative/core ${DYNAMIC_COLOR_CORE_PEER}, expo ${DYNAMIC_COLOR_EXPO}, react ${DYNAMIC_COLOR_REACT}, react-native ${DYNAMIC_COLOR_RN}
 > Optional peer dep: @expo/ui ${DYNAMIC_COLOR_EXPO_UI}. Install it with \`npx expo install @expo/ui\`: a build needs its native module
 
 ${dynamicColorContent()}`
-    .replaceAll(
-      '@rootnative/material3/dynamic-color',
-      '@rootnative/dynamic-color',
-    )
-    .replaceAll('@rootnative/material3/theme', '@rootnative/core')
 }
 
 // ============================================================

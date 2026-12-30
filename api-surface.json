@@ -483,6 +483,15 @@
         "isDynamicColorAvailable",
         "useDynamicTheme"
       ]
+    },
+    "deprecated": {
+      ".": [
+        "SystemColorPair",
+        "SystemColors",
+        "getSystemColors",
+        "isDynamicColorAvailable",
+        "useDynamicTheme"
+      ]
     }
   }
 }

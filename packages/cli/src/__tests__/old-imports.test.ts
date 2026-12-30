@@ -20,6 +20,13 @@ describe('OLD_THEME_NAMES', () => {
     expect([...OLD_THEME_NAMES].sort()).toEqual(deprecated['.'])
     expect(deprecated['./create-theme']).toEqual(['createMaterialTheme'])
   })
+
+  it('needs no list for @rootnative/dynamic-color: each name is old', async () => {
+    const surface = await fs.readJSON(path.join(REPO, 'api-surface.json'))
+    const { exports, deprecated } = surface['@rootnative/dynamic-color']
+
+    expect(deprecated).toEqual(exports)
+  })
 })
 
 describe('oldImportsIn', () => {
@@ -39,6 +46,7 @@ describe('oldImportsIn', () => {
         file: 'src/App.tsx',
         line: 3,
         names: ['lightTheme', 'MaterialTheme'],
+        from: '@rootnative/core',
       },
     ])
   })
@@ -50,6 +58,10 @@ describe('oldImportsIn', () => {
     [
       "import { createMaterialTheme } from '@rootnative/core/create-theme'",
       ['createMaterialTheme'],
+    ],
+    [
+      "import { useDynamicTheme } from '@rootnative/dynamic-color'",
+      ['useDynamicTheme'],
     ],
     [
       "import type { MaterialTheme } from '@rootnative/core/material'",
@@ -65,6 +77,7 @@ describe('oldImportsIn', () => {
     "import { Typography } from '@rootnative/material3'",
     "import { lightTheme } from '@rootnative/material3/theme'",
     "import { Portal } from '@rootnative/core/portal'",
+    "import { useDynamicTheme } from '@rootnative/material3/dynamic-color'",
     "// import { lightTheme } from '@rootnative/core'",
     " * import { lightTheme } from '@rootnative/core'",
   ])('leaves out %s', (source) => {

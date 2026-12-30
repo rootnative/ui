@@ -98,10 +98,9 @@ async function copiedFileTest(
 }
 
 /**
- * Names each import that a later release of core removes, with the import that
- * replaces it in this project. The runtime warning of core names only
- * `@rootnative/material3`, and a project that copies components has no use for
- * that package.
+ * Names each import that a later release removes, with the import that replaces
+ * it in this project. The runtime warning names only `@rootnative/material3`,
+ * and a project that copies components can take the themes from its own file.
  */
 async function checkOldImports(
   cwd: string,
@@ -110,7 +109,7 @@ async function checkOldImports(
 ): Promise<void> {
   const found = await findOldImports(cwd)
   if (found.length === 0) {
-    logCheck('pass', 'No deprecated import from @rootnative/core')
+    logCheck('pass', 'No deprecated import')
     return
   }
 
@@ -133,10 +132,10 @@ async function checkOldImports(
 
   logCheck(
     'warn',
-    `${new Set(own.map(({ file }) => file)).size} file(s) import deprecated names from @rootnative/core. A later release removes them there:`,
+    `${new Set(own.map(({ file }) => file)).size} file(s) import a deprecated name. A later release removes it:`,
   )
-  for (const { file, line, names } of own) {
-    console.log(`         ${file}:${line}  ${names.join(', ')}`)
+  for (const { file, line, names, from } of own) {
+    console.log(`         ${file}:${line}  ${names.join(', ')} from '${from}'`)
   }
   await printNewHomes(own, cwd, config, project)
 }
@@ -155,22 +154,28 @@ async function printNewHomes(
   const hasThemeFile = themePath !== null && (await fs.pathExists(themePath))
   const usesThemeFile = config !== null && (hasThemeFile || !usesPackage)
 
-  const homes = new Map<string, Set<string>>()
-  let needsPackage = false
-  for (const name of imports.flatMap((item) => item.names)) {
-    let home = '@rootnative/material3/theme'
-    // The theme file has no copy of these two: `ThemeProvider` makes the
-    // transitions, and the color engine is too big for a copy.
-    if (name === 'createMaterialTheme') {
-      home = '@rootnative/material3/create-theme'
-      needsPackage = true
-    } else if (usesThemeFile && name !== 'motionTransitions') {
-      home = `${config.aliases.lib}/${THEME_MODULE}`
-    } else {
-      needsPackage = true
-    }
-    homes.set(home, (homes.get(home) ?? new Set()).add(name))
+  const homeOf = (name: string, from: string): string => {
+    if (from.endsWith('/dynamic-color'))
+      return '@rootnative/material3/dynamic-color'
+    // The theme file has no copy of the next two: the color engine is too big
+    // for one, and `ThemeProvider` makes the transitions.
+    if (from.endsWith('/create-theme'))
+      return '@rootnative/material3/create-theme'
+    return usesThemeFile && name !== 'motionTransitions'
+      ? `${config.aliases.lib}/${THEME_MODULE}`
+      : '@rootnative/material3/theme'
   }
+
+  const homes = new Map<string, Set<string>>()
+  for (const { names, from } of imports) {
+    for (const name of names) {
+      const home = homeOf(name, from)
+      homes.set(home, (homes.get(home) ?? new Set()).add(name))
+    }
+  }
+  const needsPackage = [...homes.keys()].some((home) =>
+    home.startsWith('@rootnative/material3'),
+  )
 
   for (const [home, names] of homes) {
     console.log(

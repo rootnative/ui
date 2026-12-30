@@ -27,12 +27,24 @@ export interface OldImport {
   file: string
   line: number
   names: string[]
+  /** The package or the subpath that the file imports them from. */
+  from: string
 }
 
-// `create-theme` is deprecated. `material` is internal: only a copied file has
-// it, from a CLI that didn't know the theme file.
+const CORE = '@rootnative/core'
+
+/** Each name of these is an old one. The root of core has other names too. */
+const OLD_MODULES = new Set([
+  `${CORE}/create-theme`,
+  // Internal: only a copied file has it, from a CLI that didn't know the theme
+  // file.
+  `${CORE}/material`,
+  `${CORE}/material/create-theme`,
+  '@rootnative/dynamic-color',
+])
+
 const NAMED_IMPORT_REGEX =
-  /^[ \t]*(?:import|export)\s+(?:type\s+)?(?:\w+\s*,\s*)?\{([^}]*)\}\s*from\s*(['"])@rootnative\/core(\/create-theme|\/material(?:\/create-theme)?)?\2/gm
+  /^[ \t]*(?:import|export)\s+(?:type\s+)?(?:\w+\s*,\s*)?\{([^}]*)\}\s*from\s*(['"])(@rootnative\/[\w/-]+)\2/gm
 
 const SOURCE_FILE_REGEX = /\.[cm]?[jt]sx?$/
 
@@ -55,18 +67,18 @@ function importedNames(list: string): string[] {
     .filter(Boolean)
 }
 
-/** Each import in `source` of a name that moves out of `@rootnative/core`. */
+/** Each import in `source` of a name that moves to `@rootnative/material3`. */
 export function oldImportsIn(source: string, file: string): OldImport[] {
   const found: OldImport[] = []
   for (const match of source.matchAll(NAMED_IMPORT_REGEX)) {
-    const all = importedNames(match[1] ?? '')
-    const isRootEntry = match[3] === undefined
-    const names = isRootEntry
-      ? all.filter((name) => OLD_THEME_NAMES.includes(name))
-      : all
+    const from = match[3] ?? ''
+    if (from !== CORE && !OLD_MODULES.has(from)) continue
+    const names = importedNames(match[1] ?? '').filter(
+      (name) => from !== CORE || OLD_THEME_NAMES.includes(name),
+    )
     if (names.length === 0) continue
     const line = source.slice(0, match.index).split('\n').length
-    found.push({ file, line, names })
+    found.push({ file, line, names, from })
   }
   return found
 }
