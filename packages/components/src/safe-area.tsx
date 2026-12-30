@@ -122,7 +122,7 @@ function warnIfSidesLandWrong(edges: Edge[]) {
   if (!edges.includes('left') && !edges.includes('right')) return
   warnedSidesWithoutProvider = true
   console.error(
-    '[@rootnative/components] A SafeAreaView has no SafeAreaProvider above ' +
+    '[rootnative] A SafeAreaView has no SafeAreaProvider above ' +
       'it. In RTL, React Native puts its side insets on the wrong side. ' +
       'Mount <PortalHost> at the app root, or wrap the app in a ' +
       'SafeAreaProvider.',

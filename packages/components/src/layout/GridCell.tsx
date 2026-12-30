@@ -28,7 +28,7 @@ export function GridCell(props: GridCellProps) {
   if (gridColumns === undefined) {
     warnOnce(
       'grid-cell-outside-grid',
-      '[@rootnative/components] <Grid.Cell> must be a direct child of a ' +
+      '[rootnative] <Grid.Cell> must be a direct child of a ' +
         '<Grid>. Rendering it full-width.',
     )
   }

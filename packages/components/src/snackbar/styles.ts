@@ -118,7 +118,7 @@ export function trailingGapStyle(
 /**
  * The `bottomOffset` that clears an element of `height` that sits 16dp above
  * the bottom edge — usually a FAB. Pass `FAB_SIZES[size]` from
- * `@rootnative/components`.
+ * `@rootnative/material3`.
  *
  * Not for a bar that sits on the edge: the 16dp would make a 32dp gap. Pass
  * the height of the bar to `useSnackbarOffset` as it is, for example

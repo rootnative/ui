@@ -29,7 +29,7 @@ export function useFABMenuItemContext(): FABMenuItemContextValue {
   const value = useContext(FABMenuItemContext)
   if (!value) {
     throw new Error(
-      '[@rootnative/components] <FABMenu.Item> must be rendered inside a <FABMenu>.',
+      '[rootnative] <FABMenu.Item> must be rendered inside a <FABMenu>.',
     )
   }
   return value

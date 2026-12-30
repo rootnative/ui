@@ -11,7 +11,7 @@ import { SnackbarContext } from './context'
  * no link between them. This hook puts the offset where the FAB is.
  *
  * ```tsx
- * import { FAB, FAB_SIZES, snackbarOffsetFor, useSnackbarOffset } from '@rootnative/components'
+ * import { FAB, FAB_SIZES, snackbarOffsetFor, useSnackbarOffset } from '@rootnative/material3'
  *
  * function Screen() {
  *   useSnackbarOffset(snackbarOffsetFor(FAB_SIZES.baseline))
@@ -38,7 +38,7 @@ export function useSnackbarOffset(offset: number): void {
 
   if (!store) {
     throw new Error(
-      '[@rootnative/components] useSnackbarOffset() must be called inside a ' +
+      '[rootnative] useSnackbarOffset() must be called inside a ' +
         '<SnackbarProvider>. Mount one at the app root, inside <PortalHost>.',
     )
   }

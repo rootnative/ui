@@ -14,7 +14,7 @@ export function useSnackbar(): SnackbarApi {
 
   if (!store) {
     throw new Error(
-      '[@rootnative/components] useSnackbar() must be called inside a ' +
+      '[rootnative] useSnackbar() must be called inside a ' +
         '<SnackbarProvider>. Mount one at the app root, inside <PortalHost>.',
     )
   }

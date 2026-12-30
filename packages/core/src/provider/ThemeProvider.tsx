@@ -110,7 +110,7 @@ export interface ThemeProviderProps {
   /**
    * Resolves string icon names (e.g. `leadingIcon="check"`) to icon nodes.
    * Set this once at the app root to use SF Symbols, Lucide, custom SVGs,
-   * etc. `mdiResolver` from `@rootnative/components/mdi` gives MaterialDesignIcons.
+   * etc. `mdiResolver` from `@rootnative/material3/mdi` gives MaterialDesignIcons.
    *
    * A nested provider without it uses the resolver of its parent.
    *

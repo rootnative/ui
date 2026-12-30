@@ -5,7 +5,7 @@
  *
  * It has no Material Design group. `shape`, `spacing`, `stateLayer`,
  * `elevation` and `motion` belong to {@link MaterialTheme}. The components of
- * `@rootnative/components` read the MD3 roles and groups, so they need a
+ * `@rootnative/material3` read the MD3 roles and groups, so they need a
  * {@link MaterialTheme}.
  *
  * @example

@@ -23,8 +23,9 @@ function warnMissingResolver(name: string) {
   console.warn(
     `[rootnative] The icon "${name}" is a string name, and no iconResolver ` +
       'is set on ThemeProvider, so it renders as nothing. For the Material ' +
-      'Community Icons default, pass iconResolver={mdiResolver} from ' +
-      "'@rootnative/components/mdi'. For another icon set, pass your own " +
+      'Community Icons default, pass iconResolver={mdiResolver} from the ' +
+      '`mdi` subpath of your component package, such as ' +
+      "'@rootnative/material3/mdi'. For another icon set, pass your own " +
       "resolver or one from '@rootnative/icons'.",
   )
 }
@@ -37,7 +38,7 @@ function warnMissingResolver(name: string) {
  * A string name needs a resolver. Without one it renders `null` and logs one
  * warning per process; the library ships no default resolver in the shared
  * code, so that an app with its own icon set never imports an icon font
- * package. The MDI default lives behind `@rootnative/components/mdi`.
+ * package. The MDI default lives behind `@rootnative/material3/mdi`.
  *
  * **Every call site must place the result inside a node marked `aria-hidden`.**
  * The MDI resolver renders a `<Text>` holding a private-use-area glyph

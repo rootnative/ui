@@ -32,8 +32,8 @@ export interface ThemeScope {
  * Use the pair when you render content at another place in the tree, for
  * example through a portal. The content then reads the theme of the place
  * where you wrote it, not the theme of the place where it renders.
- * `@rootnative/components` does this in `Portal`, so every overlay follows
- * the provider it is written under.
+ * `Portal` does this, so every overlay follows the provider it is written
+ * under.
  *
  * @example
  * function MyPortal({ children }) {

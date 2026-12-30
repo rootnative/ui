@@ -39,7 +39,7 @@ export interface VectorIconsResolverOptions {
 /**
  * Build an `IconResolver` backed by a vector-icons icon set.
  *
- * `mdiResolver` from `@rootnative/components/mdi` covers the common case.
+ * `mdiResolver` from `@rootnative/material3/mdi` covers the common case.
  * Use this to switch to `Ionicons`, `FontAwesome7`, etc., to embed the MDI
  * font with the `/static` export in a development build, or to pre-register
  * a small alias map.

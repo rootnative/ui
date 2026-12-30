@@ -3867,9 +3867,7 @@ ${componentsBody()}`
  * names of `@rootnative/material3`, so only the package name differs.
  */
 function generateComponentsLlms(): string {
-  return `# @rootnative/components — MD3 UI Components for React Native
-
-> Version: ${COMPONENTS_VERSION}
+  const body = `> Version: ${COMPONENTS_VERSION}
 > Peer deps: ${COMPONENTS_PEERS}
 ${optionalPeerNotes()}
 
@@ -3877,6 +3875,11 @@ ${componentsBody()}`.replaceAll(
     '@rootnative/material3',
     '@rootnative/components',
   )
+  return `# @rootnative/components — MD3 UI Components for React Native
+
+> In a new app, install \`@rootnative/material3\` and import from it: the same names and the same subpaths. An app that imports from \`@rootnative/components\` keeps working.
+
+${body}`
 }
 
 function generateCliLlms(): string {

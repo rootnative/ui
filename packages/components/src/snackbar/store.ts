@@ -75,7 +75,7 @@ export class SnackbarStore {
         entry.actionLabel !== undefined || entry.showCloseIcon === true
       if (!hasWayOut) {
         console.warn(
-          '[@rootnative/components] An indefinite snackbar has no action and ' +
+          '[rootnative] An indefinite snackbar has no action and ' +
             'no close button, so the user cannot dismiss it and the queue ' +
             'behind it will never drain. Add `actionLabel` or ' +
             '`showCloseIcon`, or give it a duration.',
