@@ -10,6 +10,7 @@
     "packages/components/src/internal/warnOnce.ts"
   ],
   "utils": ["theme-family", "warn-once"],
+  "theme": "registry/rootnative-theme.ts",
   "componentDependencies": [],
   "dependencies": {
     "@rootnative/core": "~0.2.3"

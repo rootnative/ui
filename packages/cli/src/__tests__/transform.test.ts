@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import {
   transformImports,
+  transformUtilImports,
   generateUtilsBarrel,
   utilsBarrelFor,
 } from '../lib/transform'
@@ -80,6 +81,48 @@ describe('transformImports', () => {
       const input = `import type { MaterialTheme } from '@rootnative/core'`
       const output = transform(input)
       expect(output).toBe(input)
+    })
+  })
+
+  describe('@rootnative/core/material → the theme file', () => {
+    const source = [
+      "import { lightTheme } from '@rootnative/core/material'",
+      "import type { MaterialTheme } from '@rootnative/core/material'",
+      "import { useTheme } from '@rootnative/core'",
+    ].join('\n')
+    const themeFile = 'registry/rootnative-theme.ts'
+    const options = { config, componentName: 'button', installedComponents }
+
+    it('rewrites it to the lib alias', () => {
+      expect(transformImports(source, { ...options, themeFile })).toBe(
+        [
+          "import { lightTheme } from '@/lib/rootnative-theme'",
+          "import type { MaterialTheme } from '@/lib/rootnative-theme'",
+          "import { useTheme } from '@rootnative/core'",
+        ].join('\n'),
+      )
+    })
+
+    it('rewrites it for a relative alias', () => {
+      const aliases = { components: './components/ui', lib: './lib' }
+      expect(
+        transformImports(source, {
+          ...options,
+          themeFile,
+          config: { ...config, aliases },
+        }),
+      ).toContain("import { lightTheme } from '../../../lib/rootnative-theme'")
+    })
+
+    it('rewrites it to the next file in a util', () => {
+      expect(transformUtilImports(source, themeFile)).toContain(
+        "import { lightTheme } from './rootnative-theme'",
+      )
+    })
+
+    it('stays when the registry has no theme file', () => {
+      expect(transformImports(source, options)).toBe(source)
+      expect(transformUtilImports(source)).toBe(source)
     })
   })
 

@@ -37,6 +37,10 @@ warning when your code reads it. Import the same names from
 `createMaterialTheme` from `@rootnative/core/create-theme` is deprecated in the
 same way. Import it from `@rootnative/material3/create-theme`.
 
+`npx rootnative doctor` lists each old import in your project, with the new one. In a
+project that copies components, the themes and their types come from
+[your own theme file](./cli.md#the-theme-file).
+
 There is no deep import. The `exports` maps resolve only the subpaths named
 above. Nothing under `dist/` or `src/` is addressable, so none of it is API.
 
@@ -153,6 +157,9 @@ registry entry of a component
 (`registry/components/<name>.json`, the `files` array) records which of them
 the component uses. The registry is generated from the source, so it stays
 accurate when a component changes.
+
+The [theme file](./cli.md#the-theme-file), `rootnative-theme.ts`, is yours too, and no
+command changes it, `rootnative update` included.
 
 The CLI copies a file that more than one component uses into each of them, so
 the same hook can exist several times in your project. That is intentional.

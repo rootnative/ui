@@ -23,7 +23,11 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import * as prettier from 'prettier'
 import ts from 'typescript'
-import { transformImports } from '../packages/cli/src/lib/transform'
+import {
+  THEME_SPECIFIER,
+  transformImports,
+  transformUtilImports,
+} from '../packages/cli/src/lib/transform'
 import { corePeerRange } from './core-peer-range'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
@@ -142,6 +146,11 @@ const UTIL_DEPS: Record<string, Record<string, string>> = {
   'warn-once': {},
 }
 
+/** The source of a util, from the repo root. */
+function utilFile(name: string): string {
+  return `packages/utils/src/${name}.${UTIL_EXTENSIONS[name] || 'ts'}`
+}
+
 // Map from any util export name (value or type) to util file stem
 const EXPORT_TO_UTIL: Record<string, string> = {}
 // `@rootnative/utils` names that a component imports and the two maps above
@@ -183,6 +192,8 @@ interface ComponentEntry {
   description: string
   files: string[]
   utils: string[]
+  /** The theme file, when a file of the entry or of its utils needs it. */
+  theme?: string
   componentDependencies: string[]
   dependencies: Record<string, string>
   optionalDependencies: Record<string, string>
@@ -348,6 +359,19 @@ function findUnresolvedImports(entry: ComponentEntry): string[] {
  */
 function findUnrewrittenImports(entry: ComponentEntry): string[] {
   const problems: string[] = []
+  const check = (file: string, installed: string) => {
+    for (const specifier of importedModules(installed)) {
+      if (
+        specifier === '@rootnative/utils' ||
+        specifier === THEME_SPECIFIER ||
+        specifier.startsWith('../')
+      ) {
+        problems.push(
+          `${path.basename(file)} still imports ${specifier} after the install`,
+        )
+      }
+    }
+  }
   for (const file of entry.files) {
     const installed = transformImports(
       fs.readFileSync(path.join(ROOT, file), 'utf-8'),
@@ -359,15 +383,15 @@ function findUnrewrittenImports(entry: ComponentEntry): string[] {
         },
         componentName: entry.name,
         installedComponents: [entry.name, ...entry.componentDependencies],
+        themeFile: entry.theme,
       },
     )
-    for (const specifier of importedModules(installed)) {
-      if (specifier === '@rootnative/utils' || specifier.startsWith('../')) {
-        problems.push(
-          `${path.basename(file)} still imports ${specifier} after the install`,
-        )
-      }
-    }
+    check(file, installed)
+  }
+  for (const name of entry.utils) {
+    const file = utilFile(name)
+    const source = fs.readFileSync(path.join(ROOT, file), 'utf-8')
+    check(file, transformUtilImports(source, entry.theme))
   }
   return problems
 }
@@ -378,6 +402,7 @@ function analyzeImports(componentDir: string): {
   externalDeps: Set<string>
   internalFiles: Set<string>
   sharedRootFiles: Set<string>
+  usesTheme: boolean
 } {
   const fullDir = path.join(COMPONENTS_SRC, componentDir)
   const files = fs
@@ -465,9 +490,12 @@ function analyzeImports(componentDir: string): {
 
   const contents = [...ownContents, ...sharedContents]
 
+  let usesTheme = false
+
   const collectPackages = (content: string, file: string) => {
     for (const specifier of importedModules(content)) {
       if (specifier.startsWith('.')) continue
+      if (specifier === THEME_SPECIFIER) usesTheme = true
       const name = packageOf(specifier)
       if (DETECTED_PACKAGES.has(name)) externalDeps.add(name)
       else if (!GIVEN_PACKAGES.has(name)) {
@@ -512,13 +540,7 @@ function analyzeImports(componentDir: string): {
   const pendingUtils = Array.from(utils)
   while (pendingUtils.length > 0) {
     const name = pendingUtils.pop() as string
-    const content = fs.readFileSync(
-      path.join(
-        ROOT,
-        `packages/utils/src/${name}.${UTIL_EXTENSIONS[name] || 'ts'}`,
-      ),
-      'utf-8',
-    )
+    const content = fs.readFileSync(path.join(ROOT, utilFile(name)), 'utf-8')
     for (const match of content.matchAll(/from\s+['"]\.\/([^/'"]+)['"]/g)) {
       const sibling = match[1]
       if (sibling && sibling in UTIL_EXPORTS && !utils.has(sibling)) {
@@ -537,12 +559,19 @@ function analyzeImports(componentDir: string): {
     externalDeps,
     internalFiles,
     sharedRootFiles,
+    usesTheme,
   }
 }
 
 function buildComponentEntry(componentDir: string): ComponentEntry {
-  const { utils, componentDeps, externalDeps, internalFiles, sharedRootFiles } =
-    analyzeImports(componentDir)
+  const {
+    utils,
+    componentDeps,
+    externalDeps,
+    internalFiles,
+    sharedRootFiles,
+    usesTheme,
+  } = analyzeImports(componentDir)
   const files = [
     ...getComponentFiles(componentDir),
     ...Array.from(internalFiles)
@@ -611,6 +640,7 @@ function buildComponentEntry(componentDir: string): ComponentEntry {
     description: '', // Fill in manually or from docs
     files,
     utils: Array.from(utils).sort(),
+    ...(usesTheme && { theme: THEME_FILE }),
     componentDependencies: Array.from(componentDeps).sort(),
     dependencies,
     optionalDependencies,
@@ -628,9 +658,8 @@ function buildUtilsRegistry(): Record<string, UtilRegistryEntry> {
   const registry: Record<string, UtilRegistryEntry> = {}
 
   for (const [name, exports] of Object.entries(UTIL_EXPORTS)) {
-    const ext = UTIL_EXTENSIONS[name] || 'ts'
     const entry: UtilRegistryEntry = {
-      file: `packages/utils/src/${name}.${ext}`,
+      file: utilFile(name),
       exports,
       dependencies: UTIL_DEPS[name] || {},
     }
@@ -642,6 +671,127 @@ function buildUtilsRegistry(): Record<string, UtilRegistryEntry> {
   }
 
   return registry
+}
+
+/** The MD3 theme that the CLI copies into the `lib/` of a project, one time. */
+const THEME_FILE = 'registry/rootnative-theme.ts'
+const THEME_SRC = 'packages/core/src/theme'
+
+/** In the order that the copied file declares them. */
+const THEME_MODULES = [
+  'types',
+  'topAppBar',
+  'applyRoundness',
+  'typography',
+  'light',
+  'dark',
+]
+
+/** No design system owns these types, so they stay in the root of core. */
+const CORE_TYPES = new Set(['BaseTheme', 'FontWeight', 'TypographyToken'])
+
+/** `ThemeProvider` calls it, so a project has no use for a copy. */
+const NOT_COPIED = new Set(['motionTransitions'])
+
+const THEME_HEADER = `// The Material Design 3 theme of this project. The Root Native CLI wrote this
+// file one time. It's yours: no CLI command changes it, so edit the values as
+// you like. The copied components read the token names, so keep those.
+`
+
+function parseSource(file: string): ts.SourceFile {
+  const content = fs.readFileSync(path.join(ROOT, file), 'utf-8')
+  return ts.createSourceFile(file, content, ts.ScriptTarget.Latest, true)
+}
+
+/** The names that `@rootnative/core/material` exports. */
+function materialNames(): string[] {
+  return parseSource('packages/core/src/material/index.ts').statements.flatMap(
+    (statement) =>
+      ts.isExportDeclaration(statement) &&
+      statement.exportClause &&
+      ts.isNamedExports(statement.exportClause)
+        ? statement.exportClause.elements.map((element) => element.name.text)
+        : [],
+  )
+}
+
+function declaredName(statement: ts.Statement): string | undefined {
+  if (ts.isVariableStatement(statement)) {
+    const name = statement.declarationList.declarations[0]?.name
+    return name && ts.isIdentifier(name) ? name.text : undefined
+  }
+  if (
+    ts.isInterfaceDeclaration(statement) ||
+    ts.isTypeAliasDeclaration(statement) ||
+    ts.isFunctionDeclaration(statement)
+  )
+    return statement.name?.text
+  return undefined
+}
+
+/**
+ * Joins the theme modules of core into one file with no import between them.
+ * It takes the source text of core, so the copied values can't drift.
+ */
+function buildThemeFile(): string {
+  const exported = new Set(
+    materialNames().filter((name) => !NOT_COPIED.has(name)),
+  )
+  const missing = new Set(exported)
+  const coreTypes = new Set<string>()
+  const parts: string[] = []
+
+  for (const module of THEME_MODULES) {
+    const file = `${THEME_SRC}/${module}.ts`
+    for (const statement of parseSource(file).statements) {
+      if (ts.isImportDeclaration(statement)) {
+        const from = (statement.moduleSpecifier as ts.StringLiteral).text
+        if (THEME_MODULES.includes(from.replace(/^\.\//, ''))) continue
+        throw new Error(
+          `${file} imports ${from}, and ${THEME_FILE} can't. Add the module ` +
+            'to THEME_MODULES, or remove the import.',
+        )
+      }
+
+      const name = declaredName(statement)
+      if (!name) {
+        throw new Error(
+          `${file} has a statement that ${THEME_FILE} can't take: ` +
+            statement.getText().slice(0, 60),
+        )
+      }
+      if (CORE_TYPES.has(name)) continue
+
+      const collectCoreTypes = (node: ts.Node): void => {
+        if (ts.isIdentifier(node) && CORE_TYPES.has(node.text))
+          coreTypes.add(node.text)
+        ts.forEachChild(node, collectCoreTypes)
+      }
+      collectCoreTypes(statement)
+
+      missing.delete(name)
+      const comments = statement
+        .getFullText()
+        .slice(0, statement.getLeadingTriviaWidth())
+      const code = statement.getText()
+      parts.push(
+        comments.trimStart() +
+          (exported.has(name) ? code : code.replace(/^export /, '')),
+      )
+    }
+  }
+
+  if (missing.size > 0) {
+    throw new Error(
+      `No module in THEME_MODULES declares ${Array.from(missing).join(', ')}.`,
+    )
+  }
+
+  const names = Array.from(coreTypes).sort().join(', ')
+  return [
+    THEME_HEADER + `import type { ${names} } from '@rootnative/core'`,
+    ...parts,
+  ].join('\n\n')
 }
 
 // --- Main ---
@@ -717,6 +867,8 @@ outputs.set(
   'registry/utils.json',
   JSON.stringify(buildUtilsRegistry(), null, 2) + '\n',
 )
+
+outputs.set(THEME_FILE, buildThemeFile())
 
 /**
  * An entry on disk that this run did not generate. A renamed or deleted
@@ -795,7 +947,10 @@ async function main(): Promise<void> {
   for (const [rel, raw] of outputs) {
     formatted.set(
       rel,
-      await prettier.format(raw, { ...config, parser: 'json' }),
+      await prettier.format(raw, {
+        ...config,
+        parser: rel.endsWith('.ts') ? 'typescript' : 'json',
+      }),
     )
   }
 

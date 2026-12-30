@@ -24,7 +24,7 @@ npx rootnative add button card
 
 The CLI doesn't install the components as an npm package. It copies the source files into your project. You own the code: change the styles, change the behavior, or remove what you don't need.
 
-The theme system (`@rootnative/core`) stays an npm dependency, so a theme update reaches you through npm.
+The theme provider (`@rootnative/core`) stays an npm dependency. The Material Design 3 theme is a file in your project, and you own that file too.
 
 ## Requirements
 
@@ -111,7 +111,7 @@ Options:
 
 | Flag | Description |
 |------|-------------|
-| `-f, --force` | Overwrite existing components and utilities |
+| `-f, --force` | Overwrite existing components and utilities. The theme file stays |
 | `-d, --dry-run` | Preview what would be installed without writing files |
 | `--package-manager <pm>` | Package manager to use (npm, yarn, pnpm, bun) |
 
@@ -122,7 +122,8 @@ The `add` command does this:
 3. Copies the component files, with the import paths rewritten to match your project.
 4. Copies the utility files. It keeps a file that you changed, and tells you.
 5. Generates a utility barrel file (`rootnative-utils.ts`).
-6. Installs the required npm dependencies: with `npx expo install` in an Expo project, or else in the versions that fit your React Native version.
+6. Copies the theme file (`rootnative-theme.ts`), if you have none yet.
+7. Installs the required npm dependencies: with `npx expo install` in an Expo project, or else in the versions that fit your React Native version.
 
 ### `rootnative update [components...]`
 
@@ -142,7 +143,7 @@ Options:
 | `-a, --all` | Update all installed components |
 | `-d, --dry-run` | Show diff without applying changes |
 
-The command finds your local changes with a diff against the registry source. If you changed component files, review the diff with `--dry-run` before you apply the update: it overwrites your changes, also with `-y`.
+The command finds your local changes with a diff against the registry source. If you changed component files, review the diff with `--dry-run` before you apply the update: it overwrites your changes, also with `-y`. The theme file is the exception: `update` adds it when you have none, and never changes yours.
 
 ### `rootnative upgrade`
 
@@ -204,6 +205,7 @@ The checks include:
 - `@rootnative/inertia` is installed (a hard failure when it is missing, because every animated component needs it), and its version is in the range of your `@rootnative/core` (a hard failure too, with the install command that fixes it)
 - `react-native-svg` and `react-native-safe-area-context` are installed (a hard failure when one is missing and the project uses `@rootnative/material3`, or a component that you added imports it)
 - The optional peer dependency (`@react-native-vector-icons/material-design-icons` for `mdiResolver`), reported as a warning
+- No file imports a name that a later release of `@rootnative/core` removes. A warning gives the file, the line and the new import of each one
 
 ## Configuration
 
@@ -258,6 +260,7 @@ src/
     pressable.ts
     render-icon.tsx
     rtl.ts
+    rootnative-theme.ts    # the MD3 light and dark theme, yours to edit
     rootnative-utils.ts    # generated barrel
 ```
 
@@ -317,6 +320,7 @@ The CLI rewrites the imports, so the copied files work in your project:
 | Original (library source) | Rewritten to |
 |---------------------------|-------------|
 | `@rootnative/core` | Unchanged (npm package) |
+| `@rootnative/core/material` | `@/lib/rootnative-theme` (your theme file) |
 | `@rootnative/utils` | `@/lib/rootnative-utils` (local barrel) |
 | `../icon-button` | `@/components/ui/icon-button` (alias path) |
 | `./styles` | Unchanged (same directory) |
@@ -327,10 +331,11 @@ The CLI rewrites the imports, so the copied files work in your project:
 import { ThemeProvider } from '@rootnative/core'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
+import { darkTheme, lightTheme } from '@/lib/rootnative-theme'
 
 export default function App() {
   return (
-    <ThemeProvider>
+    <ThemeProvider theme={{ light: lightTheme, dark: darkTheme }}>
       <Card>
         <Button variant="filled" onPress={() => {}}>
           Press me

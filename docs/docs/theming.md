@@ -31,6 +31,10 @@ such as `leadingIcon="check"`. Pass `mdiResolver` from
 See the [Icons guide](./icons.md). The examples on this page leave it out
 because they show the theme props only.
 
+If you copy the components with the CLI, import the themes from
+[your own theme file](./cli.md#the-theme-file), `@/lib/rootnative-theme`, in place of
+`@rootnative/material3/theme`.
+
 ### Dark mode
 
 Pass the built-in dark theme:

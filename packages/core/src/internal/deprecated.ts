@@ -14,7 +14,9 @@ function warnMoved(name: string, from: string, to: string): void {
   warned.add(key)
   console.warn(
     `[rootnative] \`${name}\` from \`${from}\` is deprecated. ` +
-      `Import it from \`${to}\`. A later release removes the old name.`,
+      `Import it from \`${to}\`. A later release removes the old name. ` +
+      'Run `npx rootnative doctor` to list each old import, and the new one ' +
+      'for your project.',
   )
 }
 

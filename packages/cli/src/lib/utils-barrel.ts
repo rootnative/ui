@@ -4,7 +4,7 @@ import { utilsBarrelFor } from './transform'
 import type { UtilEntry, UtilsRegistry } from './types'
 
 /** Whether a TypeScript source exports `name`, as a value or as a type. */
-function exportsName(source: string, name: string): boolean {
+export function exportsName(source: string, name: string): boolean {
   const declared = new RegExp(
     `^export\\s+(?:async\\s+)?(?:function|const|let|class|type|interface)\\s+${name}\\b`,
     'm',

@@ -41,6 +41,11 @@ export interface ComponentRegistryEntry {
   description: string
   files: string[]
   utils: string[]
+  /**
+   * The theme file, when the component or one of its utils needs it. The
+   * registries from before the theme file don't have the key.
+   */
+  theme?: string
   componentDependencies: string[]
   dependencies: Record<string, string>
   optionalDependencies: Record<string, string>
@@ -72,6 +77,8 @@ export interface ResolutionResult {
    * `.ts` to the name and so printed a file that does not exist.
    */
   utilFileNames: Record<string, string>
+  /** The theme file in the registry, when a component needs it. */
+  theme?: string
   npmDependencies: Record<string, string>
   optionalNpmDependencies: Record<string, string>
 }

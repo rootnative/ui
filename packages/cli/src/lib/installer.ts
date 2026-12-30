@@ -17,7 +17,12 @@ import {
 import { createSpinner, logger } from './logger'
 import { fetchFileContent, fetchUtilsRegistry } from './registry'
 import { getComponentNames } from './resolver'
-import { transformImports } from './transform'
+import {
+  readThemeFile,
+  warnAboutMissingNames,
+  writeThemeFile,
+} from './theme-file'
+import { transformImports, transformUtilImports } from './transform'
 import type {
   ProjectInfo,
   RootNativeConfig,
@@ -83,6 +88,17 @@ export async function installComponents(
     }
   }
 
+  if (resolution.theme) {
+    const theme = await readThemeFile(config, resolution.theme, libDir)
+    await writeThemeFile(theme)
+    if (theme.newContent !== null) {
+      logger.success(
+        `Created ${path.relative(cwd, theme.path)}, the theme of this project`,
+      )
+    }
+    warnAboutMissingNames(theme, cwd)
+  }
+
   // 2. Copy component files
   for (const { entry } of resolution.components) {
     const componentDir = path.join(componentsDir, entry.name)
@@ -108,6 +124,7 @@ export async function installComponents(
         config,
         componentName: entry.name,
         installedComponents: allComponentNames,
+        themeFile: entry.theme,
       })
 
       await fs.writeFile(
@@ -169,7 +186,10 @@ async function copyUtilFiles(
     const utilEntry = utilsRegistry[utilName]
     if (!utilEntry) continue
 
-    const content = await fetchFileContent(config, utilEntry.file)
+    const content = transformUtilImports(
+      await fetchFileContent(config, utilEntry.file),
+      resolution.theme,
+    )
     const file = path.join(libDir, path.basename(utilEntry.file))
 
     if (!force && (await fs.pathExists(file))) {

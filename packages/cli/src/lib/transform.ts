@@ -1,11 +1,29 @@
 import path from 'node:path'
 import type { RootNativeConfig, UtilsRegistry } from './types'
 
+/**
+ * The internal entry of core that the components read the MD3 themes from. A
+ * project that copies components has the theme file in place of it.
+ */
+export const THEME_SPECIFIER = '@rootnative/core/material'
+
 interface TransformOptions {
   config: RootNativeConfig
   componentName: string
   installedComponents: string[]
+  /**
+   * The theme file in the registry. A registry from before the theme file has
+   * none, and then an import of the themes stays as it is.
+   */
+  themeFile?: string
 }
+
+type RewriteImport = (
+  match: string,
+  prefix: string,
+  quote: string,
+  importPath: string,
+) => string
 
 // Match single-line import/export: import { ... } from '...'
 const SINGLE_LINE_IMPORT_REGEX =
@@ -71,11 +89,36 @@ function toPosix(value: string): string {
   return value.replace(/\\/g, '/')
 }
 
+function rewriteImports(source: string, rewrite: RewriteImport): string {
+  // Multi-line regex first (greedy), then single-line for the others
+  return source
+    .replace(MULTI_LINE_IMPORT_REGEX, rewrite)
+    .replace(SINGLE_LINE_IMPORT_REGEX, rewrite)
+}
+
+/** `registry/rootnative-theme.ts` as the module name `rootnative-theme`. */
+function moduleNameOf(file: string): string {
+  return path.posix.basename(file).replace(/\.tsx?$/, '')
+}
+
+/** A util sits next to the theme file, so it imports it by a relative path. */
+export function transformUtilImports(
+  source: string,
+  themeFile?: string,
+): string {
+  if (!themeFile) return source
+  return rewriteImports(source, (match, prefix, quote, importPath) =>
+    importPath === THEME_SPECIFIER
+      ? `${prefix}${quote}./${moduleNameOf(themeFile)}${quote}`
+      : match,
+  )
+}
+
 export function transformImports(
   source: string,
   options: TransformOptions,
 ): string {
-  const { config, componentName, installedComponents } = options
+  const { config, componentName, installedComponents, themeFile } = options
   const componentsAlias = config.aliases.components
   const libAlias = config.aliases.lib
 
@@ -90,6 +133,17 @@ export function transformImports(
       const specifier = buildSpecifier(
         libAlias,
         'rootnative-utils',
+        componentsAlias,
+        componentName,
+      )
+      return `${prefix}${quote}${specifier}${quote}`
+    }
+
+    // The MD3 themes → the theme file of the project
+    if (importPath === THEME_SPECIFIER && themeFile) {
+      const specifier = buildSpecifier(
+        libAlias,
+        moduleNameOf(themeFile),
         componentsAlias,
         componentName,
       )
@@ -138,11 +192,7 @@ export function transformImports(
     return match
   }
 
-  // Apply multi-line regex first (greedy), then single-line for remaining
-  let result = source.replace(MULTI_LINE_IMPORT_REGEX, rewriteImport)
-  result = result.replace(SINGLE_LINE_IMPORT_REGEX, rewriteImport)
-
-  return result
+  return rewriteImports(source, rewriteImport)
 }
 
 function extractComponentName(importPath: string): string | null {

@@ -15,6 +15,9 @@ import {
   inertiaRangeOf,
 } from '../lib/inertia'
 import { logger } from '../lib/logger'
+import { findOldImports } from '../lib/old-imports'
+import type { OldImport } from '../lib/old-imports'
+import type { ProjectInfo, RootNativeConfig } from '../lib/types'
 
 type Status = 'pass' | 'warn' | 'fail' | 'info'
 
@@ -65,6 +68,127 @@ async function readCopiedSource(componentsDir: string): Promise<string> {
     }
   }
   return sources.join('\n')
+}
+
+const THEME_MODULE = 'rootnative-theme'
+
+/** The files that `add` wrote: each component folder, and each listed util. */
+async function copiedFileTest(
+  config: RootNativeConfig,
+  cwd: string,
+): Promise<(file: string) => boolean> {
+  const componentsDir = resolveAliasPath(config.aliases.components, cwd)
+  const libDir = resolveAliasPath(config.aliases.lib, cwd)
+  const barrel = path.join(libDir, 'rootnative-utils.ts')
+  const utils = new Set(
+    (await fs.pathExists(barrel))
+      ? [
+          ...(await fs.readFile(barrel, 'utf-8')).matchAll(
+            /from '\.\/([^']+)'/g,
+          ),
+        ].map((match) => match[1])
+      : [],
+  )
+
+  return (file) => {
+    const full = path.resolve(cwd, file)
+    if (full.startsWith(componentsDir + path.sep)) return true
+    return path.dirname(full) === libDir && utils.has(path.parse(full).name)
+  }
+}
+
+/**
+ * Names each import that a later release of core removes, with the import that
+ * replaces it in this project. The runtime warning of core names only
+ * `@rootnative/material3`, and a project that copies components has no use for
+ * that package.
+ */
+async function checkOldImports(
+  cwd: string,
+  config: RootNativeConfig | null,
+  project: ProjectInfo,
+): Promise<void> {
+  const found = await findOldImports(cwd)
+  if (found.length === 0) {
+    logCheck('pass', 'No deprecated import from @rootnative/core')
+    return
+  }
+
+  const isCopied = config ? await copiedFileTest(config, cwd) : () => false
+  const copied = new Set(
+    found.map(({ file }) => file).filter((file) => isCopied(file)),
+  )
+  if (copied.size > 0) {
+    logCheck(
+      'warn',
+      `${copied.size} copied file(s) import the MD3 theme from @rootnative/core. A later release removes it there.`,
+    )
+    console.log(
+      `         Run: ${chalk.bold('npx rootnative update --all')} to move them to the theme file of this project`,
+    )
+  }
+
+  const own = found.filter(({ file }) => !copied.has(file))
+  if (own.length === 0) return
+
+  logCheck(
+    'warn',
+    `${new Set(own.map(({ file }) => file)).size} file(s) import deprecated names from @rootnative/core. A later release removes them there:`,
+  )
+  for (const { file, line, names } of own) {
+    console.log(`         ${file}:${line}  ${names.join(', ')}`)
+  }
+  await printNewHomes(own, cwd, config, project)
+}
+
+async function printNewHomes(
+  imports: OldImport[],
+  cwd: string,
+  config: RootNativeConfig | null,
+  project: ProjectInfo,
+): Promise<void> {
+  const deps = getProjectDeps(cwd)
+  const usesPackage = COMPONENT_PACKAGES.some((name) => name in deps)
+  const themePath = config
+    ? path.join(resolveAliasPath(config.aliases.lib, cwd), `${THEME_MODULE}.ts`)
+    : null
+  const hasThemeFile = themePath !== null && (await fs.pathExists(themePath))
+  const usesThemeFile = config !== null && (hasThemeFile || !usesPackage)
+
+  const homes = new Map<string, Set<string>>()
+  let needsPackage = false
+  for (const name of imports.flatMap((item) => item.names)) {
+    let home = '@rootnative/material3/theme'
+    // The theme file has no copy of these two: `ThemeProvider` makes the
+    // transitions, and the color engine is too big for a copy.
+    if (name === 'createMaterialTheme') {
+      home = '@rootnative/material3/create-theme'
+      needsPackage = true
+    } else if (usesThemeFile && name !== 'motionTransitions') {
+      home = `${config.aliases.lib}/${THEME_MODULE}`
+    } else {
+      needsPackage = true
+    }
+    homes.set(home, (homes.get(home) ?? new Set()).add(name))
+  }
+
+  for (const [home, names] of homes) {
+    console.log(
+      `         Import from ${chalk.bold(`'${home}'`)}: ${[...names].sort().join(', ')}`,
+    )
+  }
+  if (usesThemeFile && !hasThemeFile) {
+    console.log(
+      `         Run: ${chalk.bold('npx rootnative update --all')} to get that theme file`,
+    )
+  }
+  if (needsPackage && !('@rootnative/material3' in deps)) {
+    const install = getPeerInstallCommand(project, [
+      '@rootnative/material3',
+      '@rootnative/components',
+    ])
+    console.log(`         Run: ${chalk.bold(install)}`)
+  }
 }
 
 export async function doctorCommand(cwd: string): Promise<void> {
@@ -133,8 +257,12 @@ export async function doctorCommand(cwd: string): Promise<void> {
     'package.json',
   )
 
+  let hasOldThemeNames = false
+
   if (await fs.pathExists(corePkgPath)) {
     const corePkg = await fs.readJSON(corePkgPath)
+    // The release that deprecates the names is the one that adds this entry.
+    hasOldThemeNames = Boolean(corePkg.exports?.['./material'])
     logCheck('pass', `@rootnative/core@${corePkg.version} installed`)
 
     // `add` and `update` copy the source of the pinned tag. Source of another
@@ -306,6 +434,9 @@ export async function doctorCommand(cwd: string): Promise<void> {
       '@react-native-vector-icons/material-design-icons not installed (needed by mdiResolver for string icon names)',
     )
   }
+
+  // 11. Name each import that a later release of core removes
+  if (hasOldThemeNames) await checkOldImports(cwd, config, project)
 
   logger.break()
 

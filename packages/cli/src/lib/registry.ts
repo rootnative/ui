@@ -36,10 +36,18 @@ export async function fetchUtilsRegistry(
   return fetchJSON<UtilsRegistry>(url)
 }
 
+export function registryFileUrl(
+  config: RootNativeConfig,
+  filePath: string,
+): string {
+  return `${buildBaseUrl(config)}/${filePath}`
+}
+
 export async function fetchFileContent(
   config: RootNativeConfig,
   filePath: string,
 ): Promise<string> {
-  const url = `${buildBaseUrl(config)}/${filePath}`
-  return request(url, (response) => expectOk(response).text())
+  return request(registryFileUrl(config, filePath), (response) =>
+    expectOk(response).text(),
+  )
 }
