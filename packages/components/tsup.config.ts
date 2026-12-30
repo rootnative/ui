@@ -46,6 +46,8 @@ export default defineConfig({
     'src/fab/index.ts',
     'src/fab-menu/index.ts',
     'src/mdi/index.ts',
+    'src/theme/index.ts',
+    'src/create-theme/index.ts',
   ],
   // `@rootnative/utils` is private/unpublished and bundled into the JS via
   // `noExternal` below. `dts.resolve` makes the declaration bundler inline its

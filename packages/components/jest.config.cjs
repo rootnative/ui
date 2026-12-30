@@ -1,5 +1,7 @@
 const workspaceAliases = {
   '^@rootnative/core$': '<rootDir>/../core/src/index.ts',
+  '^@rootnative/core/create-theme$':
+    '<rootDir>/../core/src/create-theme/index.ts',
   '^@rootnative/core/static-export$':
     '<rootDir>/../core/src/static-export/index.ts',
   '^@rootnative/core/portal$': '<rootDir>/../core/src/portal/index.ts',

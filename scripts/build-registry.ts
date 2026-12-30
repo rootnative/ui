@@ -166,7 +166,15 @@ for (const [util, exports] of Object.entries(UTIL_TYPE_EXPORTS)) {
 // tsup has no entry for it — so scaffolding it at a consumer would be wrong.
 // `mdi` is a resolver behind a subpath, not a component. A CLI project that
 // wants the MDI default writes the four-line resolver from the docs.
-const SKIP_DIRS = new Set(['__tests__', 'internal', 'test-support', 'mdi'])
+// `theme` and `create-theme` re-export core. A CLI project has core already.
+const SKIP_DIRS = new Set([
+  '__tests__',
+  'internal',
+  'test-support',
+  'mdi',
+  'theme',
+  'create-theme',
+])
 
 interface ComponentEntry {
   name: string

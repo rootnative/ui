@@ -42,7 +42,11 @@ const PACKAGES: PackageSpec[] = [
   {
     name: '@rootnative/components',
     dir: 'packages/components',
-    entries: { '.': 'dist/index.d.ts' },
+    entries: {
+      '.': 'dist/index.d.ts',
+      './theme': 'dist/theme/index.d.ts',
+      './create-theme': 'dist/create-theme/index.d.ts',
+    },
   },
   {
     name: '@rootnative/icons',

@@ -226,6 +226,16 @@
       "types": "./dist/mdi/index.d.ts",
       "react-native": "./dist/mdi/index.js",
       "default": "./dist/mdi/index.js"
+    },
+    "./theme": {
+      "types": "./dist/theme/index.d.ts",
+      "react-native": "./dist/theme/index.js",
+      "default": "./dist/theme/index.js"
+    },
+    "./create-theme": {
+      "types": "./dist/create-theme/index.d.ts",
+      "react-native": "./dist/create-theme/index.js",
+      "default": "./dist/create-theme/index.js"
     }
   },
   "typesVersions": {
@@ -355,6 +365,12 @@
       ],
       "mdi": [
         "dist/mdi/index.d.ts"
+      ],
+      "theme": [
+        "dist/theme/index.d.ts"
+      ],
+      "create-theme": [
+        "dist/create-theme/index.d.ts"
       ]
     }
   },
