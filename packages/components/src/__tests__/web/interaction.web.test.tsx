@@ -92,6 +92,31 @@ describe('hover paints a state layer', () => {
     expect(background(role)).not.toBe(rest)
   })
 
+  it('moves the corners of a segmented ListItem', () => {
+    const { flush } = renderWebSettled(
+      <ListItem
+        headlineText="Item"
+        variant="segmented"
+        position="first"
+        onPress={() => {}}
+      />,
+    )
+    const row = screen.getByRole('button')
+    const corners = () => [
+      row.style.borderTopLeftRadius,
+      row.style.borderBottomRightRadius,
+    ]
+    expect(corners()).toEqual(['16px', '4px'])
+
+    hover(row)
+    flush()
+    expect(corners()).toEqual(['12px', '12px'])
+
+    unhover(row)
+    flush()
+    expect(corners()).toEqual(['16px', '4px'])
+  })
+
   it('returns to the rest color when the pointer leaves', () => {
     const { flush } = renderWebSettled(<Button>Save</Button>)
     const rest = background('button')

@@ -1860,6 +1860,34 @@ import { Grid } from '@rootnative/components/layout'
     const listItemIface = interfaces.find((i) => i.name === 'ListItemProps')
     if (listItemIface) {
       output += formatSubInterface(listItemIface, typeAliases, '#### ListItem')
+      // `ListItemChoiceProps` is a union that makes `selected` and `checked`
+      // mutually exclusive. The parser reads interfaces, so the pair is
+      // described here.
+      output +=
+        '- `selected?: boolean` — Makes the item one choice of a ' +
+        'single-choice list. `true` draws the MD3 selected item: ' +
+        '`secondaryContainer` with `onSecondaryContainer` content and 16dp ' +
+        'corners. With `onPress`, the item has the `radio` role and ' +
+        '`aria-checked`. Set it on every item of the list. Controlled only. ' +
+        'Mutually exclusive with `checked`.\n' +
+        '- `checked?: boolean` — Makes the item one choice of a list with ' +
+        'many choices. Same look and `aria-checked`, with the `checkbox` ' +
+        'role. A `role` on the item wins, such as `switch`. Controlled only: ' +
+        'flip it in `onPress`. Mutually exclusive with `selected` — the type ' +
+        'rejects both together.\n'
+      output += '\n'
+    }
+
+    const containerIface = interfaces.find(
+      (i) => i.name === 'ListItemContainerProps',
+    )
+    if (containerIface) {
+      output += formatSubInterface(
+        containerIface,
+        typeAliases,
+        '#### List.ItemContainer',
+        "The surface of a list row, for content that `ListItem` can't lay out, such as a `Slider` with a title. It draws the fill and the corners of a row at rest, and it has no padding and no press. Also exported as `ListItemContainer`.",
+      )
       output += '\n'
     }
 

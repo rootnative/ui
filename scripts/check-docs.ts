@@ -302,6 +302,8 @@ const NOT_COMPONENTS = new Set([
   'BADGE_MAX_DEFAULT',
   'elevationBoxShadow',
   'elevationShadowConfig',
+  'getListItemPosition',
+  'SEGMENTED_LIST_GAP',
 ])
 
 function componentProps(): Map<string, Set<string>> {
@@ -359,6 +361,13 @@ function componentProps(): Map<string, Set<string>> {
     }
     if (names.size > 0) props.set(name.slice(0, -'Props'.length), names)
   }
+
+  // `ListItem` takes its exclusive pair from a type of its own, so
+  // `ListItemProps` stays an interface.
+  for (const prop of props.get('ListItemChoice') ?? []) {
+    props.get('ListItem')?.add(prop)
+  }
+  props.delete('ListItemChoice')
   return props
 }
 

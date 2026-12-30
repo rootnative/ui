@@ -284,7 +284,8 @@ export const sections: CatalogSection[] = [
         description: 'Vertically arranged items with text and icons',
         add: 'list',
         docs: 'components/list',
-        keywords: 'listitem row headline supporting leading trailing',
+        keywords:
+          'listitem row headline supporting leading trailing segmented selected',
       },
       {
         label: 'Divider',

@@ -3,6 +3,7 @@ import { renderWithTheme } from '@rootnative/utils/test'
 import { screen } from '@testing-library/react-native'
 import { StyleSheet, View } from 'react-native'
 import { Icon } from '../icon'
+import { IconColorContext } from '../icon/context'
 
 // A decorative icon is `aria-hidden` at its root, so the default queries skip
 // it. Every lookup here opts hidden elements in.
@@ -33,6 +34,17 @@ describe('Icon', () => {
   it('honours the color override', () => {
     renderWithTheme(<Icon source="home" color="#FF0000" />)
     expect(screen.getByText('home', hidden).props.color).toBe('#FF0000')
+  })
+
+  it('takes the color of its container, and its own color first', () => {
+    renderWithTheme(
+      <IconColorContext.Provider value="#0000FF">
+        <Icon source="home" />
+        <Icon source="star" color="#FF0000" />
+      </IconColorContext.Provider>,
+    )
+    expect(screen.getByText('home', hidden).props.color).toBe('#0000FF')
+    expect(screen.getByText('star', hidden).props.color).toBe('#FF0000')
   })
 
   it('renders a pre-rendered element as is', () => {

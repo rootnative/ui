@@ -199,6 +199,43 @@ describe('ListItem', () => {
     expect(button.props.accessibilityState).toEqual({ disabled: true })
   })
 
+  // A disabled item puts its content in one more row, which needs the same
+  // alignment. Without it, the icon sits at the top of the item.
+  it.each([
+    ['one line', {}, 'center'],
+    ['two lines', { supportingText: 'More' }, 'center'],
+    [
+      'three lines',
+      { supportingText: 'More', overlineText: 'Over' },
+      'flex-start',
+    ],
+  ])(
+    'aligns the content of a disabled item with %s as in an enabled one',
+    (_, texts, alignItems) => {
+      const alignmentOf = (disabled: boolean) => {
+        const { unmount } = renderWithTheme(
+          <ListItem
+            headlineText="Title"
+            {...texts}
+            leadingContent={<View testID="leading" />}
+            onPress={() => {}}
+            disabled={disabled}
+          />,
+        )
+        let node = screen.getByTestId('leading').parent
+        while (StyleSheet.flatten(node?.props.style)?.flexDirection !== 'row') {
+          if (!node) throw new Error('The leading content is in no row.')
+          node = node.parent
+        }
+        const { alignItems: result } = StyleSheet.flatten(node?.props.style)
+        unmount()
+        return result
+      }
+      expect(alignmentOf(false)).toBe(alignItems)
+      expect(alignmentOf(true)).toBe(alignItems)
+    },
+  )
+
   it('uses MD3 padding: 16dp leading / 24dp trailing', () => {
     renderWithTheme(<ListItem testID="item" headlineText="Title" />)
     const item = screen.getByTestId('item')
