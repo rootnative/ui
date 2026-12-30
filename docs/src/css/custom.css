@@ -84,9 +84,21 @@ html {
 
 /* ===== Navbar — translucent, hairline underline ===== */
 .navbar {
+  border-bottom: 1px solid var(--rn-border);
+}
+
+/* On .navbar itself, the blur makes the phone menu only as tall as the bar. */
+.navbar::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
   backdrop-filter: saturate(180%) blur(12px);
   -webkit-backdrop-filter: saturate(180%) blur(12px);
-  border-bottom: 1px solid var(--rn-border);
+}
+
+.navbar-sidebar {
+  background-color: var(--ifm-background-color);
 }
 
 .navbar__title {
