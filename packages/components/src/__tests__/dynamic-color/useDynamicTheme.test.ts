@@ -1,15 +1,17 @@
 import type { BaseTheme } from '@rootnative/core'
 import { act, renderHook } from '@testing-library/react-native'
 import { AppState, type AppStateStatus } from 'react-native'
-import { darkPalette, lightPalette } from '../__fixtures__/systemPalette'
-import { mapColors } from '../mapColors'
-import { getSystemColors } from '../systemColors'
-import type { SystemColorPair } from '../types'
-import { useDynamicTheme } from '../useDynamicTheme'
+import { mapColors } from '../../dynamic-color/mapColors'
+import { getSystemColors } from '../../dynamic-color/systemColors'
+import type { SystemColorPair } from '../../dynamic-color/types'
+import { useDynamicTheme } from '../../dynamic-color/useDynamicTheme'
+import { darkPalette, lightPalette } from '../../test-support/systemPalette'
 
 // A factory, not an automock: an automock loads the real file, and that
 // file loads `expo`.
-jest.mock('../systemColors', () => ({ getSystemColors: jest.fn() }))
+jest.mock('../../dynamic-color/systemColors', () => ({
+  getSystemColors: jest.fn(),
+}))
 
 const readSystemColors = getSystemColors as jest.Mock
 

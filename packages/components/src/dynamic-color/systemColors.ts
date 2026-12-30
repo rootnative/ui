@@ -4,7 +4,7 @@ import { mapColors } from './mapColors'
 import type { SystemColorPair } from './types'
 
 /**
- * The part of the native module of `@expo/ui` that this package reads.
+ * The part of the native module of `@expo/ui` that this code reads.
  *
  * `@expo/ui/jetpack-compose` exports the same function, but that entry also
  * loads each Compose component: about 130 KB of Hermes bytecode in an app
@@ -24,7 +24,7 @@ let warned = false
 function warnOnce(message: string): void {
   if (!__DEV__ || warned) return
   warned = true
-  console.warn(`[@rootnative/dynamic-color] ${message}`)
+  console.warn(`[rootnative] ${message}`)
 }
 
 function nativeModule(): ExpoUIModule | null {

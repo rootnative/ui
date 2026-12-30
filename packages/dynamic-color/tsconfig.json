@@ -10,7 +10,8 @@
     "declaration": true,
     "declarationMap": true,
     "outDir": "dist",
-    "rootDir": "src",
+    // The source is in the components package.
+    "rootDir": "..",
     // `node` is for the tests only: no source file can import a Node builtin.
     "types": ["jest", "node"]
   },

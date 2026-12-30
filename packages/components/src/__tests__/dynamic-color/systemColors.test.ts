@@ -1,11 +1,11 @@
 import { requireOptionalNativeModule } from 'expo'
 import { Platform } from 'react-native'
-import { darkPalette, lightPalette } from '../__fixtures__/systemPalette'
 import {
   getSystemColors,
   isDynamicColorAvailable,
   resetWarningForTests,
-} from '../systemColors'
+} from '../../dynamic-color/systemColors'
+import { darkPalette, lightPalette } from '../../test-support/systemPalette'
 
 jest.mock('expo', () => ({ requireOptionalNativeModule: jest.fn() }))
 

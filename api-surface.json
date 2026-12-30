@@ -103,6 +103,7 @@
       "./create-theme",
       "./dialog",
       "./divider",
+      "./dynamic-color",
       "./fab",
       "./fab-menu",
       "./icon",
@@ -379,6 +380,13 @@
       ],
       "./create-theme": [
         "createMaterialTheme"
+      ],
+      "./dynamic-color": [
+        "SystemColorPair",
+        "SystemColors",
+        "getSystemColors",
+        "isDynamicColorAvailable",
+        "useDynamicTheme"
       ]
     }
   },

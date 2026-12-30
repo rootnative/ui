@@ -167,6 +167,7 @@ for (const [util, exports] of Object.entries(UTIL_TYPE_EXPORTS)) {
 // `mdi` is a resolver behind a subpath, not a component. A CLI project that
 // wants the MDI default writes the four-line resolver from the docs.
 // `theme` and `create-theme` re-export core. A CLI project has core already.
+// `dynamic-color` is a hook for the root of the app, not a component.
 const SKIP_DIRS = new Set([
   '__tests__',
   'internal',
@@ -174,6 +175,7 @@ const SKIP_DIRS = new Set([
   'mdi',
   'theme',
   'create-theme',
+  'dynamic-color',
 ])
 
 interface ComponentEntry {

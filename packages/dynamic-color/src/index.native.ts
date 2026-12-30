@@ -1,3 +1,9 @@
-export { getSystemColors, isDynamicColorAvailable } from './systemColors'
-export type { SystemColorPair, SystemColors } from './types'
-export { useDynamicTheme } from './useDynamicTheme'
+export {
+  getSystemColors,
+  isDynamicColorAvailable,
+  useDynamicTheme,
+} from '../../components/src/dynamic-color/index.native'
+export type {
+  SystemColorPair,
+  SystemColors,
+} from '../../components/src/dynamic-color/index.native'

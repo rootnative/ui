@@ -1,5 +1,5 @@
-import { darkPalette, lightPalette } from '../__fixtures__/systemPalette'
-import { mapColors, SYSTEM_ROLE_NAMES } from '../mapColors'
+import { mapColors, SYSTEM_ROLE_NAMES } from '../../dynamic-color/mapColors'
+import { darkPalette, lightPalette } from '../../test-support/systemPalette'
 
 describe('mapColors', () => {
   it('maps each role of a recorded palette to a 6-digit color', () => {

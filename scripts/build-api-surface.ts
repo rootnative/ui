@@ -46,6 +46,7 @@ const PACKAGES: PackageSpec[] = [
       '.': 'dist/index.d.ts',
       './theme': 'dist/theme/index.d.ts',
       './create-theme': 'dist/create-theme/index.d.ts',
+      './dynamic-color': 'dist/dynamic-color/index.d.ts',
     },
   },
   {
