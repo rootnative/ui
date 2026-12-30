@@ -1,4 +1,4 @@
-import { lightTheme } from '@rootnative/core'
+import { lightTheme } from '@rootnative/core/material'
 import { renderWithTheme } from '@rootnative/utils/test'
 import { screen, fireEvent } from '@testing-library/react-native'
 import { FlatList, StyleSheet, Text, View } from 'react-native'

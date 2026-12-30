@@ -22,7 +22,7 @@
  * surface instead: on iOS it trades `shadow*` for `boxShadow`, which Fabric
  * deliberately paints outside the clip. Its own block below asserts that shape.
  */
-import { lightTheme } from '@rootnative/core'
+import { lightTheme } from '@rootnative/core/material'
 import { renderSettled, renderWithTheme } from '@rootnative/utils/test'
 import { fireEvent, screen } from '@testing-library/react-native'
 import { useEffect } from 'react'

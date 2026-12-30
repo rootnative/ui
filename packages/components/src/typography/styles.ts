@@ -1,4 +1,4 @@
-import type { MaterialTheme } from '@rootnative/core'
+import type { MaterialTheme } from '@rootnative/core/material'
 import { StyleSheet } from 'react-native'
 
 export function createStyles(theme: MaterialTheme) {

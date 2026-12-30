@@ -1,11 +1,6 @@
-import {
-  darkTheme,
-  lightTheme,
-  ThemeProvider,
-  useIconResolver,
-  useTheme,
-} from '@rootnative/core'
+import { ThemeProvider, useIconResolver, useTheme } from '@rootnative/core'
 import type { IconResolver } from '@rootnative/core'
+import { darkTheme, lightTheme } from '@rootnative/core/material'
 import { renderWithTheme } from '@rootnative/utils/test'
 import { screen, within } from '@testing-library/react-native'
 import { Text, View } from 'react-native'

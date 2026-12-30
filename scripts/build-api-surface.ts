@@ -8,6 +8,9 @@
  * source, because what consumers can import is decided by the build, not by
  * intent.
  *
+ * It also lists the names with a `@deprecated` tag. The type bundler drops a tag
+ * on a re-export, and only the built file shows that.
+ *
  * Usage:
  *   npx tsx scripts/build-api-surface.ts           # write the snapshot
  *   npx tsx scripts/build-api-surface.ts --check    # fail on drift (CI)
@@ -62,7 +65,12 @@ const PACKAGES: PackageSpec[] = [
   },
 ]
 
-function exportedNames(entry: string): string[] {
+interface EntryExports {
+  names: string[]
+  deprecated: string[]
+}
+
+function readExports(entry: string): EntryExports {
   const program = ts.createProgram([entry], {
     target: ts.ScriptTarget.ESNext,
     module: ts.ModuleKind.ESNext,
@@ -77,10 +85,23 @@ function exportedNames(entry: string): string[] {
   const moduleSymbol = checker.getSymbolAtLocation(source)
   if (!moduleSymbol) throw new Error(`No module symbol for ${entry}`)
 
-  return checker
-    .getExportsOfModule(moduleSymbol)
-    .map((symbol) => symbol.getName())
-    .sort()
+  const isDeprecated = (symbol: ts.Symbol): boolean => {
+    const target =
+      symbol.flags & ts.SymbolFlags.Alias
+        ? checker.getAliasedSymbol(symbol)
+        : symbol
+    return target
+      .getJsDocTags(checker)
+      .some((docTag) => docTag.name === 'deprecated')
+  }
+
+  const symbols = checker.getExportsOfModule(moduleSymbol)
+  const sortedNames = (list: ts.Symbol[]) =>
+    list.map((symbol) => symbol.getName()).sort()
+  return {
+    names: sortedNames(symbols),
+    deprecated: sortedNames(symbols.filter(isDeprecated)),
+  }
 }
 
 /** Subpaths declared in package.json, which are part of the surface too. */
@@ -96,6 +117,8 @@ function subpaths(packageDir: string): string[] {
 interface PackageSurface {
   subpaths: string[]
   exports: Record<string, string[]>
+  /** Only the entries that have a deprecated name. */
+  deprecated?: Record<string, string[]>
 }
 type Surface = Record<string, PackageSurface>
 
@@ -105,6 +128,7 @@ function build(): Surface {
   for (const pkg of PACKAGES) {
     const packageDir = path.join(ROOT, pkg.dir)
     const entries: Record<string, string[]> = {}
+    const deprecated: Record<string, string[]> = {}
 
     for (const [subpath, relative] of Object.entries(pkg.entries)) {
       const entry = path.join(packageDir, relative)
@@ -113,12 +137,15 @@ function build(): Surface {
           `${entry} is missing — run \`pnpm run build\` before snapshotting.`,
         )
       }
-      entries[subpath] = exportedNames(entry)
+      const found = readExports(entry)
+      entries[subpath] = found.names
+      if (found.deprecated.length > 0) deprecated[subpath] = found.deprecated
     }
 
     surface[pkg.name] = {
       subpaths: subpaths(packageDir),
       exports: entries,
+      ...(Object.keys(deprecated).length > 0 && { deprecated }),
     }
   }
 
@@ -160,6 +187,16 @@ function reportDrift(before: Surface, after: Surface) {
       )
       for (const name of names.added) lines.push(`  + ${subpath} ${name}`)
       for (const name of names.removed) lines.push(`  - ${subpath} ${name}`)
+
+      const tags = diffLists(
+        wasThere?.deprecated?.[subpath],
+        isThere?.deprecated?.[subpath],
+      )
+      for (const name of tags.added)
+        lines.push(`  + ${subpath} ${name} is deprecated now`)
+      const removed = new Set(names.removed)
+      for (const name of tags.removed.filter((tag) => !removed.has(tag)))
+        lines.push(`  - ${subpath} ${name} lost its @deprecated tag`)
     }
 
     if (lines.length > 0) {

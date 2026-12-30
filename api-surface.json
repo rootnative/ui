@@ -104,6 +104,27 @@
         "lightTheme",
         "motionTransitions"
       ]
+    },
+    "deprecated": {
+      ".": [
+        "Colors",
+        "Elevation",
+        "ElevationLevel",
+        "MaterialTheme",
+        "Motion",
+        "MotionSpring",
+        "ShadowOffset",
+        "Shape",
+        "Spacing",
+        "StateLayer",
+        "TopAppBarTokens",
+        "Typography",
+        "applyRoundness",
+        "darkTheme",
+        "defaultTopAppBarTokens",
+        "lightTheme",
+        "motionTransitions"
+      ]
     }
   },
   "@rootnative/components": {

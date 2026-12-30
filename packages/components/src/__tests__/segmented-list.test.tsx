@@ -1,4 +1,4 @@
-import { lightTheme } from '@rootnative/core'
+import { lightTheme } from '@rootnative/core/material'
 import { blendColor } from '@rootnative/utils'
 import { renderSettled, renderWithTheme } from '@rootnative/utils/test'
 import { fireEvent, screen } from '@testing-library/react-native'

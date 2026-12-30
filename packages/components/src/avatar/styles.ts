@@ -1,4 +1,4 @@
-import type { MaterialTheme } from '@rootnative/core'
+import type { MaterialTheme } from '@rootnative/core/material'
 import { StyleSheet } from 'react-native'
 
 export const AVATAR_FOCUS_RING_OFFSET = 2

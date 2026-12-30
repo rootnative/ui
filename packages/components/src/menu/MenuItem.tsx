@@ -1,5 +1,5 @@
-import type { MaterialTheme } from '@rootnative/core'
 import { useIconResolver } from '@rootnative/core'
+import type { MaterialTheme } from '@rootnative/core/material'
 import {
   Animated,
   interpolate,

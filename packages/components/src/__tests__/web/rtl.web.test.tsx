@@ -30,11 +30,8 @@
  * Chromium. These tests assert the JS branches that pick an icon, an edge, a
  * direction sign, or the physical key that reaches the element.
  */
-import {
-  ThemeProvider,
-  defaultTopAppBarTokens,
-  lightTheme,
-} from '@rootnative/core'
+import { ThemeProvider } from '@rootnative/core'
+import { defaultTopAppBarTokens, lightTheme } from '@rootnative/core/material'
 import {
   isRTLDirection,
   resolveLogical,

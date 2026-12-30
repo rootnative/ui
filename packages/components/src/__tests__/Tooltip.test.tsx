@@ -1,4 +1,4 @@
-import { lightTheme } from '@rootnative/core'
+import { lightTheme } from '@rootnative/core/material'
 import {
   getStyle,
   renderSettled,

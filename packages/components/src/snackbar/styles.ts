@@ -1,4 +1,4 @@
-import type { MaterialTheme } from '@rootnative/core'
+import type { MaterialTheme } from '@rootnative/core/material'
 import { elevationStyle } from '@rootnative/utils'
 import { StyleSheet } from 'react-native'
 import type { ViewStyle } from 'react-native'

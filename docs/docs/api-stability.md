@@ -26,6 +26,13 @@ One entry resolves and isn't covered: `@rootnative/core/material`. It holds the
 Material Design 3 themes for the component packages, and it can go away in any
 release. Import the themes from `@rootnative/material3/theme`.
 
+The Material Design 3 names in the root of `@rootnative/core` are deprecated:
+`lightTheme`, `darkTheme`, `defaultTopAppBarTokens`, `applyRoundness`,
+`motionTransitions`, and types such as `MaterialTheme` and `Colors`. They still
+work, and a later release removes them. In development, each value prints one
+warning when your code reads it. Import the same names from
+`@rootnative/material3/theme`.
+
 There is no deep import. The `exports` maps resolve only the subpaths named
 above. Nothing under `dist/` or `src/` is addressable, so none of it is API.
 

@@ -1,4 +1,4 @@
-import type { MaterialTheme } from '@rootnative/core'
+import type { MaterialTheme } from '@rootnative/core/material'
 import { alphaColor, elevationStyle } from '@rootnative/utils'
 import { Platform, StyleSheet } from 'react-native'
 import { elevationBoxShadowForFabric } from '../elevation-shadow'

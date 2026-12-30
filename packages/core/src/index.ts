@@ -1,12 +1,12 @@
 // Explicit re-exports, not `export *`. The wildcard form meant anything added
 // to a sub-barrel became public API by accident; from 1.0 the public surface is
 // chosen here, in one place, and widening it is a deliberate edit.
+export type { BaseTheme, FontWeight, TypographyToken } from './theme'
+export { defineTheme } from './theme'
 export type {
-  BaseTheme,
   Colors,
   Elevation,
   ElevationLevel,
-  FontWeight,
   MaterialTheme,
   Motion,
   MotionSpring,
@@ -16,16 +16,14 @@ export type {
   StateLayer,
   TopAppBarTokens,
   Typography,
-  TypographyToken,
-} from './theme'
+} from './theme/deprecated'
 export {
   applyRoundness,
   darkTheme,
   defaultTopAppBarTokens,
-  defineTheme,
   lightTheme,
   motionTransitions,
-} from './theme'
+} from './theme/deprecated'
 
 export {
   THEME_MODE_STORAGE_KEY,

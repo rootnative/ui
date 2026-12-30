@@ -146,7 +146,8 @@ export interface ThemeProviderProps {
  *
  * @example
  * // Light/dark, following the OS
- * import { ThemeProvider, lightTheme, darkTheme } from '@rootnative/core'
+ * import { ThemeProvider } from '@rootnative/core'
+ * import { darkTheme, lightTheme } from '@rootnative/material3/theme'
  *
  * <ThemeProvider theme={{ light: lightTheme, dark: darkTheme }}>
  *   <App />

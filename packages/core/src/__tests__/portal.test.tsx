@@ -1,14 +1,9 @@
 import { render, screen, within } from '@testing-library/react-native'
 import type { ReactElement, ReactNode } from 'react'
 import { Text, View } from 'react-native'
-import {
-  darkTheme,
-  lightTheme,
-  ThemeProvider,
-  useIconResolver,
-  useTheme,
-} from '../index'
+import { ThemeProvider, useIconResolver, useTheme } from '../index'
 import type { IconResolver } from '../index'
+import { darkTheme, lightTheme } from '../material'
 import { Portal, PORTAL_LAYERS, PortalHost } from '../portal'
 
 function renderInTheme(ui: ReactElement) {

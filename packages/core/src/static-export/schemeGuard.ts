@@ -41,7 +41,7 @@ function scriptLiteral(value: string): string {
  * script must come before the body:
  *
  * ```tsx
- * import { darkTheme } from '@rootnative/core'
+ * import { darkTheme } from '@rootnative/material3/theme'
  * import {
  *   schemeGuardCss,
  *   schemeGuardScript,

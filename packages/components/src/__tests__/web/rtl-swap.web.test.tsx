@@ -12,7 +12,7 @@
  * a component writes. A runtime that swaps moves a `left` here to the right
  * side, so each RTL case expects the side of LTR, with no mirror by hand.
  */
-import { lightTheme } from '@rootnative/core'
+import { lightTheme } from '@rootnative/core/material'
 import {
   resolveLogical,
   resolveLogicalKey,

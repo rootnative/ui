@@ -1,4 +1,4 @@
-import { darkTheme, lightTheme } from '@rootnative/core'
+import { darkTheme, lightTheme } from '@rootnative/core/material'
 import { renderWithTheme } from '@rootnative/utils/test'
 import { screen } from '@testing-library/react-native'
 import { StyleSheet } from 'react-native'

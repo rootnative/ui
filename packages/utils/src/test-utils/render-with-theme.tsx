@@ -1,5 +1,6 @@
-import { ThemeProvider, darkTheme } from '@rootnative/core'
+import { ThemeProvider } from '@rootnative/core'
 import type { IconResolver, ThemeProviderProps } from '@rootnative/core'
+import { darkTheme } from '@rootnative/core/material'
 import { render, type RenderOptions } from '@testing-library/react-native'
 import type { ReactElement } from 'react'
 import { testMdiResolver } from './mdi-resolver'
