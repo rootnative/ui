@@ -1,10 +1,6 @@
-import {
-  darkTheme,
-  lightTheme,
-  useTheme,
-  useThemeScheme,
-} from '@rootnative/core'
+import { useTheme, useThemeScheme } from '@rootnative/core'
 import type { BaseTheme, MaterialTheme } from '@rootnative/core'
+import { darkTheme, lightTheme } from '@rootnative/core/material'
 import { createThemeFamily } from '@rootnative/utils'
 import { warnOnce } from './warnOnce'
 

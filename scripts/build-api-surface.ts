@@ -37,6 +37,7 @@ const PACKAGES: PackageSpec[] = [
       './create-theme': 'dist/create-theme/index.d.mts',
       './static-export': 'dist/static-export/index.d.mts',
       './portal': 'dist/portal/index.d.mts',
+      './material': 'dist/material/index.d.mts',
     },
   },
   {

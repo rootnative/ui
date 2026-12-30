@@ -22,7 +22,11 @@ Everything that you can reach through the declared `exports` of a package:
 | `@rootnative/icons` | `.` |
 | `@rootnative/cli` | command names, their flags, and the shape of `rootnative.json` |
 
-There is no deep import. The `exports` maps resolve only the subpaths listed
+One entry resolves and isn't covered: `@rootnative/core/material`. It holds the
+Material Design 3 themes for the component packages, and it can go away in any
+release. Import the themes from `@rootnative/material3/theme`.
+
+There is no deep import. The `exports` maps resolve only the subpaths named
 above. Nothing under `dist/` or `src/` is addressable, so none of it is API.
 
 The exact set of exported names is in `api-surface.json` at the repo root, and

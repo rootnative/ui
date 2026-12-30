@@ -1,4 +1,5 @@
-import { defaultTopAppBarTokens, useWindowDimensions } from '@rootnative/core'
+import { useWindowDimensions } from '@rootnative/core'
+import { defaultTopAppBarTokens } from '@rootnative/core/material'
 import {
   cubicBezier,
   useAnimation,

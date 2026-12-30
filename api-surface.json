@@ -3,6 +3,7 @@
     "subpaths": [
       ".",
       "./create-theme",
+      "./material",
       "./portal",
       "./static-export"
     ],
@@ -83,6 +84,25 @@
         "PortalHostProps",
         "PortalLayerName",
         "PortalProps"
+      ],
+      "./material": [
+        "Colors",
+        "Elevation",
+        "ElevationLevel",
+        "MaterialTheme",
+        "Motion",
+        "MotionSpring",
+        "ShadowOffset",
+        "Shape",
+        "Spacing",
+        "StateLayer",
+        "TopAppBarTokens",
+        "Typography",
+        "applyRoundness",
+        "darkTheme",
+        "defaultTopAppBarTokens",
+        "lightTheme",
+        "motionTransitions"
       ]
     }
   },

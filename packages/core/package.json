@@ -34,6 +34,12 @@
       "react-native": "./dist/portal/index.mjs",
       "import": "./dist/portal/index.mjs",
       "default": "./dist/portal/index.mjs"
+    },
+    "./material": {
+      "types": "./dist/material/index.d.mts",
+      "react-native": "./dist/material/index.mjs",
+      "import": "./dist/material/index.mjs",
+      "default": "./dist/material/index.mjs"
     }
   },
   "typesVersions": {
@@ -46,6 +52,9 @@
       ],
       "portal": [
         "dist/portal/index.d.mts"
+      ],
+      "material": [
+        "dist/material/index.d.mts"
       ]
     }
   },
