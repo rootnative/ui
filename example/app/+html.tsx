@@ -1,8 +1,8 @@
-import { darkTheme } from '@rootnative/core'
 import {
   schemeGuardCss,
   schemeGuardScript,
 } from '@rootnative/core/static-export'
+import { darkTheme } from '@rootnative/material3/theme'
 import { shellTags } from '@rootnative/seo/expo-router'
 import {
   ScrollViewStyleReset,

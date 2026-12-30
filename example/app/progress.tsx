@@ -1,3 +1,4 @@
+import { useTheme } from '@rootnative/core'
 import {
   CircularProgress,
   Column,
@@ -5,8 +6,7 @@ import {
   LinearProgress,
   Row,
   Typography,
-} from '@rootnative/components'
-import { useTheme } from '@rootnative/core'
+} from '@rootnative/material3'
 import { useEffect, useState } from 'react'
 import { ScrollView, StyleSheet } from 'react-native'
 import { catalogMetadata } from '../src/metadata'

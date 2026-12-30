@@ -1,3 +1,4 @@
+import { useTheme } from '@rootnative/core'
 import {
   Box,
   Button,
@@ -13,8 +14,7 @@ import {
   Switch,
   TextField,
   Typography,
-} from '@rootnative/components'
-import { useTheme } from '@rootnative/core'
+} from '@rootnative/material3'
 import { isRTLDirection } from '@rootnative/utils'
 import { ScrollView, StyleSheet } from 'react-native'
 import { catalogMetadata } from '../src/metadata'

@@ -37,6 +37,8 @@ config.resolver.disableHierarchicalLookup = true
 //  2. The published dists (built by tsup) use the esbuild `__require` shim for
 //     dynamic CJS lookups, which Metro can't statically follow — so packages
 //     like an icon font resolved via `__require` aren't bundled.
+// `@rootnative/material3` isn't in the list: its dist only re-exports
+// `@rootnative/components`, and that import then resolves to source here.
 const WORKSPACE_PACKAGES = {
   '@rootnative/components': path.resolve(
     workspaceRoot,
@@ -46,7 +48,7 @@ const WORKSPACE_PACKAGES = {
 }
 // Expo Router loads `@expo/ui` for `Stack.Toolbar` on Android when the
 // package is installed: about 320 KB of Hermes bytecode. The example has the
-// package only for the native module that `@rootnative/dynamic-color` reads,
+// package only for the native module that the `dynamic-color` subpath reads,
 // and it has no `Stack.Toolbar`. An error here makes Metro leave the import
 // out, as when the package isn't installed.
 const fromExpoRouter = /node_modules[\\/]expo-router[\\/]/
@@ -67,6 +69,11 @@ config.resolver.resolveRequest = (context, moduleName, platform) => {
     const candidates = []
     if (rel) {
       candidates.push(`${rel}.ts`, `${rel}.tsx`)
+    }
+    // `dynamic-color` has a native entry next to the one for the web. A plain
+    // `index.ts` would win on a device too, and the hook would do nothing.
+    if (platform !== 'web') {
+      candidates.push(`${rel ? `${rel}/` : ''}index.native.ts`)
     }
     candidates.push(
       `${rel ? `${rel}/` : ''}index.ts`,

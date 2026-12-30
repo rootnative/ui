@@ -1,10 +1,10 @@
-import type { TypographyVariant } from '@rootnative/components'
 import {
   breakpoints,
   useBreakpointValue,
   useTheme,
   type BreakpointValues,
 } from '@rootnative/core'
+import type { TypographyVariant } from '@rootnative/material3'
 import { useCallback, useMemo, type ReactNode } from 'react'
 import {
   Platform,

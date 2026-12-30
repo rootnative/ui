@@ -1,3 +1,5 @@
+import { useTheme } from '@rootnative/core'
+import { Motion, useScroll } from '@rootnative/inertia'
 import {
   AppBar,
   Box,
@@ -5,14 +7,12 @@ import {
   Container,
   IconButton,
   Typography,
-} from '@rootnative/components'
+} from '@rootnative/material3'
 import type {
   AppBarAction,
   AppBarColorScheme,
   AppBarVariant,
-} from '@rootnative/components'
-import { useTheme } from '@rootnative/core'
-import { Motion, useScroll } from '@rootnative/inertia'
+} from '@rootnative/material3'
 import { useRouter } from 'expo-router'
 import { useMemo } from 'react'
 import { ScrollView, StyleSheet } from 'react-native'

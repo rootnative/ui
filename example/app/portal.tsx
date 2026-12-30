@@ -1,3 +1,4 @@
+import { useTheme } from '@rootnative/core'
 import {
   Box,
   Button,
@@ -9,8 +10,7 @@ import {
   PortalHost,
   Row,
   Typography,
-} from '@rootnative/components'
-import { useTheme } from '@rootnative/core'
+} from '@rootnative/material3'
 import { alphaColor } from '@rootnative/utils'
 import { useMemo, useState } from 'react'
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native'

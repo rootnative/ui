@@ -1,3 +1,4 @@
+import { useTheme } from '@rootnative/core'
 import {
   BottomSheet,
   Button,
@@ -9,8 +10,7 @@ import {
   Row,
   TextField,
   Typography,
-} from '@rootnative/components'
-import { useTheme } from '@rootnative/core'
+} from '@rootnative/material3'
 import { useMemo, useState } from 'react'
 import { ScrollView, StyleSheet } from 'react-native'
 import { catalogMetadata } from '../src/metadata'

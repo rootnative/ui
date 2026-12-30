@@ -1,11 +1,11 @@
+import { useTheme } from '@rootnative/core'
 import {
   Avatar,
   Column,
   Container,
   Row,
   Typography,
-} from '@rootnative/components'
-import { useTheme } from '@rootnative/core'
+} from '@rootnative/material3'
 import { Alert, ScrollView, StyleSheet, View } from 'react-native'
 import { catalogMetadata } from '../src/metadata'
 import { ScreenIntro } from '../src/ScreenIntro'

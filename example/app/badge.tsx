@@ -1,3 +1,4 @@
+import { useTheme } from '@rootnative/core'
 import {
   Badge,
   Column,
@@ -7,8 +8,7 @@ import {
   NavigationBar,
   Row,
   Typography,
-} from '@rootnative/components'
-import { useTheme } from '@rootnative/core'
+} from '@rootnative/material3'
 import { useState } from 'react'
 import { ScrollView, StyleSheet } from 'react-native'
 import { catalogMetadata } from '../src/metadata'

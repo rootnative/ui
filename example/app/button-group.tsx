@@ -3,8 +3,8 @@ import {
   Column,
   Container,
   Typography,
-} from '@rootnative/components'
-import type { ButtonGroupItem, ButtonGroupSize } from '@rootnative/components'
+} from '@rootnative/material3'
+import type { ButtonGroupItem, ButtonGroupSize } from '@rootnative/material3'
 import { useState } from 'react'
 import { ScrollView, StyleSheet } from 'react-native'
 import { catalogMetadata } from '../src/metadata'

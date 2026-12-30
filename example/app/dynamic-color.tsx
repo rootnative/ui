@@ -1,3 +1,4 @@
+import { ThemeProvider, useTheme } from '@rootnative/core'
 import {
   Box,
   Button,
@@ -9,18 +10,12 @@ import {
   Row,
   Switch,
   Typography,
-} from '@rootnative/components'
-import {
-  ThemeProvider,
-  darkTheme,
-  lightTheme,
-  useTheme,
-  type Colors,
-} from '@rootnative/core'
+} from '@rootnative/material3'
 import {
   isDynamicColorAvailable,
   useDynamicTheme,
-} from '@rootnative/dynamic-color'
+} from '@rootnative/material3/dynamic-color'
+import { darkTheme, lightTheme, type Colors } from '@rootnative/material3/theme'
 import { useMemo, useState } from 'react'
 import { ScrollView, StyleSheet } from 'react-native'
 import { catalogMetadata } from '../src/metadata'

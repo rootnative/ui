@@ -1,3 +1,4 @@
+import { useTheme } from '@rootnative/core'
 import {
   Avatar,
   Badge,
@@ -29,9 +30,8 @@ import {
   Tabs,
   TextField,
   Typography,
-} from '@rootnative/components'
-import { useTheme } from '@rootnative/core'
-import type { MaterialTheme } from '@rootnative/core'
+} from '@rootnative/material3'
+import type { MaterialTheme } from '@rootnative/material3/theme'
 import type { PageMeta } from '@rootnative/seo'
 import { PageHead } from '@rootnative/seo/expo-router'
 import { webSite } from '@rootnative/seo/schema'

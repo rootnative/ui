@@ -1,5 +1,5 @@
-import { Button, Column, Container, Typography } from '@rootnative/components'
 import { useTheme } from '@rootnative/core'
+import { Button, Column, Container, Typography } from '@rootnative/material3'
 import type { PageMeta } from '@rootnative/seo'
 import { PageHead } from '@rootnative/seo/expo-router'
 import { Link } from 'expo-router'

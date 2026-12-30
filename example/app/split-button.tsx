@@ -5,11 +5,8 @@ import {
   Row,
   SplitButton,
   Typography,
-} from '@rootnative/components'
-import type {
-  SplitButtonSize,
-  SplitButtonVariant,
-} from '@rootnative/components'
+} from '@rootnative/material3'
+import type { SplitButtonSize, SplitButtonVariant } from '@rootnative/material3'
 import { useState } from 'react'
 import { ScrollView, StyleSheet } from 'react-native'
 import { catalogMetadata } from '../src/metadata'

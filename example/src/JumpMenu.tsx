@@ -1,4 +1,4 @@
-import { Divider, IconButton, Menu, MenuItem } from '@rootnative/components'
+import { Divider, IconButton, Menu, MenuItem } from '@rootnative/material3'
 import { usePathname, useRouter } from 'expo-router'
 import { catalogEntries } from './catalog'
 

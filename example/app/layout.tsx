@@ -1,3 +1,4 @@
+import { useTheme } from '@rootnative/core'
 import {
   Box,
   Column,
@@ -5,8 +6,7 @@ import {
   Grid,
   Row,
   Typography,
-} from '@rootnative/components'
-import { useTheme } from '@rootnative/core'
+} from '@rootnative/material3'
 import { ScrollView, StyleSheet } from 'react-native'
 import { catalogMetadata } from '../src/metadata'
 import { ScreenIntro } from '../src/ScreenIntro'

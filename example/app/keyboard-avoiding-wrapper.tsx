@@ -1,3 +1,4 @@
+import { useTheme } from '@rootnative/core'
 import {
   Box,
   ButtonGroup,
@@ -9,9 +10,8 @@ import {
   Switch,
   TextField,
   Typography,
-} from '@rootnative/components'
-import type { ButtonGroupItem, SliderValue } from '@rootnative/components'
-import { useTheme } from '@rootnative/core'
+} from '@rootnative/material3'
+import type { ButtonGroupItem, SliderValue } from '@rootnative/material3'
 import { useMemo, useState } from 'react'
 import type { KeyboardAvoidingViewProps } from 'react-native'
 import { StyleSheet } from 'react-native'

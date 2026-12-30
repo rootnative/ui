@@ -1,3 +1,4 @@
+import { useTheme } from '@rootnative/core'
 import {
   Card,
   Column,
@@ -5,8 +6,7 @@ import {
   Icon,
   Row,
   Typography,
-} from '@rootnative/components'
-import { useTheme } from '@rootnative/core'
+} from '@rootnative/material3'
 import { isRTLDirection } from '@rootnative/utils'
 import { usePathname, useRouter } from 'expo-router'
 import { useMemo } from 'react'

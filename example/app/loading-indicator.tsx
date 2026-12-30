@@ -1,11 +1,11 @@
+import { useTheme } from '@rootnative/core'
 import {
   Column,
   Container,
   LoadingIndicator,
   Row,
   Typography,
-} from '@rootnative/components'
-import { useTheme } from '@rootnative/core'
+} from '@rootnative/material3'
 import { useEffect, useState } from 'react'
 import { ScrollView, StyleSheet } from 'react-native'
 import { catalogMetadata } from '../src/metadata'

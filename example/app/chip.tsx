@@ -1,11 +1,5 @@
-import {
-  Chip,
-  Column,
-  Container,
-  Row,
-  Typography,
-} from '@rootnative/components'
 import { useTheme } from '@rootnative/core'
+import { Chip, Column, Container, Row, Typography } from '@rootnative/material3'
 import { useState } from 'react'
 import { Alert, ScrollView, StyleSheet, View } from 'react-native'
 import { catalogMetadata } from '../src/metadata'

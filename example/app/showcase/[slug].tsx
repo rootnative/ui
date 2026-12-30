@@ -1,11 +1,11 @@
+import { useTheme } from '@rootnative/core'
 import {
   Button,
   Column,
   Container,
   Row,
   Typography,
-} from '@rootnative/components'
-import { useTheme } from '@rootnative/core'
+} from '@rootnative/material3'
 import { resolveUrl } from '@rootnative/seo'
 import type { PageMeta } from '@rootnative/seo'
 import { Picture } from '@rootnative/seo/expo-image'

@@ -1,3 +1,5 @@
+import { useTheme } from '@rootnative/core'
+import { Motion, useInterpolatedStyle } from '@rootnative/inertia'
 import {
   Button,
   Card,
@@ -6,11 +8,9 @@ import {
   Container,
   Row,
   Typography,
-} from '@rootnative/components'
-import type { CarouselItemInfo, CarouselRef } from '@rootnative/components'
-import { useTheme } from '@rootnative/core'
-import type { MaterialTheme } from '@rootnative/core'
-import { Motion, useInterpolatedStyle } from '@rootnative/inertia'
+} from '@rootnative/material3'
+import type { CarouselItemInfo, CarouselRef } from '@rootnative/material3'
+import type { MaterialTheme } from '@rootnative/material3/theme'
 import { useCallback, useMemo, useRef, useState } from 'react'
 import { ScrollView, StyleSheet, View } from 'react-native'
 import { catalogMetadata } from '../src/metadata'

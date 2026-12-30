@@ -4,7 +4,7 @@ import {
   Column,
   Container,
   Typography,
-} from '@rootnative/components'
+} from '@rootnative/material3'
 import { Alert, Image, ScrollView, StyleSheet } from 'react-native'
 import { catalogMetadata } from '../src/metadata'
 import { ScreenIntro } from '../src/ScreenIntro'

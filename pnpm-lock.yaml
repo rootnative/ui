@@ -121,12 +121,12 @@ importers:
       '@rootnative/core':
         specifier: workspace:*
         version: link:../packages/core
-      '@rootnative/dynamic-color':
-        specifier: workspace:*
-        version: link:../packages/dynamic-color
       '@rootnative/inertia':
         specifier: 0.1.0
         version: 0.1.0(de46541fd5d516dc6e99f7e27dc124c5)
+      '@rootnative/material3':
+        specifier: workspace:*
+        version: link:../packages/material3
       '@rootnative/seo':
         specifier: ~0.3.0
         version: 0.3.0(expo-image@58.0.19(expo@58.1.2)(react-native-web@0.21.4(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(react-native@0.88.2(@babel/core@7.29.19)(@react-native/metro-config@0.88.2(@babel/core@7.29.19))(@types/react@19.3.3)(react@19.3.0))(react@19.3.0))(expo-router@58.0.35)(react-native@0.88.2(@babel/core@7.29.19)(@react-native/metro-config@0.88.2(@babel/core@7.29.19))(@types/react@19.3.3)(react@19.3.0))(react@19.3.0)

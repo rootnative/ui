@@ -1,13 +1,8 @@
-import { AppBar, IconButton, Layout, PortalHost } from '@rootnative/components'
-import { mdiResolver } from '@rootnative/components/mdi'
-import {
-  ThemeProvider,
-  darkTheme,
-  lightTheme,
-  useTheme,
-  useThemeMode,
-} from '@rootnative/core'
+import { ThemeProvider, useTheme, useThemeMode } from '@rootnative/core'
 import { LoupeProbe } from '@rootnative/loupe-probe'
+import { AppBar, IconButton, Layout, PortalHost } from '@rootnative/material3'
+import { mdiResolver } from '@rootnative/material3/mdi'
+import { darkTheme, lightTheme } from '@rootnative/material3/theme'
 import { RouteHead } from '@rootnative/seo/expo-router'
 import { SeoProvider } from '@rootnative/seo/react'
 import { isRTLDirection } from '@rootnative/utils'

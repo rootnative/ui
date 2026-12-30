@@ -1,3 +1,4 @@
+import { useTheme } from '@rootnative/core'
 import {
   Button,
   Column,
@@ -6,8 +7,7 @@ import {
   Switch,
   TextField,
   Typography,
-} from '@rootnative/components'
-import { useTheme } from '@rootnative/core'
+} from '@rootnative/material3'
 import type { PageAlternate, PageMeta } from '@rootnative/seo'
 import { PageHead } from '@rootnative/seo/expo-router'
 import { Link } from 'expo-router'

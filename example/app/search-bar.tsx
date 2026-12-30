@@ -1,3 +1,4 @@
+import { useTheme } from '@rootnative/core'
 import {
   Avatar,
   Column,
@@ -5,8 +6,7 @@ import {
   KeyboardAvoidingWrapper,
   SearchBar,
   Typography,
-} from '@rootnative/components'
-import { useTheme } from '@rootnative/core'
+} from '@rootnative/material3'
 import { useMemo, useState } from 'react'
 import {} from 'react-native'
 import { catalogMetadata } from '../src/metadata'

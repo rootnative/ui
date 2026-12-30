@@ -1,3 +1,4 @@
+import { useTheme } from '@rootnative/core'
 import {
   Button,
   Column,
@@ -5,8 +6,7 @@ import {
   IconButton,
   Row,
   Typography,
-} from '@rootnative/components'
-import { useTheme } from '@rootnative/core'
+} from '@rootnative/material3'
 import { usePathname } from 'expo-router'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Linking, Platform, StyleSheet, View } from 'react-native'

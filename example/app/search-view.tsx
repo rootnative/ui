@@ -1,3 +1,4 @@
+import { useTheme } from '@rootnative/core'
 import {
   Column,
   Container,
@@ -6,8 +7,7 @@ import {
   SearchBar,
   SearchView,
   Typography,
-} from '@rootnative/components'
-import { useTheme } from '@rootnative/core'
+} from '@rootnative/material3'
 import { useMemo, useRef, useState } from 'react'
 import { ScrollView, View } from 'react-native'
 import type { ViewInstance } from 'react-native'

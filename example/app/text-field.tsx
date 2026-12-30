@@ -5,7 +5,7 @@ import {
   Row,
   TextField,
   Typography,
-} from '@rootnative/components'
+} from '@rootnative/material3'
 import { useState } from 'react'
 import { StyleSheet } from 'react-native'
 import { catalogMetadata } from '../src/metadata'

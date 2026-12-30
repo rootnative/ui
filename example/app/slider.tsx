@@ -1,6 +1,6 @@
-import { Column, Container, Slider, Typography } from '@rootnative/components'
-import type { SliderValue } from '@rootnative/components'
 import { useTheme } from '@rootnative/core'
+import { Column, Container, Slider, Typography } from '@rootnative/material3'
+import type { SliderValue } from '@rootnative/material3'
 import { useState } from 'react'
 import { ScrollView, StyleSheet } from 'react-native'
 import { catalogMetadata } from '../src/metadata'
