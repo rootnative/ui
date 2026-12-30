@@ -1,0 +1,373 @@
+{
+  "name": "@rootnative/material3",
+  "version": "0.2.2",
+  "description": "Material Design 3 for Root Native UI: the components, the themes and the dynamic color, in one package.",
+  "private": false,
+  "type": "module",
+  "sideEffects": false,
+  "main": "dist/index.js",
+  "module": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "exports": {
+    "./package.json": "./package.json",
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./typography": {
+      "types": "./dist/typography/index.d.ts",
+      "default": "./dist/typography/index.js"
+    },
+    "./layout": {
+      "types": "./dist/layout/index.d.ts",
+      "default": "./dist/layout/index.js"
+    },
+    "./button": {
+      "types": "./dist/button/index.d.ts",
+      "default": "./dist/button/index.js"
+    },
+    "./button-group": {
+      "types": "./dist/button-group/index.d.ts",
+      "default": "./dist/button-group/index.js"
+    },
+    "./split-button": {
+      "types": "./dist/split-button/index.d.ts",
+      "default": "./dist/split-button/index.js"
+    },
+    "./icon-button": {
+      "types": "./dist/icon-button/index.d.ts",
+      "default": "./dist/icon-button/index.js"
+    },
+    "./icon": {
+      "types": "./dist/icon/index.d.ts",
+      "default": "./dist/icon/index.js"
+    },
+    "./appbar": {
+      "types": "./dist/appbar/index.d.ts",
+      "default": "./dist/appbar/index.js"
+    },
+    "./bottom-app-bar": {
+      "types": "./dist/bottom-app-bar/index.d.ts",
+      "default": "./dist/bottom-app-bar/index.js"
+    },
+    "./toolbar": {
+      "types": "./dist/toolbar/index.d.ts",
+      "default": "./dist/toolbar/index.js"
+    },
+    "./card": {
+      "types": "./dist/card/index.d.ts",
+      "default": "./dist/card/index.js"
+    },
+    "./chip": {
+      "types": "./dist/chip/index.d.ts",
+      "default": "./dist/chip/index.js"
+    },
+    "./checkbox": {
+      "types": "./dist/checkbox/index.d.ts",
+      "default": "./dist/checkbox/index.js"
+    },
+    "./radio": {
+      "types": "./dist/radio/index.d.ts",
+      "default": "./dist/radio/index.js"
+    },
+    "./switch": {
+      "types": "./dist/switch/index.d.ts",
+      "default": "./dist/switch/index.js"
+    },
+    "./text-field": {
+      "types": "./dist/text-field/index.d.ts",
+      "default": "./dist/text-field/index.js"
+    },
+    "./search-bar": {
+      "types": "./dist/search-bar/index.d.ts",
+      "default": "./dist/search-bar/index.js"
+    },
+    "./search-view": {
+      "types": "./dist/search-view/index.d.ts",
+      "default": "./dist/search-view/index.js"
+    },
+    "./dialog": {
+      "types": "./dist/dialog/index.d.ts",
+      "default": "./dist/dialog/index.js"
+    },
+    "./bottom-sheet": {
+      "types": "./dist/bottom-sheet/index.d.ts",
+      "default": "./dist/bottom-sheet/index.js"
+    },
+    "./side-sheet": {
+      "types": "./dist/side-sheet/index.d.ts",
+      "default": "./dist/side-sheet/index.js"
+    },
+    "./divider": {
+      "types": "./dist/divider/index.d.ts",
+      "default": "./dist/divider/index.js"
+    },
+    "./menu": {
+      "types": "./dist/menu/index.d.ts",
+      "default": "./dist/menu/index.js"
+    },
+    "./tooltip": {
+      "types": "./dist/tooltip/index.d.ts",
+      "default": "./dist/tooltip/index.js"
+    },
+    "./tabs": {
+      "types": "./dist/tabs/index.d.ts",
+      "default": "./dist/tabs/index.js"
+    },
+    "./carousel": {
+      "types": "./dist/carousel/index.d.ts",
+      "default": "./dist/carousel/index.js"
+    },
+    "./navigation-bar": {
+      "types": "./dist/navigation-bar/index.d.ts",
+      "default": "./dist/navigation-bar/index.js"
+    },
+    "./navigation-rail": {
+      "types": "./dist/navigation-rail/index.d.ts",
+      "default": "./dist/navigation-rail/index.js"
+    },
+    "./navigation-drawer": {
+      "types": "./dist/navigation-drawer/index.d.ts",
+      "default": "./dist/navigation-drawer/index.js"
+    },
+    "./list": {
+      "types": "./dist/list/index.d.ts",
+      "default": "./dist/list/index.js"
+    },
+    "./keyboard-avoiding-wrapper": {
+      "types": "./dist/keyboard-avoiding-wrapper/index.d.ts",
+      "default": "./dist/keyboard-avoiding-wrapper/index.js"
+    },
+    "./avatar": {
+      "types": "./dist/avatar/index.d.ts",
+      "default": "./dist/avatar/index.js"
+    },
+    "./badge": {
+      "types": "./dist/badge/index.d.ts",
+      "default": "./dist/badge/index.js"
+    },
+    "./portal": {
+      "types": "./dist/portal/index.d.ts",
+      "default": "./dist/portal/index.js"
+    },
+    "./snackbar": {
+      "types": "./dist/snackbar/index.d.ts",
+      "default": "./dist/snackbar/index.js"
+    },
+    "./slider": {
+      "types": "./dist/slider/index.d.ts",
+      "default": "./dist/slider/index.js"
+    },
+    "./progress": {
+      "types": "./dist/progress/index.d.ts",
+      "default": "./dist/progress/index.js"
+    },
+    "./loading-indicator": {
+      "types": "./dist/loading-indicator/index.d.ts",
+      "default": "./dist/loading-indicator/index.js"
+    },
+    "./skeleton": {
+      "types": "./dist/skeleton/index.d.ts",
+      "default": "./dist/skeleton/index.js"
+    },
+    "./fab": {
+      "types": "./dist/fab/index.d.ts",
+      "default": "./dist/fab/index.js"
+    },
+    "./fab-menu": {
+      "types": "./dist/fab-menu/index.d.ts",
+      "default": "./dist/fab-menu/index.js"
+    },
+    "./mdi": {
+      "types": "./dist/mdi/index.d.ts",
+      "default": "./dist/mdi/index.js"
+    },
+    "./theme": {
+      "types": "./dist/theme/index.d.ts",
+      "default": "./dist/theme/index.js"
+    },
+    "./create-theme": {
+      "types": "./dist/create-theme/index.d.ts",
+      "default": "./dist/create-theme/index.js"
+    },
+    "./dynamic-color": {
+      "types": "./dist/dynamic-color/index.d.ts",
+      "default": "./dist/dynamic-color/index.js"
+    }
+  },
+  "typesVersions": {
+    "*": {
+      "typography": [
+        "dist/typography/index.d.ts"
+      ],
+      "layout": [
+        "dist/layout/index.d.ts"
+      ],
+      "button": [
+        "dist/button/index.d.ts"
+      ],
+      "button-group": [
+        "dist/button-group/index.d.ts"
+      ],
+      "split-button": [
+        "dist/split-button/index.d.ts"
+      ],
+      "icon-button": [
+        "dist/icon-button/index.d.ts"
+      ],
+      "icon": [
+        "dist/icon/index.d.ts"
+      ],
+      "appbar": [
+        "dist/appbar/index.d.ts"
+      ],
+      "bottom-app-bar": [
+        "dist/bottom-app-bar/index.d.ts"
+      ],
+      "toolbar": [
+        "dist/toolbar/index.d.ts"
+      ],
+      "card": [
+        "dist/card/index.d.ts"
+      ],
+      "chip": [
+        "dist/chip/index.d.ts"
+      ],
+      "checkbox": [
+        "dist/checkbox/index.d.ts"
+      ],
+      "radio": [
+        "dist/radio/index.d.ts"
+      ],
+      "switch": [
+        "dist/switch/index.d.ts"
+      ],
+      "text-field": [
+        "dist/text-field/index.d.ts"
+      ],
+      "search-bar": [
+        "dist/search-bar/index.d.ts"
+      ],
+      "search-view": [
+        "dist/search-view/index.d.ts"
+      ],
+      "dialog": [
+        "dist/dialog/index.d.ts"
+      ],
+      "bottom-sheet": [
+        "dist/bottom-sheet/index.d.ts"
+      ],
+      "side-sheet": [
+        "dist/side-sheet/index.d.ts"
+      ],
+      "divider": [
+        "dist/divider/index.d.ts"
+      ],
+      "menu": [
+        "dist/menu/index.d.ts"
+      ],
+      "tooltip": [
+        "dist/tooltip/index.d.ts"
+      ],
+      "tabs": [
+        "dist/tabs/index.d.ts"
+      ],
+      "carousel": [
+        "dist/carousel/index.d.ts"
+      ],
+      "navigation-bar": [
+        "dist/navigation-bar/index.d.ts"
+      ],
+      "navigation-rail": [
+        "dist/navigation-rail/index.d.ts"
+      ],
+      "navigation-drawer": [
+        "dist/navigation-drawer/index.d.ts"
+      ],
+      "list": [
+        "dist/list/index.d.ts"
+      ],
+      "keyboard-avoiding-wrapper": [
+        "dist/keyboard-avoiding-wrapper/index.d.ts"
+      ],
+      "avatar": [
+        "dist/avatar/index.d.ts"
+      ],
+      "badge": [
+        "dist/badge/index.d.ts"
+      ],
+      "portal": [
+        "dist/portal/index.d.ts"
+      ],
+      "snackbar": [
+        "dist/snackbar/index.d.ts"
+      ],
+      "slider": [
+        "dist/slider/index.d.ts"
+      ],
+      "progress": [
+        "dist/progress/index.d.ts"
+      ],
+      "loading-indicator": [
+        "dist/loading-indicator/index.d.ts"
+      ],
+      "skeleton": [
+        "dist/skeleton/index.d.ts"
+      ],
+      "fab": [
+        "dist/fab/index.d.ts"
+      ],
+      "fab-menu": [
+        "dist/fab-menu/index.d.ts"
+      ],
+      "mdi": [
+        "dist/mdi/index.d.ts"
+      ],
+      "theme": [
+        "dist/theme/index.d.ts"
+      ],
+      "create-theme": [
+        "dist/create-theme/index.d.ts"
+      ],
+      "dynamic-color": [
+        "dist/dynamic-color/index.d.ts"
+      ]
+    }
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "files": [
+    "dist"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/rootnative/ui.git",
+    "directory": "packages/material3"
+  },
+  "homepage": "https://rootnative.org/ui/",
+  "keywords": [
+    "react-native",
+    "material-design-3",
+    "material-3",
+    "md3",
+    "material-you",
+    "ui-components",
+    "design-system",
+    "theme",
+    "expo",
+    "web"
+  ],
+  "scripts": {
+    "build": "node build.mjs",
+    "sync": "node build.mjs --sync",
+    "lint": "eslint build.mjs --max-warnings 0"
+  },
+  "peerDependencies": {
+    "@rootnative/components": "~0.2.2"
+  },
+  "devDependencies": {
+    "@rootnative/components": "workspace:*"
+  }
+}

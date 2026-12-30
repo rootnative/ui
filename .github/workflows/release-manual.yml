@@ -325,6 +325,9 @@ jobs:
       - name: Worklet check
         run: pnpm run check:worklets
 
+      - name: Material 3 package check
+        run: pnpm run check:material3
+
       - name: Configure git
         run: |
           git config user.name "github-actions[bot]"

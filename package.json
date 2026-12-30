@@ -33,6 +33,7 @@
     "check:template-pins": "npx tsx scripts/check-template-pins.ts",
     "check:singletons": "npx tsx scripts/check-singletons.ts",
     "check:worklets": "npx tsx scripts/check-worklets.ts",
+    "check:material3": "npx tsx scripts/check-material3.ts",
     "check:brand-accent": "npx tsx scripts/check-brand-accent.ts",
     "docs:serve": "pnpm --filter @rootnative/docs serve",
     "prepare": "husky"

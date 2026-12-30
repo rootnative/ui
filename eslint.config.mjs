@@ -17,6 +17,7 @@ export default [
       '!docs/scripts/*.mjs',
       '!example/scripts/*.mjs',
       '!example/e2e/*.mjs',
+      '!packages/material3/build.mjs',
       'node_modules/**',
       '**/node_modules/**',
       'dist/**',

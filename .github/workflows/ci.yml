@@ -110,6 +110,12 @@ jobs:
       - name: Worklet check
         run: pnpm run check:worklets
 
+      # `@rootnative/material3` re-exports `@rootnative/components`. An
+      # `export *` that exports nothing is no error in TypeScript, so only the
+      # built types show an entry that lost its names.
+      - name: Material 3 package check
+        run: pnpm run check:material3
+
       # Exports the example app for web and reads the HTML a crawler reads.
       # The `@rootnative/seo` unit tests mock `expo-router/head`, so only a
       # real export can show that the title, the canonical link, the heading
