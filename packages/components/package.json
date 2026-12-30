@@ -1,6 +1,6 @@
 {
   "name": "@rootnative/components",
-  "version": "0.2.2",
+  "version": "0.2.3",
   "description": "React Native components in your design. They run in Expo Go. Material Design 3 is the default look, not the only one. Part of Root Native UI.",
   "private": false,
   "type": "module",
@@ -420,7 +420,7 @@
   "peerDependencies": {
     "@expo/ui": "^57.0.0 || ^58.0.0 || ^59.0.0",
     "@react-native-vector-icons/material-design-icons": ">=13.0.0",
-    "@rootnative/core": "~0.2.2",
+    "@rootnative/core": "~0.2.3",
     "@rootnative/inertia": "~0.1.0",
     "expo": "^57.0.0 || ^58.0.0 || ^59.0.0",
     "react": "~19.2.3 || >=19.3.0 <20.0.0",
