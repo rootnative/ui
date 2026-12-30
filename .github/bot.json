@@ -1,5 +1,17 @@
 {
   "issue": {
     "version": { "package": "@rootnative/components" }
+  },
+  "pr": {
+    "privateFiles": [
+      "CLAUDE.md",
+      "*/CLAUDE.md",
+      "docs/**/CLAUDE.md",
+      "example/**/CLAUDE.md",
+      "packages/**/CLAUDE.md",
+      "scripts/**/CLAUDE.md",
+      "**/.claude/**",
+      "**/RELEASING.md"
+    ]
   }
 }
