@@ -311,12 +311,13 @@ the theme. Set `contentStyle` in the `Stack` `screenOptions`:
 
 ```tsx
 import { useTheme, useThemeMode } from '@rootnative/core'
+import type { MaterialTheme } from '@rootnative/material3/theme'
 import { Stack } from 'expo-router'
 import { StatusBar } from 'expo-status-bar'
 
 // Reads the theme, so it must be below ThemeProvider.
 function ThemedStack() {
-  const theme = useTheme()
+  const theme = useTheme<MaterialTheme>()
   const { scheme } = useThemeMode()
 
   return (
@@ -338,6 +339,7 @@ colors:
 
 ```tsx
 import { useTheme, useThemeMode } from '@rootnative/core'
+import type { MaterialTheme } from '@rootnative/material3/theme'
 import {
   DarkTheme as NavigationDarkTheme,
   DefaultTheme as NavigationDefaultTheme,
@@ -346,7 +348,7 @@ import {
 import { useMemo, type ReactNode } from 'react'
 
 function NavigationTheme({ children }: { children: ReactNode }) {
-  const theme = useTheme()
+  const theme = useTheme<MaterialTheme>()
   const { scheme } = useThemeMode()
 
   const navigationTheme = useMemo(
@@ -686,11 +688,12 @@ import {
   Menu,
   TextField,
 } from '@rootnative/material3'
+import type { MaterialTheme } from '@rootnative/material3/theme'
 import { useTheme } from '@rootnative/core'
 import { useState } from 'react'
 
 function FileCard() {
-  const { colors } = useTheme()
+  const { colors } = useTheme<MaterialTheme>()
   const [confirming, setConfirming] = useState(false)
   const close = () => setConfirming(false)
   const border = { borderWidth: 1, borderColor: colors.outlineVariant }

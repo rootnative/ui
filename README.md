@@ -174,10 +174,11 @@ Then use the components on a screen, for example `src/app/index.tsx`:
 
 ```tsx
 import { Box, Button, Typography } from '@rootnative/material3'
+import type { MaterialTheme } from '@rootnative/material3/theme'
 import { useTheme } from '@rootnative/core'
 
 export default function HomeScreen() {
-  const theme = useTheme()
+  const theme = useTheme<MaterialTheme>()
 
   return (
     <Box

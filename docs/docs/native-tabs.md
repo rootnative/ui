@@ -50,10 +50,11 @@ Read the colors with `useTheme()` and give them to `NativeTabs`:
 
 ```tsx title="app/(tabs)/_layout.tsx"
 import { useTheme } from '@rootnative/core'
+import type { MaterialTheme } from '@rootnative/material3/theme'
 import { NativeTabs } from 'expo-router/native-tabs'
 
 export default function TabLayout() {
-  const { colors } = useTheme()
+  const { colors } = useTheme<MaterialTheme>()
 
   return (
     <NativeTabs

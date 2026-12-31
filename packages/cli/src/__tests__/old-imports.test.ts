@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest'
 import {
   OLD_THEME_NAMES,
   defaultThemeUsesIn,
+  findOldImports,
   oldImportsIn,
 } from '../lib/old-imports'
 
@@ -134,4 +135,18 @@ describe('defaultThemeUsesIn', () => {
     expect(defaultThemeUsesIn(other + code, 'App.tsx')).toEqual([])
     expect(usesIn(code, 'App.jsx')).toEqual(['provider:2'])
   })
+})
+
+describe('findOldImports', () => {
+  it.each(['blank', 'with-router'])(
+    'finds nothing in the %s template, so a new app gets no warning',
+    async (name) => {
+      const template = path.join(REPO, 'templates', name)
+
+      expect(await findOldImports(template)).toEqual({
+        imports: [],
+        defaults: [],
+      })
+    },
+  )
 })

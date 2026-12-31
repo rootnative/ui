@@ -288,10 +288,11 @@ A component you write can accept string icon names the same way the library comp
 ```tsx
 import { useIconResolver, useTheme } from '@rootnative/core'
 import { Row } from '@rootnative/material3/layout'
+import type { MaterialTheme } from '@rootnative/material3/theme'
 import { Typography } from '@rootnative/material3/typography'
 
 function Badge({ icon, label }: { icon: string; label: string }) {
-  const theme = useTheme()
+  const theme = useTheme<MaterialTheme>()
   const iconResolver = useIconResolver()
 
   return (

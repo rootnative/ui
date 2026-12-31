@@ -33,10 +33,11 @@ Root Native UI app. Four tips are specific to the components:
 
   ```tsx
   import { useTheme } from '@rootnative/core'
+  import type { MaterialTheme } from '@rootnative/material3/theme'
   import { useBrowserThemeColor } from '@rootnative/seo/react'
 
   export function BrowserThemeColor() {
-    useBrowserThemeColor(useTheme().colors.background)
+    useBrowserThemeColor(useTheme<MaterialTheme>().colors.background)
     return null
   }
   ```
