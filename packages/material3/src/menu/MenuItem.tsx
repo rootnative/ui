@@ -1,5 +1,4 @@
 import { useIconResolver } from '@rootnative/core'
-import type { MaterialTheme } from '@rootnative/core/material'
 import {
   Animated,
   interpolate,
@@ -17,6 +16,7 @@ import { useBooleanProgress } from '../internal/useBooleanProgress'
 import { useMaterialTheme } from '../internal/useMaterialTheme'
 import { useStateLayer } from '../internal/useStateLayer'
 import { warnOnce } from '../internal/warnOnce'
+import type { MaterialTheme } from '../theme'
 import { MenuItemPlaceContext, useMenuContext } from './context'
 import {
   ITEM_FOCUS_RING_INSET,

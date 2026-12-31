@@ -1,10 +1,10 @@
-import { lightTheme } from '@rootnative/core/material'
 import { renderSettled, renderWithTheme } from '@rootnative/utils/test'
 import { fireEvent, screen } from '@testing-library/react-native'
 import { StyleSheet, Text } from 'react-native'
 import type { ViewStyle } from 'react-native'
 import { NavigationRail } from '../navigation-rail'
 import type { NavigationRailItem } from '../navigation-rail'
+import { lightTheme } from '../theme'
 
 const ITEMS: NavigationRailItem[] = [
   { value: 'home', label: 'Home', icon: 'home-outline' },

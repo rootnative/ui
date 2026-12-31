@@ -3,9 +3,8 @@ import type { ReactNode } from 'react'
 import { createDefaultTheme, defaultTheme } from '../provider/defaultTheme'
 import { ThemeProvider } from '../provider/ThemeProvider'
 import { useTheme } from '../provider/useTheme'
-import { darkTheme } from '../theme/dark'
+import { darkTheme } from '../test-support/themes'
 import { defineTheme } from '../theme/defineTheme'
-import { lightTheme } from '../theme/light'
 import type { BaseTheme } from '../theme/types'
 
 function wrapper({ children }: { children: ReactNode }) {
@@ -53,13 +52,15 @@ describe('the default theme', () => {
     expect(Object.getOwnPropertySymbols(copy)).toEqual([])
   })
 
-  it('has the mark for a component family, and no warning, in production', () => {
+  // A web bundler can leave `__DEV__` undefined.
+  it.each([false, undefined])('is quiet when __DEV__ is %s', (value) => {
     const globals = globalThis as { __DEV__?: boolean }
     const dev = globals.__DEV__
-    globals.__DEV__ = false
+    globals.__DEV__ = value
     const theme = createDefaultTheme()
     globals.__DEV__ = dev
 
+    // The mark for a component family.
     expect(Symbol.for('rootnative.defaultTheme') in theme).toBe(true)
     expect({ ...theme }).toEqual({ colors: {}, typography: {} })
     expect(warnSpy).not.toHaveBeenCalled()
@@ -81,8 +82,10 @@ describe('useTheme', () => {
 
   it('has the type BaseTheme when it gets no type', () => {
     const { result } = renderHook(() => useTheme(), { wrapper: darkWrapper })
-    // @ts-expect-error `BaseTheme` has no MD3 group.
-    expect(result.current.shape.cornerFull).toBe(darkTheme.shape.cornerFull)
+    const primary: string | undefined = result.current.colors.primary
+    expect(primary).toBe(darkTheme.colors.primary)
+    // @ts-expect-error `shape` is not a known group of `BaseTheme`
+    expect(() => result.current.shape.cornerFull).toThrow()
   })
 })
 
@@ -127,11 +130,7 @@ describe('ThemeProvider with custom theme', () => {
         letterSpacing: 0.5,
       },
     },
-    shape: lightTheme.shape,
-    spacing: lightTheme.spacing,
-    stateLayer: lightTheme.stateLayer,
-    elevation: lightTheme.elevation,
-    motion: lightTheme.motion,
+    radius: { card: 12 },
   })
 
   it('provides a custom theme via ThemeProvider', () => {
@@ -148,6 +147,6 @@ describe('ThemeProvider with custom theme', () => {
 
   it('defineTheme returns the same object', () => {
     expect(customTheme.colors.brand).toBe('#FF6B00')
-    expect(customTheme.spacing).toBe(lightTheme.spacing)
+    expect(customTheme.radius).toEqual({ card: 12 })
   })
 })

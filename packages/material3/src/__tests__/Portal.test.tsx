@@ -1,12 +1,12 @@
 import { ThemeProvider, useIconResolver, useTheme } from '@rootnative/core'
 import type { IconResolver } from '@rootnative/core'
-import { darkTheme, lightTheme } from '@rootnative/core/material'
 import { renderWithTheme } from '@rootnative/utils/test'
 import { screen, within } from '@testing-library/react-native'
 import { Text, View } from 'react-native'
 import { PORTAL_LAYERS } from '../portal/layers'
 import { Portal } from '../portal/Portal'
 import { PortalHost } from '../portal/PortalHost'
+import { darkTheme, lightTheme } from '../theme'
 
 /** Tree order of every `layer-*` testID currently rendered. */
 function stackOrder() {

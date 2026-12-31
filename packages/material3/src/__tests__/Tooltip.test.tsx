@@ -1,4 +1,3 @@
-import { lightTheme } from '@rootnative/core/material'
 import {
   getStyle,
   renderSettled,
@@ -13,6 +12,7 @@ import type {
 import { I18nManager, StyleSheet, Text, View } from 'react-native'
 import { Button } from '../button'
 import { PortalHost } from '../portal/PortalHost'
+import { lightTheme } from '../theme'
 import { Tooltip } from '../tooltip'
 import { Typography } from '../typography'
 

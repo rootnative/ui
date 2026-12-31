@@ -1,4 +1,3 @@
-import { lightTheme } from '@rootnative/core/material'
 import {
   getStyle,
   renderSettled,
@@ -14,6 +13,7 @@ import { Card } from '../card'
 import { Chip } from '../chip'
 import { FAB } from '../fab'
 import { IconButton } from '../icon-button'
+import { lightTheme } from '../theme'
 
 // A view keeps the last value that an animated style wrote after the style
 // leaves its `style` prop. So a control that removes its state-layer style

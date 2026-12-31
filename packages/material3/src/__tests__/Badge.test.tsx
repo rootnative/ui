@@ -1,10 +1,10 @@
-import { lightTheme } from '@rootnative/core/material'
 import { renderWithTheme } from '@rootnative/utils/test'
 import { screen } from '@testing-library/react-native'
 import { StyleSheet, Text } from 'react-native'
 import { Badge } from '../badge'
 import { formatBadgeLabel } from '../badge/Badge'
 import { NavigationBar } from '../navigation-bar'
+import { lightTheme } from '../theme'
 
 function flatten(testID: string) {
   return StyleSheet.flatten(screen.getByTestId(testID).props.style)

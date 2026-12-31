@@ -1,5 +1,5 @@
-import type { MaterialTheme } from '@rootnative/core/material'
 import { StyleSheet } from 'react-native'
+import type { MaterialTheme } from '../theme'
 import type { SkeletonShape } from './types'
 
 // One bodyMedium text line is 16dp tall, so a bare <Skeleton /> stands in

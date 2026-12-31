@@ -3,27 +3,6 @@
 // chosen here, in one place, and widening it is a deliberate edit.
 export type { BaseTheme, FontWeight, TypographyToken } from './theme'
 export { defineTheme } from './theme'
-export type {
-  Colors,
-  Elevation,
-  ElevationLevel,
-  MaterialTheme,
-  Motion,
-  MotionSpring,
-  ShadowOffset,
-  Shape,
-  Spacing,
-  StateLayer,
-  TopAppBarTokens,
-  Typography,
-} from './theme/deprecated'
-export {
-  applyRoundness,
-  darkTheme,
-  defaultTopAppBarTokens,
-  lightTheme,
-  motionTransitions,
-} from './theme/deprecated'
 
 export {
   THEME_MODE_STORAGE_KEY,

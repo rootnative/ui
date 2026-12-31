@@ -11,7 +11,6 @@
  * So: read the DOM. The elevated Card's shadow has to arrive as a real
  * `box-shadow` declaration on a real element.
  */
-import { lightTheme } from '@rootnative/core/material'
 import { elevationStyle } from '@rootnative/utils'
 import { useEffect } from 'react'
 import { Text } from 'react-native'
@@ -34,6 +33,7 @@ import { NavigationDrawer } from '../../navigation-drawer'
 import { PortalHost } from '../../portal/PortalHost'
 import { SideSheet } from '../../side-sheet'
 import { SnackbarProvider, useSnackbar } from '../../snackbar'
+import { lightTheme } from '../../theme'
 import { Toolbar } from '../../toolbar'
 import { Tooltip } from '../../tooltip'
 import { renderWeb } from './render-web'

@@ -1,8 +1,8 @@
-import { lightTheme } from '@rootnative/core/material'
 import { renderWithTheme } from '@rootnative/utils/test'
 import { screen } from '@testing-library/react-native'
 import { StyleSheet } from 'react-native'
 import { Skeleton } from '../skeleton'
+import { lightTheme } from '../theme'
 
 const flatten = (testID: string) =>
   StyleSheet.flatten(

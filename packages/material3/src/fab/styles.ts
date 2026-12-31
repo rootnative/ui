@@ -1,8 +1,8 @@
-import type { MaterialTheme } from '@rootnative/core/material'
 import { alphaColor, elevationStyle } from '@rootnative/utils'
 import { StyleSheet } from 'react-native'
 import type { ViewStyle } from 'react-native'
 import { focusRingBox, focusRingOutset } from '../internal/focusRing'
+import type { MaterialTheme } from '../theme'
 import type { FABSize, FABVariant } from './types'
 
 export const FAB_FOCUS_RING_OFFSET = 2

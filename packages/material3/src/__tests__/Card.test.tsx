@@ -1,4 +1,3 @@
-import { lightTheme } from '@rootnative/core/material'
 import { getStyle, renderWithTheme } from '@rootnative/utils/test'
 import { screen, fireEvent } from '@testing-library/react-native'
 import { Image, StyleSheet, Text, View } from 'react-native'
@@ -9,6 +8,7 @@ import {
   CARD_ACTIONS_PADDING_TOP,
   CARD_CONTENT_PADDING,
 } from '../card/styles'
+import { lightTheme } from '../theme'
 
 /**
  * Absolutely-positioned Views inside a region — `Card.Media` fills its

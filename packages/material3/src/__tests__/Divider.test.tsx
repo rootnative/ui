@@ -1,8 +1,8 @@
-import { lightTheme } from '@rootnative/core/material'
 import { renderWithTheme } from '@rootnative/utils/test'
 import { screen } from '@testing-library/react-native'
 import { StyleSheet } from 'react-native'
 import { Divider } from '../divider'
+import { lightTheme } from '../theme'
 
 function flatten(testID: string) {
   return StyleSheet.flatten(screen.getByTestId(testID).props.style)

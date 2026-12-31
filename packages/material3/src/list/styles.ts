@@ -1,6 +1,6 @@
-import type { MaterialTheme } from '@rootnative/core/material'
 import { StyleSheet } from 'react-native'
 import type { ViewStyle } from 'react-native'
+import type { MaterialTheme } from '../theme'
 import type { ListItemLines, ListItemPosition, ListVariant } from './types'
 
 const ITEM_PADDING_VERTICAL = 12

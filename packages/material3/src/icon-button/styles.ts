@@ -1,8 +1,8 @@
-import type { MaterialTheme } from '@rootnative/core/material'
 import { alphaColor } from '@rootnative/utils'
 import { StyleSheet } from 'react-native'
 import { focusRingBox } from '../internal/focusRing'
 import type { ExpressiveSize } from '../internal/size'
+import type { MaterialTheme } from '../theme'
 import type {
   IconButtonShape,
   IconButtonVariant,

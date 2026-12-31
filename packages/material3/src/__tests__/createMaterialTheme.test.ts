@@ -1,5 +1,5 @@
-import { createMaterialTheme } from '../theme/createMaterialTheme'
-import type { Colors } from '../theme/types'
+import { createMaterialTheme } from '../create-theme'
+import type { Colors } from '../theme'
 
 const COLOR_KEYS = [
   'primary',

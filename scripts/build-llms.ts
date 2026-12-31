@@ -455,14 +455,14 @@ function parseComponentDir(dirName: string): ParseResult {
 // Formatting Helpers
 // ============================================================
 
-// `keyof <CoreType>` expanded to its literal members. A prop whose type is
-// derived from a core type (TypographyVariant is `keyof Typography`) would
+// `keyof <ThemeType>` expanded to its literal members. A prop whose type is
+// derived from a theme type (TypographyVariant is `keyof Typography`) would
 // otherwise reach consumers as the bare alias text, which tells an agent
 // reading node_modules nothing about the accepted values. Keys are read from
-// core's declaration, so this cannot drift from the theme.
-function coreTypeKeys(typeName: string): string[] | null {
+// the declaration of the theme, so this cannot drift from it.
+function themeTypeKeys(typeName: string): string[] | null {
   const source = fs.readFileSync(
-    path.join(ROOT, 'packages/core/src/theme/types.ts'),
+    path.join(ROOT, 'packages/material3/src/theme/types.ts'),
     'utf-8',
   )
   const decl = source.match(
@@ -479,7 +479,7 @@ function resolveTypeAlias(type: string, aliases: TypeAliasInfo[]): string {
 
   const keyofMatch = resolved.match(/^keyof (\w+)$/)
   if (keyofMatch) {
-    const keys = coreTypeKeys(keyofMatch[1]!)
+    const keys = themeTypeKeys(keyofMatch[1]!)
     if (keys) return keys.map((k) => `'${k}'`).join(' | ')
   }
 

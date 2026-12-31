@@ -1,4 +1,3 @@
-import { defaultTopAppBarTokens, lightTheme } from '@rootnative/core/material'
 import type { SharedValue } from '@rootnative/inertia'
 import { alphaColor } from '@rootnative/utils'
 import { renderWithTheme } from '@rootnative/utils/test'
@@ -11,6 +10,7 @@ import { Menu } from '../menu'
 import { Portal, PortalHost } from '../portal'
 import { childrenOf, rootOf } from '../test-support/rendered-node'
 import type { RenderedNode } from '../test-support/rendered-node'
+import { defaultTopAppBarTokens, lightTheme } from '../theme'
 
 // The Jest mock evaluates worklets once per render, so a plain `{ value }`
 // stub is all a scroll offset needs to drive the collapse interpolation.

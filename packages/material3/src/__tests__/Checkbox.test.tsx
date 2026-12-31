@@ -1,9 +1,9 @@
-import { lightTheme } from '@rootnative/core/material'
 import { alphaColor } from '@rootnative/utils'
 import { renderWithTheme } from '@rootnative/utils/test'
 import { screen, fireEvent } from '@testing-library/react-native'
 import { StyleSheet, Text } from 'react-native'
 import { Checkbox } from '../checkbox/Checkbox'
+import { lightTheme } from '../theme'
 
 describe('Checkbox', () => {
   it('renders without crashing', () => {

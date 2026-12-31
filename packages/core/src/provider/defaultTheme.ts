@@ -1,4 +1,4 @@
-import { isDev, warnAtFirstRead } from '../internal/deprecated'
+import { isDev, warnAtFirstRead } from '../internal/warnAtFirstRead'
 import type { BaseTheme } from '../theme/types'
 
 // `createThemeFamily` in `utils` reads the same key. A component family has a

@@ -1,4 +1,3 @@
-import { lightTheme } from '@rootnative/core/material'
 import {
   getStyle,
   renderSettled,
@@ -18,6 +17,7 @@ import {
 } from '../snackbar'
 import { SnackbarStore } from '../snackbar/store'
 import { SNACKBAR_SLIDE } from '../snackbar/styles'
+import { lightTheme } from '../theme'
 
 let api: SnackbarApi
 

@@ -1,6 +1,6 @@
-import type { MaterialTheme } from '@rootnative/core/material'
 import { alphaColor } from '@rootnative/utils'
 import { StyleSheet } from 'react-native'
+import type { MaterialTheme } from '../theme'
 
 // Material Design 3 (expressive) slider dimensions.
 // https://m3.material.io/components/sliders/specs

@@ -1,4 +1,3 @@
-import type { MaterialTheme } from '@rootnative/core/material'
 import { elevationStyle } from '@rootnative/utils'
 import { StyleSheet } from 'react-native'
 import {
@@ -9,6 +8,7 @@ import {
   fabCorner,
 } from '../fab/styles'
 import { focusRingBox, focusRingOutset } from '../internal/focusRing'
+import type { MaterialTheme } from '../theme'
 import type { FABMenuSize, FABMenuVariant } from './types'
 
 // androidx.compose.material3 `FabMenuBaselineTokens` (41.1.19) and the

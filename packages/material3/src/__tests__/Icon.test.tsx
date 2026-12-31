@@ -1,9 +1,9 @@
-import { lightTheme } from '@rootnative/core/material'
 import { renderWithTheme } from '@rootnative/utils/test'
 import { screen } from '@testing-library/react-native'
 import { StyleSheet, View } from 'react-native'
 import { Icon } from '../icon'
 import { IconColorContext } from '../icon/context'
+import { lightTheme } from '../theme'
 
 // A decorative icon is `aria-hidden` at its root, so the default queries skip
 // it. Every lookup here opts hidden elements in.

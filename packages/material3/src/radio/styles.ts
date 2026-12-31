@@ -1,6 +1,6 @@
-import type { MaterialTheme } from '@rootnative/core/material'
 import { alphaColor } from '@rootnative/utils'
 import { StyleSheet } from 'react-native'
+import type { MaterialTheme } from '../theme'
 
 export const RADIO_OUTER_SIZE = 20
 export const RADIO_INNER_SIZE = 10

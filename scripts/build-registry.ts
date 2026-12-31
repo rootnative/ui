@@ -24,7 +24,7 @@ import { fileURLToPath } from 'node:url'
 import * as prettier from 'prettier'
 import ts from 'typescript'
 import {
-  THEME_SPECIFIER,
+  isThemeImport,
   transformImports,
   transformUtilImports,
 } from '../packages/cli/src/lib/transform'
@@ -175,7 +175,8 @@ for (const [util, exports] of Object.entries(UTIL_TYPE_EXPORTS)) {
 // tsup has no entry for it — so scaffolding it at a consumer would be wrong.
 // `mdi` is a resolver behind a subpath, not a component. A CLI project that
 // wants the MDI default writes the four-line resolver from the docs.
-// `theme` and `create-theme` re-export core. A CLI project has core already.
+// `theme` ships as one file, `THEME_FILE`. The color engine of `create-theme`
+// is too big for a copy.
 // `dynamic-color` is a hook for the root of the app, not a component.
 const SKIP_DIRS = new Set([
   '__tests__',
@@ -339,6 +340,7 @@ function findUnresolvedImports(entry: ComponentEntry): string[] {
     const content = fs.readFileSync(path.join(ROOT, file), 'utf-8')
     for (const match of content.matchAll(/from\s+['"](\.\.?\/[^'"]+)['"]/g)) {
       const specifier = match[1] as string
+      if (isThemeImport(specifier)) continue
       const name = installedName(specifier)
       if (name !== undefined && !shipped.has(name)) {
         unresolved.add(
@@ -363,7 +365,7 @@ function findUnrewrittenImports(entry: ComponentEntry): string[] {
     for (const specifier of importedModules(installed)) {
       if (
         specifier === '@rootnative/utils' ||
-        specifier === THEME_SPECIFIER ||
+        isThemeImport(specifier) ||
         specifier.startsWith('../')
       ) {
         problems.push(
@@ -494,8 +496,8 @@ function analyzeImports(componentDir: string): {
 
   const collectPackages = (content: string, file: string) => {
     for (const specifier of importedModules(content)) {
+      if (isThemeImport(specifier)) usesTheme = true
       if (specifier.startsWith('.')) continue
-      if (specifier === THEME_SPECIFIER) usesTheme = true
       const name = packageOf(specifier)
       if (DETECTED_PACKAGES.has(name)) externalDeps.add(name)
       else if (!GIVEN_PACKAGES.has(name)) {
@@ -675,7 +677,7 @@ function buildUtilsRegistry(): Record<string, UtilRegistryEntry> {
 
 /** The MD3 theme that the CLI copies into the `lib/` of a project, one time. */
 const THEME_FILE = 'registry/rootnative-theme.ts'
-const THEME_SRC = 'packages/core/src/theme'
+const THEME_SRC = 'packages/material3/src/theme'
 
 /** In the order that the copied file declares them. */
 const THEME_MODULES = [
@@ -686,9 +688,6 @@ const THEME_MODULES = [
   'light',
   'dark',
 ]
-
-/** No design system owns these types, so they stay in the root of core. */
-const CORE_TYPES = new Set(['BaseTheme', 'FontWeight', 'TypographyToken'])
 
 /** `ThemeProvider` calls it, so a project has no use for a copy. */
 const NOT_COPIED = new Set(['motionTransitions'])
@@ -703,15 +702,14 @@ function parseSource(file: string): ts.SourceFile {
   return ts.createSourceFile(file, content, ts.ScriptTarget.Latest, true)
 }
 
-/** The names that `@rootnative/core/material` exports. */
-function materialNames(): string[] {
-  return parseSource('packages/core/src/material/index.ts').statements.flatMap(
-    (statement) =>
-      ts.isExportDeclaration(statement) &&
-      statement.exportClause &&
-      ts.isNamedExports(statement.exportClause)
-        ? statement.exportClause.elements.map((element) => element.name.text)
-        : [],
+/** The names that `@rootnative/material3/theme` exports. */
+function themeNames(): string[] {
+  return parseSource(`${THEME_SRC}/index.ts`).statements.flatMap((statement) =>
+    ts.isExportDeclaration(statement) &&
+    statement.exportClause &&
+    ts.isNamedExports(statement.exportClause)
+      ? statement.exportClause.elements.map((element) => element.name.text)
+      : [],
   )
 }
 
@@ -730,13 +728,11 @@ function declaredName(statement: ts.Statement): string | undefined {
 }
 
 /**
- * Joins the theme modules of core into one file with no import between them.
- * It takes the source text of core, so the copied values can't drift.
+ * Joins the theme modules into one file with no import between them. It takes
+ * the source text of the modules, so the copied values can't drift.
  */
 function buildThemeFile(): string {
-  const exported = new Set(
-    materialNames().filter((name) => !NOT_COPIED.has(name)),
-  )
+  const exported = new Set(themeNames().filter((name) => !NOT_COPIED.has(name)))
   const missing = new Set(exported)
   const coreTypes = new Set<string>()
   const parts: string[] = []
@@ -747,6 +743,11 @@ function buildThemeFile(): string {
       if (ts.isImportDeclaration(statement)) {
         const from = (statement.moduleSpecifier as ts.StringLiteral).text
         if (THEME_MODULES.includes(from.replace(/^\.\//, ''))) continue
+        const names = statement.importClause?.namedBindings
+        if (from === '@rootnative/core' && names && ts.isNamedImports(names)) {
+          for (const { name } of names.elements) coreTypes.add(name.text)
+          continue
+        }
         throw new Error(
           `${file} imports ${from}, and ${THEME_FILE} can't. Add the module ` +
             'to THEME_MODULES, or remove the import.',
@@ -760,14 +761,6 @@ function buildThemeFile(): string {
             statement.getText().slice(0, 60),
         )
       }
-      if (CORE_TYPES.has(name)) continue
-
-      const collectCoreTypes = (node: ts.Node): void => {
-        if (ts.isIdentifier(node) && CORE_TYPES.has(node.text))
-          coreTypes.add(node.text)
-        ts.forEachChild(node, collectCoreTypes)
-      }
-      collectCoreTypes(statement)
 
       missing.delete(name)
       const comments = statement

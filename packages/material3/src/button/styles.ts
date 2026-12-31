@@ -1,10 +1,10 @@
 import type { TypographyToken } from '@rootnative/core'
-import type { MaterialTheme } from '@rootnative/core/material'
 import { alphaColor, elevationStyle } from '@rootnative/utils'
 import { StyleSheet } from 'react-native'
 import type { ViewStyle } from 'react-native'
 import { focusRingBox, focusRingOutset } from '../internal/focusRing'
 import type { ExpressiveSize } from '../internal/size'
+import type { MaterialTheme } from '../theme'
 import type { ButtonShape, ButtonVariant } from './types'
 
 export const BUTTON_FOCUS_RING_OFFSET = 2

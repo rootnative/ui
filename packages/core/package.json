@@ -1,7 +1,7 @@
 {
   "name": "@rootnative/core",
   "version": "0.2.4",
-  "description": "Design-system agnostic theme engine for Root Native UI — a React Native component library. Ships with Material Design 3 out of the box.",
+  "description": "The theme engine of Root Native UI, a React Native component library. It works with any design system.",
   "private": false,
   "sideEffects": false,
   "main": "dist/index.mjs",
@@ -17,12 +17,6 @@
       "import": "./dist/index.mjs",
       "default": "./dist/index.mjs"
     },
-    "./create-theme": {
-      "types": "./dist/create-theme/index.d.mts",
-      "react-native": "./dist/create-theme/index.mjs",
-      "import": "./dist/create-theme/index.mjs",
-      "default": "./dist/create-theme/index.mjs"
-    },
     "./static-export": {
       "types": "./dist/static-export/index.d.mts",
       "react-native": "./dist/static-export/index.mjs",
@@ -34,36 +28,15 @@
       "react-native": "./dist/portal/index.mjs",
       "import": "./dist/portal/index.mjs",
       "default": "./dist/portal/index.mjs"
-    },
-    "./material": {
-      "types": "./dist/material/index.d.mts",
-      "react-native": "./dist/material/index.mjs",
-      "import": "./dist/material/index.mjs",
-      "default": "./dist/material/index.mjs"
-    },
-    "./material/create-theme": {
-      "types": "./dist/material/create-theme/index.d.mts",
-      "react-native": "./dist/material/create-theme/index.mjs",
-      "import": "./dist/material/create-theme/index.mjs",
-      "default": "./dist/material/create-theme/index.mjs"
     }
   },
   "typesVersions": {
     "*": {
-      "create-theme": [
-        "dist/create-theme/index.d.mts"
-      ],
       "static-export": [
         "dist/static-export/index.d.mts"
       ],
       "portal": [
         "dist/portal/index.d.mts"
-      ],
-      "material": [
-        "dist/material/index.d.mts"
-      ],
-      "material/create-theme": [
-        "dist/material/create-theme/index.d.mts"
       ]
     }
   },
@@ -83,10 +56,8 @@
   "homepage": "https://rootnative.org/ui/",
   "keywords": [
     "react-native",
-    "material-design-3",
     "theme",
-    "ui",
-    "md3"
+    "ui"
   ],
   "scripts": {
     "build": "tsup",
@@ -100,7 +71,6 @@
     "react-native": "~0.86.0 || ~0.88.0 || ~0.89.0"
   },
   "devDependencies": {
-    "@material/material-color-utilities": "^0.4.0",
     "@react-native/babel-preset": "^0.88.2",
     "@react-native/jest-preset": "^0.88.2",
     "@rootnative/inertia": "0.1.0",

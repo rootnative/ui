@@ -1,4 +1,3 @@
-import { lightTheme } from '@rootnative/core/material'
 import { alphaColor } from '@rootnative/utils'
 import {
   getStyle,
@@ -8,6 +7,7 @@ import {
 import { screen, fireEvent } from '@testing-library/react-native'
 import { I18nManager, StyleSheet, Text } from 'react-native'
 import { Switch } from '../switch/Switch'
+import { lightTheme } from '../theme'
 
 describe('Switch', () => {
   it('renders without crashing', () => {

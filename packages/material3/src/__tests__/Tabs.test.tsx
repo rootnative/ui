@@ -1,10 +1,10 @@
-import { lightTheme } from '@rootnative/core/material'
 import type { SharedValue } from '@rootnative/inertia'
 import { renderSettled, renderWithTheme } from '@rootnative/utils/test'
 import { fireEvent, screen } from '@testing-library/react-native'
 import { I18nManager, Platform, ScrollView, StyleSheet } from 'react-native'
 import { Tabs } from '../tabs'
 import type { TabItem } from '../tabs'
+import { lightTheme } from '../theme'
 
 const ITEMS: TabItem[] = [
   { value: 'flights', label: 'Flights' },

@@ -2,10 +2,19 @@ import path from 'node:path'
 import type { RootNativeConfig, UtilsRegistry } from './types'
 
 /**
- * The internal entry of core that the components read the MD3 themes from. A
- * project that copies components has the theme file in place of it.
+ * How the source of a component names the MD3 themes: the theme folder next to
+ * it, or the entry of core that had them in 0.2.4, which a project can pin.
  */
-export const THEME_SPECIFIER = '@rootnative/core/material'
+const THEME_SPECIFIERS = new Set([
+  '../theme',
+  './theme',
+  '@rootnative/core/material',
+])
+
+/** A project that copies components has the theme file in place of these. */
+export function isThemeImport(specifier: string): boolean {
+  return THEME_SPECIFIERS.has(specifier)
+}
 
 interface TransformOptions {
   config: RootNativeConfig
@@ -108,7 +117,7 @@ export function transformUtilImports(
 ): string {
   if (!themeFile) return source
   return rewriteImports(source, (match, prefix, quote, importPath) =>
-    importPath === THEME_SPECIFIER
+    isThemeImport(importPath)
       ? `${prefix}${quote}./${moduleNameOf(themeFile)}${quote}`
       : match,
   )
@@ -140,7 +149,7 @@ export function transformImports(
     }
 
     // The MD3 themes → the theme file of the project
-    if (importPath === THEME_SPECIFIER && themeFile) {
+    if (isThemeImport(importPath) && themeFile) {
       const specifier = buildSpecifier(
         libAlias,
         moduleNameOf(themeFile),

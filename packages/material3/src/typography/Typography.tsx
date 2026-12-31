@@ -1,9 +1,9 @@
-import type { Colors } from '@rootnative/core/material'
 import { useMemo } from 'react'
 import type { ComponentType, ReactNode } from 'react'
 import type { StyleProp, TextProps, TextStyle } from 'react-native'
 import { Platform, StyleSheet, Text } from 'react-native'
 import { useMaterialTheme } from '../internal/useMaterialTheme'
+import type { Colors } from '../theme'
 import { createStyles } from './styles'
 import type { TypographyColor, TypographyVariant } from './types'
 

@@ -1,5 +1,5 @@
-import type { MaterialTheme } from '@rootnative/core/material'
 import { StyleSheet } from 'react-native'
+import type { MaterialTheme } from '../theme'
 import type { TabsVariant } from './types'
 
 /**

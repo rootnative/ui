@@ -2,9 +2,6 @@
   "@rootnative/core": {
     "subpaths": [
       ".",
-      "./create-theme",
-      "./material",
-      "./material/create-theme",
       "./portal",
       "./static-export"
     ],
@@ -14,17 +11,11 @@
         "Breakpoint",
         "BreakpointValues",
         "ColorScheme",
-        "Colors",
         "DEFAULT_PORTAL_HOST",
-        "Elevation",
-        "ElevationLevel",
         "FontWeight",
         "IconRenderProps",
         "IconResolver",
         "IconSource",
-        "MaterialTheme",
-        "Motion",
-        "MotionSpring",
         "PORTAL_LAYERS",
         "Portal",
         "PortalContext",
@@ -32,10 +23,6 @@
         "PortalHostProps",
         "PortalLayerName",
         "PortalProps",
-        "ShadowOffset",
-        "Shape",
-        "Spacing",
-        "StateLayer",
         "THEME_MODE_STORAGE_KEY",
         "ThemeMode",
         "ThemeModeContextValue",
@@ -46,16 +33,9 @@
         "ThemeScope",
         "ThemeScopeProvider",
         "ThemeScopeProviderProps",
-        "TopAppBarTokens",
-        "Typography",
         "TypographyToken",
-        "applyRoundness",
         "breakpoints",
-        "darkTheme",
-        "defaultTopAppBarTokens",
         "defineTheme",
-        "lightTheme",
-        "motionTransitions",
         "useBreakpoint",
         "useBreakpointValue",
         "useIconResolver",
@@ -64,9 +44,6 @@
         "useThemeScheme",
         "useThemeScope",
         "useWindowDimensions"
-      ],
-      "./create-theme": [
-        "createMaterialTheme"
       ],
       "./static-export": [
         "SCHEME_ATTRIBUTE",
@@ -85,52 +62,6 @@
         "PortalHostProps",
         "PortalLayerName",
         "PortalProps"
-      ],
-      "./material": [
-        "Colors",
-        "Elevation",
-        "ElevationLevel",
-        "MaterialTheme",
-        "Motion",
-        "MotionSpring",
-        "ShadowOffset",
-        "Shape",
-        "Spacing",
-        "StateLayer",
-        "TopAppBarTokens",
-        "Typography",
-        "applyRoundness",
-        "darkTheme",
-        "defaultTopAppBarTokens",
-        "lightTheme",
-        "motionTransitions"
-      ],
-      "./material/create-theme": [
-        "createMaterialTheme"
-      ]
-    },
-    "deprecated": {
-      ".": [
-        "Colors",
-        "Elevation",
-        "ElevationLevel",
-        "MaterialTheme",
-        "Motion",
-        "MotionSpring",
-        "ShadowOffset",
-        "Shape",
-        "Spacing",
-        "StateLayer",
-        "TopAppBarTokens",
-        "Typography",
-        "applyRoundness",
-        "darkTheme",
-        "defaultTopAppBarTokens",
-        "lightTheme",
-        "motionTransitions"
-      ],
-      "./create-theme": [
-        "createMaterialTheme"
       ]
     }
   },

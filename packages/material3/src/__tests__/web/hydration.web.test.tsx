@@ -26,7 +26,6 @@
  * whether or not the hook is safe.
  */
 import { ThemeProvider, useTheme, useWindowDimensions } from '@rootnative/core'
-import { darkTheme, lightTheme } from '@rootnative/core/material'
 import { THEME_READY_ATTRIBUTE } from '@rootnative/core/static-export'
 import { act } from 'react'
 import { Text, View } from 'react-native'
@@ -34,6 +33,7 @@ import { Icon } from '../../icon'
 import { Layout } from '../../layout'
 import { Grid } from '../../layout/Grid'
 import { mdiResolver } from '../../mdi'
+import { darkTheme, lightTheme } from '../../theme'
 
 /**
  * Whether the icon font counts as loaded when an icon mounts. The export

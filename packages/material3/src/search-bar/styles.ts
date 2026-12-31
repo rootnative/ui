@@ -1,7 +1,7 @@
-import type { MaterialTheme } from '@rootnative/core/material'
 import { alphaColor } from '@rootnative/utils'
 import { StyleSheet } from 'react-native'
 import { webOutlineReset } from '../internal/focusOutline'
+import type { MaterialTheme } from '../theme'
 import type { SearchBarDensity } from './types'
 
 export const SEARCH_BAR_HEIGHT = 56

@@ -1,7 +1,7 @@
-import { darkTheme, lightTheme } from '@rootnative/core/material'
 import { renderWithTheme } from '@rootnative/utils/test'
 import { screen } from '@testing-library/react-native'
 import { StyleSheet } from 'react-native'
+import { darkTheme, lightTheme } from '../theme'
 import type { TypographyVariant } from '../typography/types'
 import { Typography } from '../typography/Typography'
 
@@ -110,7 +110,7 @@ describe('Typography', () => {
 
     it('follows a dark theme', () => {
       renderWithTheme(<Typography color="primary">Accent</Typography>, {
-        theme: 'dark',
+        theme: darkTheme,
       })
       expect(colorOf('Accent')).toBe(darkTheme.colors.primary)
       expect(darkTheme.colors.primary).not.toBe(lightTheme.colors.primary)

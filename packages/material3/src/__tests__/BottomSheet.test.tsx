@@ -1,4 +1,3 @@
-import { lightTheme } from '@rootnative/core/material'
 import {
   getStyle,
   renderSettled,
@@ -22,6 +21,7 @@ import {
   resolveSnapHeights,
 } from '../bottom-sheet/geometry'
 import { PortalHost } from '../portal/PortalHost'
+import { lightTheme } from '../theme'
 
 function renderSheet(ui: React.ReactElement) {
   return renderWithTheme(<PortalHost>{ui}</PortalHost>)

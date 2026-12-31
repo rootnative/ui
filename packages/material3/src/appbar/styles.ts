@@ -1,6 +1,6 @@
-import { defaultTopAppBarTokens } from '@rootnative/core/material'
-import type { MaterialTheme } from '@rootnative/core/material'
 import { StyleSheet } from 'react-native'
+import { defaultTopAppBarTokens } from '../theme'
+import type { MaterialTheme } from '../theme'
 import type { AppBarColorScheme } from './types'
 
 export interface AppBarColorSchemeColors {

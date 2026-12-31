@@ -1,4 +1,3 @@
-import { lightTheme } from '@rootnative/core/material'
 import { Motion } from '@rootnative/inertia'
 import { renderWithTheme } from '@rootnative/utils/test'
 import { fireEvent, screen } from '@testing-library/react-native'
@@ -7,6 +6,7 @@ import Svg, { Circle, Path } from 'react-native-svg'
 import type { ReactTestInstance } from 'react-test-renderer'
 import { CircularProgress } from '../progress/CircularProgress'
 import { LinearProgress } from '../progress/LinearProgress'
+import { lightTheme } from '../theme'
 
 describe('LinearProgress', () => {
   it('renders with progressbar role', () => {

@@ -1,6 +1,6 @@
-import type { MaterialTheme } from '@rootnative/core/material'
 import { alphaColor } from '@rootnative/utils'
 import { StyleSheet } from 'react-native'
+import type { MaterialTheme } from '../theme'
 
 export const CHECKBOX_BOX_SIZE = 18
 // MD3 checkbox container radius is 2 dp — no theme shape token equals 2

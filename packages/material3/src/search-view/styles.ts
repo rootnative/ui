@@ -1,7 +1,7 @@
-import type { MaterialTheme } from '@rootnative/core/material'
 import { StyleSheet } from 'react-native'
 import { webOutlineReset } from '../internal/focusOutline'
 import { SEARCH_BAR_MAX_WIDTH } from '../search-bar/styles'
+import type { MaterialTheme } from '../theme'
 
 /**
  * MD3 search view metrics.

@@ -1,10 +1,10 @@
-import { applyRoundness, lightTheme } from '@rootnative/core/material'
 import { alphaColor } from '@rootnative/utils'
 import { renderSettled, renderWithTheme } from '@rootnative/utils/test'
 import { screen, fireEvent } from '@testing-library/react-native'
 import { StyleSheet, Text } from 'react-native'
 import { IconButton } from '../icon-button/IconButton'
 import type { IconButtonSize } from '../icon-button/types'
+import { applyRoundness, lightTheme } from '../theme'
 
 const DISABLED_ICON_COLOR = alphaColor(
   lightTheme.colors.onSurface,

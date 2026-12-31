@@ -1,6 +1,6 @@
-import type { MaterialTheme } from '@rootnative/core/material'
 import { elevationStyle } from '@rootnative/utils'
 import { StyleSheet } from 'react-native'
+import type { MaterialTheme } from '../theme'
 import type { TooltipVariant } from './types'
 
 /**

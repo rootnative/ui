@@ -1,4 +1,3 @@
-import { lightTheme } from '@rootnative/core/material'
 import { alphaColor } from '@rootnative/utils'
 import { renderWithTheme } from '@rootnative/utils/test'
 import { screen, fireEvent } from '@testing-library/react-native'
@@ -7,6 +6,7 @@ import { StyleSheet, Text } from 'react-native'
 import type { TextInputInstance } from '../internal/rn-types'
 import { childrenOf, rootOf } from '../test-support/rendered-node'
 import { TextField } from '../text-field/TextField'
+import { lightTheme } from '../theme'
 
 const disabledTextColor = alphaColor(
   lightTheme.colors.onSurface,

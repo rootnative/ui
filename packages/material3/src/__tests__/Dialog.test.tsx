@@ -1,4 +1,3 @@
-import { lightTheme } from '@rootnative/core/material'
 import { alphaColor } from '@rootnative/utils'
 import {
   getStyle,
@@ -13,6 +12,7 @@ import { Dialog } from '../dialog'
 import { PortalHost } from '../portal/PortalHost'
 import { CircularProgress, LinearProgress } from '../progress'
 import { Skeleton } from '../skeleton'
+import { lightTheme } from '../theme'
 
 function renderDialog(ui: React.ReactElement) {
   return renderWithTheme(<PortalHost>{ui}</PortalHost>)

@@ -321,7 +321,7 @@ The CLI rewrites the imports, so the copied files work in your project:
 | Original (library source) | Rewritten to |
 |---------------------------|-------------|
 | `@rootnative/core` | Unchanged (npm package) |
-| `@rootnative/core/material` | `@/lib/rootnative-theme` (your theme file) |
+| `../theme` | `@/lib/rootnative-theme` (your theme file) |
 | `@rootnative/utils` | `@/lib/rootnative-utils` (local barrel) |
 | `../icon-button` | `@/components/ui/icon-button` (alias path) |
 | `./styles` | Unchanged (same directory) |

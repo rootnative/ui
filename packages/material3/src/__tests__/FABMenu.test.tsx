@@ -1,4 +1,3 @@
-import { lightTheme } from '@rootnative/core/material'
 import { renderSettled, renderWithTheme } from '@rootnative/utils/test'
 import { fireEvent, screen } from '@testing-library/react-native'
 import { StyleSheet } from 'react-native'
@@ -6,6 +5,7 @@ import * as Reanimated from 'react-native-reanimated'
 import type { ReactTestInstance } from 'react-test-renderer'
 import { FABMenu } from '../fab-menu'
 import type { FABMenuProps } from '../fab-menu'
+import { lightTheme } from '../theme'
 
 const { colors, shape } = lightTheme
 

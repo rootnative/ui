@@ -1,11 +1,11 @@
 import type { TypographyToken } from '@rootnative/core'
-import type { MaterialTheme } from '@rootnative/core/material'
 import { elevationStyle } from '@rootnative/utils'
 import { StyleSheet } from 'react-native'
 import type { ViewStyle } from 'react-native'
 import { getButtonSizeTokens, type VariantColors } from '../button/styles'
 import { focusRingBox } from '../internal/focusRing'
 import type { ExpressiveSize } from '../internal/size'
+import type { MaterialTheme } from '../theme'
 import type { SplitButtonVariant } from './types'
 
 export const SPLIT_BUTTON_FOCUS_RING_OFFSET = 2

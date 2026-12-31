@@ -1,6 +1,14 @@
-import type { ElevationLevel } from '@rootnative/core/material'
 import { Platform } from 'react-native'
 import { alphaColor } from './color'
+
+/** One shadow of a theme. Each design system can have such levels. */
+interface ElevationLevel {
+  shadowColor: string
+  shadowOffset: { width: number; height: number }
+  shadowOpacity: number
+  shadowRadius: number
+  elevation: number
+}
 
 /**
  * The style `elevationStyle` returns. It names only the keys it sets, with
@@ -26,7 +34,7 @@ export interface ElevationStyle {
  * Gotcha: the return shape differs by platform. Both are typed as ViewStyle,
  * but spreading the result and overriding individual shadow* props silently
  * no-ops on web — the shadow is baked into the boxShadow string. To customize,
- * modify the ElevationLevel before calling, or branch on Platform.OS.
+ * modify the level before calling, or branch on Platform.OS.
  */
 export function elevationStyle(level: ElevationLevel): ElevationStyle {
   if (Platform.OS === 'web') {

@@ -1,4 +1,4 @@
-import type { MaterialTheme } from '@rootnative/core/material'
+import type { MaterialTheme } from '../theme'
 import type { SpacingValue } from './types'
 
 export function resolveSpacing(

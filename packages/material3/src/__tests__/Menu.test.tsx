@@ -1,4 +1,3 @@
-import { lightTheme } from '@rootnative/core/material'
 import { alphaColor } from '@rootnative/utils'
 import {
   __resetWarnOnceForTests,
@@ -19,6 +18,7 @@ import { Divider } from '../divider'
 import { Menu, MenuGroup } from '../menu'
 import type { MenuProps } from '../menu'
 import { PortalHost } from '../portal/PortalHost'
+import { lightTheme } from '../theme'
 
 type MeasureInWindow = (callback: MeasureInWindowOnSuccessCallback) => void
 

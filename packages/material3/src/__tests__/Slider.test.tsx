@@ -1,4 +1,3 @@
-import { lightTheme } from '@rootnative/core/material'
 import { useInterpolatedStyle, useMotionValue } from '@rootnative/inertia'
 import { renderSettled, renderWithTheme } from '@rootnative/utils/test'
 import { act, fireEvent, screen } from '@testing-library/react-native'
@@ -14,6 +13,7 @@ import {
   SLIDER_TRACK_HEIGHT,
 } from '../slider/styles'
 import type { SliderProps, SliderValue } from '../slider/types'
+import { lightTheme } from '../theme'
 
 // Spy on the real hook rather than replacing it: the assertion below is about
 // the options `ThumbSlot` passes, and the component must still render.

@@ -1,4 +1,3 @@
-import { lightTheme } from '@rootnative/core/material'
 import { alphaColor } from '@rootnative/utils'
 import {
   __resetWarnOnceForTests,
@@ -16,6 +15,7 @@ import {
   searchBarHeight,
 } from '../search-bar/styles'
 import { rootOf } from '../test-support/rendered-node'
+import { lightTheme } from '../theme'
 
 const disabledContent = alphaColor(
   lightTheme.colors.onSurface,

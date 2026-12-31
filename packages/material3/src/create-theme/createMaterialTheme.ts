@@ -16,11 +16,11 @@ import {
   TonalPalette,
   Variant,
 } from '@material/material-color-utilities'
-import { applyRoundness } from './applyRoundness'
-import { lightTheme } from './light'
-import { defaultTopAppBarTokens } from './topAppBar'
-import type { Colors, MaterialTheme, Typography } from './types'
-import { defaultTypography } from './typography'
+import { applyRoundness } from '../theme/applyRoundness'
+import { lightTheme } from '../theme/light'
+import { defaultTopAppBarTokens } from '../theme/topAppBar'
+import type { Colors, MaterialTheme, Typography } from '../theme/types'
+import { defaultTypography } from '../theme/typography'
 
 /**
  * MD3 scheme variant. Each is a spec-defined recipe for deriving the palette

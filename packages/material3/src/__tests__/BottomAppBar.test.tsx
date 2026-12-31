@@ -1,10 +1,10 @@
-import { lightTheme } from '@rootnative/core/material'
 import type { SharedValue } from '@rootnative/inertia'
 import { renderSettled, renderWithTheme } from '@rootnative/utils/test'
 import { act, fireEvent, screen } from '@testing-library/react-native'
 import { AccessibilityInfo, StyleSheet, Text } from 'react-native'
 import { BottomAppBar } from '../bottom-app-bar'
 import { BOTTOM_APP_BAR_HEIGHT } from '../bottom-app-bar/styles'
+import { lightTheme } from '../theme'
 
 const ACTIONS = [
   { icon: 'magnify', accessibilityLabel: 'Search' },

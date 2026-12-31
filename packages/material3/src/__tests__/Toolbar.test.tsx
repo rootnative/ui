@@ -1,4 +1,3 @@
-import { lightTheme } from '@rootnative/core/material'
 import type { SharedValue } from '@rootnative/inertia'
 import { renderSettled, renderWithTheme } from '@rootnative/utils/test'
 import { act, fireEvent, screen } from '@testing-library/react-native'
@@ -8,6 +7,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context'
 import type { ReactTestInstance } from 'react-test-renderer'
 import { useAppBarContentColor } from '../appbar'
 import { IconButton } from '../icon-button'
+import { lightTheme } from '../theme'
 import { Toolbar } from '../toolbar'
 import type { ToolbarProps } from '../toolbar'
 import {

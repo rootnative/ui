@@ -1,8 +1,8 @@
-import { lightTheme } from '@rootnative/core/material'
 import { renderSettled, renderWithTheme } from '@rootnative/utils/test'
 import { fireEvent, screen } from '@testing-library/react-native'
 import { StyleSheet, Text } from 'react-native'
 import { FAB } from '../fab/FAB'
+import { lightTheme } from '../theme'
 
 describe('FAB', () => {
   it('renders with the button accessibility role', () => {

@@ -444,7 +444,7 @@ The CLI rewrites the imports in the copied component files, so they work in your
 |---------------------------|-------------|
 | `from '@rootnative/core'` | Unchanged (npm package) |
 | `from '@rootnative/inertia'` | Unchanged (npm package) |
-| `from '@rootnative/core/material'` | `from '@/lib/rootnative-theme'` |
+| `from '../theme'` | `from '@/lib/rootnative-theme'` |
 | `from '@rootnative/utils'` | `from '@/lib/rootnative-utils'` |
 | `from '../icon-button'` | `from '@/components/ui/icon-button'` |
 | `from '../internal/useStateLayer'` | `from './useStateLayer'` (flattened into the directory of the component) |

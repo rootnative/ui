@@ -1,12 +1,13 @@
 import { MotionConfig, useMotionConfig } from '@rootnative/inertia'
+import type { TransitionConfig } from '@rootnative/inertia'
 import * as React from 'react'
 import { useColorScheme } from 'react-native'
 import { useIsHydrating } from '../internal/useIsHydrating'
 import { useMarkThemeReady } from '../internal/useMarkThemeReady'
 import {
-  defaultMotionTransitions,
-  materialMotionOf,
-  motionTransitions,
+  defaultTransitions,
+  springsOf,
+  transitionsOf,
 } from '../theme/motionAdapter'
 import type { BaseTheme } from '../theme/types'
 import { defaultTheme } from './defaultTheme'
@@ -22,6 +23,24 @@ import type {
   ThemeModeStorage,
 } from './ThemeModeContext'
 import { ThemeSchemeContext } from './ThemeSchemeContext'
+
+// Registered so the names autocomplete (and typos are compile errors)
+// anywhere inertia accepts a `TransitionName` — the `transition` prop,
+// `useAnimation`, `useGestureLayer`, etc. It must stay in a module that the
+// root entry exports from: the type bundler drops it from any other one.
+declare module '@rootnative/inertia' {
+  interface RegisteredTransitions {
+    'state-hover': TransitionConfig
+    'state-press': TransitionConfig
+    'state-focus': TransitionConfig
+    'spring-fast-spatial': TransitionConfig
+    'spring-default-spatial': TransitionConfig
+    'spring-slow-spatial': TransitionConfig
+    'spring-fast-effects': TransitionConfig
+    'spring-default-effects': TransitionConfig
+    'spring-slow-effects': TransitionConfig
+  }
+}
 
 /**
  * A light/dark pair. Matches what `createMaterialTheme()` returns, so its
@@ -332,14 +351,14 @@ export function ThemeProvider({
   // has none, and a library component below it still animates by these names.
   // So the default names fill the gaps, and a name from above wins over a
   // default.
-  const motion = materialMotionOf(resolvedTheme)
+  const springs = springsOf(resolvedTheme)
   const { transitions: parentTransitions } = useMotionConfig()
   const transitions = React.useMemo(
     () =>
-      motion
-        ? motionTransitions(motion)
-        : { ...defaultMotionTransitions, ...parentTransitions },
-    [motion, parentTransitions],
+      springs
+        ? transitionsOf(springs)
+        : { ...defaultTransitions, ...parentTransitions },
+    [springs, parentTransitions],
   )
 
   return (

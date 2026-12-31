@@ -1,6 +1,6 @@
-import type { MaterialTheme } from '@rootnative/core/material'
 import { StyleSheet } from 'react-native'
 import type { ViewStyle } from 'react-native'
+import type { MaterialTheme } from '../theme'
 
 /**
  * MD3 `DividerTokens.Thickness` — 1dp.

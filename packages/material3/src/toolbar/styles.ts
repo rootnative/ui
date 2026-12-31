@@ -1,7 +1,7 @@
-import type { MaterialTheme } from '@rootnative/core/material'
 import { elevationStyle } from '@rootnative/utils'
 import { StyleSheet } from 'react-native'
 import { focusRingBox } from '../internal/focusRing'
+import type { MaterialTheme } from '../theme'
 import type { ToolbarColorStyle } from './types'
 
 /**

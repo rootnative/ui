@@ -1,4 +1,3 @@
-import { lightTheme } from '@rootnative/core/material'
 import { renderSettled } from '@rootnative/utils/test'
 import { fireEvent, screen } from '@testing-library/react-native'
 import { createRef } from 'react'
@@ -13,6 +12,7 @@ import type { ReactTestInstance } from 'react-test-renderer'
 import { Carousel } from '../carousel'
 import type { CarouselItemInfo, CarouselRef } from '../carousel'
 import { buildStrategy } from '../carousel/strategy'
+import { lightTheme } from '../theme'
 
 const PLACES = ['Cabin', 'Shore', 'Ridge', 'Dunes', 'Falls', 'Harbor']
 const VIEWPORT = 380

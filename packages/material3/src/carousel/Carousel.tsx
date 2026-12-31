@@ -1,4 +1,3 @@
-import type { MaterialTheme } from '@rootnative/core/material'
 import {
   Motion,
   useMotionValue,
@@ -31,6 +30,7 @@ import { pointerEvents } from '../internal/pointerEvents'
 import type { ScrollViewInstance } from '../internal/rn-types'
 import { useMaterialTheme } from '../internal/useMaterialTheme'
 import { useStateLayer } from '../internal/useStateLayer'
+import type { MaterialTheme } from '../theme'
 import { buildStrategy, indexAtScroll, placeItem } from './strategy'
 import type { CarouselStrategy } from './strategy'
 import {

@@ -1,7 +1,7 @@
-import type { ElevationLevel } from '@rootnative/core/material'
 import type { ShadowConfig } from '@rootnative/inertia'
 import { alphaColor } from '@rootnative/utils'
 import { Platform } from 'react-native'
+import type { ElevationLevel } from './theme'
 
 /**
  * One elevation level as a CSS `box-shadow` string.

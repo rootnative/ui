@@ -1,11 +1,11 @@
 import { type IconRenderProps } from '@rootnative/core'
-import { lightTheme } from '@rootnative/core/material'
 import { alphaColor, blendColor } from '@rootnative/utils'
 import { renderSettled, renderWithTheme } from '@rootnative/utils/test'
 import { fireEvent, screen } from '@testing-library/react-native'
 import { StyleSheet, Text, type ViewStyle } from 'react-native'
 import { SplitButton } from '../split-button'
 import type { SplitButtonSize, SplitButtonVariant } from '../split-button'
+import { lightTheme } from '../theme'
 
 type Style = ViewStyle & Record<string, unknown>
 

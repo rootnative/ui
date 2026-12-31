@@ -1,9 +1,9 @@
-import { lightTheme } from '@rootnative/core/material'
 import { renderSettled, renderWithTheme } from '@rootnative/utils/test'
 import { fireEvent, screen } from '@testing-library/react-native'
 import { StyleSheet } from 'react-native'
 import { NavigationBar } from '../navigation-bar'
 import type { NavigationBarItem } from '../navigation-bar'
+import { lightTheme } from '../theme'
 
 const ITEMS: NavigationBarItem[] = [
   { value: 'home', label: 'Home', icon: 'home-outline' },

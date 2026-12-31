@@ -1,6 +1,5 @@
 import { ThemeProvider } from '@rootnative/core'
 import type { BaseTheme } from '@rootnative/core'
-import { lightTheme } from '@rootnative/core/material'
 import {
   __resetWarnOnceForTests,
   renderWithTheme,
@@ -43,6 +42,7 @@ import { SplitButton } from '../split-button'
 import { Switch } from '../switch'
 import { Tabs } from '../tabs'
 import { TextField } from '../text-field'
+import { lightTheme } from '../theme'
 import { Toolbar } from '../toolbar'
 import { Tooltip } from '../tooltip'
 import { Typography } from '../typography'
@@ -264,23 +264,13 @@ describe('an app that gives no theme', () => {
 
 describe('a theme that is not an MD3 theme', () => {
   let errorSpy: jest.SpyInstance
-  let warnSpy: jest.SpyInstance
 
   beforeEach(() => {
     errorSpy = jest.spyOn(console, 'error').mockImplementation(() => {})
-    warnSpy = jest.spyOn(console, 'warn').mockImplementation(() => {})
   })
 
-  // The components take their defaults from `@rootnative/core/material`. The
-  // same names in the root of core print a deprecation warning, and the app
-  // can't fix one that comes from a component.
   afterEach(() => {
-    const deprecations = warnSpy.mock.calls
-      .map(([message]) => String(message))
-      .filter((message) => message.includes('is deprecated'))
     errorSpy.mockRestore()
-    warnSpy.mockRestore()
-    expect(deprecations).toEqual([])
   })
 
   it.each(CASES)('$name renders with no token group', ({ ui }) => {

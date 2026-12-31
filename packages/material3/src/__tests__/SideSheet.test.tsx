@@ -1,4 +1,3 @@
-import { lightTheme } from '@rootnative/core/material'
 import { renderSettled, renderWithTheme } from '@rootnative/utils/test'
 import { fireEvent, screen } from '@testing-library/react-native'
 import { I18nManager, ScrollView, StyleSheet, Text, View } from 'react-native'
@@ -9,6 +8,7 @@ import { Divider } from '../divider/Divider'
 import { IconButton } from '../icon-button'
 import { PortalHost } from '../portal/PortalHost'
 import { SideSheet } from '../side-sheet'
+import { lightTheme } from '../theme'
 
 type SheetProps = React.ComponentProps<typeof SideSheet>
 

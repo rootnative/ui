@@ -1,4 +1,3 @@
-import { lightTheme } from '@rootnative/core/material'
 import { blendColor } from '@rootnative/utils'
 import { renderSettled, renderWithTheme } from '@rootnative/utils/test'
 import { fireEvent, screen } from '@testing-library/react-native'
@@ -21,6 +20,7 @@ import type {
   ListItemPosition,
   ListItemProps,
 } from '../list'
+import { lightTheme } from '../theme'
 
 const OUTER = lightTheme.shape.cornerLarge
 const INNER = lightTheme.shape.cornerExtraSmall

@@ -12,7 +12,6 @@
  * a component writes. A runtime that swaps moves a `left` here to the right
  * side, so each RTL case expects the side of LTR, with no mirror by hand.
  */
-import { lightTheme } from '@rootnative/core/material'
 import {
   resolveLogical,
   resolveLogicalKey,
@@ -30,6 +29,7 @@ import { LinearProgress } from '../../progress/LinearProgress'
 import { physicalLeftStyle, sideEdgesOfStyleKeys } from '../../safe-area'
 import { Slider } from '../../slider'
 import { Tabs } from '../../tabs'
+import { lightTheme } from '../../theme'
 import { renderWeb } from './render-web'
 
 const i18n = I18nManager as unknown as { doLeftAndRightSwapInRTL?: boolean }

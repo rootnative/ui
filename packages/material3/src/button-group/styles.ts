@@ -1,8 +1,8 @@
 import type { TypographyToken } from '@rootnative/core'
-import type { MaterialTheme } from '@rootnative/core/material'
 import { alphaColor, blendColor } from '@rootnative/utils'
 import { StyleSheet } from 'react-native'
 import type { ViewStyle } from 'react-native'
+import type { MaterialTheme } from '../theme'
 import type { ButtonGroupSize, ButtonGroupVariant } from './types'
 
 export const BUTTON_GROUP_FOCUS_RING_OFFSET = 2

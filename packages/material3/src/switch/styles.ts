@@ -1,6 +1,6 @@
-import type { MaterialTheme } from '@rootnative/core/material'
 import { alphaColor } from '@rootnative/utils'
 import { StyleSheet } from 'react-native'
+import type { MaterialTheme } from '../theme'
 
 export const SWITCH_TRACK_WIDTH = 52
 export const SWITCH_TRACK_HEIGHT = 32

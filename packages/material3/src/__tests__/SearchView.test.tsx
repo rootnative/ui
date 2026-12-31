@@ -1,4 +1,3 @@
-import { lightTheme } from '@rootnative/core/material'
 import { renderWithTheme } from '@rootnative/utils/test'
 import { fireEvent, screen } from '@testing-library/react-native'
 import { createRef } from 'react'
@@ -19,6 +18,7 @@ import {
   SEARCH_VIEW_HEADER_HEIGHT,
 } from '../search-view/styles'
 import type { SearchViewProps } from '../search-view/types'
+import { lightTheme } from '../theme'
 
 jest.mock('@rootnative/core', () => {
   const actual = jest.requireActual('@rootnative/core')

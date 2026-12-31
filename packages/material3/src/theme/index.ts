@@ -1,5 +1,8 @@
-// The names come from the internal entry of core, not from its root: the
-// root marks them as deprecated.
+export { applyRoundness } from './applyRoundness'
+export { darkTheme } from './dark'
+export { lightTheme } from './light'
+export { motionTransitions } from './motionTransitions'
+export { defaultTopAppBarTokens } from './topAppBar'
 export type {
   Colors,
   Elevation,
@@ -13,11 +16,4 @@ export type {
   StateLayer,
   TopAppBarTokens,
   Typography,
-} from '@rootnative/core/material'
-export {
-  applyRoundness,
-  darkTheme,
-  defaultTopAppBarTokens,
-  lightTheme,
-  motionTransitions,
-} from '@rootnative/core/material'
+} from './types'

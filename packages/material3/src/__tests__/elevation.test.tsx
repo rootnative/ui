@@ -22,7 +22,6 @@
  * surface instead: on iOS it trades `shadow*` for `boxShadow`, which Fabric
  * deliberately paints outside the clip. Its own block below asserts that shape.
  */
-import { lightTheme } from '@rootnative/core/material'
 import { renderSettled, renderWithTheme } from '@rootnative/utils/test'
 import { fireEvent, screen } from '@testing-library/react-native'
 import { useEffect } from 'react'
@@ -47,6 +46,7 @@ import { NavigationDrawer } from '../navigation-drawer'
 import { PortalHost } from '../portal/PortalHost'
 import { SideSheet } from '../side-sheet'
 import { SnackbarProvider, useSnackbar } from '../snackbar'
+import { lightTheme } from '../theme'
 import { Toolbar } from '../toolbar'
 import { Tooltip } from '../tooltip'
 

@@ -1,10 +1,10 @@
-import type { MaterialTheme } from '@rootnative/core/material'
 import { alphaColor, elevationStyle } from '@rootnative/utils'
 import { StyleSheet } from 'react-native'
 import type { StyleProp, ViewStyle } from 'react-native'
 import type { EdgeInsets } from 'react-native-safe-area-context'
 import { sideEdgesOfStyleKeys } from '../safe-area'
 import type { Edge } from '../safe-area'
+import type { MaterialTheme } from '../theme'
 import type { SideSheetEdge, SideSheetVariant } from './types'
 
 /**

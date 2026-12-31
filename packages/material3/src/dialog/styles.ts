@@ -1,7 +1,7 @@
-import type { MaterialTheme } from '@rootnative/core/material'
 import { alphaColor, elevationStyle } from '@rootnative/utils'
 import { StyleSheet } from 'react-native'
 import type { ViewStyle } from 'react-native'
+import type { MaterialTheme } from '../theme'
 import type { DialogVariant } from './types'
 
 /**

@@ -22,7 +22,6 @@
  * wrong reason — a false green that looks identical to a real one. Hence
  * `renderWebSettled` and the explicit `flush()` after every event.
  */
-import { lightTheme } from '@rootnative/core/material'
 import { alphaColor, isFocusVisible } from '@rootnative/utils'
 import { act, createEvent, fireEvent, screen } from '@testing-library/react'
 import { useState } from 'react'
@@ -40,6 +39,7 @@ import { Radio } from '../../radio'
 import { SearchBar } from '../../search-bar'
 import { Slider } from '../../slider'
 import { Switch } from '../../switch'
+import { lightTheme } from '../../theme'
 import { Tooltip } from '../../tooltip'
 import { PLAIN_TOOLTIP_DURATION } from '../../tooltip/styles'
 import { hover, renderWeb, renderWebSettled, unhover } from './render-web'

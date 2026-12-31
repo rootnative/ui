@@ -1,6 +1,6 @@
-import type { MaterialTheme } from '@rootnative/core/material'
 import { StyleSheet } from 'react-native'
 import { NAV_RAIL_ITEM_WIDTH } from '../navigation-bar/styles'
+import type { MaterialTheme } from '../theme'
 import type { NavigationRailAlign } from './types'
 
 /**

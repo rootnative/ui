@@ -1,6 +1,5 @@
 import { ThemeProvider } from '@rootnative/core'
 import type { BaseTheme } from '@rootnative/core'
-import { darkTheme, lightTheme } from '@rootnative/core/material'
 import {
   __resetWarnOnceForTests,
   renderWithTheme,
@@ -16,6 +15,7 @@ import { Divider } from '../divider'
 import { Layout } from '../layout'
 import { PortalHost } from '../portal'
 import { Switch } from '../switch'
+import { darkTheme, lightTheme } from '../theme'
 
 const body = {
   fontFamily: 'Inter',

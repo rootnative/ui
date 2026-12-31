@@ -1,5 +1,4 @@
 import { useIconResolver } from '@rootnative/core'
-import type { MaterialTheme } from '@rootnative/core/material'
 import { useShadow } from '@rootnative/inertia'
 import {
   Animated,
@@ -31,6 +30,7 @@ import { useBooleanProgress } from '../internal/useBooleanProgress'
 import { useMaterialTheme } from '../internal/useMaterialTheme'
 import { composePressHandlers, usePressMorph } from '../internal/usePressMorph'
 import { useFocusRingStyle, useStateLayer } from '../internal/useStateLayer'
+import type { MaterialTheme } from '../theme'
 import {
   SPLIT_BUTTON_FOCUS_RING_OFFSET,
   SPLIT_BUTTON_FOCUS_RING_WIDTH,

@@ -1,4 +1,3 @@
-import { applyRoundness, lightTheme } from '@rootnative/core/material'
 import {
   __resetWarnOnceForTests,
   renderSettled,
@@ -9,6 +8,7 @@ import { StyleSheet, Text } from 'react-native'
 import { Button } from '../button/Button'
 import type { ButtonSize, ButtonVariant } from '../button/types'
 import { CircularProgress } from '../progress'
+import { applyRoundness, lightTheme } from '../theme'
 
 describe('Button', () => {
   it('renders the label text', () => {

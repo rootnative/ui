@@ -1,5 +1,4 @@
 import { useWindowDimensions } from '@rootnative/core'
-import { defaultTopAppBarTokens } from '@rootnative/core/material'
 import {
   cubicBezier,
   useAnimation,
@@ -32,6 +31,7 @@ import {
 import { PortalContext } from '../portal/context'
 import { SafeAreaView } from '../safe-area'
 import type { Edge } from '../safe-area'
+import { defaultTopAppBarTokens } from '../theme'
 import { Tooltip } from '../tooltip'
 import { Typography } from '../typography'
 import type { TypographyVariant } from '../typography'

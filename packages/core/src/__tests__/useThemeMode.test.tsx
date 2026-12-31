@@ -8,8 +8,7 @@ import {
   useThemeMode,
 } from '../index'
 import type { ThemeMode, ThemeModeStorage } from '../index'
-import { darkTheme } from '../theme/dark'
-import { lightTheme } from '../theme/light'
+import { darkTheme, lightTheme } from '../test-support/themes'
 
 jest.mock('react-native/Libraries/Utilities/useColorScheme')
 

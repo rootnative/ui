@@ -1,9 +1,9 @@
-import { lightTheme } from '@rootnative/core/material'
 import { renderWithTheme } from '@rootnative/utils/test'
 import { fireEvent, screen } from '@testing-library/react-native'
 import { StyleSheet, Text } from 'react-native'
 import type { ViewStyle } from 'react-native'
 import { Avatar } from '../avatar/Avatar'
+import { lightTheme } from '../theme'
 
 type TestInstance = ReturnType<typeof screen.getByRole>
 

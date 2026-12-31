@@ -1,8 +1,8 @@
-import { applyRoundness, lightTheme } from '@rootnative/core/material'
 import { renderWithTheme } from '@rootnative/utils/test'
 import { screen, fireEvent } from '@testing-library/react-native'
 import { StyleSheet, Text } from 'react-native'
 import { Chip } from '../chip/Chip'
+import { applyRoundness, lightTheme } from '../theme'
 
 describe('Chip', () => {
   it('renders the label text', () => {

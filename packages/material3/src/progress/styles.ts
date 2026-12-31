@@ -1,5 +1,5 @@
-import type { MaterialTheme } from '@rootnative/core/material'
 import { StyleSheet } from 'react-native'
+import type { MaterialTheme } from '../theme'
 
 // Material Design 3 (expressive) progress indicator dimensions.
 // Circular: 48dp container with a 4dp stroke.

@@ -1,8 +1,8 @@
 import { useTheme, useThemeScheme } from '@rootnative/core'
 import type { BaseTheme } from '@rootnative/core'
-import { darkTheme, lightTheme } from '@rootnative/core/material'
-import type { MaterialTheme } from '@rootnative/core/material'
 import { createThemeFamily } from '@rootnative/utils'
+import { darkTheme, lightTheme } from '../theme'
+import type { MaterialTheme } from '../theme'
 import { warnOnce } from './warnOnce'
 
 const MD3_GROUPS = [

@@ -1,7 +1,7 @@
-import type { MaterialTheme } from '@rootnative/core/material'
 import { alphaColor, elevationStyle } from '@rootnative/utils'
 import { Platform, StyleSheet } from 'react-native'
 import { elevationBoxShadowForFabric } from '../elevation-shadow'
+import type { MaterialTheme } from '../theme'
 import type { CardVariant } from './types'
 
 export const CARD_FOCUS_RING_OFFSET = 2

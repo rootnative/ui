@@ -31,7 +31,6 @@
  * direction sign, or the physical key that reaches the element.
  */
 import { ThemeProvider } from '@rootnative/core'
-import { defaultTopAppBarTokens, lightTheme } from '@rootnative/core/material'
 import {
   isRTLDirection,
   resolveLogical,
@@ -77,6 +76,7 @@ import {
 } from '../../switch/styles'
 import { Tabs } from '../../tabs'
 import { TextField } from '../../text-field'
+import { defaultTopAppBarTokens, lightTheme } from '../../theme'
 import { Toolbar } from '../../toolbar'
 import { renderWeb } from './render-web'
 

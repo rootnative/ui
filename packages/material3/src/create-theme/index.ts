@@ -1,1 +1,1 @@
-export { createMaterialTheme } from '@rootnative/core/material/create-theme'
+export { createMaterialTheme } from './createMaterialTheme'

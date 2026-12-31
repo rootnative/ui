@@ -3,8 +3,8 @@ import type { ReactElement, ReactNode } from 'react'
 import { Text, View } from 'react-native'
 import { ThemeProvider, useIconResolver, useTheme } from '../index'
 import type { IconResolver } from '../index'
-import { darkTheme, lightTheme } from '../material'
 import { Portal, PORTAL_LAYERS, PortalHost } from '../portal'
+import { darkTheme, lightTheme } from '../test-support/themes'
 
 function renderInTheme(ui: ReactElement) {
   return render(ui, {
