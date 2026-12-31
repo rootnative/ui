@@ -211,18 +211,20 @@ jobs:
   # The components must work on both web runtimes, so the same tree is
   # exported two times. `EXAMPLE_WEB_RUNTIME` picks the runtime in
   # `example/metro.config.js`. Each export runs in Chromium, Firefox, and
-  # WebKit.
+  # WebKit, with one job for each engine: one runner has only two workers, and
+  # the three engines in one job took 16 minutes.
   browser-tests:
-    name: Browser tests (${{ matrix.runtime }})
+    name: Browser tests (${{ matrix.runtime }}, ${{ matrix.browser }})
     runs-on: ubuntu-latest
     timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
         runtime: [rootnative-web, react-native-web]
+        browser: [chromium, firefox, webkit]
     env:
       EXAMPLE_WEB_RUNTIME: ${{ matrix.runtime }}
-      E2E_BROWSERS: chromium,firefox,webkit
+      E2E_BROWSERS: ${{ matrix.browser }}
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -246,8 +248,8 @@ jobs:
       - name: Export the example
         run: pnpm --filter example export:web
 
-      - name: Install the browsers
-        run: pnpm --filter example exec playwright install --with-deps chromium firefox webkit
+      - name: Install the browser
+        run: pnpm --filter example exec playwright install --with-deps "$E2E_BROWSERS"
 
       - name: Browser tests
         run: pnpm --filter example e2e
@@ -257,7 +259,7 @@ jobs:
         if: ${{ !cancelled() && failure() }}
         uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5.0.0
         with:
-          name: browser-tests-${{ matrix.runtime }}
+          name: browser-tests-${{ matrix.runtime }}-${{ matrix.browser }}
           path: |
             example/playwright-report
             example/test-results
