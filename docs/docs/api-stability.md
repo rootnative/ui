@@ -50,9 +50,8 @@ release removes both:
 - `useTheme()` with no type returns `MaterialTheme`. A later release returns
   `BaseTheme`. Write `useTheme<MaterialTheme>()`.
 
-A component that gets a theme of another design system reads its colors and
-typography, with the Material Design 3 defaults for the rest. A later release
-uses the default theme for every token. Put a Material Design 3 theme
+A component that gets a theme of another design system uses the default Material
+Design 3 theme for every token. Put a Material Design 3 theme
 [under the `material` key](./theming.md#use-library-components-with-a-custom-theme)
 of your theme.
 

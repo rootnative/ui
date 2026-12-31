@@ -24,35 +24,26 @@ function isMaterialTheme(theme: BaseTheme): boolean {
   )
 }
 
-function completeMaterialTheme(
-  fallback: MaterialTheme,
-  theme: BaseTheme,
-): MaterialTheme {
+function defaultMaterialTheme(fallback: MaterialTheme): MaterialTheme {
   warnOnce(
     'theme-without-md3-tokens',
     'A component of this library got a theme that is not a Material Design ' +
-      '3 theme. The components read the MD3 color roles, typography roles, ' +
-      'and token groups, so this component uses the default MD3 theme for ' +
-      'each token that the theme does not have. A later release uses the ' +
-      'default MD3 theme for every token. Give your theme an MD3 theme ' +
-      'under the `material` key, or put a ThemeProvider with an MD3 theme ' +
-      'around the component. See ' +
+      '3 theme, so it uses the default MD3 theme for every token. The ' +
+      'components read the MD3 color roles, typography roles, and token ' +
+      'groups from one theme. Give your theme an MD3 theme under the ' +
+      '`material` key, or put a ThemeProvider with an MD3 theme around the ' +
+      'component. See ' +
       'https://rootnative.org/ui/theming/#custom-design-systems',
   )
 
-  return {
-    ...fallback,
-    ...theme,
-    colors: { ...fallback.colors, ...theme.colors },
-    typography: { ...fallback.typography, ...theme.typography },
-  } as MaterialTheme
+  return fallback
 }
 
 const findMaterialTheme = createThemeFamily<MaterialTheme>({
   key: 'material',
   defaults: { light: lightTheme, dark: darkTheme },
   matches: isMaterialTheme,
-  complete: completeMaterialTheme,
+  complete: defaultMaterialTheme,
 })
 
 /**
@@ -67,8 +58,8 @@ const findMaterialTheme = createThemeFamily<MaterialTheme>({
  *
  * So a theme that isn't MD3 can hold an MD3 theme under its `material` key.
  * Without one, the component gives one warning in development. It then gets
- * the default MD3 theme of the current scheme, with the tokens of the given
- * theme on top.
+ * the default MD3 theme of the current scheme, and no token of the given
+ * theme: two design systems can use one role name for different colors.
  */
 export function useMaterialTheme(): MaterialTheme {
   return findMaterialTheme(useTheme<BaseTheme>(), useThemeScheme())

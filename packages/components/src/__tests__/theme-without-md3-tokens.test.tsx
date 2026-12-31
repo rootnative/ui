@@ -314,10 +314,10 @@ describe('a theme that is not an MD3 theme', () => {
     expect(errorSpy).not.toHaveBeenCalled()
   })
 
-  it('keeps the tokens that the theme has, and takes the MD3 default for the others', () => {
+  it('takes the MD3 default for every token, also for a role name that it knows', () => {
     renderWithTheme(<Layout />, { theme: bareTheme })
     expect(StyleSheet.flatten(screen.root.props.style)).toMatchObject({
-      backgroundColor: '#101010',
+      backgroundColor: lightTheme.colors.background,
     })
 
     renderWithTheme(<Divider testID="divider" />, { theme: bareTheme })

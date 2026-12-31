@@ -914,9 +914,9 @@ three cases:
 :::caution
 
 Don't give a library component a theme with no MD3 theme in it. The component
-then takes the default MD3 theme of the current scheme for each token that
-your theme doesn't have, so it doesn't match your design. In development, the
-console says so one time.
+then takes the default MD3 theme of the current scheme and ignores your theme,
+also a role name that both have, such as `primary`. So it doesn't match your
+design. In development, the console says so one time.
 
 :::
 
