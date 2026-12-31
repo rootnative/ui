@@ -2,13 +2,13 @@
   "name": "icon",
   "description": "Any IconSource (name, element, or render function) rendered through the theme's iconResolver, decorative or labelled.",
   "files": [
-    "packages/components/src/icon/Icon.tsx",
-    "packages/components/src/icon/context.ts",
-    "packages/components/src/icon/index.ts",
-    "packages/components/src/icon/styles.ts",
-    "packages/components/src/icon/types.ts",
-    "packages/components/src/internal/useMaterialTheme.ts",
-    "packages/components/src/internal/warnOnce.ts"
+    "packages/material3/src/icon/Icon.tsx",
+    "packages/material3/src/icon/context.ts",
+    "packages/material3/src/icon/index.ts",
+    "packages/material3/src/icon/styles.ts",
+    "packages/material3/src/icon/types.ts",
+    "packages/material3/src/internal/useMaterialTheme.ts",
+    "packages/material3/src/internal/warnOnce.ts"
   ],
   "utils": ["render-icon", "theme-family", "warn-once"],
   "theme": "registry/rootnative-theme.ts",

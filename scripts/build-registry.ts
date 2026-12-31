@@ -1,7 +1,7 @@
 /**
  * Registry Build Script
  *
- * Scans packages/components/src/ and packages/utils/src/ to auto-generate
+ * Scans packages/material3/src/ and packages/utils/src/ to auto-generate
  * all registry JSON files for the Root Native CLI.
  *
  * Usage:
@@ -10,7 +10,7 @@
  *
  * The `--check` mode exists because the committed registry went stale without
  * anything noticing. 21 of 29 entries were missing
- * `packages/components/src/internal/pointerEvents.ts` from their `files` list:
+ * `packages/material3/src/internal/pointerEvents.ts` from their `files` list:
  * somebody added the import, nobody re-ran this script, and every guard stayed
  * green. `check-inertia-pins.ts` reads these files, but only compares the
  * inertia floor in each one, so the file lists were unguarded. The registry is
@@ -32,12 +32,12 @@ import { corePeerRange } from './core-peer-range'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const ROOT = path.resolve(__dirname, '..')
-const COMPONENTS_SRC = path.join(ROOT, 'packages/components/src')
+const COMPONENTS_SRC = path.join(ROOT, 'packages/material3/src')
 const REGISTRY_DIR = path.join(ROOT, 'registry')
 
-// Read version from packages/components/package.json
+// Read version from packages/material3/package.json
 const componentsPkg = JSON.parse(
-  fs.readFileSync(path.join(ROOT, 'packages/components/package.json'), 'utf-8'),
+  fs.readFileSync(path.join(ROOT, 'packages/material3/package.json'), 'utf-8'),
 )
 const VERSION = componentsPkg.version as string
 
@@ -55,7 +55,7 @@ const VERSION = componentsPkg.version as string
  * releases behind for the same reason.
  */
 /**
- * The exact range `packages/components` declares for a peer.
+ * The exact range `packages/material3` declares for a peer.
  *
  * Unlike `INERTIA_FLOOR` this keeps the **upper** bound, because for the
  * animation runtime the upper bound is the consumer's constraint too. A bare
@@ -68,7 +68,7 @@ const peerRange = (name: string): string => {
 
   if (!range) {
     throw new Error(
-      `packages/components/package.json declares no ${name} peer — ` +
+      `packages/material3/package.json declares no ${name} peer — ` +
         'the registry cannot derive what the CLI should install.',
     )
   }
@@ -82,7 +82,7 @@ const INERTIA_FLOOR = (() => {
 
   if (!range) {
     throw new Error(
-      'packages/components/package.json declares no @rootnative/inertia peer — ' +
+      'packages/material3/package.json declares no @rootnative/inertia peer — ' +
         'the registry cannot derive the floor the CLI should install.',
     )
   }
@@ -290,7 +290,7 @@ function getComponentFiles(componentDir: string): string[] {
   return fs
     .readdirSync(fullDir)
     .filter((f) => f.endsWith('.ts') || f.endsWith('.tsx'))
-    .map((f) => `packages/components/src/${componentDir}/${f}`)
+    .map((f) => `packages/material3/src/${componentDir}/${f}`)
 }
 
 /**
@@ -576,10 +576,10 @@ function buildComponentEntry(componentDir: string): ComponentEntry {
     ...getComponentFiles(componentDir),
     ...Array.from(internalFiles)
       .sort()
-      .map((f) => `packages/components/src/internal/${f}`),
+      .map((f) => `packages/material3/src/internal/${f}`),
     ...Array.from(sharedRootFiles)
       .sort()
-      .map((f) => `packages/components/src/${f}`),
+      .map((f) => `packages/material3/src/${f}`),
   ]
 
   const dependencies: Record<string, string> = {
@@ -596,7 +596,7 @@ function buildComponentEntry(componentDir: string): ComponentEntry {
   // to require() this in a try/catch and fall back to a plain View, which made
   // it optional when reached indirectly. That lazy require did not survive tsup
   // `splitting: true`, so the import is static now and Metro fails without the
-  // package — see the comment in packages/components/src/safe-area.tsx.
+  // package — see the comment in packages/material3/src/safe-area.tsx.
   if (externalDeps.has('react-native-safe-area-context')) {
     dependencies['react-native-safe-area-context'] = peerRange(
       'react-native-safe-area-context',

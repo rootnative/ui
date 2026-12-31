@@ -6,7 +6,7 @@
  * The two failure modes it names have both happened:
  *
  *   - The template pin is hand-maintained (`create.ts` rewrites only
- *     `@rootnative/core` and `@rootnative/components`, because inertia versions
+ *     `@rootnative/core` and `@rootnative/material3`, because inertia versions
  *     independently). A template pinning below the components peer range means
  *     every scaffolded project installs a floor the components do not satisfy.
  *   - A generated surface holding a literal drifts, because a version bump gives
@@ -14,7 +14,7 @@
  *     releases behind for exactly this reason, and `build-registry.ts` held a
  *     hardcoded `'>=0.0.6'` until it was derived from the peer range instead.
  *
- * The peer range in `packages/components/package.json` is the source of truth:
+ * The peer range in `packages/material3/package.json` is the source of truth:
  * it is what a consumer's package manager actually enforces, and `components`
  * uses the most inertia API so it carries the highest floor.
  *
@@ -117,11 +117,11 @@ function cmp(a: string, b: string): number {
 
 // ---------------------------------------------------------------------------
 
-const components = readPkg('packages/components/package.json') as Pkg
+const components = readPkg('packages/material3/package.json') as Pkg
 const peerRange = components.peerDependencies?.[PKG]
 
 if (!peerRange) {
-  console.error(`packages/components/package.json declares no ${PKG} peer.`)
+  console.error(`packages/material3/package.json declares no ${PKG} peer.`)
   process.exit(1)
 }
 
@@ -148,7 +148,7 @@ const ranges = new Map<string, string>()
 for (const rel of [
   'packages/core/package.json',
   'packages/utils/package.json',
-  'packages/components/package.json',
+  'packages/material3/package.json',
 ]) {
   const pkg = readPkg(rel) as Pkg
   const range = pkg.peerDependencies?.[PKG]
@@ -306,7 +306,7 @@ for (const rel of ['scripts/build-registry.ts', 'scripts/build-llms.ts']) {
 // 5. The `@rootnative/core` peers have the same Snack trap. The release writes
 //    them with `scripts/core-peer-range.ts`, and a hand edit can undo that.
 for (const rel of [
-  'packages/components/package.json',
+  'packages/material3/package.json',
   'packages/icons/package.json',
 ]) {
   const range = (readPkg(rel) as Pkg).peerDependencies?.['@rootnative/core']

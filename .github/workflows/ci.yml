@@ -111,7 +111,7 @@ jobs:
       - name: Worklet check
         run: pnpm run check:worklets
 
-      # `@rootnative/material3` re-exports `@rootnative/components`. An
+      # `@rootnative/components` re-exports `@rootnative/material3`. An
       # `export *` that exports nothing is no error in TypeScript, so only the
       # built types show an entry that lost its names.
       - name: Material 3 package check

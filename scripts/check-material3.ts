@@ -1,8 +1,8 @@
 /**
- * Fails when an entry of `@rootnative/material3` doesn't export the same names
- * as that entry of `@rootnative/components`.
+ * Fails when an entry of `@rootnative/components` doesn't export the same names
+ * as that entry of `@rootnative/material3`.
  *
- * Each entry of the package is one `export * from` line. TypeScript doesn't
+ * Each entry of `components` is one `export * from` line. TypeScript doesn't
  * report an `export *` that exports nothing: a source that doesn't resolve, or
  * a default export, which `export *` leaves out. This script reads the built
  * `.d.ts` files, where both show.
@@ -37,8 +37,8 @@ function typeEntries(dir: string): Map<string, string> {
   return entries
 }
 
-const source = typeEntries('components')
-const shell = typeEntries('material3')
+const source = typeEntries('material3')
+const shell = typeEntries('components')
 
 // One program for every file: a program for each entry loads the types of
 // React Native again each time.
@@ -69,7 +69,7 @@ for (const subpath of new Set([...source.keys(), ...shell.keys()])) {
   const missing = expected.filter((name) => !actual.includes(name))
   const extra = actual.filter((name) => !expected.includes(name))
   if (expected.length === 0) {
-    problems.push(`${subpath}: @rootnative/components exports no name.`)
+    problems.push(`${subpath}: @rootnative/material3 exports no name.`)
   }
   if (missing.length > 0) {
     problems.push(`${subpath}: missing ${missing.join(', ')}.`)
@@ -81,12 +81,12 @@ for (const subpath of new Set([...source.keys(), ...shell.keys()])) {
 
 if (problems.length > 0) {
   console.error(
-    '@rootnative/material3 and @rootnative/components differ:\n\n' +
+    '@rootnative/components and @rootnative/material3 differ:\n\n' +
       problems.map((problem) => `  ${problem}`).join('\n'),
   )
   process.exit(1)
 }
 
 console.log(
-  `@rootnative/material3 has the ${source.size} entries and the ${count} names of @rootnative/components.`,
+  `@rootnative/components has the ${source.size} entries and the ${count} names of @rootnative/material3.`,
 )

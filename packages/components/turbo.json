@@ -6,7 +6,7 @@
       "inputs": [
         "build.mjs",
         "package.json",
-        "$TURBO_ROOT$/packages/components/package.json"
+        "$TURBO_ROOT$/packages/material3/package.json"
       ]
     },
     "lint": {

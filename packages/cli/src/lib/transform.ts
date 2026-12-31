@@ -33,7 +33,7 @@ const SINGLE_LINE_IMPORT_REGEX =
 const MULTI_LINE_IMPORT_REGEX =
   /((?:import|export)\s+(?:type\s+)?\{[\s\S]*?\}\s+from\s+)(['"])([^'"]+)\2/g
 
-// Shared modules under `packages/components/src/` (not `src/internal/`) that
+// Shared modules under `packages/material3/src/` (not `src/internal/`) that
 // the registry ships inside each consuming component. Keep in sync with
 // SHARED_ROOT_MODULES in scripts/build-registry.ts.
 const SHARED_ROOT_MODULES = new Set(['safe-area', 'elevation-shadow'])

@@ -1,6 +1,6 @@
 import { renderHook } from '@testing-library/react-native'
-import * as webSource from '../../../components/src/dynamic-color/index'
-import * as nativeSource from '../../../components/src/dynamic-color/index.native'
+import * as webSource from '../../../material3/src/dynamic-color/index'
+import * as nativeSource from '../../../material3/src/dynamic-color/index.native'
 import * as webEntry from '../index'
 import * as nativeEntry from '../index.native'
 

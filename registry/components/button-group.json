@@ -2,17 +2,17 @@
   "name": "button-group",
   "description": "Standard and connected button groups with single or multi-select toggle behavior; replaces the deprecated MD3 segmented button.",
   "files": [
-    "packages/components/src/button-group/ButtonGroup.tsx",
-    "packages/components/src/button-group/index.ts",
-    "packages/components/src/button-group/styles.ts",
-    "packages/components/src/button-group/types.ts",
-    "packages/components/src/internal/AnimatedPressable.ts",
-    "packages/components/src/internal/focusOutline.ts",
-    "packages/components/src/internal/pointerEvents.ts",
-    "packages/components/src/internal/pressableKeyDown.ts",
-    "packages/components/src/internal/touchTarget.ts",
-    "packages/components/src/internal/useMaterialTheme.ts",
-    "packages/components/src/internal/warnOnce.ts"
+    "packages/material3/src/button-group/ButtonGroup.tsx",
+    "packages/material3/src/button-group/index.ts",
+    "packages/material3/src/button-group/styles.ts",
+    "packages/material3/src/button-group/types.ts",
+    "packages/material3/src/internal/AnimatedPressable.ts",
+    "packages/material3/src/internal/focusOutline.ts",
+    "packages/material3/src/internal/pointerEvents.ts",
+    "packages/material3/src/internal/pressableKeyDown.ts",
+    "packages/material3/src/internal/touchTarget.ts",
+    "packages/material3/src/internal/useMaterialTheme.ts",
+    "packages/material3/src/internal/warnOnce.ts"
   ],
   "utils": [
     "color",

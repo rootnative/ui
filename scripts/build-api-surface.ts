@@ -45,8 +45,8 @@ const PACKAGES: PackageSpec[] = [
     },
   },
   {
-    name: '@rootnative/components',
-    dir: 'packages/components',
+    name: '@rootnative/material3',
+    dir: 'packages/material3',
     entries: {
       '.': 'dist/index.d.ts',
       './theme': 'dist/theme/index.d.ts',

@@ -81,7 +81,7 @@ beforeEach(async () => {
   themePath = path.join(cwd, 'src/lib/rootnative-theme.ts')
   // Each package is present, so `add` has nothing to install.
   const { peerDependencies } = await fs.readJSON(
-    path.join(REPO, 'packages/components/package.json'),
+    path.join(REPO, 'packages/material3/package.json'),
   )
   await fs.writeJSON(path.join(cwd, 'package.json'), {
     dependencies: peerDependencies,

@@ -134,7 +134,7 @@
       ]
     }
   },
-  "@rootnative/components": {
+  "@rootnative/material3": {
     "subpaths": [
       ".",
       "./appbar",

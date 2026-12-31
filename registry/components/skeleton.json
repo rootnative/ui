@@ -2,12 +2,12 @@
   "name": "skeleton",
   "description": "Pulsing loading placeholder block that matches the shape of the content it stands in for",
   "files": [
-    "packages/components/src/skeleton/Skeleton.tsx",
-    "packages/components/src/skeleton/index.ts",
-    "packages/components/src/skeleton/styles.ts",
-    "packages/components/src/skeleton/types.ts",
-    "packages/components/src/internal/useMaterialTheme.ts",
-    "packages/components/src/internal/warnOnce.ts"
+    "packages/material3/src/skeleton/Skeleton.tsx",
+    "packages/material3/src/skeleton/index.ts",
+    "packages/material3/src/skeleton/styles.ts",
+    "packages/material3/src/skeleton/types.ts",
+    "packages/material3/src/internal/useMaterialTheme.ts",
+    "packages/material3/src/internal/warnOnce.ts"
   ],
   "utils": ["theme-family", "warn-once"],
   "theme": "registry/rootnative-theme.ts",

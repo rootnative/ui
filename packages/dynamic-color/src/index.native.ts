@@ -1,5 +1,5 @@
-import * as current from '../../components/src/dynamic-color/index.native'
 import { deprecatedFunction } from '../../core/src/internal/deprecated'
+import * as current from '../../material3/src/dynamic-color/index.native'
 import { FROM, TO } from './names'
 
 /** @deprecated Import it from `@rootnative/material3/dynamic-color`. */

@@ -1,22 +1,22 @@
-// Builds this package: one file for each entry of `@rootnative/components`,
+// Builds this package: one file for each entry of `@rootnative/material3`,
 // and each file re-exports that entry.
 //
 //   node build.mjs          # check the maps of package.json, then write dist
 //   node build.mjs --sync   # write the maps of package.json
 //
 // The package has no code of its own, so it adds no second copy of a React
-// context. For the same reason `@rootnative/components` is a peer and not a
+// context. For the same reason `@rootnative/material3` is a peer and not a
 // dependency: with a dependency, an app that still has an older version of it
 // gets two copies, and a provider of one never meets a hook of the other.
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 
-const SOURCE = '@rootnative/components'
+const SOURCE = '@rootnative/material3'
 
 const manifestPath = join(import.meta.dirname, 'package.json')
 const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'))
 const source = JSON.parse(
-  readFileSync(join(import.meta.dirname, '../components/package.json'), 'utf8'),
+  readFileSync(join(import.meta.dirname, '../material3/package.json'), 'utf8'),
 )
 
 /** The subpaths of the source with the slash, such as `/button`. Root: ''. */
@@ -60,7 +60,7 @@ if (process.argv.includes('--sync')) {
 for (const [key, expected] of Object.entries(maps)) {
   if (JSON.stringify(manifest[key]) === JSON.stringify(expected)) continue
   console.error(
-    `"${key}" of packages/material3/package.json doesn't have the entries of ` +
+    `"${key}" of packages/components/package.json doesn't have the entries of ` +
       `${SOURCE}. Run \`pnpm --filter ${manifest.name} run sync\`.`,
   )
   process.exit(1)

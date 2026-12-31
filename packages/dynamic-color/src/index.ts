@@ -1,10 +1,10 @@
-// The source is in `packages/components/src/dynamic-color`, because the
-// `dynamic-color` subpath of `@rootnative/components` has the same exports.
+// The source is in `packages/material3/src/dynamic-color`, because the
+// `dynamic-color` subpath of `@rootnative/material3` has the same exports.
 // This package bundles that source, so an app needs only this package. Each
 // name needs a declaration of its own: the type bundler drops a tag on a
 // re-export.
-import * as current from '../../components/src/dynamic-color'
 import { deprecatedFunction } from '../../core/src/internal/deprecated'
+import * as current from '../../material3/src/dynamic-color'
 import { FROM, TO } from './names'
 
 /** @deprecated Import it from `@rootnative/material3/dynamic-color`. */

@@ -37,12 +37,12 @@ config.resolver.disableHierarchicalLookup = true
 //  2. The published dists (built by tsup) use the esbuild `__require` shim for
 //     dynamic CJS lookups, which Metro can't statically follow — so packages
 //     like an icon font resolved via `__require` aren't bundled.
-// `@rootnative/material3` isn't in the list: its dist only re-exports
-// `@rootnative/components`, and that import then resolves to source here.
+// `@rootnative/components` isn't in the list: its dist only re-exports
+// `@rootnative/material3`, and that import then resolves to source here.
 const WORKSPACE_PACKAGES = {
-  '@rootnative/components': path.resolve(
+  '@rootnative/material3': path.resolve(
     workspaceRoot,
-    'packages/components/src',
+    'packages/material3/src',
   ),
   '@rootnative/utils': path.resolve(workspaceRoot, 'packages/utils/src'),
 }

@@ -56,7 +56,7 @@ const mockComponents = {
   button: {
     name: 'button',
     description: 'MD3 button',
-    files: ['packages/components/src/button/Button.tsx'],
+    files: ['packages/material3/src/button/Button.tsx'],
     utils: ['color', 'elevation', 'icon'],
     componentDependencies: [],
     dependencies: { '@rootnative/core': '>=0.1.1-alpha.1' },
@@ -65,7 +65,7 @@ const mockComponents = {
   typography: {
     name: 'typography',
     description: 'Typography component',
-    files: ['packages/components/src/typography/Typography.tsx'],
+    files: ['packages/material3/src/typography/Typography.tsx'],
     utils: [],
     componentDependencies: [],
     dependencies: { '@rootnative/core': '>=0.1.1-alpha.1' },
@@ -74,7 +74,7 @@ const mockComponents = {
   'icon-button': {
     name: 'icon-button',
     description: 'Icon button',
-    files: ['packages/components/src/icon-button/IconButton.tsx'],
+    files: ['packages/material3/src/icon-button/IconButton.tsx'],
     utils: ['color', 'icon', 'render-icon'],
     componentDependencies: [],
     dependencies: { '@rootnative/core': '>=0.1.1-alpha.1' },
@@ -83,7 +83,7 @@ const mockComponents = {
   appbar: {
     name: 'appbar',
     description: 'App bar',
-    files: ['packages/components/src/appbar/AppBar.tsx'],
+    files: ['packages/material3/src/appbar/AppBar.tsx'],
     utils: ['rtl'],
     componentDependencies: ['icon-button', 'typography'],
     dependencies: {
@@ -95,7 +95,7 @@ const mockComponents = {
   card: {
     name: 'card',
     description: 'Card component',
-    files: ['packages/components/src/card/Card.tsx'],
+    files: ['packages/material3/src/card/Card.tsx'],
     utils: ['color', 'elevation'],
     componentDependencies: [],
     dependencies: { '@rootnative/core': '>=0.1.1-alpha.1' },

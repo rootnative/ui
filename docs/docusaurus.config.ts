@@ -48,14 +48,14 @@ const interFontFaces = ['latin', 'latin-ext']
 // same tab.
 const demoLink = { href: '/demo/', target: '_top' }
 
-const componentsPkg = readWorkspacePackage('components')
+const material3Pkg = readWorkspacePackage('material3')
 
 // Snack encodes dependencies as a comma-separated `name@spec` list, so every
 // spec has to be a single whitespace-free token. Take the lowest version the
 // inertia peer range (`~x.y.z`) allows. It is always published, always
 // compatible, and always atomic.
 const inertiaPeer =
-  componentsPkg.peerDependencies?.['@rootnative/inertia'] ?? '0.1.0'
+  material3Pkg.peerDependencies?.['@rootnative/inertia'] ?? '0.1.0'
 const inertiaVersion = inertiaPeer.trim().split(/\s+/)[0].replace(/^\D+/, '')
 
 // Snack runs a sample on its own default SDK unless the URL names one, and
@@ -76,7 +76,7 @@ const config: Config = {
   // alphas behind before this was wired up.
   customFields: {
     snackVersions: {
-      components: componentsPkg.version,
+      material3: material3Pkg.version,
       core: readWorkspacePackage('core').version,
       inertia: inertiaVersion,
       sdk: snackSdkVersion,
@@ -181,7 +181,7 @@ const config: Config = {
       'docusaurus-plugin-react-docgen-typescript',
       {
         src: [
-          path.resolve(__dirname, '../packages/components/src/**/*.{ts,tsx}'),
+          path.resolve(__dirname, '../packages/material3/src/**/*.{ts,tsx}'),
           path.resolve(__dirname, '../packages/core/src/**/*.{ts,tsx}'),
         ],
         global: true,

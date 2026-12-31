@@ -33,7 +33,7 @@ Pass name directly: `npx rootnative create my-app`
 pnpm add @rootnative/core @rootnative/material3 @rootnative/inertia react-native-safe-area-context react-native-svg react-native-reanimated react-native-worklets @react-native-vector-icons/material-design-icons
 ```
 
-Each package in this line is required, except the icon font. With Yarn, add `@rootnative/components` too: it's a required peer of `@rootnative/material3`, and Yarn installs no peers. `ThemeProvider` imports `@rootnative/inertia`, and inertia imports Reanimated, so each app needs Reanimated and Worklets.
+Each package in this line is required, except the icon font. `ThemeProvider` imports `@rootnative/inertia`, and inertia imports Reanimated, so each app needs Reanimated and Worklets.
 
 On Expo, add `expo-font` too: the icon font loads through it at run time. On the web, an app whose `main` is `expo/AppEntry.js` also needs `import 'expo-font'` once in `App.tsx`, or each icon draws as an empty box. On bare React Native, don't install `expo-font`. Run `npx rnvi-update-plist package.json ios/<AppName>/Info.plist` and `pod install`, then build the app again: the native build embeds the icon font.
 

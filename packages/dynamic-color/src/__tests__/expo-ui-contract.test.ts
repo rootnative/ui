@@ -1,6 +1,6 @@
 import { readdirSync, readFileSync } from 'fs'
 import { dirname, join } from 'path'
-import { SYSTEM_ROLE_NAMES } from '../../../components/src/dynamic-color/mapColors'
+import { SYSTEM_ROLE_NAMES } from '../../../material3/src/dynamic-color/mapColors'
 
 // `systemColors.ts` reads the native module of `@expo/ui` by its name, not
 // through the JS entry of that package, so no type check sees a rename there.

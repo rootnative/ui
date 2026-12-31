@@ -292,7 +292,7 @@ We state these, because they affect what you can promise your own users:
   touch-capable web build gets the token size. See "Touch targets" above.
 
 The first two are pinned as failing tests in
-`packages/components/src/__tests__/screen-reader-native.test.tsx`, so we track
+`packages/material3/src/__tests__/screen-reader-native.test.tsx`, so we track
 them. Both are implementation gaps behind a settled API. A fix needs no change
 to any prop, so neither fix is a breaking change.
 

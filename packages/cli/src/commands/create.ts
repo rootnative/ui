@@ -31,17 +31,10 @@ const NPM_REGISTRY = 'https://registry.npmjs.org'
  * ladder — `0.0.5` while core is on `0.0.0-alpha.4` — so pinning it to the core
  * version would ask npm for a release that does not exist. The templates pin it
  * directly instead, and that pin has to satisfy the `@rootnative/inertia` peer
- * range in `packages/components/package.json`. Bumping inertia is the multi-file
+ * range in `packages/material3/package.json`. Bumping inertia is the multi-file
  * checklist in CLAUDE.md; the template pins are part of it.
- *
- * The templates import `@rootnative/material3`. `@rootnative/components` is its
- * required peer, and Yarn installs no peers, so the templates list both.
  */
-const ROOTNATIVE_PACKAGES = [
-  '@rootnative/core',
-  '@rootnative/components',
-  '@rootnative/material3',
-]
+const ROOTNATIVE_PACKAGES = ['@rootnative/core', '@rootnative/material3']
 
 /**
  * Resolves the template source by checking the latest published npm version.

@@ -2,17 +2,17 @@
   "name": "side-sheet",
   "description": "MD3 side sheet — modal (scrim, slide from the end edge) and standard variants with a headline, back and close buttons, scrolling content, and an action row",
   "files": [
-    "packages/components/src/side-sheet/SideSheet.tsx",
-    "packages/components/src/side-sheet/index.ts",
-    "packages/components/src/side-sheet/styles.ts",
-    "packages/components/src/side-sheet/types.ts",
-    "packages/components/src/internal/pointerEvents.ts",
-    "packages/components/src/internal/resolveLogicalCornerKey.ts",
-    "packages/components/src/internal/useBackHandlerDismiss.ts",
-    "packages/components/src/internal/useFocusTrap.ts",
-    "packages/components/src/internal/useMaterialTheme.ts",
-    "packages/components/src/internal/warnOnce.ts",
-    "packages/components/src/safe-area.tsx"
+    "packages/material3/src/side-sheet/SideSheet.tsx",
+    "packages/material3/src/side-sheet/index.ts",
+    "packages/material3/src/side-sheet/styles.ts",
+    "packages/material3/src/side-sheet/types.ts",
+    "packages/material3/src/internal/pointerEvents.ts",
+    "packages/material3/src/internal/resolveLogicalCornerKey.ts",
+    "packages/material3/src/internal/useBackHandlerDismiss.ts",
+    "packages/material3/src/internal/useFocusTrap.ts",
+    "packages/material3/src/internal/useMaterialTheme.ts",
+    "packages/material3/src/internal/warnOnce.ts",
+    "packages/material3/src/safe-area.tsx"
   ],
   "utils": [
     "color",

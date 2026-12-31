@@ -11,8 +11,8 @@
  *
  * `createContext` identity is what React matches a provider to a consumer, so
  * five copies are five unrelated contexts. A `PortalHost` imported from
- * `@rootnative/components/portal` published to copy A while a `Tooltip`
- * imported from `@rootnative/components/tooltip` read copy B and never found a
+ * `@rootnative/material3/portal` published to copy A while a `Tooltip`
+ * imported from `@rootnative/material3/tooltip` read copy B and never found a
  * provider. That broke Tooltip, Menu, Dialog, BottomSheet and Snackbar —
  * every overlay in the library — for anyone following the subpath import style
  * the docs recommend.
@@ -81,8 +81,8 @@ const PACKAGES: PackageSpec[] = [
     ],
   },
   {
-    dist: 'packages/components/dist',
-    tsupConfig: 'packages/components/tsup.config.ts',
+    dist: 'packages/material3/dist',
+    tsupConfig: 'packages/material3/tsup.config.ts',
     singletons: [
       'SnackbarContext',
       'DialogContext',

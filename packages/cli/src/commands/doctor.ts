@@ -35,7 +35,7 @@ function logCheck(status: Status, message: string): void {
 }
 
 /**
- * The packages with the components. `@rootnative/material3` re-exports the
+ * The packages with the components. `@rootnative/components` re-exports the
  * other one.
  */
 const COMPONENT_PACKAGES = [

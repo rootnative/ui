@@ -15,7 +15,7 @@
  *                   real props type, resolved through the TypeScript checker so
  *                   inherited React Native props count too
  *   props-coverage  the other direction — every prop the library declares is
- *                   documented in `packages/components/llms.txt`
+ *                   documented in `packages/material3/llms.txt`
  *
  * `props-coverage` exists because the other two are one-directional: they prove
  * a documented prop is real, never that a real prop is documented. `Box.justify`
@@ -55,8 +55,8 @@ const CLI_SRC = path.join(ROOT, 'packages/cli/src/index.ts')
 const DOCTOR_SRC = path.join(ROOT, 'packages/cli/src/commands/doctor.ts')
 const REGISTRY_DIR = path.join(ROOT, 'registry/components')
 const DOCS_DIR = path.join(ROOT, 'docs/docs')
-const COMPONENTS_ENTRY = path.join(ROOT, 'packages/components/src/index.ts')
-const COMPONENTS_LLMS = path.join(ROOT, 'packages/components/llms.txt')
+const COMPONENTS_ENTRY = path.join(ROOT, 'packages/material3/src/index.ts')
+const COMPONENTS_LLMS = path.join(ROOT, 'packages/material3/llms.txt')
 
 interface Problem {
   check: string
@@ -638,7 +638,7 @@ function checkPropsCoverage() {
   if (documented.size === 0) {
     fail(
       check,
-      'parsed zero prop bullets out of packages/components/llms.txt — the `- `name?: type`` format changed, so this check is blind. Fix the parser.',
+      'parsed zero prop bullets out of packages/material3/llms.txt — the `- `name?: type`` format changed, so this check is blind. Fix the parser.',
     )
     return
   }

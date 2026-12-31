@@ -6,7 +6,7 @@ type MdiName = ComponentProps<typeof MaterialDesignIcons>['name']
 
 /**
  * The resolver `renderWithTheme` installs by default. It is the test-side
- * copy of `mdiResolver` from `@rootnative/components/mdi`: utils cannot import
+ * copy of `mdiResolver` from `@rootnative/material3/mdi`: utils cannot import
  * components, and the suite renders string icons the way an Expo app does.
  * Each Jest setup mocks the icon package to a `Text` that holds the icon name.
  */

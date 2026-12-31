@@ -79,7 +79,7 @@ beforeEach(async () => {
   cwd = await fs.mkdtemp(path.join(os.tmpdir(), 'rootnative-barrel-'))
   // Each package is present, so `add` has nothing to install.
   const { peerDependencies } = await fs.readJSON(
-    path.join(REPO, 'packages/components/package.json'),
+    path.join(REPO, 'packages/material3/package.json'),
   )
   await fs.writeJSON(path.join(cwd, 'package.json'), {
     dependencies: peerDependencies,

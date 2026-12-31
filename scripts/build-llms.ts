@@ -20,7 +20,7 @@ import { fileURLToPath } from 'node:url'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const ROOT = path.resolve(__dirname, '..')
-const COMPONENTS_SRC = path.join(ROOT, 'packages/components/src')
+const COMPONENTS_SRC = path.join(ROOT, 'packages/material3/src')
 
 const readPkg = (p: string) =>
   JSON.parse(fs.readFileSync(path.join(ROOT, p), 'utf-8'))
@@ -42,16 +42,16 @@ const DYNAMIC_COLOR_VERSION: string = readPkg(
 // version bump has no reason to bring anyone to this file.
 //
 // Read it *per package*, not once. The ranges are deliberately allowed to
-// differ — `components` uses far more inertia API than `core`, so it carries
+// differ — `material3` uses far more inertia API than `core`, so it carries
 // the higher floor — and one shared constant quietly published `core`'s
-// lower floor as the requirement for `components` too.
+// lower floor as the requirement for `material3` too.
 const inertiaPeerOf = (pkg: string): string =>
   readPkg(`packages/${pkg}/package.json`).peerDependencies[
     '@rootnative/inertia'
   ]
 
 const CORE_INERTIA_PEER: string = inertiaPeerOf('core')
-const COMPONENTS_INERTIA_PEER: string = inertiaPeerOf('components')
+const COMPONENTS_INERTIA_PEER: string = inertiaPeerOf('material3')
 
 // Every other runtime requirement in the generated headers is read the same
 // way, and for the same reason the inertia range already is. A literal here has
@@ -79,29 +79,26 @@ const peerOf = (pkg: string, dep: string): string => {
 const CORE_REACT: string = peerOf('core', 'react')
 const CORE_RN: string = peerOf('core', 'react-native')
 
-const COMPONENTS_CORE_PEER: string = peerOf('components', '@rootnative/core')
-const COMPONENTS_REACT: string = peerOf('components', 'react')
-const COMPONENTS_RN: string = peerOf('components', 'react-native')
+const COMPONENTS_CORE_PEER: string = peerOf('material3', '@rootnative/core')
+const COMPONENTS_REACT: string = peerOf('material3', 'react')
+const COMPONENTS_RN: string = peerOf('material3', 'react-native')
 const COMPONENTS_SAFE_AREA: string = peerOf(
-  'components',
+  'material3',
   'react-native-safe-area-context',
 )
 const COMPONENTS_REANIMATED: string = peerOf(
-  'components',
+  'material3',
   'react-native-reanimated',
 )
-const COMPONENTS_WORKLETS: string = peerOf(
-  'components',
-  'react-native-worklets',
-)
+const COMPONENTS_WORKLETS: string = peerOf('material3', 'react-native-worklets')
 const COMPONENTS_VECTOR_ICONS: string = peerOf(
-  'components',
+  'material3',
   '@react-native-vector-icons/material-design-icons',
 )
 
-const MATERIAL3_COMPONENTS_PEER: string = peerOf(
-  'material3',
-  '@rootnative/components',
+const COMPONENTS_MATERIAL3_PEER: string = peerOf(
+  'components',
+  '@rootnative/material3',
 )
 
 const ICONS_CORE_PEER: string = peerOf('icons', '@rootnative/core')
@@ -3855,21 +3852,18 @@ function generateMaterial3Llms(): string {
   return `# @rootnative/material3 — Material Design 3 for React Native
 
 > Version: ${MATERIAL3_VERSION}
-> Peer deps: @rootnative/components ${MATERIAL3_COMPONENTS_PEER} (the code that this package exports; npm and pnpm install it for you, and with Yarn you add it by hand). Import from @rootnative/material3, not from it
-> Peer deps of @rootnative/components: ${COMPONENTS_PEERS}
+> Peer deps: ${COMPONENTS_PEERS}
 ${optionalPeerNotes()}
 
 ${componentsBody()}`
 }
 
 /**
- * An app on `@rootnative/components` reads this file. Its entries have the
- * names of `@rootnative/material3`, so only the package name differs.
+ * An app on `@rootnative/components` reads this file. The package re-exports
+ * `@rootnative/material3`, so only the package name differs.
  */
 function generateComponentsLlms(): string {
-  const body = `> Version: ${COMPONENTS_VERSION}
-> Peer deps: ${COMPONENTS_PEERS}
-${optionalPeerNotes()}
+  const body = `${optionalPeerNotes()}
 
 ${componentsBody()}`.replaceAll(
     '@rootnative/material3',
@@ -3878,7 +3872,9 @@ ${componentsBody()}`.replaceAll(
   return `# @rootnative/components — MD3 UI Components for React Native
 
 > In a new app, install \`@rootnative/material3\` and import from it: the same names and the same subpaths. An app that imports from \`@rootnative/components\` keeps working.
-
+> Version: ${COMPONENTS_VERSION}
+> Peer deps: @rootnative/material3 ${COMPONENTS_MATERIAL3_PEER} (the code that this package exports; npm and pnpm install it for you, and with Yarn you add it by hand)
+> Peer deps of @rootnative/material3: ${COMPONENTS_PEERS}
 ${body}`
 }
 
@@ -4025,7 +4021,7 @@ Pass name directly: \`npx rootnative create my-app\`
 pnpm add @rootnative/core @rootnative/material3 @rootnative/inertia react-native-safe-area-context react-native-svg react-native-reanimated react-native-worklets @react-native-vector-icons/material-design-icons
 \`\`\`
 
-Each package in this line is required, except the icon font. With Yarn, add \`@rootnative/components\` too: it's a required peer of \`@rootnative/material3\`, and Yarn installs no peers. \`ThemeProvider\` imports \`@rootnative/inertia\`, and inertia imports Reanimated, so each app needs Reanimated and Worklets.
+Each package in this line is required, except the icon font. \`ThemeProvider\` imports \`@rootnative/inertia\`, and inertia imports Reanimated, so each app needs Reanimated and Worklets.
 
 On Expo, add \`expo-font\` too: the icon font loads through it at run time. On the web, an app whose \`main\` is \`expo/AppEntry.js\` also needs \`import 'expo-font'\` once in \`App.tsx\`, or each icon draws as an empty box. On bare React Native, don't install \`expo-font\`. Run \`npx rnvi-update-plist package.json ios/<AppName>/Info.plist\` and \`pod install\`, then build the app again: the native build embeds the icon font.
 

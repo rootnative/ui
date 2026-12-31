@@ -239,7 +239,7 @@ the [motion guide](https://rootnative.org/ui/motion/).
 | --- | --- |
 | [`@rootnative/core`](packages/core) | The theme engine and its contracts, `ThemeProvider`, `useTheme`, and the responsive hooks. |
 | [`@rootnative/material3`](packages/material3) | Material Design 3 in one package: the components with one subpath export each, the themes, and the dynamic color. |
-| [`@rootnative/components`](packages/components) | The code of the components. `@rootnative/material3` exports it, so import from there. |
+| [`@rootnative/components`](packages/components) | The old name of `@rootnative/material3`. It re-exports that package, so older imports keep working. |
 | [`@rootnative/icons`](packages/icons) | Icon resolvers for Lucide, Phosphor, and `@react-native-vector-icons/*`, with helpers for MaterialDesignIcons names. |
 | [`@rootnative/cli`](packages/cli) | The `rootnative` CLI. It makes a new app, or copies components into an app. |
 | [`rootnative`](packages/rootnative) | A short name for `@rootnative/cli`, so `npx rootnative` works. |

@@ -38,7 +38,7 @@ export default [
       '!docs/scripts/*.mjs',
       '!example/scripts/*.mjs',
       '!example/e2e/*.mjs',
-      '!packages/material3/build.mjs',
+      '!packages/components/build.mjs',
       'node_modules/**',
       '**/node_modules/**',
       'dist/**',
@@ -127,7 +127,7 @@ export default [
       // A lint rule rather than a test: the warning is `warnOnce`-guarded, so
       // only the first offender in a process is ever observable and a
       // per-component test passes for everyone after it. Use the shared table
-      // in `packages/components/src/internal/pointerEvents.ts`, appended last
+      // in `packages/material3/src/internal/pointerEvents.ts`, appended last
       // in the style array — that is where the prop used to land.
       'react/forbid-component-props': [
         'error',
@@ -217,10 +217,10 @@ export default [
     // casts any theme to the MD3 type, so a component that got a theme of
     // another design system threw on the first token it read. The MD3 names
     // in the root of core are deprecated, and an app would see the warning.
-    files: ['packages/components/src/**/*.{ts,tsx}'],
+    files: ['packages/material3/src/**/*.{ts,tsx}'],
     ignores: [
       '**/__tests__/**',
-      'packages/components/src/internal/useMaterialTheme.ts',
+      'packages/material3/src/internal/useMaterialTheme.ts',
     ],
     rules: {
       'no-restricted-imports': [
