@@ -9,8 +9,8 @@ In `0.3.0`, everything for Material Design 3 is in one package,
 the system colors of Android. `@rootnative/core` is the theme engine for any
 design system, and it has no theme of its own.
 
-Most apps change some imports and nothing else. The components keep their props,
-their subpaths and their look.
+Most apps change some imports and types, and nothing else. The components keep
+their props, their subpaths and their look.
 
 :::tip
 
@@ -19,15 +19,31 @@ code while everything works, and then move to `0.3.0`.
 
 :::
 
+**Your app is on `0.1.x`?** Read the
+[breaking changes of `0.2.0`](https://github.com/rootnative/ui/blob/main/CHANGELOG.md)
+too. They change two sizes of `FAB`, and they need `@rootnative/inertia` `0.1.x`.
+
 ## Update the packages
+
+First uninstall the packages that you no longer need. `@rootnative/material3` has
+everything from both. If you do this after the install, your package manager can
+warn about a wrong peer version:
+
+<PackageManagerTabs cmd="npm uninstall @rootnative/components @rootnative/dynamic-color" />
+
+Then install the new versions:
 
 <PackageManagerTabs cmd="npm install @rootnative/core@~0.3.0 @rootnative/material3@~0.3.0" />
 
-- If you use `@rootnative/icons`, add `@rootnative/icons@~0.3.0`.
-- If your code imports from `@rootnative/components`, add
-  `@rootnative/components@~0.3.0` too. It exports everything from
-  `@rootnative/material3`, so those imports keep working.
-- Uninstall `@rootnative/dynamic-color`. It has no `0.3.0`.
+If you use `@rootnative/icons`, add `@rootnative/icons@~0.3.0`.
+
+:::note
+
+You can keep `@rootnative/components` for now. Don't uninstall it, and add
+`@rootnative/components@~0.3.0` to the install. It exports everything from
+`@rootnative/material3`, so those imports keep working.
+
+:::
 
 If you copied the components with the CLI, commit your changes to them first. The
 update replaces the copied files, but not your
@@ -51,7 +67,23 @@ npx rootnative@latest doctor
 lists the two [defaults](#pass-a-theme-when-your-code-reads-it) that `0.3.0`
 removed.
 
-## Change the imports
+## Rename the component package
+
+Replace `@rootnative/components` with `@rootnative/material3` in each import. Each
+subpath keeps its name, so a search and replace in your editor does all of it:
+
+```diff
+-import { Button, Card } from '@rootnative/components'
+-import { BottomSheet } from '@rootnative/components/bottom-sheet'
+-import { mdiResolver } from '@rootnative/components/mdi'
++import { Button, Card } from '@rootnative/material3'
++import { BottomSheet } from '@rootnative/material3/bottom-sheet'
++import { mdiResolver } from '@rootnative/material3/mdi'
+```
+
+`doctor` doesn't list these imports. TypeScript reports each one that you miss.
+
+## Change the theme imports
 
 | Name | Old import | New import |
 | --- | --- | --- |
@@ -100,6 +132,16 @@ which has only `colors` and `typography`. So TypeScript reports an error on
 +const theme = useTheme<MaterialTheme>()
 ```
 
+When many files read the theme, write the type one time, in a hook of your own.
+Then call that hook in place of `useTheme`:
+
+```tsx
+import { useTheme } from '@rootnative/core'
+import type { MaterialTheme } from '@rootnative/material3/theme'
+
+export const useAppTheme = () => useTheme<MaterialTheme>()
+```
+
 ## Check a theme that isn't Material Design 3
 
 A component took a color or a text style from such a theme when the name was the
@@ -112,3 +154,23 @@ every token, and it prints one warning in development.
 - **You wrote a Material Design 3 theme by hand.** It needs each token group:
   `colors`, `typography`, `shape`, `spacing`, `stateLayer`, `elevation` and
   `motion`. Spread `lightTheme` first, then add your values.
+
+## Update the notes for AI tools
+
+`rootnative create` writes a `CLAUDE.md` that points AI tools at
+`node_modules/@rootnative/components/llms.txt`. Without that package, the file is
+gone. Point your `CLAUDE.md` or `AGENTS.md` at the new one:
+
+```diff
+-node_modules/@rootnative/components/llms.txt
++node_modules/@rootnative/material3/llms.txt
+```
+
+## Check the result
+
+1. Run `npx tsc --noEmit`. It reports each import and each type that you missed.
+2. Run `npx rootnative@latest doctor` again. It must say "No import of a removed
+   name".
+3. Start the app with a clean cache: `npx expo start --clear`.
+4. Open a screen with a dialog, a menu or a sheet, in light and in dark. The app
+   must look the same as before.
