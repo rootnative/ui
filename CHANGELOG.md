@@ -1,14 +1,95 @@
 # Changelog
 
 All `@rootnative/*` packages (`core`, `material3`, `components`, `icons`,
-`dynamic-color`, `cli`, and the `rootnative` binary) release together with
-a synced version, so this is a single changelog for the repo.
+`cli`, and the `rootnative` binary) release together with a synced version,
+so this is a single changelog for the repo.
 
 Versions follow modified semver: a breaking change bumps the middle digit
 (`0.1.0`), and fixes and additions bump the last digit (`0.0.2`).
 
 When a release deprecates a name, your editor marks it. A deprecated
 function or object also prints one warning in development mode.
+
+## 0.3.0 — 2027-01-01
+
+**Everything for Material Design 3 is now in one package,
+`@rootnative/material3`.** `@rootnative/core` is the theme engine for any
+design system, and it has no theme of its own. This release has breaking
+changes, and most apps change only some imports and types. The components
+keep their props, their subpaths and their look.
+
+First uninstall the two old packages. Their `0.2.x` versions need the old
+core, and `@rootnative/material3` has everything from both. Then update the
+packages together:
+
+```bash
+npm uninstall @rootnative/components @rootnative/dynamic-color
+npm install @rootnative/core@~0.3.0 @rootnative/material3@~0.3.0
+```
+
+If you use `@rootnative/icons`, add `@rootnative/icons@~0.3.0`. To keep your
+imports from `@rootnative/components`, don't uninstall it, and add
+`@rootnative/components@~0.3.0` to the install.
+
+If you copy the components with the CLI, run
+`npx rootnative@latest upgrade --latest --all` instead. It replaces the copied
+files, so commit your own changes to them first. Write `@latest`: an older
+CLI writes a theme import that doesn't work in your project.
+
+Then run `npx rootnative@latest doctor`. It lists each line that you must
+change, with the new import. The guide has each step:
+[Upgrade to 0.3.0](https://rootnative.org/ui/upgrade-0-3/).
+
+- **Breaking: `@rootnative/core` has no Material Design 3 name.** Import
+  `lightTheme`, `darkTheme`, `defaultTopAppBarTokens`, `applyRoundness`,
+  `motionTransitions`, and types such as `MaterialTheme` and `Colors`, from
+  `@rootnative/material3/theme`. `0.2.4` deprecated the old imports.
+
+- **Breaking: `@rootnative/core/create-theme` is gone.** Import
+  `createMaterialTheme` from `@rootnative/material3/create-theme`.
+
+- **Breaking: `@rootnative/dynamic-color` has no `0.3.0`.** Import the same
+  names from `@rootnative/material3/dynamic-color`, and uninstall the old
+  package.
+
+- **Breaking: `useTheme()` returns a theme with no tokens when no
+  `ThemeProvider` above it has a `theme`.** Before, it returned the light
+  Material Design 3 theme. Write `<ThemeProvider theme={lightTheme}>`, or pass
+  a `{ light, dark }` pair. The components keep their own default theme, so an
+  app that never calls `useTheme` can leave `theme` out.
+
+- **Breaking: `useTheme()` with no type returns `BaseTheme`.** Before, it
+  returned `MaterialTheme`. Write `useTheme<MaterialTheme>()`.
+
+- **Breaking: a component ignores each token of a theme that isn't a Material
+  Design 3 theme.** Before, it took a color or a text style with the same name,
+  such as `primary`. Put a Material Design 3 theme under the `material` key of
+  your theme. See
+  [Use library components with a custom theme](https://rootnative.org/ui/theming/#use-library-components-with-a-custom-theme).
+
+- **Breaking: `@rootnative/components` needs `@rootnative/material3`.** The
+  code of the components is there now, and `@rootnative/components` exports the
+  same names again. npm and pnpm install it for you. With Yarn classic, add it
+  by hand.
+
+- **Changed: a nested `ThemeProvider` with no `theme` keeps the named
+  transitions from above.** Before, it set them back to the default ones.
+
+- **New: `rootnative doctor` fails for an import that `0.3.0` removed.** It also
+  lists each import from `@rootnative/components` in a project that no longer
+  has that package. And it finds a theme import that an older CLI wrote into a
+  copied component, and prints the command that repairs it. `rootnative
+  upgrade` tells you to run `doctor` when it moves your project to a new line.
+
+- **Fix: `rootnative doctor` says `upgrade --all`, not `update --all`.** In a
+  project that pinned an older registry, `update --all` wrote the same old
+  files again.
+
+- **Fix: `doctor` no longer warns about a `ThemeProvider` with no `theme` in an
+  app that never calls `useTheme`.**
+
+- **Fix: a new app from `rootnative create` gets no warning from `doctor`.** The
+  templates now write `useTheme<MaterialTheme>()`.
 
 ## 0.2.4 — 2026-12-31
 
