@@ -9,6 +9,10 @@
  * `latest` back. npm rejects a dist-tag that reads as a semver range, so the
  * tag starts with a word: `release-0.1.x`.
  *
+ * `next` holds the next breaking version while users test it. It releases
+ * `<major>.<minor>.0-next.<n>` to the dist-tag `next`. After the test, the
+ * branch merges into main, and main releases the version with no suffix.
+ *
  * The release workflow runs this script after the version bump. It reads
  * the `latest` of `@rootnative/core`, the package that leads each release.
  *
@@ -17,6 +21,8 @@
  *     --branch main
  *   node scripts/check-release-branch.mjs --version 0.1.4 \
  *     --dist-tag release-0.1.x --branch release/0.1.x
+ *   node scripts/check-release-branch.mjs --version 0.2.0-next.0 \
+ *     --dist-tag next --branch next
  */
 
 import { execFileSync } from 'node:child_process'
@@ -102,7 +108,28 @@ if (releaseBranch) {
         `the next breaking version.`,
     )
   }
+} else if (branch === 'next') {
+  const base = /^(\d+\.\d+\.0)-next\.\d+$/.exec(version)?.[1]
+  if (!base) {
+    fail(
+      `next releases a version such as 0.2.0-next.0, not ${version}. The ` +
+        `version with no suffix comes from main.`,
+    )
+  } else if (current && compareVersions(base, current) <= 0) {
+    fail(
+      `${version} isn't newer than ${current}, the \`latest\` on npm. next ` +
+        `holds only the next breaking version.`,
+    )
+  }
+  if (distTag !== 'next') {
+    fail(
+      `A release from next goes to the \`next\` dist-tag, not \`${distTag}\`.`,
+    )
+  }
 } else if (branch === 'main') {
+  if (distTag === 'next' || version.includes('-next.')) {
+    fail('A `-next` version and the `next` dist-tag are for the branch next.')
+  }
   if (distTag.startsWith('release-')) {
     fail(
       `The \`${distTag}\` dist-tag is for a release branch. A release from ` +
@@ -122,7 +149,7 @@ if (releaseBranch) {
   }
 } else {
   fail(
-    `Release from main, or from a release branch named ` +
+    `Release from main, from next, or from a release branch named ` +
       `release/<major>.<minor>.x. This run is on ${branch}.`,
   )
 }

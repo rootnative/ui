@@ -16,6 +16,7 @@ on:
   push:
     branches:
       - main
+      - next
       - 'release/**'
     paths:
       - 'packages/components/**'

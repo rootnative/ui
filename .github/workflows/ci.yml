@@ -5,6 +5,7 @@ on:
   push:
     branches:
       - main
+      - next
       - 'release/**'
   # release-manual.yml calls this workflow for a commit with no result here.
   workflow_call:

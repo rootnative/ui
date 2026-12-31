@@ -70,7 +70,9 @@ jobs:
       branch: ${{ steps.target.outputs.branch }}
       dist_tag: ${{ steps.target.outputs.dist_tag }}
     steps:
-      # Only main and a release branch can release. A release branch,
+      # Only main, next and a release branch can release. `next` holds the next
+      # breaking version while users test it. Its releases go to the dist-tag
+      # `next`, so `latest` stays on the version of main. A release branch,
       # `release/<major>.<minor>.x`, holds an old line after main released the
       # next breaking version. Its releases go to a dist-tag of its own,
       # `release-<major>.<minor>.x`, so a backport never moves `latest`, and
@@ -88,10 +90,12 @@ jobs:
         run: |
           if [ "$REF" = "refs/heads/main" ]; then
             DIST_TAG="$TAG_INPUT"
+          elif [ "$REF" = "refs/heads/next" ]; then
+            DIST_TAG=next
           elif [ "$REF" = "refs/heads/$BRANCH" ] && echo "$BRANCH" | grep -Eq '^release/[0-9]+\.[0-9]+\.x$'; then
             DIST_TAG="release-${BRANCH#release/}"
           else
-            echo "::error::Dispatch this workflow from main, or from a release branch named release/<major>.<minor>.x. This run is on $REF."
+            echo "::error::Dispatch this workflow from main, from next, or from a release branch named release/<major>.<minor>.x. This run is on $REF."
             exit 1
           fi
           echo "branch=$BRANCH" >> "$GITHUB_OUTPUT"
@@ -377,8 +381,9 @@ jobs:
 
           echo "version=$NEW_VERSION" >> "$GITHUB_OUTPUT"
 
-      # main releases the newest line, and a release branch releases only
-      # its own line, to its own dist-tag. The script holds the rules.
+      # main releases the newest line, next releases a prerelease of the next
+      # breaking version, and a release branch releases only its own line. The
+      # last two have a dist-tag of their own. The script holds the rules.
       - name: Check the branch of the release
         env:
           VERSION: ${{ steps.version.outputs.version }}
@@ -480,7 +485,9 @@ jobs:
           PRERELEASE_FLAG=""
           # A backport from a release branch is a stable release, but not
           # the latest release of the repository.
-          if [[ "$BRANCH" != "main" ]]; then
+          if [[ "$BRANCH" == "next" ]]; then
+            PRERELEASE_FLAG="--prerelease"
+          elif [[ "$BRANCH" != "main" ]]; then
             PRERELEASE_FLAG="--latest=false"
           elif [[ "$DIST_TAG" != "latest" ]]; then
             PRERELEASE_FLAG="--prerelease"
