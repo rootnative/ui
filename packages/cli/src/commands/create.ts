@@ -32,8 +32,15 @@ const NPM_REGISTRY = 'https://registry.npmjs.org'
  * directly instead, and that pin has to satisfy the `@rootnative/inertia` peer
  * range in `packages/components/package.json`. Bumping inertia is the multi-file
  * checklist in CLAUDE.md; the template pins are part of it.
+ *
+ * The templates import `@rootnative/material3`. `@rootnative/components` is its
+ * required peer, and Yarn installs no peers, so the templates list both.
  */
-const ROOTNATIVE_PACKAGES = ['@rootnative/core', '@rootnative/components']
+const ROOTNATIVE_PACKAGES = [
+  '@rootnative/core',
+  '@rootnative/components',
+  '@rootnative/material3',
+]
 
 /**
  * Resolves the template source by checking the latest published npm version.

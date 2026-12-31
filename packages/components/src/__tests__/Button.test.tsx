@@ -1,4 +1,4 @@
-import { applyRoundness, lightTheme } from '@rootnative/core'
+import { applyRoundness, lightTheme } from '@rootnative/core/material'
 import {
   __resetWarnOnceForTests,
   renderSettled,

@@ -1,5 +1,5 @@
-import type { MaterialTheme } from '@rootnative/core'
 import { useIconResolver } from '@rootnative/core'
+import type { MaterialTheme } from '@rootnative/core/material'
 import {
   Animated,
   interpolate,
@@ -128,7 +128,7 @@ export function MenuItem({
   ) {
     warnOnce(
       'menu-item-vertical-props-baseline',
-      '[@rootnative/components] <Menu.Item> supportingText and ' +
+      '[rootnative] <Menu.Item> supportingText and ' +
         'selectedLeadingIcon work in a vertical menu only. A baseline menu ' +
         'ignores them.',
     )

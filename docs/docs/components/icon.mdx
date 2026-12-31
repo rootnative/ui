@@ -15,17 +15,16 @@ the color stay consistent with the library.
 <SnackExample
   name="Root Native Icon — Usage"
   code={`
-  import { Icon, Row, Typography } from '@rootnative/components'
-  import { mdiResolver } from '@rootnative/components/mdi'
-  import { ThemeProvider, useTheme } from '@rootnative/core'
+  import { Icon, Row, Typography } from '@rootnative/material3'
+  import { mdiResolver } from '@rootnative/material3/mdi'
+  import { ThemeProvider } from '@rootnative/core'
   import { SafeAreaProvider } from 'react-native-safe-area-context'
 
   function Screen() {
-    const theme = useTheme()
     return (
       <Row gap="md" align="center" style={{ padding: 24 }}>
         <Icon source="star" />
-        <Icon source="heart" size={32} color={theme.colors.primary} />
+        <Icon source="heart" size={32} color="#6750A4" />
         <Icon source="wifi-strength-4" accessibilityLabel="Wi-Fi connected" />
         <Typography variant="bodyMedium">Three icons</Typography>
       </Row>
@@ -53,7 +52,7 @@ the icon follows the state of the row. See [List](./list.mdx#segmented-list).
 ## Icon sets
 
 A string name resolves through the `iconResolver` of the theme: `mdiResolver` from
-`@rootnative/components/mdi` for MaterialDesignIcons, or a resolver from `@rootnative/icons`.
+`@rootnative/material3/mdi` for MaterialDesignIcons, or a resolver from `@rootnative/icons`.
 See [Icons](../icons.md) for the Lucide, Phosphor and `@react-native-vector-icons/*` resolvers. An element or a render function bypasses the resolver:
 
 ```tsx

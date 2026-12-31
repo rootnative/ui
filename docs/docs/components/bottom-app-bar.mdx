@@ -30,8 +30,8 @@ Pass the icon actions as `actions`, and the FAB as `fab`. Each action needs an
 <SnackExample
   name="Root Native BottomAppBar — Usage"
   code={`
-  import { BottomAppBar } from '@rootnative/components'
-  import { mdiResolver } from '@rootnative/components/mdi'
+  import { BottomAppBar } from '@rootnative/material3'
+  import { mdiResolver } from '@rootnative/material3/mdi'
   import { ThemeProvider } from '@rootnative/core'
   import { SafeAreaProvider } from 'react-native-safe-area-context'
   import { Text, View } from 'react-native'
@@ -115,7 +115,7 @@ A snackbar doesn't know about the bar, so with no offset it shows on top of the 
 it by the height of the bar, where you render the bar:
 
 ```tsx
-import { BOTTOM_APP_BAR_HEIGHT, useSnackbarOffset } from '@rootnative/components'
+import { BOTTOM_APP_BAR_HEIGHT, useSnackbarOffset } from '@rootnative/material3'
 
 useSnackbarOffset(BOTTOM_APP_BAR_HEIGHT)
 ```
@@ -133,7 +133,7 @@ It is always in place at the top of the content.
 `useScroll` from `@rootnative/inertia` gives the offset and the scroll handler:
 
 ```tsx
-import { BottomAppBar } from '@rootnative/components'
+import { BottomAppBar } from '@rootnative/material3'
 import { Motion, useScroll } from '@rootnative/inertia'
 import { StyleSheet, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'

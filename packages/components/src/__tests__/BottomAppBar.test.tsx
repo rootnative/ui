@@ -1,4 +1,4 @@
-import { lightTheme } from '@rootnative/core'
+import { lightTheme } from '@rootnative/core/material'
 import type { SharedValue } from '@rootnative/inertia'
 import { renderSettled, renderWithTheme } from '@rootnative/utils/test'
 import { act, fireEvent, screen } from '@testing-library/react-native'

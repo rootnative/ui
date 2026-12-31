@@ -18,10 +18,11 @@ There is no setup. `ThemeProvider` already mounts the `<MotionConfig>` of inerti
 
 ```tsx
 import { ThemeProvider } from '@rootnative/core'
+import { lightTheme } from '@rootnative/material3/theme'
 
 export default function App() {
   return (
-    <ThemeProvider>
+    <ThemeProvider theme={lightTheme}>
       {/* motion tokens registered, reduced motion respected */}
       <MyApp />
     </ThemeProvider>
@@ -29,7 +30,7 @@ export default function App() {
 }
 ```
 
-`@rootnative/inertia` is a **required** peer of both `@rootnative/core` and `@rootnative/components`, so npm and pnpm install it for you. With Yarn classic, add it by hand; see [Installation](./installation.md#peer-dependencies).
+`@rootnative/inertia` is a **required** peer of both `@rootnative/core` and `@rootnative/material3`, so npm and pnpm install it for you. With Yarn classic, add it by hand; see [Installation](./installation.md#peer-dependencies).
 
 ## Motion tokens
 
@@ -47,7 +48,7 @@ The spring tokens follow the MD3 Expressive motion-physics scheme, pinned from a
 - **Effects** springs change the appearance (color, opacity, state layers). They're critically damped and never overshoot.
 
 ```tsx
-const theme = useTheme()
+const theme = useTheme<MaterialTheme>()
 
 theme.motion.springFastSpatial   // { tension: 800, friction: 33.94, mass: 1 }
 theme.motion.springFastEffects   // { tension: 3800, friction: 123.29, mass: 1 }
@@ -84,11 +85,13 @@ The names are also TypeScript types, so they autocomplete, and a typo is a compi
 The mapping in the table above is a pure function. It is exported for the case where you mount a `<MotionConfig>` that has no `ThemeProvider` as its parent:
 
 ```tsx
-import { motionTransitions, useTheme } from '@rootnative/core'
+import { useTheme } from '@rootnative/core'
+import { motionTransitions } from '@rootnative/material3/theme'
+import type { MaterialTheme } from '@rootnative/material3/theme'
 import { MotionConfig } from '@rootnative/inertia'
 
 function MotionIsland({ children }) {
-  const theme = useTheme()
+  const theme = useTheme<MaterialTheme>()
   return (
     <MotionConfig transitions={motionTransitions(theme.motion)}>
       {children}
@@ -104,7 +107,8 @@ function MotionIsland({ children }) {
 Motion is part of the theme, so a retune is a theme override:
 
 ```tsx
-import { ThemeProvider, lightTheme } from '@rootnative/core'
+import { ThemeProvider } from '@rootnative/core'
+import { lightTheme } from '@rootnative/material3/theme'
 
 const calmTheme = {
   ...lightTheme,

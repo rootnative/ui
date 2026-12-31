@@ -13,8 +13,8 @@ The component follows the [Material Design 3 Button](https://m3.material.io/comp
 <SnackExample
   name="Root Native Button — Usage"
   code={`
-  import { Button } from '@rootnative/components'
-  import { mdiResolver } from '@rootnative/components/mdi'
+  import { Button } from '@rootnative/material3'
+  import { mdiResolver } from '@rootnative/material3/mdi'
   import { ThemeProvider } from '@rootnative/core'
   import { SafeAreaProvider } from 'react-native-safe-area-context'
   import { View } from 'react-native'
@@ -48,8 +48,8 @@ The component follows the [Material Design 3 Button](https://m3.material.io/comp
 <SnackExample
   name="Root Native Button — Variants"
   code={`
-  import { Button } from '@rootnative/components'
-  import { mdiResolver } from '@rootnative/components/mdi'
+  import { Button } from '@rootnative/material3'
+  import { mdiResolver } from '@rootnative/material3/mdi'
   import { ThemeProvider } from '@rootnative/core'
   import { SafeAreaProvider } from 'react-native-safe-area-context'
   import { View } from 'react-native'
@@ -79,8 +79,8 @@ The component follows the [Material Design 3 Button](https://m3.material.io/comp
 <SnackExample
   name="Root Native Button — Icons"
   code={`
-  import { Button } from '@rootnative/components'
-  import { mdiResolver } from '@rootnative/components/mdi'
+  import { Button } from '@rootnative/material3'
+  import { mdiResolver } from '@rootnative/material3/mdi'
   import { ThemeProvider } from '@rootnative/core'
   import { SafeAreaProvider } from 'react-native-safe-area-context'
   import { View } from 'react-native'
@@ -105,7 +105,7 @@ The component follows the [Material Design 3 Button](https://m3.material.io/comp
 Pass any element directly. This helps for a one-off icon, or when you want full control over the size and the color:
 
 ```tsx
-import { Button } from '@rootnative/components'
+import { Button } from '@rootnative/material3'
 import { Check, ArrowRight } from 'lucide-react-native'
 
 <Button leadingIcon={<Check size={18} color="#fff" />}>Save</Button>
@@ -150,8 +150,8 @@ has no text toggle, so a `text` button ignores these props.
 <SnackExample
   name="Root Native Button — Toggle"
   code={`
-  import { Button } from '@rootnative/components'
-  import { mdiResolver } from '@rootnative/components/mdi'
+  import { Button } from '@rootnative/material3'
+  import { mdiResolver } from '@rootnative/material3/mdi'
   import { ThemeProvider } from '@rootnative/core'
   import { SafeAreaProvider } from 'react-native-safe-area-context'
   import { useState } from 'react'
@@ -199,8 +199,8 @@ states differently, control the toggle and pass a color for each state:
 <SnackExample
   name="Root Native Button — Disabled"
   code={`
-  import { Button } from '@rootnative/components'
-  import { mdiResolver } from '@rootnative/components/mdi'
+  import { Button } from '@rootnative/material3'
+  import { mdiResolver } from '@rootnative/material3/mdi'
   import { ThemeProvider } from '@rootnative/core'
   import { SafeAreaProvider } from 'react-native-safe-area-context'
   import { View } from 'react-native'
@@ -230,8 +230,8 @@ MD3 has no loading button, so this is a library addition.
 <SnackExample
   name="Root Native Button — Loading"
   code={`
-  import { Button } from '@rootnative/components'
-  import { mdiResolver } from '@rootnative/components/mdi'
+  import { Button } from '@rootnative/material3'
+  import { mdiResolver } from '@rootnative/material3/mdi'
   import { ThemeProvider } from '@rootnative/core'
   import { SafeAreaProvider } from 'react-native-safe-area-context'
   import { useState } from 'react'
@@ -277,7 +277,7 @@ it or open it with a modifier key. On native, `Link` handles the press: it
 navigates to a route, or opens an external URL with `Linking`.
 
 ```tsx
-import { Button } from '@rootnative/components'
+import { Button } from '@rootnative/material3'
 import { Link } from 'expo-router'
 
 <Link href="/docs" asChild>
@@ -299,7 +299,7 @@ lets the browser open the new tab.
 </Link>
 ```
 
-`hrefAttrs` is web only, and native ignores it. `@rootnative/components`
+`hrefAttrs` is web only, and native ignores it. `@rootnative/material3`
 declares it on the React Native `ViewProps` type, so you don't need a type
 augmentation.
 

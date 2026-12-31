@@ -1,13 +1,8 @@
-import { Box, Column, Typography, Card } from '@rootnative/components'
-import { mdiResolver } from '@rootnative/components/mdi'
-import { PortalHost } from '@rootnative/components/portal'
-import {
-  ThemeProvider,
-  darkTheme,
-  lightTheme,
-  useTheme,
-  useThemeMode,
-} from '@rootnative/core'
+import { ThemeProvider, useTheme, useThemeMode } from '@rootnative/core'
+import { Box, Column, Typography, Card } from '@rootnative/material3'
+import { mdiResolver } from '@rootnative/material3/mdi'
+import { PortalHost } from '@rootnative/material3/portal'
+import { darkTheme, lightTheme } from '@rootnative/material3/theme'
 import { StatusBar } from 'expo-status-bar'
 import { StyleSheet } from 'react-native'
 

@@ -1,4 +1,5 @@
-import type { MaterialTheme, TypographyToken } from '@rootnative/core'
+import type { TypographyToken } from '@rootnative/core'
+import type { MaterialTheme } from '@rootnative/core/material'
 import { alphaColor, blendColor } from '@rootnative/utils'
 import { StyleSheet } from 'react-native'
 import type { ViewStyle } from 'react-native'

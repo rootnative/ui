@@ -3,10 +3,9 @@ import type { Typography } from './types'
 const webFontFamily =
   '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif'
 
-// This module must not import `react-native` at the top level: the
-// `create-theme` subpath reaches it, and that subpath has to stay importable
-// from plain Node (scripts, CI, design-token pipelines), where react-native's
-// Flow source cannot load. The environment sniff below replaces
+// No top-level import of `react-native` here: plain Node must be able to load
+// the themes too (scripts, CI, design-token pipelines), and it can't load
+// react-native's Flow source. The environment sniff below replaces
 // `Platform.select`, and no branch changes what renders: Android registers
 // neither 'Roboto' nor 'System' as a family name, so both resolve through the
 // unknown-family fallback to the same default typeface, and 'System' is the

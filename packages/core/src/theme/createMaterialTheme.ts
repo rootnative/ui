@@ -250,7 +250,7 @@ function extractColors(scheme: DynamicScheme): Colors {
  * @returns Object with `lightTheme` and `darkTheme`, both typed as `MaterialTheme`
  *
  * @example
- * import { createMaterialTheme } from '@rootnative/core/create-theme'
+ * import { createMaterialTheme } from '@rootnative/material3/create-theme'
  *
  * // Pure MD3 default (TonalSpot variant)
  * const { lightTheme, darkTheme } = createMaterialTheme('#006A6A')

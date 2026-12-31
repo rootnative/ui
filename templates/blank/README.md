@@ -16,8 +16,8 @@ A ready-to-use Expo project with [Root Native UI](https://github.com/rootnative/
 ## What's Included
 
 - Expo SDK 58
-- `@rootnative/core` — Theme system with Material Design 3 tokens
-- `@rootnative/components` — UI components (Button, Card, Typography, and more)
+- `@rootnative/core` — Theme system
+- `@rootnative/material3` — Material Design 3 components (Button, Card, Typography, and more) and themes
 - ThemeProvider already wired up
 - The web target runs on [`@rootnative/web`](https://rootnative.org/web/). To use `react-native-web`, follow the comment in `metro.config.js`
 - Example home screen using Typography and Card

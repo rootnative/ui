@@ -6,6 +6,8 @@ export default defineConfig({
     'src/create-theme/index.ts',
     'src/static-export/index.ts',
     'src/portal/index.ts',
+    'src/material/index.ts',
+    'src/material/create-theme/index.ts',
   ],
   dts: true,
   format: 'esm',

@@ -57,7 +57,7 @@ function MdiIcon({ name, size, color }: MdiIconProps) {
  * `ThemeProvider`:
  *
  * ```tsx
- * import { mdiResolver } from '@rootnative/components/mdi'
+ * import { mdiResolver } from '@rootnative/material3/mdi'
  *
  * <ThemeProvider iconResolver={mdiResolver}>{children}</ThemeProvider>
  * ```
@@ -75,7 +75,7 @@ function MdiIcon({ name, size, color }: MdiIconProps) {
  * hydration, when the font loads.
  *
  * This is the only module in the library that imports the icon package, and
- * it is reachable only through the `@rootnative/components/mdi` subpath. The
+ * it is reachable only through the `mdi` subpath of the package. The
  * root entry and every other subpath stay free of the import, so an app with
  * its own `iconResolver` never installs it. Keep it that way: do not
  * re-export this module from `src/index.ts`.

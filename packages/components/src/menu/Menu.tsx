@@ -78,7 +78,7 @@ export function Menu({
   if (variant !== 'vertical' && colorStyle !== undefined) {
     warnOnce(
       'menu-color-style-baseline',
-      '[@rootnative/components] <Menu colorStyle> works in a vertical menu ' +
+      '[rootnative] <Menu colorStyle> works in a vertical menu ' +
         'only. A baseline menu keeps its own colors.',
     )
   }
@@ -164,7 +164,7 @@ export function Menu({
   if (!isControlled && !isValidElement(anchor)) {
     warnOnce(
       'menu-uncontrolled-invalid-anchor',
-      '[@rootnative/components] <Menu> opens itself when `visible` is omitted, ' +
+      '[rootnative] <Menu> opens itself when `visible` is omitted, ' +
         'which needs a single element accepting `onPress` as its `anchor`. ' +
         'Pass `visible` + `onDismiss` to drive visibility yourself instead.',
     )

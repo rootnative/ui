@@ -223,7 +223,7 @@ export function Tooltip({
   if (!isRich && (subhead !== undefined || actions)) {
     warnOnce(
       'tooltip-plain-with-rich-props',
-      '[@rootnative/components] <Tooltip> renders `subhead` and `actions` on ' +
+      '[rootnative] <Tooltip> renders `subhead` and `actions` on ' +
         'the rich variant only — a plain tooltip is a single line of text. ' +
         'Pass `variant="rich"` to show them.',
     )

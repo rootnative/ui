@@ -1,4 +1,4 @@
-import type { ElevationLevel } from '@rootnative/core'
+import type { ElevationLevel } from '@rootnative/core/material'
 import type { ShadowConfig } from '@rootnative/inertia'
 import { alphaColor } from '@rootnative/utils'
 import { Platform } from 'react-native'

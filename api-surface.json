@@ -3,6 +3,8 @@
     "subpaths": [
       ".",
       "./create-theme",
+      "./material",
+      "./material/create-theme",
       "./portal",
       "./static-export"
     ],
@@ -83,6 +85,52 @@
         "PortalHostProps",
         "PortalLayerName",
         "PortalProps"
+      ],
+      "./material": [
+        "Colors",
+        "Elevation",
+        "ElevationLevel",
+        "MaterialTheme",
+        "Motion",
+        "MotionSpring",
+        "ShadowOffset",
+        "Shape",
+        "Spacing",
+        "StateLayer",
+        "TopAppBarTokens",
+        "Typography",
+        "applyRoundness",
+        "darkTheme",
+        "defaultTopAppBarTokens",
+        "lightTheme",
+        "motionTransitions"
+      ],
+      "./material/create-theme": [
+        "createMaterialTheme"
+      ]
+    },
+    "deprecated": {
+      ".": [
+        "Colors",
+        "Elevation",
+        "ElevationLevel",
+        "MaterialTheme",
+        "Motion",
+        "MotionSpring",
+        "ShadowOffset",
+        "Shape",
+        "Spacing",
+        "StateLayer",
+        "TopAppBarTokens",
+        "Typography",
+        "applyRoundness",
+        "darkTheme",
+        "defaultTopAppBarTokens",
+        "lightTheme",
+        "motionTransitions"
+      ],
+      "./create-theme": [
+        "createMaterialTheme"
       ]
     }
   },
@@ -428,6 +476,15 @@
       "."
     ],
     "exports": {
+      ".": [
+        "SystemColorPair",
+        "SystemColors",
+        "getSystemColors",
+        "isDynamicColorAvailable",
+        "useDynamicTheme"
+      ]
+    },
+    "deprecated": {
       ".": [
         "SystemColorPair",
         "SystemColors",

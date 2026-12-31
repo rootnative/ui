@@ -229,6 +229,12 @@ jobs:
         working-directory: packages/core
         run: pnpm pack --pack-destination ../../pack
 
+      # The matrix bundles only the `package` that it gets, so a cell checks the
+      # peer range of material3 and not its re-exports.
+      - name: Pack material3
+        working-directory: packages/material3
+        run: pnpm pack --pack-destination ../../pack
+
       - name: Upload candidate
         uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5.0.0
         with:

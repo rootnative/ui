@@ -1,5 +1,5 @@
 import { useIconResolver } from '@rootnative/core'
-import type { MaterialTheme } from '@rootnative/core'
+import type { MaterialTheme } from '@rootnative/core/material'
 import { useShadow } from '@rootnative/inertia'
 import {
   Animated,

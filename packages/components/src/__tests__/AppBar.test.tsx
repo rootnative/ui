@@ -1,4 +1,4 @@
-import { defaultTopAppBarTokens, lightTheme } from '@rootnative/core'
+import { defaultTopAppBarTokens, lightTheme } from '@rootnative/core/material'
 import type { SharedValue } from '@rootnative/inertia'
 import { alphaColor } from '@rootnative/utils'
 import { renderWithTheme } from '@rootnative/utils/test'

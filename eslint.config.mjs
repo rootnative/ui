@@ -6,6 +6,27 @@ import reactNativePlugin from 'eslint-plugin-react-native'
 import prettierConfig from 'eslint-config-prettier'
 import importPlugin from 'eslint-plugin-import'
 
+// `packages/core/src/theme/deprecated.ts` declares them.
+const DEPRECATED_CORE_NAMES = [
+  'Colors',
+  'Elevation',
+  'ElevationLevel',
+  'MaterialTheme',
+  'Motion',
+  'MotionSpring',
+  'ShadowOffset',
+  'Shape',
+  'Spacing',
+  'StateLayer',
+  'TopAppBarTokens',
+  'Typography',
+  'applyRoundness',
+  'darkTheme',
+  'defaultTopAppBarTokens',
+  'lightTheme',
+  'motionTransitions',
+]
+
 export default [
   {
     ignores: [
@@ -194,7 +215,8 @@ export default [
   {
     // A component reads the theme through `useMaterialTheme`. `useTheme`
     // casts any theme to the MD3 type, so a component that got a theme of
-    // another design system threw on the first token it read.
+    // another design system threw on the first token it read. The MD3 names
+    // in the root of core are deprecated, and an app would see the warning.
     files: ['packages/components/src/**/*.{ts,tsx}'],
     ignores: [
       '**/__tests__/**',
@@ -207,9 +229,14 @@ export default [
           paths: [
             {
               name: '@rootnative/core',
-              importNames: ['useTheme'],
+              importNames: ['useTheme', ...DEPRECATED_CORE_NAMES],
               message:
-                'Use useMaterialTheme from internal/useMaterialTheme. It completes a theme that is not an MD3 theme.',
+                'For useTheme, use useMaterialTheme from internal/useMaterialTheme. It completes a theme that is not an MD3 theme. For an MD3 theme or type, import from @rootnative/core/material.',
+            },
+            {
+              name: '@rootnative/core/create-theme',
+              message:
+                'Import it from @rootnative/core/material/create-theme. The old entry prints a deprecation warning.',
             },
             {
               name: '@rootnative/core/portal',

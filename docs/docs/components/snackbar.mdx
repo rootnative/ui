@@ -21,8 +21,8 @@ Snackbars render into the `PORTAL_LAYERS.snackbar` layer, which puts them above 
 <SnackExample
   name="Root Native Snackbar — Usage"
   code={`
-  import { Button, PortalHost, SnackbarProvider, useSnackbar } from '@rootnative/components'
-  import { mdiResolver } from '@rootnative/components/mdi'
+  import { Button, PortalHost, SnackbarProvider, useSnackbar } from '@rootnative/material3'
+  import { mdiResolver } from '@rootnative/material3/mdi'
   import { ThemeProvider } from '@rootnative/core'
   import { SafeAreaProvider } from 'react-native-safe-area-context'
   import { View } from 'react-native'
@@ -63,8 +63,8 @@ A snackbar takes one action. A press runs `onAction` and then dismisses the snac
 <SnackExample
   name="Root Native Snackbar — Action"
   code={`
-  import { Button, PortalHost, SnackbarProvider, useSnackbar } from '@rootnative/components'
-  import { mdiResolver } from '@rootnative/components/mdi'
+  import { Button, PortalHost, SnackbarProvider, useSnackbar } from '@rootnative/material3'
+  import { mdiResolver } from '@rootnative/material3/mdi'
   import { ThemeProvider } from '@rootnative/core'
   import { SafeAreaProvider } from 'react-native-safe-area-context'
   import { View } from 'react-native'
@@ -153,7 +153,7 @@ what sits **on top** of them: a FAB or a bottom navigation bar.
 For a FAB, `snackbarOffsetFor(height)` does that arithmetic, and `FAB_SIZES` gives the height:
 
 ```tsx
-import { FAB_SIZES, snackbarOffsetFor } from '@rootnative/components'
+import { FAB_SIZES, snackbarOffsetFor } from '@rootnative/material3'
 
 snackbarOffsetFor(FAB_SIZES.baseline) // 56 + 16 = 72
 ```
@@ -168,7 +168,7 @@ its height is the offset as it is. Don't pass it through `snackbarOffsetFor`: th
 16dp margin of a FAB and leaves a 32dp gap. Raise the offset where you render the bar:
 
 ```tsx
-import { NAVIGATION_BAR_HEIGHT, NavigationBar, useSnackbarOffset } from '@rootnative/components'
+import { NAVIGATION_BAR_HEIGHT, NavigationBar, useSnackbarOffset } from '@rootnative/material3'
 
 function BottomNav() {
   useSnackbarOffset(NAVIGATION_BAR_HEIGHT)
@@ -197,7 +197,7 @@ So the constant lives next to the component that decides it, not in the app root
 files away:
 
 ```tsx
-import { FAB, FAB_SIZES, snackbarOffsetFor, useSnackbarOffset } from '@rootnative/components'
+import { FAB, FAB_SIZES, snackbarOffsetFor, useSnackbarOffset } from '@rootnative/material3'
 
 function ComposeScreen() {
   useSnackbarOffset(snackbarOffsetFor(FAB_SIZES.baseline))

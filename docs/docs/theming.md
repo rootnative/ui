@@ -15,11 +15,12 @@ Wrap your app with `ThemeProvider` to supply the MD3 theme:
 
 ```tsx
 import { ThemeProvider } from '@rootnative/core'
+import { lightTheme } from '@rootnative/material3/theme'
 
 export default function App() {
   return (
-    <ThemeProvider>
-      {/* All components use the default light theme */}
+    <ThemeProvider theme={lightTheme}>
+      {/* All components use the light theme */}
     </ThemeProvider>
   )
 }
@@ -27,16 +28,21 @@ export default function App() {
 
 `ThemeProvider` also takes `iconResolver`, which renders string icon names
 such as `leadingIcon="check"`. Pass `mdiResolver` from
-`@rootnative/components/mdi` for MaterialDesignIcons, or your own resolver.
+`@rootnative/material3/mdi` for MaterialDesignIcons, or your own resolver.
 See the [Icons guide](./icons.md). The examples on this page leave it out
 because they show the theme props only.
+
+If you copy the components with the CLI, import the themes from
+[your own theme file](./cli.md#the-theme-file), `@/lib/rootnative-theme`, in place of
+`@rootnative/material3/theme`.
 
 ### Dark mode
 
 Pass the built-in dark theme:
 
 ```tsx
-import { ThemeProvider, darkTheme } from '@rootnative/core'
+import { ThemeProvider } from '@rootnative/core'
+import { darkTheme } from '@rootnative/material3/theme'
 
 <ThemeProvider theme={darkTheme}>
   {/* Dark mode */}
@@ -47,7 +53,8 @@ To follow the system preference, pass both themes as a `{ light, dark }` pair.
 The provider reads the OS setting and keeps following it as it changes:
 
 ```tsx
-import { ThemeProvider, lightTheme, darkTheme } from '@rootnative/core'
+import { ThemeProvider } from '@rootnative/core'
+import { lightTheme, darkTheme } from '@rootnative/material3/theme'
 
 export default function App() {
   return (
@@ -71,7 +78,7 @@ To hide the light page from that reader, see
 `createMaterialTheme()` returns a pair already, so rename on destructure:
 
 ```tsx
-import { createMaterialTheme } from '@rootnative/core/create-theme'
+import { createMaterialTheme } from '@rootnative/material3/create-theme'
 
 const { lightTheme: light, darkTheme: dark } = createMaterialTheme('#006A6A')
 
@@ -227,7 +234,7 @@ dark color scheme:
 CSS to the HTML shell. With Expo Router, the shell is `app/+html.tsx`:
 
 ```tsx
-import { darkTheme } from '@rootnative/core'
+import { darkTheme } from '@rootnative/material3/theme'
 import {
   schemeGuardCss,
   schemeGuardScript,
@@ -396,7 +403,7 @@ its own theme, for example the colors of an image:
 
 ```tsx
 import { ThemeProvider } from '@rootnative/core'
-import { createMaterialTheme } from '@rootnative/core/create-theme'
+import { createMaterialTheme } from '@rootnative/material3/create-theme'
 import { useMemo, type ReactNode } from 'react'
 
 function ImageTheme({ seed, children }: { seed: string; children: ReactNode }) {
@@ -458,8 +465,8 @@ same way it inherits from a real parent.
 Spread the base theme and override individual tokens:
 
 ```tsx
-import { lightTheme } from '@rootnative/core'
-import type { MaterialTheme } from '@rootnative/core'
+import { lightTheme } from '@rootnative/material3/theme'
+import type { MaterialTheme } from '@rootnative/material3/theme'
 
 const brandTheme: MaterialTheme = {
   ...lightTheme,
@@ -505,18 +512,18 @@ types: a type alias is what lets a closed `Colors` still satisfy the
 
 ### Generate a theme from a seed color
 
-`createMaterialTheme` runs on [`@material/material-color-utilities`](https://www.npmjs.com/package/@material/material-color-utilities), which is **bundled inside `@rootnative/core`**. There is nothing to install. It lives behind the `@rootnative/core/create-theme` subpath. An import of `@rootnative/core` alone never loads it, so a project that defines its themes by hand doesn't carry it.
+`createMaterialTheme` runs on [`@material/material-color-utilities`](https://www.npmjs.com/package/@material/material-color-utilities), which comes **bundled with the library**. There is nothing to install. Only the `@rootnative/material3/create-theme` subpath loads it, so a project that defines its themes by hand doesn't carry it.
 
 The subpath also imports nothing from `react-native`, so it runs in plain Node. You can print a palette from a script, check a theme in CI, or feed the roles to a design-token pipeline:
 
 ```bash
-node -e "import('@rootnative/core/create-theme').then(({ createMaterialTheme }) => console.log(createMaterialTheme('#006A6A').lightTheme.colors))"
+node -e "import('@rootnative/material3/create-theme').then(({ createMaterialTheme }) => console.log(createMaterialTheme('#006A6A').lightTheme.colors))"
 ```
 
 It makes a complete MD3 light and dark theme from one hex color, with Google's HCT color space. It derives all 49 color roles for you:
 
 ```tsx
-import { createMaterialTheme } from '@rootnative/core/create-theme'
+import { createMaterialTheme } from '@rootnative/material3/create-theme'
 import { ThemeProvider } from '@rootnative/core'
 
 const { lightTheme, darkTheme } = createMaterialTheme('#006A6A')
@@ -619,8 +626,8 @@ First, make the theme:
 
 ```tsx
 import { ThemeProvider } from '@rootnative/core'
-import type { MaterialTheme } from '@rootnative/core'
-import { createMaterialTheme } from '@rootnative/core/create-theme'
+import type { MaterialTheme } from '@rootnative/material3/theme'
+import { createMaterialTheme } from '@rootnative/material3/create-theme'
 
 const { lightTheme, darkTheme } = createMaterialTheme('#006A6A', {
   surfaceTone: 'neutral',
@@ -678,7 +685,7 @@ import {
   Dialog,
   Menu,
   TextField,
-} from '@rootnative/components'
+} from '@rootnative/material3'
 import { useTheme } from '@rootnative/core'
 import { useState } from 'react'
 
@@ -740,11 +747,9 @@ To change more than that, copy the source of a component into your app and edit 
 
 ### Dynamic color
 
-On Android 12 and later, the system makes a color palette from the wallpaper, or the user picks one in Settings. Material Design calls this dynamic color, and Android calls it Material You. `@rootnative/dynamic-color` gives that palette to your themes. It's an optional package.
+On Android 12 and later, the system makes a color palette from the wallpaper, or the user picks one in Settings. Material Design calls this dynamic color, and Android calls it Material You. The `@rootnative/material3/dynamic-color` subpath gives that palette to your themes.
 
-<PackageManagerTabs cmd="npm install @rootnative/dynamic-color" />
-
-The package reads the palette through the native module of [`@expo/ui`](https://docs.expo.dev/versions/latest/sdk/ui/), so install that too:
+It reads the palette through the native module of [`@expo/ui`](https://docs.expo.dev/versions/latest/sdk/ui/), so install that package:
 
 ```bash
 npx expo install @expo/ui
@@ -755,8 +760,9 @@ Expo Go has the native module built in. A development build or a release build g
 Pass your light and dark themes to `useDynamicTheme`, and give the result to `ThemeProvider`:
 
 ```tsx
-import { ThemeProvider, darkTheme, lightTheme } from '@rootnative/core'
-import { useDynamicTheme } from '@rootnative/dynamic-color'
+import { ThemeProvider } from '@rootnative/core'
+import { darkTheme, lightTheme } from '@rootnative/material3/theme'
+import { useDynamicTheme } from '@rootnative/material3/dynamic-color'
 
 export default function Root() {
   const theme = useDynamicTheme({ light: lightTheme, dark: darkTheme })
@@ -792,12 +798,13 @@ Android has no system palette for the error roles. `error`, `onError`, `errorCon
 `isDynamicColorAvailable()` tells you if the device has a system palette. Use it to show a setting only where it does something:
 
 ```tsx
-import { Switch } from '@rootnative/components'
-import { ThemeProvider, darkTheme, lightTheme } from '@rootnative/core'
+import { Switch } from '@rootnative/material3'
+import { ThemeProvider } from '@rootnative/core'
+import { darkTheme, lightTheme } from '@rootnative/material3/theme'
 import {
   isDynamicColorAvailable,
   useDynamicTheme,
-} from '@rootnative/dynamic-color'
+} from '@rootnative/material3/dynamic-color'
 import { useState } from 'react'
 
 const brand = { light: lightTheme, dark: darkTheme }
@@ -824,7 +831,7 @@ export default function Root() {
 
 #### Bundle size with Expo Router
 
-Expo Router loads `@expo/ui` for `Stack.Toolbar` on Android when the package is installed. That adds about 320 KB to the Android bundle, also when your app has no `Stack.Toolbar`. `@rootnative/dynamic-color` itself reads only the native module, and adds almost nothing.
+Expo Router loads `@expo/ui` for `Stack.Toolbar` on Android when the package is installed. That adds about 320 KB to the Android bundle, also when your app has no `Stack.Toolbar`. The `dynamic-color` subpath itself reads only the native module, and adds almost nothing.
 
 If your app doesn't use `Stack.Toolbar`, this rule in `metro.config.js` leaves `@expo/ui` out of Expo Router:
 
@@ -852,13 +859,14 @@ With the rule, `Stack.Toolbar` on Android asks you to install `@expo/ui`. Your o
 
 ### Access theme values
 
-Use the `useTheme` hook in any component:
+Use the `useTheme` hook in any component, with the type of your theme:
 
 ```tsx
 import { useTheme } from '@rootnative/core'
+import type { MaterialTheme } from '@rootnative/material3/theme'
 
 function MyComponent() {
-  const theme = useTheme()
+  const theme = useTheme<MaterialTheme>()
   return (
     <View style={{ backgroundColor: theme.colors.surface }}>
       <Text style={{ color: theme.colors.onSurface }}>Hello</Text>
@@ -872,7 +880,8 @@ function MyComponent() {
 The [`roundness` option](#spec-aligned-options) of `createMaterialTheme` is the usual way to reshape the corners, but it's a seed-color API. When you override an existing theme instead, `applyRoundness(multiplier)` returns the same scaled `Shape` object on its own:
 
 ```tsx
-import { applyRoundness, defineTheme, lightTheme } from '@rootnative/core'
+import { defineTheme } from '@rootnative/core'
+import { applyRoundness, lightTheme } from '@rootnative/material3/theme'
 
 const sharp = defineTheme({
   ...lightTheme,
@@ -888,7 +897,7 @@ The theme engine isn't tied to MD3. `ThemeProvider`, the light and dark pair,
 `useThemeMode`, the storage, and `useTheme<T>()` work with any color role names
 and any typography role names.
 
-The components in `@rootnative/components` are MD3 components. Each one reads
+The components in `@rootnative/material3` are MD3 components. Each one reads
 the MD3 color roles (`primary`, `surface`, `onSurface`, ...) and the MD3
 typography roles (`bodyLarge`, `labelLarge`, ...) from the theme. So there are
 three cases:
@@ -999,8 +1008,9 @@ To use the library components and your own tokens together, extend
 the theme root:
 
 ```tsx
-import { defineTheme, lightTheme } from '@rootnative/core'
-import type { MaterialTheme } from '@rootnative/core'
+import { defineTheme } from '@rootnative/core'
+import { lightTheme } from '@rootnative/material3/theme'
+import type { MaterialTheme } from '@rootnative/material3/theme'
 
 interface AppTheme extends MaterialTheme {
   status: { success: string; onSuccess: string }
@@ -1034,7 +1044,8 @@ Put an MD3 theme under the `material` key of each custom theme. The library
 components read that key, and your components read the root of the theme:
 
 ```tsx
-import { ThemeProvider, darkTheme, lightTheme } from '@rootnative/core'
+import { ThemeProvider } from '@rootnative/core'
+import { darkTheme, lightTheme } from '@rootnative/material3/theme'
 
 const themes = {
   light: { ...brandLight, material: lightTheme },
@@ -1096,7 +1107,7 @@ Each theme has `colors` and `typography`. The other groups are part of
 
 | Goal | API |
 |------|-----|
-| Use MD3 defaults | `<ThemeProvider>` |
+| Use MD3 defaults | `<ThemeProvider theme={lightTheme}>` |
 | Dark mode | `<ThemeProvider theme={darkTheme}>` |
 | Follow the OS light/dark setting | `<ThemeProvider theme={{ light, dark }}>` |
 | Let the user switch theme | `const { scheme, setMode } = useThemeMode()` |
@@ -1105,7 +1116,7 @@ Each theme has `colors` and `typography`. The other groups are part of
 | Give one part of the app its own colors | A nested `<ThemeProvider theme={{ light, dark }}>`; see [Nested providers](#nested-providers) |
 | No light page for dark readers of a static export | `schemeGuardScript()` and `schemeGuardCss()` in `+html.tsx`; see [The first paint of a static export](#the-first-paint-of-a-static-export) |
 | Override a few MD3 colors | Spread `lightTheme` and override |
-| Branded MD3 theme from one color | `import { createMaterialTheme } from '@rootnative/core/create-theme'` |
+| Branded MD3 theme from one color | `import { createMaterialTheme } from '@rootnative/material3/create-theme'` |
 | Custom font | `createMaterialTheme('#color', { fontFamily: 'Inter' })`; see [Fonts](./fonts.md) |
 | Switch MD3 variant | `createMaterialTheme('#color', { variant: 'vibrant' })` |
 | High-contrast accessibility | `createMaterialTheme('#color', { contrastLevel: 'high' })` |

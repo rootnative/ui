@@ -1,5 +1,6 @@
-import { ThemeProvider, darkTheme, lightTheme } from '@rootnative/core'
+import { ThemeProvider } from '@rootnative/core'
 import type { BaseTheme } from '@rootnative/core'
+import { darkTheme, lightTheme } from '@rootnative/core/material'
 import {
   __resetWarnOnceForTests,
   renderWithTheme,

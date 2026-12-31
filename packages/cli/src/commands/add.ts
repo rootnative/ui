@@ -1,3 +1,4 @@
+import path from 'node:path'
 import chalk from 'chalk'
 import prompts from 'prompts'
 import { readConfig } from '../lib/config'
@@ -73,6 +74,12 @@ export async function addCommand(
       (u) => resolution.utilFileNames[u] ?? u,
     )
     console.log(`  ${fileNames.join(', ')}`)
+  }
+
+  if (resolution.theme) {
+    logger.break()
+    console.log(chalk.bold('Theme file, if you have none yet:'))
+    console.log(`  ${path.posix.basename(resolution.theme)}`)
   }
 
   const npmDeps = Object.keys(resolution.npmDependencies)

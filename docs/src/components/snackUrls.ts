@@ -98,10 +98,10 @@ interface LocalModule {
  */
 const LOCAL_MODULES: LocalModule[] = [
   {
-    module: '@rootnative/components/mdi',
+    module: '@rootnative/material3/mdi',
     file: 'mdi.js',
-    contents: `// Snack can't load '@rootnative/components/mdi' yet. This file draws the same
-// icons. In your app, import mdiResolver from '@rootnative/components/mdi'.
+    contents: `// Snack can't load '@rootnative/material3/mdi' yet. This file draws the same
+// icons. In your app, import mdiResolver from '@rootnative/material3/mdi'.
 import { MaterialCommunityIcons } from '@expo/vector-icons'
 
 export function mdiResolver(name, props) {
@@ -137,6 +137,14 @@ export {
   },
 ]
 
+/**
+ * `@rootnative/material3` only re-exports `@rootnative/components`. Snack makes
+ * a bundle of each package, so a Snack imports the package with the code.
+ */
+const SNACK_PACKAGES: Record<string, string> = {
+  '@rootnative/material3': '@rootnative/components',
+}
+
 /** Removes the indent a sample has from its place in the MDX file. */
 function dedent(code: string): string {
   const lines = code.replace(/^\n+|\s+$/g, '').split('\n')
@@ -157,6 +165,12 @@ function toSnackFiles(source: string): Record<string, SnackFile> {
     const localPath = `'./${local.file.replace(/\.js$/, '')}'`
     for (const text of quoted) app = app.split(text).join(localPath)
     files[local.file] = { type: 'CODE', contents: local.contents }
+  }
+
+  for (const [name, target] of Object.entries(SNACK_PACKAGES)) {
+    for (const quote of ["'", '"']) {
+      app = app.split(quote + name + quote).join(quote + target + quote)
+    }
   }
 
   return {

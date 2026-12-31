@@ -18,8 +18,8 @@ Put the host outside `Layout`, not inside it. Each overlay pads its own safe-are
 <SnackExample
   name="Root Native Portal — Setup"
   code={`
-  import { PortalHost, Typography } from '@rootnative/components'
-  import { mdiResolver } from '@rootnative/components/mdi'
+  import { PortalHost, Typography } from '@rootnative/material3'
+  import { mdiResolver } from '@rootnative/material3/mdi'
   import { ThemeProvider } from '@rootnative/core'
   import { SafeAreaProvider } from 'react-native-safe-area-context'
   import { View } from 'react-native'
@@ -45,8 +45,8 @@ Put the host outside `Layout`, not inside it. Each overlay pads its own safe-are
 <SnackExample
   name="Root Native Portal — Usage"
   code={`
-  import { Button, Portal, PortalHost, Typography } from '@rootnative/components'
-  import { mdiResolver } from '@rootnative/components/mdi'
+  import { Button, Portal, PortalHost, Typography } from '@rootnative/material3'
+  import { mdiResolver } from '@rootnative/material3/mdi'
   import { ThemeProvider } from '@rootnative/core'
   import { SafeAreaProvider } from 'react-native-safe-area-context'
   import { useState } from 'react'
@@ -157,7 +157,7 @@ Portals in the same host stack by ascending `priority`. A tie falls back to the 
 The gaps of 100 points are intentional. Put a custom overlay between two layers with `PORTAL_LAYERS.dialog + 1`, with no change to the other numbers.
 
 ```tsx
-import { Portal, PORTAL_LAYERS } from '@rootnative/components'
+import { Portal, PORTAL_LAYERS } from '@rootnative/material3'
 
 <Portal priority={PORTAL_LAYERS.dialog}>
   <MyDialog />
@@ -187,7 +187,7 @@ Two rules follow from that:
 The name of the root host is exported as `DEFAULT_PORTAL_HOST` (the string `'default'`). Code that targets it explicitly, or compares against it, can import the constant instead of the literal:
 
 ```tsx
-import { DEFAULT_PORTAL_HOST } from '@rootnative/components/portal'
+import { DEFAULT_PORTAL_HOST } from '@rootnative/material3/portal'
 
 <Portal hostName={DEFAULT_PORTAL_HOST}>{overlay}</Portal>
 ```

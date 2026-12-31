@@ -211,7 +211,7 @@ export function SearchBar({
   if (onLeadingIconPress && !leadingIconAccessibilityLabel) {
     warnOnce(
       'search-bar-leading-button-without-label',
-      '[@rootnative/components] <SearchBar> makes the leading icon a button ' +
+      '[rootnative] <SearchBar> makes the leading icon a button ' +
         'when `onLeadingIconPress` is set, and a screen reader cannot name an ' +
         'icon-only button. Pass `leadingIconAccessibilityLabel`.',
     )

@@ -34,6 +34,7 @@ body:
       label: Package
       options:
         - '@rootnative/core'
+        - '@rootnative/material3'
         - '@rootnative/components'
         - New package
     validations:

@@ -123,7 +123,7 @@ One small component solves both. It gives each tab its own `PortalHost` and
 `SnackbarProvider`, and it corrects the bottom inset on Android:
 
 ```tsx title="components/TabScreen.tsx"
-import { PortalHost, SnackbarProvider } from '@rootnative/components'
+import { PortalHost, SnackbarProvider } from '@rootnative/material3'
 import type { ReactNode } from 'react'
 import { Platform } from 'react-native'
 import {
@@ -157,7 +157,7 @@ import {
   snackbarOffsetFor,
   useSnackbar,
   useSnackbarOffset,
-} from '@rootnative/components'
+} from '@rootnative/material3'
 import { Platform, ScrollView } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { TabScreen } from '../../components/TabScreen'

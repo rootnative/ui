@@ -12,7 +12,7 @@ Root Native UI uses the platform-default fonts by default: Roboto on Android, Sy
 The easiest way to use a custom font is the `fontFamily` option of `createMaterialTheme`:
 
 ```tsx
-import { createMaterialTheme } from '@rootnative/core/create-theme'
+import { createMaterialTheme } from '@rootnative/material3/create-theme'
 import { ThemeProvider } from '@rootnative/core'
 
 const { lightTheme, darkTheme } = createMaterialTheme('#006A6A', {
@@ -45,7 +45,7 @@ npx expo install expo-font
 import { useFonts } from 'expo-font'
 import { Slot } from 'expo-router'
 import { ThemeProvider } from '@rootnative/core'
-import { createMaterialTheme } from '@rootnative/core/create-theme'
+import { createMaterialTheme } from '@rootnative/material3/create-theme'
 
 const { lightTheme } = createMaterialTheme('#006A6A', {
   fontFamily: 'Inter',
@@ -79,7 +79,7 @@ npx expo install @expo-google-fonts/inter expo-font
 import { useFonts, Inter_400Regular, Inter_500Medium } from '@expo-google-fonts/inter'
 import { Slot } from 'expo-router'
 import { ThemeProvider } from '@rootnative/core'
-import { createMaterialTheme } from '@rootnative/core/create-theme'
+import { createMaterialTheme } from '@rootnative/material3/create-theme'
 
 const { lightTheme } = createMaterialTheme('#006A6A', {
   fontFamily: 'Inter_400Regular',
@@ -108,8 +108,8 @@ export default function RootLayout() {
 If your font files use a separate family name per weight (common with Google Fonts), you can override single typography styles:
 
 ```tsx
-import { lightTheme } from '@rootnative/core'
-import type { MaterialTheme } from '@rootnative/core'
+import { lightTheme } from '@rootnative/material3/theme'
+import type { MaterialTheme } from '@rootnative/material3/theme'
 
 const theme: MaterialTheme = {
   ...lightTheme,

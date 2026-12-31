@@ -20,7 +20,7 @@ build or a dev server without it failed in a specific way. The
 Install the library and its peers. `react-native` is a type and peer
 dependency only; `react-native-web` is what runs.
 
-<PackageManagerTabs cmd="npm install @rootnative/core @rootnative/components react react-dom react-native react-native-web react-native-reanimated react-native-worklets react-native-safe-area-context react-native-svg" />
+<PackageManagerTabs cmd="npm install @rootnative/core @rootnative/material3 react react-dom react-native react-native-web react-native-reanimated react-native-worklets react-native-safe-area-context react-native-svg" />
 
 Then the Babel toolchain that compiles the worklets:
 
@@ -79,14 +79,14 @@ reads `__DEV__` and `process.env.NODE_ENV`, which Metro defines.
 ### 5. Choose an icon set
 
 A string icon name needs an `iconResolver` on `ThemeProvider`. Only the
-`@rootnative/components/mdi` subpath imports an icon font package, so the
+`@rootnative/material3/mdi` subpath imports an icon font package, so the
 choice is yours and no alias is needed:
 
 - **MaterialDesignIcons.** Install `@react-native-vector-icons/material-design-icons` and
   `expo-font`. Both work on the web without the rest of Expo; the package loads
   its font through `expo-font` when `globalThis.expo` exists, and embeds it
   from its `/static` export otherwise. Pass `mdiResolver` from
-  `@rootnative/components/mdi`.
+  `@rootnative/material3/mdi`.
 - **Your own icons.** Register an `iconResolver` on `ThemeProvider` (see
   [Icons](./icons.md#global-configure-an-iconresolver)) and do not install
   the icon package. No module in the bundle imports it.
@@ -253,9 +253,10 @@ only when your own code calls `useSafeAreaInsets`, or when the page needs the
 `env(safe-area-inset-*)` values of a notched device.
 
 ```tsx title="src/App.tsx"
-import { PortalHost } from '@rootnative/components/portal'
-import { SnackbarProvider } from '@rootnative/components/snackbar'
-import { ThemeProvider, darkTheme, lightTheme } from '@rootnative/core'
+import { PortalHost } from '@rootnative/material3/portal'
+import { SnackbarProvider } from '@rootnative/material3/snackbar'
+import { ThemeProvider } from '@rootnative/core'
+import { darkTheme, lightTheme } from '@rootnative/material3/theme'
 
 export function App() {
   return (
@@ -300,7 +301,7 @@ drag regions, keyboard focus, Reduce motion, and the packaged build.
 | `vite dev` stops at start: `Error during dependency optimization`, `Flow is not supported` in `react-native/Libraries/...` | The dev pre-bundle does not read `resolve.extensions` | [The Vite dev server](#the-vite-dev-server): add `resolve.extensions` to `optimizeDeps.rolldownOptions` |
 | `vite build` works, but `vite dev` shows a blank page and ``[Reanimated] `useAnimatedStyle` was used without a dependency array or Babel plugin`` | The dev pre-bundle does not run the worklets plugin | [The Vite dev server](#the-vite-dev-server): add the plugin to `optimizeDeps.rolldownOptions` |
 | `ReferenceError: global is not defined` | No define for `global` | Step 4 |
-| `Unable to resolve @react-native-vector-icons/material-design-icons` | The app imports `@rootnative/components/mdi` | Step 5: install the package, or pass your own `iconResolver` and drop the import |
+| `Unable to resolve @react-native-vector-icons/material-design-icons` | The app imports `@rootnative/material3/mdi` | Step 5: install the package, or pass your own `iconResolver` and drop the import |
 | MDI glyphs render as `?` or as empty squares | `@expo/vector-icons` and `@react-native-vector-icons/*` both register the font | Remove `@expo/vector-icons`; run `npx @react-native-vector-icons/codemod` on app code that imports it |
 | A string icon renders nothing, and the console shows `no iconResolver is set` | `ThemeProvider` has no `iconResolver` | Step 5 |
 | `No safe area value available` on a blank page | A version before the web fallback | Update `@rootnative/components`: older versions threw on the web without a `SafeAreaProvider` |

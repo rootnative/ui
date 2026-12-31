@@ -1,4 +1,4 @@
-import type { Colors } from '@rootnative/core'
+import type { Colors } from '@rootnative/core/material'
 
 /**
  * The Material Design 3 color roles that Android gives. Android has no

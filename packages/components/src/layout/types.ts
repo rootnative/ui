@@ -1,8 +1,5 @@
-import type {
-  Breakpoint,
-  BreakpointValues,
-  MaterialTheme,
-} from '@rootnative/core'
+import type { Breakpoint, BreakpointValues } from '@rootnative/core'
+import type { MaterialTheme } from '@rootnative/core/material'
 import type { ViewProps, ViewStyle } from 'react-native'
 
 // React Native 0.88 no longer exports `FlexAlignType`.

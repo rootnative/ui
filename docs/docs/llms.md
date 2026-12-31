@@ -22,10 +22,9 @@ Every published package ships its own `llms.txt`. It matches the **exact install
 
 | Path | Contents |
 | --- | --- |
-| `node_modules/@rootnative/components/llms.txt` | All component props |
+| `node_modules/@rootnative/material3/llms.txt` | All component props, the MD3 themes, and the dynamic color |
 | `node_modules/@rootnative/core/llms.txt` | The theme system API and types |
 | `node_modules/@rootnative/icons/llms.txt` | The icon-library adapters (Lucide, Phosphor, react-native-vector-icons) |
-| `node_modules/@rootnative/dynamic-color/llms.txt` | Material You dynamic color: the system color palette of Android 12 and later |
 | `node_modules/@rootnative/seo/llms.txt` | The SEO checklist and the head, schema, react, expo-router and node APIs |
 | `node_modules/@rootnative/cli/llms.txt` | The CLI commands |
 
@@ -40,7 +39,7 @@ A project from `npx rootnative create` already has a `CLAUDE.md` with this point
 
 This project uses Root Native UI (`@rootnative/*`). LLM-optimized docs:
 
-- `node_modules/@rootnative/components/llms.txt` — all component props for the exact installed version (works offline)
+- `node_modules/@rootnative/material3/llms.txt` — all component props for the exact installed version (works offline)
 - `node_modules/@rootnative/core/llms.txt` — theme system API (`ThemeProvider`, `useTheme`, `defineTheme`)
 - https://rootnative.org/ui/llms.txt — hosted overview (latest release)
 - https://rootnative.org/ui/llms-full.txt — hosted complete API reference (latest release)

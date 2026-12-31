@@ -52,7 +52,7 @@ export function MenuGroup({
   if (variant !== 'vertical') {
     warnOnce(
       'menu-group-baseline',
-      '[@rootnative/components] <Menu.Group> works in a vertical menu only. ' +
+      '[rootnative] <Menu.Group> works in a vertical menu only. ' +
         'A baseline menu renders the children of the group, with no label.',
     )
     return <>{children}</>

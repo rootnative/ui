@@ -12,8 +12,8 @@ A multi-column grid that wraps its children into equal-width columns. It is buil
 <SnackExample
   name="Root Native Grid — Usage"
   code={`
-  import { Card, Grid, Typography } from '@rootnative/components'
-  import { mdiResolver } from '@rootnative/components/mdi'
+  import { Card, Grid, Typography } from '@rootnative/material3'
+  import { mdiResolver } from '@rootnative/material3/mdi'
   import { ThemeProvider } from '@rootnative/core'
   import { SafeAreaProvider } from 'react-native-safe-area-context'
   import { View } from 'react-native'
@@ -46,8 +46,8 @@ Grid wraps each child in a cell with `width: ${100 / columns}%`, so all columns 
 <SnackExample
   name="Root Native Grid — Column Counts"
   code={`
-  import { Button, Grid, IconButton, Typography } from '@rootnative/components'
-  import { mdiResolver } from '@rootnative/components/mdi'
+  import { Button, Grid, IconButton, Typography } from '@rootnative/material3'
+  import { mdiResolver } from '@rootnative/material3/mdi'
   import { ThemeProvider } from '@rootnative/core'
   import { SafeAreaProvider } from 'react-native-safe-area-context'
   import { View } from 'react-native'
@@ -87,8 +87,8 @@ where the count changes.
 <SnackExample
   name="Root Native Grid — Responsive Columns"
   code={`
-  import { Card, Grid, Typography } from '@rootnative/components'
-  import { mdiResolver } from '@rootnative/components/mdi'
+  import { Card, Grid, Typography } from '@rootnative/material3'
+  import { mdiResolver } from '@rootnative/material3/mdi'
   import { ThemeProvider } from '@rootnative/core'
   import { SafeAreaProvider } from 'react-native-safe-area-context'
   import { View } from 'react-native'
@@ -133,8 +133,8 @@ the column count, so it fills the row instead of an overflow.
 <SnackExample
   name="Root Native Grid — Spanning Cells"
   code={`
-  import { Card, Grid, Typography } from '@rootnative/components'
-  import { mdiResolver } from '@rootnative/components/mdi'
+  import { Card, Grid, Typography } from '@rootnative/material3'
+  import { mdiResolver } from '@rootnative/material3/mdi'
   import { ThemeProvider } from '@rootnative/core'
   import { SafeAreaProvider } from 'react-native-safe-area-context'
   import { View } from 'react-native'
@@ -174,7 +174,7 @@ directly. `Grid` looks through it, so each child still gets its own cell and
 still inherits its own delay:
 
 ```tsx
-import { Grid } from '@rootnative/components'
+import { Grid } from '@rootnative/material3'
 import { Motion, Stagger } from '@rootnative/inertia'
 
 <Grid columns={{ compact: 1, medium: 2 }} gap="md">

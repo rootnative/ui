@@ -22,7 +22,7 @@
  * wrong reason — a false green that looks identical to a real one. Hence
  * `renderWebSettled` and the explicit `flush()` after every event.
  */
-import { lightTheme } from '@rootnative/core'
+import { lightTheme } from '@rootnative/core/material'
 import { alphaColor, isFocusVisible } from '@rootnative/utils'
 import { act, createEvent, fireEvent, screen } from '@testing-library/react'
 import { useState } from 'react'

@@ -1,4 +1,4 @@
-import { applyRoundness, lightTheme } from '@rootnative/core'
+import { applyRoundness, lightTheme } from '@rootnative/core/material'
 import { alphaColor } from '@rootnative/utils'
 import { renderSettled, renderWithTheme } from '@rootnative/utils/test'
 import { screen, fireEvent } from '@testing-library/react-native'

@@ -45,6 +45,20 @@ describe('createThemeFamily', () => {
     expect(find(root, 'light')).toBe(root)
   })
 
+  it('returns its own default for the default theme of core', () => {
+    const { find, complete } = setup()
+    const read = jest.fn()
+    const root = Object.defineProperties({} as BaseTheme, {
+      [Symbol.for('rootnative.defaultTheme')]: { value: true },
+      brand: { enumerable: true, get: read },
+    })
+
+    expect(find(root, null)).toBe(light)
+    expect(find(root, 'dark')).toBe(dark)
+    expect(read).not.toHaveBeenCalled()
+    expect(complete).not.toHaveBeenCalled()
+  })
+
   it('returns the theme under the family key', () => {
     const { find, complete } = setup()
     const own = brandTheme('key')

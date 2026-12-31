@@ -1,4 +1,4 @@
-import type { Colors } from '@rootnative/core'
+import type { Colors } from '@rootnative/core/material'
 import { useMemo } from 'react'
 import type { ComponentType, ReactNode } from 'react'
 import type { StyleProp, TextProps, TextStyle } from 'react-native'

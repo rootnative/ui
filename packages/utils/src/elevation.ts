@@ -1,4 +1,4 @@
-import type { ElevationLevel } from '@rootnative/core'
+import type { ElevationLevel } from '@rootnative/core/material'
 import { Platform } from 'react-native'
 import { alphaColor } from './color'
 

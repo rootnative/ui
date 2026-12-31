@@ -25,13 +25,8 @@
  * all, so `Grid` renders its measured columns and every assertion passes
  * whether or not the hook is safe.
  */
-import {
-  ThemeProvider,
-  darkTheme,
-  lightTheme,
-  useTheme,
-  useWindowDimensions,
-} from '@rootnative/core'
+import { ThemeProvider, useTheme, useWindowDimensions } from '@rootnative/core'
+import { darkTheme, lightTheme } from '@rootnative/core/material'
 import { THEME_READY_ATTRIBUTE } from '@rootnative/core/static-export'
 import { act } from 'react'
 import { Text, View } from 'react-native'

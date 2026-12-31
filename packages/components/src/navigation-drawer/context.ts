@@ -20,7 +20,7 @@ export function useNavigationDrawerContext(
   const value = useContext(NavigationDrawerContext)
   if (!value) {
     throw new Error(
-      `[@rootnative/components] <${component}> must be rendered inside a <NavigationDrawer>.`,
+      `[rootnative] <${component}> must be rendered inside a <NavigationDrawer>.`,
     )
   }
   return value

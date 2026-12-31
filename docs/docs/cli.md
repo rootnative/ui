@@ -14,14 +14,14 @@ npx rootnative add button card
 
 ## Why use the CLI?
 
-With the standard `@rootnative/components` package, the components live in `node_modules`, and you import them as they are. The CLI takes a different approach:
+With the standard `@rootnative/material3` package, the components live in `node_modules`, and you import them as they are. The CLI takes a different approach:
 
 - **Full ownership**: the component source files live in your project, not in `node_modules`
 - **Customizable**: change the styles, change the behavior, or remove what you don't need
 - **No version lock-in**: you decide when to pull an update
 - **Tree-shake friendly**: only the components you use exist in your codebase
 
-The theme system (`@rootnative/core`) stays an npm dependency, so a theme update reaches you through npm.
+The theme provider (`@rootnative/core`) stays an npm dependency. The Material Design 3 theme is a file in your project, and you own that file too.
 
 ## Prerequisites
 
@@ -65,10 +65,11 @@ This copies the Button source files into your project and installs each required
 ```tsx
 import { ThemeProvider } from '@rootnative/core'
 import { Button } from '@/components/ui/button'
+import { lightTheme } from '@/lib/rootnative-theme'
 
 export default function App() {
   return (
-    <ThemeProvider>
+    <ThemeProvider theme={lightTheme}>
       <Button variant="filled" onPress={() => {}}>
         Press me
       </Button>
@@ -78,7 +79,7 @@ export default function App() {
 ```
 
 A string icon name such as `leadingIcon="check"` needs an `iconResolver` on
-`ThemeProvider`. A copy-paste project doesn't install `@rootnative/components`,
+`ThemeProvider`. A copy-paste project doesn't install `@rootnative/material3`,
 so it doesn't get `mdiResolver` from the npm package. Write the resolver in the
 project instead:
 
@@ -102,7 +103,7 @@ Expo, next to it. See the [Icons guide](./icons.md) for other icon sets.
 In a static web export (`web.output: 'static'`), this resolver causes a
 hydration mismatch. The icon set draws the glyph on the server, but on the
 client it draws nothing until the font loads. Render the icon with no name
-while the page hydrates, as `mdiResolver` from `@rootnative/components/mdi`
+while the page hydrates, as `mdiResolver` from `@rootnative/material3/mdi`
 does.
 
 ## Commands
@@ -192,7 +193,7 @@ npx rootnative add appbar
 | Flag | Description |
 |------|-------------|
 | `-y`, `--yes` | Skip prompts and use defaults |
-| `--force`, `-f` | Overwrite existing component and utility files |
+| `--force`, `-f` | Overwrite existing component and utility files. The theme file stays |
 | `--dry-run`, `-d` | Preview what would be installed without writing any files |
 | `--package-manager <pm>` | Package manager to use (npm, yarn, pnpm, bun) |
 
@@ -203,9 +204,10 @@ npx rootnative add appbar
 3. It shows a summary of what it will install: components, utilities, and npm packages.
 4. After your confirmation, it copies the utility files to your `lib/` directory. If a file is there already and differs, the CLI keeps yours and tells you. Pass `--force` to overwrite it, or run `update` with the component name to see the difference first.
 5. It generates a barrel file (`rootnative-utils.ts`) that re-exports only the utilities your installed components need.
-6. It fetches the component source files from the registry.
-7. It rewrites the import paths to match the alias configuration of your project.
-8. It installs each required npm package that you don't have yet. In an Expo project, `npx expo install` picks the versions of your SDK. Without Expo, the CLI takes the versions that fit your React Native version.
+6. It copies the [theme file](#the-theme-file) (`rootnative-theme.ts`) to your `lib/` directory, if you have none yet.
+7. It fetches the component source files from the registry.
+8. It rewrites the import paths to match the alias configuration of your project.
+9. It installs each required npm package that you don't have yet. In an Expo project, `npx expo install` picks the versions of your SDK. Without Expo, the CLI takes the versions that fit your React Native version.
 
 ### `update`
 
@@ -217,6 +219,8 @@ npx rootnative update --all
 ```
 
 Give a component name or `--all`. The CLI shows the difference for each file, and asks before it writes. An update overwrites your own changes in these files, also with `-y`, so read the difference with `--dry-run` first.
+
+The [theme file](#the-theme-file) is the exception. `update` adds it when you have none, and never changes yours. When yours differs from the registry, `update` prints the address of the registry's file, so you can compare the two.
 
 **Options:**
 
@@ -293,8 +297,9 @@ The checks:
 | Component integrity | Every installed component directory has an `index.ts`. Skipped without a config | warn |
 | Utility barrel | `rootnative-utils.ts` exists. Skipped without a config | warn |
 | Animation engine | `@rootnative/inertia` is installed — every animated component imports it — and its version is in the range of your `@rootnative/core`. A mismatch prints the install command that fixes it | fail |
-| Required peers | `react-native-svg` and `react-native-safe-area-context` are installed. Skipped when the project doesn't use `@rootnative/components` and no component that you added imports them | fail |
+| Required peers | `react-native-svg` and `react-native-safe-area-context` are installed. Skipped when the project doesn't use `@rootnative/material3` and no component that you added imports them | fail |
 | Optional peers | `@react-native-vector-icons/material-design-icons` status (needed only by `mdiResolver`) | warn |
+| Deprecated imports | No file imports a name that a later release removes, from `@rootnative/core` or `@rootnative/dynamic-color`. `doctor` prints the file, the line and the new import of each one. It also lists each `ThemeProvider` with no `theme` and each `useTheme()` with no type, because a later release removes both defaults. Skipped when your version of core deprecates nothing | warn |
 
 Only the `fail` rows count in the issue total of the summary line. The `info` rows never
 do, so `doctor` runs and exits with zero on a project straight out of `create`.
@@ -382,6 +387,7 @@ src/
     ├── rtl.ts                       ← RTL layout helpers
     ├── theme-family.ts              ← finds the MD3 theme of the provider
     ├── warn-once.ts                 ← development warnings
+    ├── rootnative-theme.ts          ← the MD3 light and dark theme, yours to edit
     └── rootnative-utils.ts          ← generated barrel (re-exports used utilities)
 ```
 
@@ -406,6 +412,30 @@ export type { IconSource } from './render-icon'
 export { transformOrigin, selectRTL } from './rtl'
 ```
 
+### The theme file
+
+`rootnative-theme.ts` holds the Material Design 3 theme: `lightTheme`, `darkTheme`,
+`defaultTopAppBarTokens`, `applyRoundness`, and the types such as `MaterialTheme` and
+`Colors`. The copied components read their types and their default values from it.
+
+The file is yours. Change a color in it, then give the themes to the provider:
+
+```tsx
+import { ThemeProvider } from '@rootnative/core'
+import { darkTheme, lightTheme } from '@/lib/rootnative-theme'
+
+<ThemeProvider theme={{ light: lightTheme, dark: darkTheme }}>
+  <App />
+</ThemeProvider>
+```
+
+No CLI command overwrites this file, also not `add --force`. To get the original again,
+delete the file and run `npx rootnative update --all`.
+
+`createMaterialTheme` isn't in the file, because its color engine is too big for a copy.
+To make a theme from one color, install `@rootnative/material3` and import it from
+`@rootnative/material3/create-theme`.
+
 ### Import rewriting
 
 The CLI rewrites the imports in the copied component files, so they work in your project:
@@ -414,6 +444,7 @@ The CLI rewrites the imports in the copied component files, so they work in your
 |---------------------------|-------------|
 | `from '@rootnative/core'` | Unchanged (npm package) |
 | `from '@rootnative/inertia'` | Unchanged (npm package) |
+| `from '@rootnative/core/material'` | `from '@/lib/rootnative-theme'` |
 | `from '@rootnative/utils'` | `from '@/lib/rootnative-utils'` |
 | `from '../icon-button'` | `from '@/components/ui/icon-button'` |
 | `from '../internal/useStateLayer'` | `from './useStateLayer'` (flattened into the directory of the component) |
@@ -471,12 +502,12 @@ what `npx rootnative list` prints, because both read the same registry.
 
 ## Comparison with npm packages
 
-| | CLI (`npx rootnative add`) | npm (`@rootnative/components`) |
+| | CLI (`npx rootnative add`) | npm (`@rootnative/material3`) |
 |---|---|---|
 | Component code lives in | Your project (`src/`) | `node_modules/` |
 | Customization | Edit the source directly | Override through props and the theme only |
 | Updates | Run `add --force` again when you choose | `npm update` |
 | Bundle size | Only what you add | Tree-shaking at build time |
-| Setup | `npx rootnative init` | `pnpm add @rootnative/components` |
+| Setup | `npx rootnative init` | `pnpm add @rootnative/material3` |
 
-Both approaches use `@rootnative/core` for the theme. They are fully compatible, and you can mix them in one project.
+Both approaches use the `ThemeProvider` of `@rootnative/core`. They are fully compatible, and you can mix them in one project.

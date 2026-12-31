@@ -70,7 +70,7 @@ On the web, an Expo SDK 59 app uses `@rootnative/web`. Expo SDK 59 installs
 On the web, an Expo SDK 57 app uses `react-native-web`. `react-native-svg`
 15.15.4, the version of SDK 57, reads `Touchable` from React Native when it
 loads, and `@rootnative/web` doesn't have `Touchable` yet. The built output of
-`@rootnative/components` imports `react-native-svg`, so on `@rootnative/web`
+`@rootnative/material3` imports `react-native-svg`, so on `@rootnative/web`
 the web export of an SDK 57 app fails.
 
 On Expo SDK 57, install Reanimated 4.5.3 or later in a development build or a
@@ -100,7 +100,7 @@ match, it prints the install command that fixes them.
 
 ## Install packages
 
-<PackageManagerTabs cmd="npm install @rootnative/core @rootnative/components" />
+<PackageManagerTabs cmd="npm install @rootnative/core @rootnative/material3" />
 
 ### Peer dependencies
 
@@ -116,20 +116,21 @@ What each package does, and which one you can leave out:
 
 | Package | Status | Powers | Skip when |
 |---------|--------|--------|-----------|
+| `@rootnative/components` | **required** | The code of the components. `@rootnative/material3` exports it with the themes and the dynamic color | Never. Import from `@rootnative/material3`, not from this package. npm and pnpm install it for you. With Yarn, add it by hand |
 | `react-native-reanimated` | **required** | `@rootnative/inertia`, and through it `ThemeProvider`, the state-layer transitions, and the gesture-driven components (Slider, Switch) | Never. `ThemeProvider` imports `@rootnative/inertia`, and inertia imports Reanimated, so each app needs it |
 | `react-native-worklets` | **required** | The worklet runtime of Reanimated 4 | Never |
 | `react-native-safe-area-context` | **required** | Safe-area insets in AppBar, BottomAppBar, BottomSheet, Dialog, Layout, Menu, NavigationBar, NavigationDrawer, Portal, SearchView, SideSheet, Snackbar, Toolbar and Tooltip | Never |
-| `@react-native-vector-icons/material-design-icons` | optional | `mdiResolver` from `@rootnative/components/mdi`, the MaterialDesignIcons resolver for string icon names (`leadingIcon="check"`). On Expo it needs `expo-font` to load the font at run time | You pass your own `iconResolver`, or you never pass a string icon name. Only the `mdi` subpath imports the package, so a bundler without Expo needs no alias; see [Web without Expo](./web-without-expo.md#5-choose-an-icon-set) |
+| `@react-native-vector-icons/material-design-icons` | optional | `mdiResolver` from `@rootnative/material3/mdi`, the MaterialDesignIcons resolver for string icon names (`leadingIcon="check"`). On Expo it needs `expo-font` to load the font at run time | You pass your own `iconResolver`, or you never pass a string icon name. Only the `mdi` subpath imports the package, so a bundler without Expo needs no alias; see [Web without Expo](./web-without-expo.md#5-choose-an-icon-set) |
 | `react-native-svg` | **required** | CircularProgress and LoadingIndicator | Never |
-| `@rootnative/inertia` | **required** | Every animation in the library: the [motion tokens](./motion.md), the state layers, and the gesture-driven components | Never. It's a required peer of both `@rootnative/core` and `@rootnative/components`, so npm and pnpm install it for you. Only with Yarn do you add it by hand |
+| `@rootnative/inertia` | **required** | Every animation in the library: the [motion tokens](./motion.md), the state layers, and the gesture-driven components | Never. It's a required peer of both `@rootnative/core` and `@rootnative/material3`, so npm and pnpm install it for you. Only with Yarn do you add it by hand |
 
-> **Keep `react-native-safe-area-context` and `react-native-svg` installed, also when you use none of their components.** An import from the root entry, `@rootnative/components`, loads both. Without them, Metro stops with `Unable to resolve module`.
+> **Keep `react-native-safe-area-context` and `react-native-svg` installed, also when you use none of their components.** An import from the root entry, `@rootnative/material3`, loads both. Without them, Metro stops with `Unable to resolve module`.
 
 > **Install one MaterialDesignIcons package, not two.** `@react-native-vector-icons/material-design-icons` and `@expo/vector-icons` register the same font, and with both the glyphs render as `?`. Expo [recommends the first one](https://expo.dev/blog/moving-away-from-expo-vector-icons), and `mdiResolver` uses it.
 
 > **Each app needs Reanimated and Worklets, also an app that shows only Typography.** `ThemeProvider` uses the `MotionConfig` of `@rootnative/inertia`, and that module imports Reanimated.
 
-[`createMaterialTheme`](./theming.md#generate-a-theme-from-a-seed-color) needs no extra install. `@rootnative/core` bundles the MD3 color engine (`@material/material-color-utilities`) behind the `@rootnative/core/create-theme` subpath. A project that defines its themes by hand never loads it.
+[`createMaterialTheme`](./theming.md#generate-a-theme-from-a-seed-color) needs no extra install. The MD3 color engine (`@material/material-color-utilities`) comes bundled behind the `@rootnative/material3/create-theme` subpath. A project that defines its themes by hand never loads it.
 
 `react-native-reanimated` is SDK-vetted, and Expo Go on SDK 58 links it already: its native code ships inside the Expo Go binary, so you need no custom dev client. You still install the JavaScript package yourself, and `npx expo install` picks the version that matches your SDK. Reanimated 4 runs on `react-native-worklets`, and that is why you install the two together. Root Native never calls Reanimated directly. It animates through [`@rootnative/inertia`](./motion.md), which sits on top of Reanimated.
 
@@ -137,7 +138,7 @@ What each package does, and which one you can leave out:
 >
 > **Vite, webpack, Electron and other bundlers without Metro** skip `node_modules` by default, so the plugin never reaches the library and nothing animates. [Web without Expo](./web-without-expo.md) has the include list and the full config.
 
-If you pass **string icon names** (for example `leadingIcon="check"`), register a resolver on `ThemeProvider`. For [`MaterialDesignIcons`](https://pictogrammers.com/library/mdi/) from `@react-native-vector-icons/material-design-icons` (installed above), pass `mdiResolver` from `@rootnative/components/mdi`, as the setup below shows. Without a resolver, a string name renders nothing, and the library logs one warning. See the [Icons guide](./icons.md) for details.
+If you pass **string icon names** (for example `leadingIcon="check"`), register a resolver on `ThemeProvider`. For [`MaterialDesignIcons`](https://pictogrammers.com/library/mdi/) from `@react-native-vector-icons/material-design-icons` (installed above), pass `mdiResolver` from `@rootnative/material3/mdi`, as the setup below shows. Without a resolver, a string name renders nothing, and the library logs one warning. See the [Icons guide](./icons.md) for details.
 
 To use [Lucide](https://lucide.dev), [Phosphor](https://phosphoricons.com), or another vector-icon set as the default, install `@rootnative/icons`. It has the built-in adapter helpers:
 
@@ -148,7 +149,7 @@ To use [Lucide](https://lucide.dev), [Phosphor](https://phosphoricons.com), or a
 Wrap your root component in `ThemeProvider`. The `iconResolver` renders string icon names. `mdiResolver` is the MaterialDesignIcons resolver, and the [Icons guide](./icons.md) shows the others:
 
 ```tsx
-import { mdiResolver } from '@rootnative/components/mdi'
+import { mdiResolver } from '@rootnative/material3/mdi'
 import { ThemeProvider } from '@rootnative/core'
 
 export default function App() {
@@ -165,7 +166,7 @@ export default function App() {
 ```tsx
 // app/_layout.tsx
 import { Slot } from 'expo-router'
-import { mdiResolver } from '@rootnative/components/mdi'
+import { mdiResolver } from '@rootnative/material3/mdi'
 import { ThemeProvider } from '@rootnative/core'
 
 export default function RootLayout() {
@@ -184,13 +185,13 @@ export default function RootLayout() {
 Each component has its own subpath export, so the bundler can tree-shake the rest:
 
 ```tsx
-import { Button } from '@rootnative/components/button'
-import { Card } from '@rootnative/components/card'
-import { Typography } from '@rootnative/components/typography'
+import { Button } from '@rootnative/material3/button'
+import { Card } from '@rootnative/material3/card'
+import { Typography } from '@rootnative/material3/typography'
 ```
 
 You can also import from the root entry, but a subpath import is better:
 
 ```tsx
-import { Button, Card, Typography } from '@rootnative/components'
+import { Button, Card, Typography } from '@rootnative/material3'
 ```

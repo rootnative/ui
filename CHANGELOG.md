@@ -1,6 +1,6 @@
 # Changelog
 
-All `@rootnative/*` packages (`core`, `components`, `icons`,
+All `@rootnative/*` packages (`core`, `material3`, `components`, `icons`,
 `dynamic-color`, `cli`, and the `rootnative` binary) release together with
 a synced version, so this is a single changelog for the repo.
 
@@ -9,6 +9,90 @@ Versions follow modified semver: a breaking change bumps the middle digit
 
 When a release deprecates a name, your editor marks it. A deprecated
 function or object also prints one warning in development mode.
+
+## 0.2.4 — 2026-12-31
+
+**This release adds `@rootnative/material3`: everything for Material
+Design 3 in one package.** It has the components, the themes,
+`createMaterialTheme` and the Material You colors. The old imports of the
+themes still work, and they now print a warning in development. No breaking
+changes. Update the packages together:
+
+```bash
+npm install @rootnative/core@~0.2.4 @rootnative/components@~0.2.4 @rootnative/material3@~0.2.4
+```
+
+If you use `@rootnative/icons`, add `@rootnative/icons@~0.2.4`. If you copy
+the components with the CLI, run `npx rootnative@latest upgrade --all`
+instead. It replaces the copied files, so commit your own changes to them
+first.
+
+Then run `npx rootnative@latest doctor`. It lists each old import in your
+project, with the new one:
+
+| Old import | New import |
+| --- | --- |
+| `lightTheme`, `darkTheme`, `applyRoundness`, `MaterialTheme` and the other MD3 names from `@rootnative/core` | `@rootnative/material3/theme` |
+| `createMaterialTheme` from `@rootnative/core/create-theme` | `@rootnative/material3/create-theme` |
+| `useDynamicTheme` and the other names from `@rootnative/dynamic-color` | `@rootnative/material3/dynamic-color` |
+
+`ThemeProvider`, `useTheme` and `defineTheme` stay in `@rootnative/core`.
+
+**A later release has breaking changes.** Nothing breaks in this one, and you
+can change your code now:
+
+| What a later release breaks | What to do now |
+| --- | --- |
+| The old imports in the table above stop working | Use the new imports |
+| `useTheme()` gives no Material Design 3 theme when your app passes no `theme` to `ThemeProvider` | Write `<ThemeProvider theme={lightTheme}>`, or pass a `{ light, dark }` pair |
+| `useTheme()` with no type returns `BaseTheme`, so `theme.spacing.md` gives a type error | Write `useTheme<MaterialTheme>()` |
+| The components ignore the colors and the typography of a theme that isn't a Material Design 3 theme | Put a Material Design 3 theme under the `material` key of your theme |
+| The code of the components moves to `@rootnative/material3`. `@rootnative/components` stays, and re-exports it | Install `@rootnative/material3`, and import the components from it |
+
+`doctor` lists the first three. The components keep their default theme, so an
+app that never calls `useTheme` can leave `theme` out.
+
+- **Deprecated: the Material Design 3 names in the root of
+  `@rootnative/core`.** These are `lightTheme`, `darkTheme`,
+  `defaultTopAppBarTokens`, `applyRoundness`, `motionTransitions`, and types
+  such as `MaterialTheme` and `Colors`. Your editor marks each name. In
+  development, each value prints one warning when your code reads it. A later
+  release removes them.
+
+- **Deprecated: `createMaterialTheme` from `@rootnative/core/create-theme`.**
+  It works in the same way, and it prints one warning in development. A later
+  release removes it.
+
+- **Deprecated: the `@rootnative/dynamic-color` package.** Its functions
+  print one warning each in development. A later release removes the package.
+
+- **Deprecated: the default theme of `useTheme`.** With no `theme` on a
+  `ThemeProvider` above it, `useTheme()` returns the light Material Design 3
+  theme. In development, it now prints one warning when your code reads that
+  theme. A later release removes the default.
+
+- **New: `@rootnative/material3`.** It exports the components of
+  `@rootnative/components` from the same subpaths, such as
+  `@rootnative/material3/button`. `@rootnative/components` is a required peer
+  of it, because it still has the code. Imports from `@rootnative/components`
+  work as before, with no warning. For a new app, use
+  `@rootnative/material3`.
+
+- **New: the CLI copies the Material Design 3 theme into your project,** as
+  `rootnative-theme.ts` in your `lib` folder. The file is yours to edit:
+  `add` and `update` write it only when you have none. See
+  [The theme file](https://rootnative.org/ui/cli/#the-theme-file).
+
+- **New: `rootnative doctor` lists each deprecated import,** with the file,
+  the line and the new import. It also lists each `ThemeProvider` with no
+  `theme`, and each `useTheme()` with no type.
+
+- **Changed: `rootnative create` makes an app that imports
+  `@rootnative/material3`.**
+
+- **Changed: each warning of the components starts with `[rootnative]`.**
+  Before, some started with `[@rootnative/components]`. If you filter the
+  console by that text, change your filter.
 
 ## 0.2.3 — 2026-12-30
 

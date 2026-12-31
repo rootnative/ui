@@ -6,12 +6,11 @@ Root Native UI (`@rootnative`) is a React Native component library with a plugga
 
 ## Packages
 
-- `@rootnative/core`: the theme engine (`BaseTheme`, `ThemeProvider`, `defineTheme`, `useTheme`), the MD3 themes (`lightTheme`, `darkTheme`; `createMaterialTheme` from `@rootnative/core/create-theme` makes both from a seed color), and the responsive breakpoint hooks
-- `@rootnative/utils`: internal shared utilities: color helpers (`alphaColor`, `blendColor`), elevation styles, RTL support, the icon resolver. **Not published to npm.** It is bundled into `@rootnative/components`, and the CLI copies the needed files into your project on `rootnative add`. Don't tell users to install it.
-- `@rootnative/components`: the UI components (AppBar, Avatar, Badge, BottomAppBar, BottomSheet, Button, ButtonGroup, Card, Carousel, Checkbox, Chip, Dialog, Divider, FAB, FABMenu, Icon, IconButton, KeyboardAvoidingWrapper, Layout with Box / Row / Column / Grid / Container, List, LoadingIndicator, Menu, NavigationBar, NavigationDrawer, NavigationRail, Portal, Progress, Radio, SearchBar, SearchView, SideSheet, Skeleton, Slider, Snackbar, SplitButton, Switch, Tabs, TextField, Toolbar, Tooltip, Typography)
-- `@rootnative/inertia`: the animation engine. A required peer of `core` and `components`. Every animation in the library routes through it, and it obeys the OS reduce-motion setting by default. Docs: https://rootnative.org/inertia/
+- `@rootnative/core`: the theme engine (`BaseTheme`, `ThemeProvider`, `defineTheme`, `useTheme`) and the responsive breakpoint hooks
+- `@rootnative/utils`: internal shared utilities: color helpers (`alphaColor`, `blendColor`), elevation styles, RTL support, the icon resolver. **Not published to npm.** It is bundled into `@rootnative/material3`, and the CLI copies the needed files into your project on `rootnative add`. Don't tell users to install it.
+- `@rootnative/material3`: Material Design 3 in one package. The MD3 themes are in `/theme` (`lightTheme`, `darkTheme`), and `createMaterialTheme` in `/create-theme` makes both from a seed color. `useDynamicTheme` in `/dynamic-color` gives a theme pair the system color palette of Android 12 and later; it needs `@expo/ui` (`npx expo install @expo/ui`). The UI components (AppBar, Avatar, Badge, BottomAppBar, BottomSheet, Button, ButtonGroup, Card, Carousel, Checkbox, Chip, Dialog, Divider, FAB, FABMenu, Icon, IconButton, KeyboardAvoidingWrapper, Layout with Box / Row / Column / Grid / Container, List, LoadingIndicator, Menu, NavigationBar, NavigationDrawer, NavigationRail, Portal, Progress, Radio, SearchBar, SearchView, SideSheet, Skeleton, Slider, Snackbar, SplitButton, Switch, Tabs, TextField, Toolbar, Tooltip, Typography)
+- `@rootnative/inertia`: the animation engine. A required peer of `core` and `material3`. Every animation in the library routes through it, and it obeys the OS reduce-motion setting by default. Docs: https://rootnative.org/inertia/
 - `@rootnative/icons`: icon-library adapters: `createLucideResolver`, `createPhosphorResolver`, `createVectorIconsResolver`, `withLegacyMdiFallback`. Lucide and Phosphor are optional peer deps. `createVectorIconsResolver` takes any `@react-native-vector-icons/*` set.
-- `@rootnative/dynamic-color`: optional. Material You dynamic color: `useDynamicTheme` gives a light and dark theme pair the system color palette of Android 12 and later. It needs `@expo/ui` (`npx expo install @expo/ui`).
 - `@rootnative/seo`: what a crawler reads from a web export: `defineSite` + `PageHead` for the head of each page, JSON-LD builders under `/schema`, `Heading` for the outline, `shellTags` for `+html.tsx`, and `writeSitemap` / `writeRobots` / `writeManifest` under `/node`. The core has no dependency. It releases with `@rootnative/web`. Docs: https://rootnative.org/web/seo/why/
 
 ## Quick start
@@ -29,14 +28,14 @@ The `create` command makes a ready-to-run Expo project with `ThemeProvider` and 
 ### Existing project
 
 ```bash
-pnpm add @rootnative/core @rootnative/components @rootnative/inertia react-native-safe-area-context react-native-svg react-native-reanimated react-native-worklets
+pnpm add @rootnative/core @rootnative/material3 @rootnative/inertia react-native-safe-area-context react-native-svg react-native-reanimated react-native-worklets
 ```
 
-Add `@react-native-vector-icons/material-design-icons` only when you use the default `mdiResolver` from `@rootnative/components/mdi`.
+Add `@react-native-vector-icons/material-design-icons` only when you use the default `mdiResolver` from `@rootnative/material3/mdi`.
 
 **Don't use `@expo/vector-icons`.** Expo is retiring it (https://expo.dev/blog/moving-away-from-expo-vector-icons). Use the `@react-native-vector-icons/*` package of the same icon family, and run `npx @react-native-vector-icons/codemod` on app code that imports the old package. Don't keep both installed: they register the same font, and the glyphs render as `?`. An `@expo/vector-icons` set also doesn't type-check as the `IconSet` of `createVectorIconsResolver`.
 
-`@rootnative/core` bundles `@material/material-color-utilities`, so `createMaterialTheme` needs no extra install.
+`createMaterialTheme` needs no extra install: `@material/material-color-utilities` comes bundled.
 
 Wrap the root in the provider:
 ```tsx
@@ -53,23 +52,23 @@ export default function App() {
 
 Import components through the subpath exports (preferred, so the bundler can tree-shake the rest):
 ```tsx
-import { Button } from '@rootnative/components/button'
-import { Card } from '@rootnative/components/card'
+import { Button } from '@rootnative/material3/button'
+import { Card } from '@rootnative/material3/card'
 ```
 
 Or from the root:
 ```tsx
-import { Button, Card } from '@rootnative/components'
+import { Button, Card } from '@rootnative/material3'
 ```
 
 ## Requirements
 
 - Platforms: iOS, Android, and web on `@rootnative/web` `>=0.2.1 <0.4.0` (recommended) or `react-native-web` 0.21 (web also needs `react-dom`). Electron, macOS, Windows, and other React Native hosts are not tested.
 - Expo SDK 57, 58 or 59: `react ~19.2.3 || >=19.3.0 <20.0.0`, `react-native ~0.86.0 || ~0.88.0 || ~0.89.0` (React Native 0.86 with Expo SDK 57, 0.88 with Expo SDK 58, 0.89 with Expo SDK 59; developed against RN 0.88.2 / React 19.3.0 / Expo SDK 58). An Expo SDK 59 app needs `0.1.2` or later, with `@rootnative/inertia` `0.1.2` or later, and uses `@rootnative/web` on the web. An Expo SDK 57 app needs `0.1.3` or later, with `@rootnative/inertia` `0.1.3` or later, and uses `react-native-web` on the web: `react-native-svg` 15.15.4 needs `Touchable`, which `@rootnative/web` doesn't have yet. Works in an Expo app and in a bare React Native app with no Expo on the same versions.
-- Required peers (npm and pnpm install them for you; with Yarn classic, add them by hand): `@rootnative/core` (a peer of `@rootnative/components`), `@rootnative/inertia ~0.1.0` (the animation engine, a peer of both `core` and `components`), `react-native-safe-area-context >=4` (AppBar, BottomAppBar, BottomSheet, Dialog, Layout, Menu, NavigationBar, NavigationDrawer, PortalHost, SearchView, SideSheet, Snackbar, Toolbar, Tooltip), `react-native-svg >=15` (CircularProgress, LoadingIndicator). The last two are static imports in the built output, so Metro needs them installed even when you never render the component that uses them.
+- Required peers (npm and pnpm install them for you; with Yarn classic, add them by hand): `@rootnative/core`, `@rootnative/components` (the code that `@rootnative/material3` exports; import from `@rootnative/material3`, not from it), `@rootnative/inertia ~0.1.0` (the animation engine), `react-native-safe-area-context >=4` (AppBar, BottomAppBar, BottomSheet, Dialog, Layout, Menu, NavigationBar, NavigationDrawer, PortalHost, SearchView, SideSheet, Snackbar, Toolbar, Tooltip), `react-native-svg >=15` (CircularProgress, LoadingIndicator). The last two are static imports in the built output, so Metro needs them installed even when you never render the component that uses them.
 - Also required: `react-native-reanimated ~4.5.0 || ~4.7.0 || ~4.8.0` and `react-native-worklets ~0.10.0 || ~0.13.0 || ~0.14.0`, version-locked to each other: Reanimated 4.5 with worklets 0.10 (Expo SDK 57; use 4.5.3 or later in a native build), Reanimated 4.7 with worklets 0.13 (Expo SDK 58), or Reanimated 4.8 with worklets 0.14 (Expo SDK 59). `ThemeProvider` imports `@rootnative/inertia`, and inertia imports Reanimated, so each app needs them.
-- Optional peer: `@react-native-vector-icons/material-design-icons >=13`, imported only by the `@rootnative/components/mdi` subpath.
-- No package manager installs an *optional* peer for you (npm and pnpm install only the required peers; Yarn classic installs none). `createMaterialTheme` needs no extra install: `@rootnative/core` bundles `@material/material-color-utilities`.
+- Optional peer: `@react-native-vector-icons/material-design-icons >=13`, imported only by the `@rootnative/material3/mdi` subpath.
+- No package manager installs an *optional* peer for you (npm and pnpm install only the required peers; Yarn classic installs none). `createMaterialTheme` needs no extra install.
 
 `react-native-reanimated` powers `@rootnative/inertia`, the state-layer transitions, and the gesture-driven components (Slider, Switch). `ThemeProvider` needs it through inertia, so you can't skip it, also when you use only Typography. Expo SDK 58 bundles it, and it works in Expo Go.
 
@@ -119,8 +118,7 @@ The `create` command is the fastest way to start a new project. The `init` + `ad
 Each published npm package ships its own `llms.txt`, which an AI tool can read from `node_modules`:
 
 - `@rootnative/core` → `node_modules/@rootnative/core/llms.txt` (the theme system API + types)
-- `@rootnative/components` → `node_modules/@rootnative/components/llms.txt` (all component props)
+- `@rootnative/material3` → `node_modules/@rootnative/material3/llms.txt` (all component props, the MD3 themes, and the dynamic color)
 - `@rootnative/icons` → `node_modules/@rootnative/icons/llms.txt` (the Lucide / Phosphor / vector-icons adapters)
-- `@rootnative/dynamic-color` → `node_modules/@rootnative/dynamic-color/llms.txt` (Material You dynamic color)
 - `@rootnative/seo` (released with `@rootnative/web`) → `node_modules/@rootnative/seo/llms.txt` (the SEO checklist and the head, schema, react, expo-router and node APIs)
 - `@rootnative/cli` → `node_modules/@rootnative/cli/llms.txt` (the CLI commands)

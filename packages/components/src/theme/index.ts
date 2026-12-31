@@ -1,3 +1,5 @@
+// The names come from the internal entry of core, not from its root: the
+// root marks them as deprecated.
 export type {
   Colors,
   Elevation,
@@ -11,11 +13,11 @@ export type {
   StateLayer,
   TopAppBarTokens,
   Typography,
-} from '@rootnative/core'
+} from '@rootnative/core/material'
 export {
   applyRoundness,
   darkTheme,
   defaultTopAppBarTokens,
   lightTheme,
   motionTransitions,
-} from '@rootnative/core'
+} from '@rootnative/core/material'

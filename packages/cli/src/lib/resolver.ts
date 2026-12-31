@@ -84,6 +84,7 @@ function buildResult(
     components,
     utils: Array.from(utilSet).sort(),
     utilFileNames,
+    theme: components.find(({ entry }) => entry.theme)?.entry.theme,
     npmDependencies: npmDeps,
     optionalNpmDependencies: optionalDeps,
   }

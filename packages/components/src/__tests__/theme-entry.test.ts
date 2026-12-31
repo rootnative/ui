@@ -1,5 +1,5 @@
-import * as core from '@rootnative/core'
-import * as coreCreateTheme from '@rootnative/core/create-theme'
+import * as coreMaterial from '@rootnative/core/material'
+import * as coreCreateTheme from '@rootnative/core/material/create-theme'
 import * as createThemeEntry from '../create-theme'
 import * as components from '../index'
 import * as themeEntry from '../theme'
@@ -12,7 +12,7 @@ describe('the theme subpaths', () => {
     'lightTheme',
     'motionTransitions',
   ] as const)('./theme exports the same %s as core', (name) => {
-    expect(themeEntry[name] === core[name]).toBe(true)
+    expect(themeEntry[name] === coreMaterial[name]).toBe(true)
   })
 
   it('./create-theme exports the same function as core', () => {

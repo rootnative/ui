@@ -1,10 +1,7 @@
-import {
-  darkTheme,
-  lightTheme,
-  useTheme,
-  useThemeScheme,
-} from '@rootnative/core'
-import type { BaseTheme, MaterialTheme } from '@rootnative/core'
+import { useTheme, useThemeScheme } from '@rootnative/core'
+import type { BaseTheme } from '@rootnative/core'
+import { darkTheme, lightTheme } from '@rootnative/core/material'
+import type { MaterialTheme } from '@rootnative/core/material'
 import { createThemeFamily } from '@rootnative/utils'
 import { warnOnce } from './warnOnce'
 
@@ -36,7 +33,8 @@ function completeMaterialTheme(
     'A component of this library got a theme that is not a Material Design ' +
       '3 theme. The components read the MD3 color roles, typography roles, ' +
       'and token groups, so this component uses the default MD3 theme for ' +
-      'each token that the theme does not have. Give your theme an MD3 theme ' +
+      'each token that the theme does not have. A later release uses the ' +
+      'default MD3 theme for every token. Give your theme an MD3 theme ' +
       'under the `material` key, or put a ThemeProvider with an MD3 theme ' +
       'around the component. See ' +
       'https://rootnative.org/ui/theming/#custom-design-systems',

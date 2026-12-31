@@ -79,13 +79,24 @@ npx rootnative add appbar      # auto-adds button + icon-button + typography
 ```
 
 Options:
-- `-f, --force` — Overwrite existing components and utilities. Without it, `add` keeps each component that you have, and each `lib/` file that you changed
+- `-f, --force` — Overwrite existing components and utilities. Without it, `add` keeps each component that you have, and each `lib/` file that you changed. The theme file stays in both cases
 - `-d, --dry-run` — Preview without writing files
 - `--package-manager <pm>` — Package manager to use (`npm`, `yarn`, `pnpm`, `bun`)
 
+**The theme file.** The first `add` writes `rootnative-theme.ts` into the `lib/` directory: `lightTheme`, `darkTheme`, `defaultTopAppBarTokens`, `applyRoundness` and the MD3 types (`MaterialTheme`, `Colors`, …). The copied components import from it. The project owns it: edit the colors in it, and no CLI command overwrites it. In a project that copies components, import the themes from there, not from `@rootnative/core` (deprecated):
+
+```tsx
+import { ThemeProvider } from '@rootnative/core'
+import { darkTheme, lightTheme } from '@/lib/rootnative-theme'
+
+<ThemeProvider theme={{ light: lightTheme, dark: darkTheme }}>
+  <App />
+</ThemeProvider>
+```
+
 #### `rootnative update [components...]`
 
-Update installed components to latest registry version. Give component names or `--all`. An update overwrites local changes in these files.
+Update installed components to latest registry version. Give component names or `--all`. An update overwrites local changes in these files, but not in the theme file: `update` only adds that one when it's missing.
 
 Options:
 - `-y, --yes` — Skip confirmation prompt
@@ -124,4 +135,4 @@ Show available components with install status.
 
 #### `rootnative doctor`
 
-Check project health: config validity, core installation, RN version, file integrity, peer deps. Fails when the installed `@rootnative/inertia` is outside the range of the installed core, and prints the install command that fixes it.
+Check project health: config validity, core installation, RN version, file integrity, peer deps, and deprecated imports from `@rootnative/core` and `@rootnative/dynamic-color` (with the file, the line and the new import of each one). Lists each `ThemeProvider` with no `theme` and each `useTheme()` with no type. Fails when the installed `@rootnative/inertia` is outside the range of the installed core, and prints the install command that fixes it.

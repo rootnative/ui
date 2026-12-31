@@ -8,7 +8,12 @@ import type { FileDiff } from '../lib/diff'
 import { createSpinner, logger } from '../lib/logger'
 import { fetchFileContent, fetchUtilsRegistry } from '../lib/registry'
 import { getComponentNames, resolveComponents } from '../lib/resolver'
-import { transformImports } from '../lib/transform'
+import {
+  readThemeFile,
+  warnAboutMissingNames,
+  writeThemeFile,
+} from '../lib/theme-file'
+import { transformImports, transformUtilImports } from '../lib/transform'
 import { buildUtilsBarrel } from '../lib/utils-barrel'
 
 interface UpdateOptions {
@@ -115,6 +120,7 @@ export async function updateCommand(
         config,
         componentName: entry.name,
         installedComponents: allComponentNames,
+        themeFile: entry.theme,
       })
 
       // Read local
@@ -140,7 +146,10 @@ export async function updateCommand(
     const fileName = path.basename(utilEntry.file)
     const localPath = path.join(libDir, fileName)
 
-    const remoteContent = await fetchFileContent(config, utilEntry.file)
+    const remoteContent = transformUtilImports(
+      await fetchFileContent(config, utilEntry.file),
+      resolution.theme,
+    )
     let localContent = ''
     if (await fs.pathExists(localPath)) {
       localContent = await fs.readFile(localPath, 'utf-8')
@@ -162,11 +171,28 @@ export async function updateCommand(
   }
   utilDiffs.push(computeDiff(oldBarrel, newBarrel, 'lib/rootnative-utils.ts'))
 
+  const theme = resolution.theme
+    ? await readThemeFile(config, resolution.theme, libDir)
+    : null
+  const isNewTheme = theme !== null && theme.newContent !== null
+
   // Display results
   const changedComponents = componentDiffs.filter((c) => c.hasChanges)
   const changedUtils = utilDiffs.filter((d) => d.hasChanges)
   const totalChanges =
-    changedComponents.length + (changedUtils.length > 0 ? 1 : 0)
+    changedComponents.length +
+    (changedUtils.length > 0 ? 1 : 0) +
+    (isNewTheme ? 1 : 0)
+
+  if (theme) {
+    warnAboutMissingNames(theme, cwd)
+    if (theme.differs) {
+      logger.info(
+        `${path.relative(cwd, theme.path)} differs from the registry. ` +
+          `Update keeps yours. Compare it with ${theme.url}`,
+      )
+    }
+  }
 
   if (totalChanges === 0) {
     logger.break()
@@ -217,6 +243,13 @@ export async function updateCommand(
     logger.break()
   }
 
+  if (theme && isNewTheme) {
+    console.log(
+      `${chalk.bold('Theme file:')} ${path.relative(cwd, theme.path)} ${chalk.yellow('(new, will be added)')}`,
+    )
+    logger.break()
+  }
+
   if (options.dryRun) {
     logger.info('Dry run complete. No files were written.')
     return
@@ -259,6 +292,7 @@ export async function updateCommand(
           config,
           componentName: comp.name,
           installedComponents: allComponentNames,
+          themeFile: entry.entry.theme,
         })
         await fs.writeFile(
           path.join(componentDir, fileName),
@@ -304,6 +338,8 @@ export async function updateCommand(
     )
     await fs.writeFile(filePath, newContent, 'utf-8')
   }
+
+  if (theme) await writeThemeFile(theme)
 
   applySpinner.succeed('Updates applied')
 

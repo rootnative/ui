@@ -26,7 +26,7 @@ describe('renderIcon', () => {
     expect(warn).toHaveBeenCalledTimes(1)
     const message = String(warn.mock.calls[0]?.[0])
     expect(message).toContain('"check"')
-    expect(message).toContain('@rootnative/components/mdi')
+    expect(message).toContain('@rootnative/material3/mdi')
   })
 
   it('does not call the resolver for an element or a function', () => {

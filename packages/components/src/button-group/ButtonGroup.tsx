@@ -1,5 +1,5 @@
 import { useIconResolver } from '@rootnative/core'
-import type { MaterialTheme } from '@rootnative/core'
+import type { MaterialTheme } from '@rootnative/core/material'
 import { cubicBezier, useAnimation, useGesture } from '@rootnative/inertia'
 import {
   Animated,

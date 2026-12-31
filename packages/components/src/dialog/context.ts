@@ -15,7 +15,7 @@ export function useDialogContext(slot: string): DialogContextValue {
   const value = useContext(DialogContext)
   if (!value) {
     throw new Error(
-      `[@rootnative/components] <${slot}> must be rendered inside a <Dialog>.`,
+      `[rootnative] <${slot}> must be rendered inside a <Dialog>.`,
     )
   }
   return value

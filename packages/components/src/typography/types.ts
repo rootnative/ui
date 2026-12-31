@@ -1,4 +1,4 @@
-import type { Colors, Typography } from '@rootnative/core'
+import type { Colors, Typography } from '@rootnative/core/material'
 
 /**
  * Material Design 3 type scale role.

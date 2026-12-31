@@ -5,7 +5,7 @@ import type { BaseTheme } from './types'
  * Provides type-checking and autocompletion for a theme with your own roles.
  *
  * A theme with your own role names is for your own components. The
- * components of `@rootnative/components` read the MD3 roles, so they need a
+ * components of `@rootnative/material3` read the MD3 roles, so they need a
  * theme that keeps them: spread `lightTheme`, and add your tokens beside it.
  *
  * @example

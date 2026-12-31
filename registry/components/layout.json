@@ -20,6 +20,7 @@
     "packages/components/src/safe-area.tsx"
   ],
   "utils": ["rtl", "theme-family", "warn-once"],
+  "theme": "registry/rootnative-theme.ts",
   "componentDependencies": [],
   "dependencies": {
     "@rootnative/core": "~0.2.3",
