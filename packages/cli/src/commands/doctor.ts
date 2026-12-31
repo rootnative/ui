@@ -132,19 +132,48 @@ function printGuide(): void {
 }
 
 /**
- * What the installed core does with the MD3 names: 0.2.4 deprecates them, and
- * 0.3.0 doesn't have them.
+ * The size of the work: the lines that the checks above list, with each line
+ * one time. The lines of a copied file aren't in it, because a command updates
+ * those.
  */
-type OldNames = 'deprecated' | 'removed'
+function printTotal(places: ImportPlace[], oldNames: OldNames): void {
+  const lines = new Set(places.map(({ file, line }) => `${file}:${line}`))
+  if (lines.size === 0) return
+  const files = new Set(places.map(({ file }) => file))
+  const when =
+    oldNames === 'preview'
+      ? 'to change after the update to 0.3.0'
+      : 'from the lists above'
+  logCheck(
+    'info',
+    `In total: ${lines.size} line(s) in ${files.size} file(s), ${when}`,
+  )
+}
+
+/**
+ * What the installed core does with the MD3 names: 0.2.4 deprecates them, and
+ * 0.3.0 doesn't have them. An older core has only the old names, so the lists
+ * are a preview of the work, and the new imports don't work there yet.
+ */
+type OldNames = 'preview' | 'deprecated' | 'removed'
 
 function oldNamesOf(core: {
   version: string
   exports?: Record<string, unknown>
-}): OldNames | null {
+}): OldNames {
   // `-0` admits a prerelease of 0.3.0 too.
   if (semver.gte(core.version, '0.3.0-0')) return 'removed'
   // The release that deprecates the names is the one that adds this entry.
-  return core.exports?.['./material'] ? 'deprecated' : null
+  return core.exports?.['./material'] ? 'deprecated' : 'preview'
+}
+
+/** A preview is never a problem of the project as it is. */
+const statusOf = (oldNames: OldNames, removed: Status): Status =>
+  oldNames === 'removed' ? removed : oldNames === 'preview' ? 'info' : 'warn'
+
+const LATER: Record<Exclude<OldNames, 'removed'>, string> = {
+  preview: '`0.3.0`',
+  deprecated: 'A later release',
 }
 
 /** Everything that the lines about the old names need. */
@@ -220,12 +249,22 @@ async function checkOldImports(context: OldNamesContext): Promise<number> {
   const ownDefaults = defaults.filter(
     ({ file, kind }) => !isCopied(file) && (kind === 'type' || readsTheme),
   )
+  const total = (own: ImportPlace[]) =>
+    printTotal(
+      [...(brokenPackage ? componentImports : []), ...own, ...ownDefaults],
+      oldNames,
+    )
   if (found.length === 0) {
     logCheck(
       'pass',
-      isRemoved ? 'No import of a removed name' : 'No deprecated import',
+      isRemoved
+        ? 'No import of a removed name'
+        : oldNames === 'preview'
+          ? 'No import of a name that 0.3.0 moves'
+          : 'No deprecated import',
     )
     await checkDefaultTheme(ownDefaults, context)
+    total([])
     if (brokenPackage) printGuide()
     return brokenPackage
   }
@@ -235,20 +274,23 @@ async function checkOldImports(context: OldNamesContext): Promise<number> {
   )
   if (copied.size > 0) {
     logCheck(
-      isRemoved ? 'fail' : 'warn',
+      statusOf(oldNames, 'fail'),
       `${copied.size} copied file(s) import the MD3 theme from @rootnative/core. ` +
         (isRemoved
           ? 'Your version of core has no MD3 theme.'
-          : 'A later release removes it there.'),
+          : `${LATER[oldNames]} removes it there.`),
     )
-    console.log(
-      `         Run: ${chalk.bold(REFRESH_COPIES)} to move them to the theme file of this project`,
-    )
+    // The registry of an older line has no theme file to move them to.
+    if (oldNames !== 'preview')
+      console.log(
+        `         Run: ${chalk.bold(REFRESH_COPIES)} to move them to the theme file of this project`,
+      )
   }
 
   const own = found.filter(({ file }) => !copied.has(file))
   if (own.length > 0) await listOldImports(own, context)
   await checkDefaultTheme(ownDefaults, context)
+  total(own)
   printGuide()
   if (!isRemoved) return brokenPackage
   return brokenPackage + (copied.size > 0 ? 1 : 0) + (own.length > 0 ? 1 : 0)
@@ -305,7 +347,8 @@ async function checkDefaultTheme(
   uses: DefaultThemeUse[],
   context: OldNamesContext,
 ): Promise<void> {
-  const isRemoved = context.oldNames === 'removed'
+  const { oldNames } = context
+  const isRemoved = oldNames === 'removed'
   const providers = uses.filter(({ kind }) => kind === 'provider')
   const types = uses.filter(({ kind }) => kind === 'type')
   const names: string[] = []
@@ -313,10 +356,10 @@ async function checkDefaultTheme(
   if (providers.length > 0) {
     names.push('lightTheme')
     logCheck(
-      'warn',
+      statusOf(oldNames, 'warn'),
       isRemoved
         ? '`ThemeProvider` has no `theme`, so `useTheme` returns a theme with no tokens:'
-        : '`ThemeProvider` has no `theme`. A later release removes the default theme that `useTheme` returns:',
+        : `\`ThemeProvider\` has no \`theme\`. ${LATER[oldNames]} removes the default theme that \`useTheme\` returns:`,
     )
     for (const line of filesWithLines(providers))
       console.log(`         ${line}`)
@@ -327,10 +370,10 @@ async function checkDefaultTheme(
     // With 0.3.0, `useTheme()` with no type is right for an app that reads no
     // MD3 token, so it's no warning there.
     logCheck(
-      isRemoved ? 'info' : 'warn',
+      statusOf(oldNames, 'info'),
       isRemoved
         ? '`useTheme()` has no type, so it returns `BaseTheme`. For an MD3 theme, give it the type:'
-        : '`useTheme()` has no type. A later release returns `BaseTheme` there, not `MaterialTheme`:',
+        : `\`useTheme()\` has no type. ${LATER[oldNames]} returns \`BaseTheme\` there, not \`MaterialTheme\`:`,
     )
     for (const line of filesWithLines(types)) console.log(`         ${line}`)
     console.log(`         Write: ${chalk.bold('useTheme<MaterialTheme>()')}`)
@@ -348,6 +391,11 @@ async function listOldImports(
     logCheck(
       'fail',
       `${files} file(s) import a name that moved to another package:`,
+    )
+  } else if (context.oldNames === 'preview') {
+    logCheck(
+      'info',
+      `${files} file(s) import a name that 0.3.0 moves to another package:`,
     )
   } else {
     logCheck(
@@ -402,6 +450,8 @@ async function printNewHomes(
       `         Import from ${chalk.bold(`'${home}'`)}: ${[...names].sort().join(', ')}`,
     )
   }
+  // The commands below don't work with a core that has only the old names.
+  if (oldNames === 'preview') return
   if (usesThemeFile && !hasThemeFile) {
     console.log(
       `         Run: ${chalk.bold(REFRESH_COPIES)} to get that theme file`,

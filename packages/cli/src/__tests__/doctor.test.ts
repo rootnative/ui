@@ -403,13 +403,37 @@ describe('doctor, the names that left core', () => {
     expect((await run()).text).not.toContain('has no type')
   })
 
-  it('names only the guide with a core that has the names only in its root', async () => {
-    await project([], [])
-    await write('App.tsx', OLD)
-    const { text } = await run()
+  it('gives a preview with a core that has the names only in its root', async () => {
+    await project(['@rootnative/components'], [SVG, SAFE_AREA])
+    await write('App.tsx', `${OLD}<ThemeProvider>`)
+    await write('src/theme.ts', CREATE)
+    await write(
+      'src/Home.tsx',
+      "import { useTheme } from '@rootnative/core'\nuseTheme()",
+    )
+    const { text, failed } = await run()
 
+    expect(failed).toBe(false)
     expect(text).not.toContain('deprecated')
+    expect(text).not.toMatch(/\[warn\].*(import|ThemeProvider|useTheme)/)
+    expect(text).not.toContain('Run:')
     expect(text).toContain(`Before you move to it, read ${GUIDE}`)
+    expect(text).toContain('[info] 2 file(s) import a name that 0.3.0 moves')
+    expect(text).toContain("'@rootnative/material3/theme': lightTheme")
+    expect(text).toContain('`0.3.0` removes the default theme')
+    expect(text).toContain('`0.3.0` returns `BaseTheme` there')
+    expect(text).toContain(
+      'In total: 4 line(s) in 3 file(s), to change after the update to 0.3.0',
+    )
+  })
+
+  it('passes the preview of a project with no old name', async () => {
+    await project([], [])
+    await write('App.tsx', "import { View } from 'react-native'\n")
+
+    expect((await run()).text).toContain(
+      '[pass] No import of a name that 0.3.0 moves',
+    )
   })
 
   describe.each(['0.3.0-next.0', '0.3.0', '0.4.1'])('with core %s', (core) => {
@@ -422,6 +446,9 @@ describe('doctor, the names that left core', () => {
 
       expect(failed).toBe(true)
       expect(text).toContain('[fail] 2 file(s) import a name that moved')
+      expect(text).toContain(
+        'In total: 2 line(s) in 2 file(s), from the lists above',
+      )
       expect(text).toContain("App.tsx:1  lightTheme from '@rootnative/core'")
       expect(text).toContain("'@rootnative/material3/theme': lightTheme")
       expect(text).toContain(`npm install @rootnative/material3@~${core}\n`)
@@ -496,6 +523,9 @@ describe('doctor, the names that left core', () => {
       expect(failed).toBe(true)
       expect(text).toContain('[fail] 2 file(s) import from')
       expect(text).toContain('         App.tsx:1, 2\n')
+      expect(text).toContain(
+        'In total: 4 line(s) in 2 file(s), from the lists above',
+      )
       expect(text).toContain('         src/Home.tsx:2, 3\n')
       expect(text).toContain("with '@rootnative/material3' in each import")
       expect(text).toContain(`Guide: ${GUIDE}`)

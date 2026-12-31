@@ -4,7 +4,7 @@ import semver from 'semver'
 import { expectOk, request } from './request'
 import { getCliVersion } from './version'
 
-const CORE_PACKUMENT_URL = 'https://registry.npmjs.org/@rootnative/core'
+const NPM_REGISTRY_URL = 'https://registry.npmjs.org'
 
 export interface PackageRelease {
   version: string
@@ -39,12 +39,19 @@ export function versionToInstall(
  * The versions of `@rootnative/core` on npm, each with its peer ranges, or
  * null when npm gives no answer.
  */
-export async function fetchCorePackument(): Promise<CorePackument | null> {
+export function fetchCorePackument(): Promise<CorePackument | null> {
+  return fetchPackument('@rootnative/core')
+}
+
+/** The same for another package that releases with core. */
+export async function fetchPackument(
+  packageName: string,
+): Promise<CorePackument | null> {
   try {
     // The abbreviated document has the peer ranges of each version, and none
     // of the README text of the full one.
     const data = await request(
-      CORE_PACKUMENT_URL,
+      `${NPM_REGISTRY_URL}/${packageName}`,
       (response) =>
         expectOk(response).json() as Promise<{
           'dist-tags'?: Record<string, string>

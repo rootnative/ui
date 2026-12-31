@@ -28,7 +28,18 @@ too. They change two sizes of `FAB`, and they need `@rootnative/inertia` `0.1.x`
 
 ## Update the packages
 
-First uninstall the package that you no longer need. `@rootnative/material3` has
+One command updates them, with npm, yarn, pnpm or bun:
+
+```bash
+npx rootnative@latest upgrade --latest
+```
+
+It moves `@rootnative/core`, and each package of ours that your app has, to
+`0.3.0`. It keeps `@rootnative/components`, and it installs
+`@rootnative/material3`, which that package needs now. Then go to
+[Find the code to change](#find-the-code-to-change).
+
+You can also do it by hand. First uninstall the package that you no longer need. `@rootnative/material3` has
 everything from it. If you do this after the install, your package manager can
 warn about a wrong peer version:
 
@@ -75,7 +86,8 @@ npx rootnative@latest doctor
 
 `doctor` prints the file, the line and the new import of each old name. It also
 lists the two [defaults](#pass-a-theme-when-your-code-reads-it) that `0.3.0`
-removed.
+removed. Its last line gives the total, so you know the size of the work. Run it
+before the update too: it gives the same lists for an app on an older version.
 
 ## Rename the component package
 

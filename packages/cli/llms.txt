@@ -105,7 +105,7 @@ Options:
 
 #### `rootnative upgrade`
 
-Upgrade `@rootnative/core` to the newest version of its line (the versions with the same first two digits, such as `0.1.x`), and install any new peer dependencies. A newer line can have breaking changes, so `upgrade` only tells you about it.
+Upgrade `@rootnative/core` to the newest version of its line (the versions with the same first two digits, such as `0.1.x`), and install any new peer dependencies. `@rootnative/material3`, `@rootnative/components` and `@rootnative/icons` move with it, when the project has them. It works in a project with no `rootnative.json` too. A newer line can have breaking changes, so `upgrade` only tells you about it.
 
 ```bash
 npx rootnative upgrade         # Interactive — shows plan and prompts before installing
@@ -135,7 +135,7 @@ Show available components with install status.
 
 #### `rootnative doctor`
 
-Check project health: config validity, core installation, RN version, file integrity, peer deps, and imports of the MD3 names from `@rootnative/core` and `@rootnative/dynamic-color` (with the file, the line and the new import of each one; a failure with core `0.3.0` or later). Fails for an import from `@rootnative/components` in a project that doesn't have that package. Lists each `useTheme()` with no type, and each `ThemeProvider` with no `theme` when the app calls `useTheme`.
+Check project health: config validity, core installation, RN version, file integrity, peer deps, and imports of the MD3 names from `@rootnative/core` and `@rootnative/dynamic-color` (with the file, the line and the new import of each one, and the total of the lines and the files; a failure with core `0.3.0` or later, and a preview of the work with a core older than `0.2.4`). Fails for an import from `@rootnative/components` in a project that doesn't have that package. Lists each `useTheme()` with no type, and each `ThemeProvider` with no `theme` when the app calls `useTheme`.
 
 Fails when the installed `@rootnative/inertia` is outside the range of the installed core, and prints the install command that fixes it.
 

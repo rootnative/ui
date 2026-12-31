@@ -147,7 +147,7 @@ The command finds your local changes with a diff against the registry source. If
 
 ### `rootnative upgrade`
 
-Upgrades `@rootnative/core` to the newest version of its line, and installs each new peer dependency. A line is the versions with the same first two digits, such as `0.1.x`. A newer line can have breaking changes, so `upgrade` only tells you about it. Use `--latest` to move to the newest line.
+Upgrades `@rootnative/core` to the newest version of its line, and installs each new peer dependency. `@rootnative/material3`, `@rootnative/components` and `@rootnative/icons` move with it, when your project has them. It works in a project with no `rootnative.json` too. A line is the versions with the same first two digits, such as `0.1.x`. A newer line can have breaking changes, so `upgrade` only tells you about it. Use `--latest` to move to the newest line.
 
 ```bash
 npx rootnative upgrade
@@ -168,10 +168,10 @@ The `upgrade` command does this:
 2. Finds the newest version of that line on npm, or the newest version with `--latest`. It tells you about a newer line.
 3. Compares the peer dependencies of the installed and the new version. It warns when the new version needs another React Native version.
 4. Shows a plan with the version bump, the new required peer deps, the changed ranges, and the removed deps.
-5. Upgrades `@rootnative/core` and installs each new required peer dependency. When the new version needs another `@rootnative/inertia`, the same install moves inertia and its adapters.
+5. Upgrades `@rootnative/core`, and the `@rootnative/material3`, `@rootnative/components` and `@rootnative/icons` of your project, and installs each new required peer dependency. When the new version needs another `@rootnative/inertia`, the same install moves inertia and its adapters.
 6. Reports the optional peer deps that aren't installed (it doesn't install them).
 7. Lists the peer deps that are no longer required, so you can remove them by hand.
-8. Pins `registryVersion` in `rootnative.json` to the release tag of the new version, so later `add` and `update` calls fetch matching sources.
+8. In a project with a `rootnative.json`, pins `registryVersion` to the release tag of the new version, so later `add` and `update` calls fetch matching sources.
 9. With `-a, --all`, also updates the installed component files.
 
 Non-interactive mode for CI/automation:
@@ -206,7 +206,7 @@ The checks include:
 - `@rootnative/core`, `@rootnative/material3`, `@rootnative/components` and `@rootnative/icons` have versions that fit each other (a hard failure, with the install command that puts them on one line)
 - `react-native-svg` and `react-native-safe-area-context` are installed (a hard failure when one is missing and the project uses `@rootnative/material3`, or a component that you added imports it)
 - The optional peer dependency (`@react-native-vector-icons/material-design-icons` for `mdiResolver`), reported as a warning
-- No file imports a Material Design 3 name from `@rootnative/core`, or a name from `@rootnative/dynamic-color`. `0.3.0` removed them. The check gives the file, the line and the new import of each one: a hard failure with core `0.3.0` or later, and a warning with core `0.2.4`
+- No file imports a Material Design 3 name from `@rootnative/core`, or a name from `@rootnative/dynamic-color`. `0.3.0` removed them. The check gives the file, the line and the new import of each one: a hard failure with core `0.3.0` or later, a warning with core `0.2.4`, and a preview of the work with an older core. The last line gives the total of the lines and the files
 - No file imports from `@rootnative/components` when your project doesn't have that package (a hard failure). The check lists each file and names the new package, `@rootnative/material3`
 - Each `ThemeProvider` has a `theme` when your code calls `useTheme`, and each `useTheme()` has a type. `0.3.0` removed both defaults, so the check lists the file and the line of each one
 - No copied component imports `../theme`. An older version of the CLI leaves that import, and the check gives the command that repairs it (a hard failure)

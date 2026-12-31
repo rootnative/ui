@@ -94,6 +94,17 @@ change, with the new import. The guide has each step:
   the command that puts them on one line. Each install command of `doctor` for
   a `@rootnative` package now has the version that fits your core.
 
+- **New: `rootnative upgrade` works in a project with no `rootnative.json`,
+  and moves each package together.** `@rootnative/material3`,
+  `@rootnative/components` and `@rootnative/icons` move with
+  `@rootnative/core`, and `upgrade` installs `@rootnative/material3` when a
+  package needs it. So `npx rootnative@latest upgrade --latest` updates an app
+  that installs the packages from npm.
+
+- **New: `rootnative doctor` prints the total of the lines and files that it
+  lists.** With a core older than `0.2.4`, it now gives the same lists as a
+  preview, so you know the size of the work before you update.
+
 - **Fix: `rootnative doctor` says `upgrade --all`, not `update --all`.** In a
   project that pinned an older registry, `update --all` wrote the same old
   files again.
