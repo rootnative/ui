@@ -117,6 +117,8 @@ describe('doctor, the names that left core', () => {
   const CREATE =
     "import { createMaterialTheme } from '@rootnative/core/create-theme'\n"
 
+  const GUIDE = 'https://rootnative.org/ui/upgrade-0-3/'
+
   /** The core that deprecates the names has the internal entry. */
   const newCore = () =>
     fs.outputJSON(
@@ -285,11 +287,13 @@ describe('doctor, the names that left core', () => {
     expect((await run()).text).not.toContain('has no type')
   })
 
-  it('says nothing with a core that has the names only in its root', async () => {
+  it('names only the guide with a core that has the names only in its root', async () => {
     await project([], [])
     await write('App.tsx', OLD)
+    const { text } = await run()
 
-    expect((await run()).text).not.toContain('deprecated')
+    expect(text).not.toContain('deprecated')
+    expect(text).toContain(`Before you move to it, read ${GUIDE}`)
   })
 
   describe.each(['0.3.0-next.0', '0.3.0', '0.4.1'])('with core %s', (core) => {
@@ -306,7 +310,9 @@ describe('doctor, the names that left core', () => {
       expect(text).toContain("'@rootnative/material3/theme': lightTheme")
       expect(text).toContain('npx expo install @rootnative/material3\n')
       expect(text).toContain('1 issue(s) found')
+      expect(text).toContain(`Guide: ${GUIDE}`)
       expect(text).not.toContain('later release')
+      expect(text).not.toContain('Before you move to it')
     })
   })
 
@@ -376,6 +382,7 @@ describe('doctor, the names that left core', () => {
       expect(text).toContain('         App.tsx:1, 2\n')
       expect(text).toContain('         src/Home.tsx:2, 3\n')
       expect(text).toContain("with '@rootnative/material3' in each import")
+      expect(text).toContain(`Guide: ${GUIDE}`)
       expect(text).toContain('1 issue(s) found')
       expect(text).not.toContain('expo install')
     })

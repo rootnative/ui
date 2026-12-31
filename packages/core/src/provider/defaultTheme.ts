@@ -10,7 +10,8 @@ function warnDefaultTheme(): void {
     '[rootnative] `useTheme` returned an empty theme, because no ' +
       '`ThemeProvider` above it has a `theme`. Pass `theme` to ' +
       '`ThemeProvider`, for example the `lightTheme` of Material Design 3. ' +
-      'Run `npx rootnative doctor` to find the import for your project.',
+      'Run `npx rootnative@latest doctor` to find the import for your ' +
+      'project. The guide: https://rootnative.org/ui/upgrade-0-3/',
   )
 }
 

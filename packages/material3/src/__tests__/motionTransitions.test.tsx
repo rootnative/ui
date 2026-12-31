@@ -91,7 +91,7 @@ describe('the names that ThemeProvider registers', () => {
   const namesUnder = (theme?: ThemeProviderProps['theme']) =>
     renderHook(() => useNamedTransitions(), {
       wrapper: ({ children }: { children: ReactNode }) => (
-        <ThemeProvider theme={theme}>{children}</ThemeProvider>
+        <ThemeProvider {...(theme && { theme })}>{children}</ThemeProvider>
       ),
     }).result.current
 

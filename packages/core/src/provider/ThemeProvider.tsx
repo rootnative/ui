@@ -13,6 +13,7 @@ import type { BaseTheme } from '../theme/types'
 import { defaultTheme } from './defaultTheme'
 import { IconResolverContext } from './IconResolverContext'
 import type { IconResolver } from './IconResolverContext'
+import { missingPairTheme, warnUndefinedTheme } from './missingTheme'
 import { THEME_MODE_STORAGE_KEY } from './storageKey'
 import { ThemeContext } from './ThemeContext'
 import { ThemeModeContext } from './ThemeModeContext'
@@ -191,15 +192,17 @@ export interface ThemeProviderProps {
  *   <Screen />
  * </ThemeProvider>
  */
-export function ThemeProvider({
-  theme,
-  mode: controlledMode,
-  defaultMode,
-  onModeChange,
-  storage,
-  iconResolver,
-  children,
-}: ThemeProviderProps) {
+export function ThemeProvider(props: ThemeProviderProps) {
+  const {
+    theme,
+    mode: controlledMode,
+    defaultMode,
+    onModeChange,
+    storage,
+    iconResolver,
+    children,
+  } = props
+  if (theme === undefined && 'theme' in props) warnUndefinedTheme()
   const pair = theme && isThemePair(theme) ? theme : null
   const parentModeValue = React.useContext(ThemeModeContext)
   const parentIconResolver = React.useContext(IconResolverContext)
@@ -332,6 +335,7 @@ export function ThemeProvider({
       ? pair.dark
       : pair.light
     : ((theme as BaseTheme | undefined) ?? defaultTheme)
+  if (!resolvedTheme) throw missingPairTheme(scheme)
 
   // Not `pair` itself: an inline `{ light, dark }` is a new object each time.
   const hasPair = pair !== null

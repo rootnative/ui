@@ -156,6 +156,22 @@ every token, and it prints one warning in development.
   `colors`, `typography`, `shape`, `spacing`, `stateLayer`, `elevation` and
   `motion`. Spread `lightTheme` first, then add your values.
 
+## Errors that you can see
+
+An app that skips `0.2.4` gets no warning before the update. These errors mean that
+an old import is left. `npx rootnative@latest doctor` lists each one:
+
+| Error | What to do |
+| --- | --- |
+| `ThemeProvider got a { light, dark } pair with no light theme` | [Import the themes](#change-the-theme-imports) from `@rootnative/material3/theme` |
+| `ThemeProvider got theme={undefined}` | The same |
+| `Module '"@rootnative/core"' has no exported member 'lightTheme'` | The same |
+| `Unable to resolve "@rootnative/core/create-theme"` | Import `createMaterialTheme` from `@rootnative/material3/create-theme` |
+| `Unable to resolve "@rootnative/dynamic-color"` | Import the same name from `@rootnative/material3/dynamic-color` |
+| `Unable to resolve "@rootnative/components"` | [Rename the package](#rename-the-component-package) |
+| `useTheme returned an empty theme` | [Pass a theme](#pass-a-theme-when-your-code-reads-it) |
+| `'theme.spacing' is of type 'unknown'` | [Give `useTheme` a type](#give-usetheme-a-type) |
+
 ## Update the notes for AI tools
 
 `rootnative create` writes a `CLAUDE.md` that points AI tools at

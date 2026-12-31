@@ -123,6 +123,13 @@ async function copiedFileTest(
   }
 }
 
+/** The page that leads an app from an older version to 0.3.0. */
+const UPGRADE_GUIDE = 'https://rootnative.org/ui/upgrade-0-3/'
+
+function printGuide(): void {
+  console.log(`         Guide: ${chalk.bold(UPGRADE_GUIDE)}`)
+}
+
 /**
  * What the installed core does with the MD3 names: 0.2.4 deprecates them, and
  * 0.3.0 doesn't have them.
@@ -187,6 +194,7 @@ async function checkOldImports(context: OldNamesContext): Promise<number> {
       isRemoved ? 'No import of a removed name' : 'No deprecated import',
     )
     await checkDefaultTheme(ownDefaults, context)
+    if (brokenPackage) printGuide()
     return brokenPackage
   }
 
@@ -209,6 +217,7 @@ async function checkOldImports(context: OldNamesContext): Promise<number> {
   const own = found.filter(({ file }) => !copied.has(file))
   if (own.length > 0) await listOldImports(own, context)
   await checkDefaultTheme(ownDefaults, context)
+  printGuide()
   if (!isRemoved) return brokenPackage
   return brokenPackage + (copied.size > 0 ? 1 : 0) + (own.length > 0 ? 1 : 0)
 }
@@ -449,6 +458,11 @@ export async function doctorCommand(cwd: string): Promise<void> {
     const corePkg = await fs.readJSON(corePkgPath)
     oldNames = oldNamesOf(corePkg)
     logCheck('pass', `@rootnative/core@${corePkg.version} installed`)
+    if (semver.lt(corePkg.version, '0.3.0-0'))
+      logCheck(
+        'info',
+        `0.3.0 has breaking changes. Before you move to it, read ${UPGRADE_GUIDE}`,
+      )
 
     // `add` and `update` copy the source of the pinned tag. Source of another
     // version can use APIs that the installed core doesn't export.

@@ -28,7 +28,12 @@ export function renderWithTheme(
     iconResolver === undefined ? testMdiResolver : (iconResolver ?? undefined)
 
   const wrapper = ({ children }: { children: React.ReactNode }) => (
-    <ThemeProvider theme={theme} mode={mode} iconResolver={resolver}>
+    // No `theme` prop for no theme: the provider warns about `undefined`.
+    <ThemeProvider
+      {...(theme && { theme })}
+      mode={mode}
+      iconResolver={resolver}
+    >
       {children}
     </ThemeProvider>
   )

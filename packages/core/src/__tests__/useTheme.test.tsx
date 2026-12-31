@@ -33,6 +33,7 @@ describe('the default theme', () => {
     expect(warnSpy.mock.calls[0][0]).toContain(
       'no `ThemeProvider` above it has a `theme`',
     )
+    expect(warnSpy.mock.calls[0][0]).toContain('/upgrade-0-3/')
   })
 
   it('is what an app with no provider gets', () => {

@@ -75,11 +75,18 @@ change, with the new import. The guide has each step:
 - **Changed: a nested `ThemeProvider` with no `theme` keeps the named
   transitions from above.** Before, it set them back to the default ones.
 
+- **New: `ThemeProvider` tells you when an old import gives it no theme.** An
+  app that skipped `0.2.4` passes `undefined`, because `lightTheme` is no longer
+  in `@rootnative/core`. For a `{ light, dark }` pair, the provider stops with
+  an error that names the new import and the guide. For a single theme, it
+  prints a warning in development.
+
 - **New: `rootnative doctor` fails for an import that `0.3.0` removed.** It also
   lists each import from `@rootnative/components` in a project that no longer
   has that package. And it finds a theme import that an older CLI wrote into a
   copied component, and prints the command that repairs it. `rootnative
   upgrade` tells you to run `doctor` when it moves your project to a new line.
+  In a project with an older core, `doctor` links the upgrade guide.
 
 - **Fix: `rootnative doctor` says `upgrade --all`, not `update --all`.** In a
   project that pinned an older registry, `update --all` wrote the same old
