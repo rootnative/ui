@@ -93,6 +93,33 @@ export function oldImportsIn(source: string, file: string): OldImport[] {
   return found
 }
 
+/** Before 0.3.0, the components were in this package. */
+export const OLD_COMPONENT_PACKAGE = '@rootnative/components'
+
+/** The place of an import. */
+export interface ImportPlace {
+  /** Relative to the project, with `/`. */
+  file: string
+  line: number
+}
+
+/** Each import in `source` from the old package of the components. */
+export function componentImportsIn(
+  source: string,
+  file: string,
+): ImportPlace[] {
+  return [...source.matchAll(NAMED_IMPORT_REGEX)]
+    .filter(
+      ([, , , from = '']) =>
+        from === OLD_COMPONENT_PACKAGE ||
+        from.startsWith(`${OLD_COMPONENT_PACKAGE}/`),
+    )
+    .map(({ index }) => ({
+      file,
+      line: source.slice(0, index).split('\n').length,
+    }))
+}
+
 export interface DefaultThemeUse {
   /** Relative to the project, with `/`. */
   file: string
@@ -177,10 +204,12 @@ export async function findOldImports(cwd: string): Promise<{
   defaults: DefaultThemeUse[]
   /** The files that import `useTheme`. */
   themeReaders: string[]
+  componentImports: ImportPlace[]
 }> {
   const imports: OldImport[] = []
   const defaults: DefaultThemeUse[] = []
   const themeReaders: string[] = []
+  const componentImports: ImportPlace[] = []
 
   async function scan(dir: string): Promise<void> {
     const entries = await fs.readdir(dir, { withFileTypes: true })
@@ -196,10 +225,11 @@ export async function findOldImports(cwd: string): Promise<{
         imports.push(...oldImportsIn(source, file))
         defaults.push(...defaultThemeUsesIn(source, file))
         if (coreNamesIn(source).has('useTheme')) themeReaders.push(file)
+        componentImports.push(...componentImportsIn(source, file))
       }
     }
   }
 
   await scan(cwd)
-  return { imports, defaults, themeReaders }
+  return { imports, defaults, themeReaders, componentImports }
 }

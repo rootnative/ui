@@ -16,8 +16,12 @@ import {
   inertiaRangeOf,
 } from '../lib/inertia'
 import { logger } from '../lib/logger'
-import { findOldImports } from '../lib/old-imports'
-import type { DefaultThemeUse, OldImport } from '../lib/old-imports'
+import { findOldImports, OLD_COMPONENT_PACKAGE } from '../lib/old-imports'
+import type {
+  DefaultThemeUse,
+  ImportPlace,
+  OldImport,
+} from '../lib/old-imports'
 import type { ProjectInfo, RootNativeConfig } from '../lib/types'
 import { getCliVersion } from '../lib/version'
 
@@ -42,7 +46,7 @@ function logCheck(status: Status, message: string): void {
  */
 const COMPONENT_PACKAGES = [
   '@rootnative/material3',
-  '@rootnative/components',
+  OLD_COMPONENT_PACKAGE,
 ] as const
 
 /**
@@ -155,13 +159,21 @@ const REFRESH_COPIES = 'npx rootnative upgrade --all'
  * this project. The runtime warning names only `@rootnative/material3`, and a
  * project that copies components can take the themes from its own file.
  *
- * Returns the number of issues. An old import is one only when the installed
- * core doesn't have the name.
+ * Returns the number of issues. An old name from core is one only when the
+ * installed core doesn't have it.
  */
 async function checkOldImports(context: OldNamesContext): Promise<number> {
   const { cwd, config, oldNames } = context
   const isRemoved = oldNames === 'removed'
-  const { imports: found, defaults, themeReaders } = await findOldImports(cwd)
+  const {
+    imports: found,
+    defaults,
+    themeReaders,
+    componentImports,
+  } = await findOldImports(cwd)
+  const brokenPackage = (await checkComponentImports(componentImports, context))
+    ? 1
+    : 0
   const isCopied = config ? await copiedFileTest(config, cwd) : () => false
   const readsTheme = themeReaders.some((file) => !isCopied(file))
   // The components have a default theme of their own. So a provider with no
@@ -175,7 +187,7 @@ async function checkOldImports(context: OldNamesContext): Promise<number> {
       isRemoved ? 'No import of a removed name' : 'No deprecated import',
     )
     await checkDefaultTheme(ownDefaults, context)
-    return 0
+    return brokenPackage
   }
 
   const copied = new Set(
@@ -197,12 +209,46 @@ async function checkOldImports(context: OldNamesContext): Promise<number> {
   const own = found.filter(({ file }) => !copied.has(file))
   if (own.length > 0) await listOldImports(own, context)
   await checkDefaultTheme(ownDefaults, context)
-  if (!isRemoved) return 0
-  return (copied.size > 0 ? 1 : 0) + (own.length > 0 ? 1 : 0)
+  if (!isRemoved) return brokenPackage
+  return brokenPackage + (copied.size > 0 ? 1 : 0) + (own.length > 0 ? 1 : 0)
+}
+
+/**
+ * Names each import from the old package of the components, when the project
+ * doesn't have that package any more. With the package, such an import works.
+ *
+ * Returns true when it found one.
+ */
+async function checkComponentImports(
+  imports: ImportPlace[],
+  { cwd, project }: OldNamesContext,
+): Promise<boolean> {
+  const deps = getProjectDeps(cwd)
+  if (
+    imports.length === 0 ||
+    OLD_COMPONENT_PACKAGE in deps ||
+    getInstalledPackage(cwd, OLD_COMPONENT_PACKAGE)
+  )
+    return false
+
+  const files = filesWithLines(imports)
+  logCheck(
+    'fail',
+    `${files.length} file(s) import from ${OLD_COMPONENT_PACKAGE}, and this project doesn't have that package:`,
+  )
+  for (const line of files) console.log(`         ${line}`)
+  console.log(
+    `         Replace ${chalk.bold(`'${OLD_COMPONENT_PACKAGE}'`)} with ${chalk.bold("'@rootnative/material3'")} in each import. Each subpath keeps its name`,
+  )
+  if (!('@rootnative/material3' in deps)) {
+    const install = getPeerInstallCommand(project, ['@rootnative/material3'])
+    console.log(`         Run: ${chalk.bold(install)}`)
+  }
+  return true
 }
 
 /** One line for each file, such as `src/App.tsx:4, 9`. */
-function filesWithLines(uses: DefaultThemeUse[]): string[] {
+function filesWithLines(uses: ImportPlace[]): string[] {
   const lines = new Map<string, number[]>()
   for (const { file, line } of uses)
     lines.set(file, [...(lines.get(file) ?? []), line])

@@ -81,7 +81,8 @@ subpath keeps its name, so a search and replace in your editor does all of it:
 +import { mdiResolver } from '@rootnative/material3/mdi'
 ```
 
-`doctor` doesn't list these imports. TypeScript reports each one that you miss.
+After you uninstall the old package, `doctor` lists each file that still imports from
+it.
 
 ## Change the theme imports
 

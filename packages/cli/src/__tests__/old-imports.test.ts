@@ -4,6 +4,7 @@ import fs from 'fs-extra'
 import { describe, expect, it } from 'vitest'
 import {
   OLD_THEME_NAMES,
+  componentImportsIn,
   defaultThemeUsesIn,
   findOldImports,
   oldImportsIn,
@@ -149,6 +150,33 @@ describe('defaultThemeUsesIn', () => {
   })
 })
 
+describe('componentImportsIn', () => {
+  it('finds the root and each subpath, at the first line of the import', () => {
+    const source = [
+      "import { useTheme } from '@rootnative/core'",
+      'import {',
+      '  Button,',
+      '  Card,',
+      "} from '@rootnative/components'",
+      "import type { FABProps } from '@rootnative/components/fab'",
+      "export { mdiResolver } from '@rootnative/components/mdi'",
+    ].join('\n')
+
+    expect(
+      componentImportsIn(source, 'App.tsx').map(({ line }) => line),
+    ).toEqual([2, 6, 7])
+  })
+
+  it.each([
+    "import { Button } from '@rootnative/material3'",
+    "import { x } from '@rootnative/components-extra'",
+    "import { Button } from '@/components/ui/button'",
+    "// import { Button } from '@rootnative/components'",
+  ])('leaves out %s', (source) => {
+    expect(componentImportsIn(source, 'App.tsx')).toEqual([])
+  })
+})
+
 describe('findOldImports', () => {
   it.each(['blank', 'with-router'])(
     'finds nothing in the %s template, so a new app gets no warning',
@@ -159,6 +187,7 @@ describe('findOldImports', () => {
         imports: [],
         defaults: [],
         themeReaders: [name === 'blank' ? 'App.tsx' : 'app/index.tsx'],
+        componentImports: [],
       })
     },
   )

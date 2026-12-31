@@ -356,6 +356,57 @@ describe('doctor, the names that left core', () => {
     expect(text).toContain('theme={lightTheme}')
   })
 
+  describe('an import from @rootnative/components', () => {
+    const IMPORTS =
+      "import { Button } from '@rootnative/components'\n" +
+      "import { FAB } from '@rootnative/components/fab'\n"
+
+    it.each([
+      ['0.2.4', newCore],
+      ['0.3.0', coreWithout],
+    ])('fails without the package, with core %s', async (_, core) => {
+      await project(['@rootnative/material3'], [SVG, SAFE_AREA])
+      await core()
+      await write('App.tsx', IMPORTS)
+      await write('src/Home.tsx', `\n${IMPORTS}`)
+      const { text, failed } = await run()
+
+      expect(failed).toBe(true)
+      expect(text).toContain('[fail] 2 file(s) import from')
+      expect(text).toContain('         App.tsx:1, 2\n')
+      expect(text).toContain('         src/Home.tsx:2, 3\n')
+      expect(text).toContain("with '@rootnative/material3' in each import")
+      expect(text).toContain('1 issue(s) found')
+      expect(text).not.toContain('expo install')
+    })
+
+    it('gives the install command when material3 is missing too', async () => {
+      await project([], [])
+      await coreWithout()
+      await write('App.tsx', IMPORTS)
+
+      expect((await run()).text).toContain(
+        'npx expo install @rootnative/material3\n',
+      )
+    })
+
+    it.each([
+      ['package.json has', ['@rootnative/components'], []],
+      ['node_modules has', [], ['@rootnative/components']],
+    ])('is fine when %s the package', async (_, deps, installed) => {
+      await project(
+        ['@rootnative/material3', ...deps],
+        [SVG, SAFE_AREA, ...installed],
+      )
+      await coreWithout()
+      await write('App.tsx', IMPORTS)
+      const { text, failed } = await run()
+
+      expect(failed).toBe(false)
+      expect(text).not.toContain('import from @rootnative/components')
+    })
+  })
+
   describe('a copy from a CLI that is older than the registry', () => {
     const STALE = "import type { MaterialTheme } from '../theme'\n"
 
