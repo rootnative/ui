@@ -382,7 +382,7 @@ Show available components with install status.
 
 #### `rootnative doctor`
 
-Check project health: config validity, core installation, RN version, file integrity, peer deps, and deprecated imports from `@rootnative/core` and `@rootnative/dynamic-color` (with the file, the line and the new import of each one). Fails when the installed `@rootnative/inertia` is outside the range of the installed core, and prints the install command that fixes it.
+Check project health: config validity, core installation, RN version, file integrity, peer deps, and deprecated imports from `@rootnative/core` and `@rootnative/dynamic-color` (with the file, the line and the new import of each one). Lists each `ThemeProvider` with no `theme` and each `useTheme()` with no type. Fails when the installed `@rootnative/inertia` is outside the range of the installed core, and prints the install command that fixes it.
 
 ---
 
@@ -439,7 +439,7 @@ Ask this first. Every path below ends in the same `<ThemeProvider theme={...}>`.
 
 | You want | Reach for |
 | --- | --- |
-| MD3 defaults, no setup | `<ThemeProvider>` alone (light), or `theme={{ light: lightTheme, dark: darkTheme }}` to follow the OS |
+| MD3 defaults | `theme={lightTheme}`, or `theme={{ light: lightTheme, dark: darkTheme }}` to follow the OS |
 | A full MD3 palette from one brand color | `createMaterialTheme(seed)` from `@rootnative/material3/create-theme` |
 | MD3 with a few token overrides | Spread over `lightTheme` / `darkTheme` (see the custom-theme example under ThemeProvider) |
 | MD3 with sharper or rounder corners | The `roundness` option on `createMaterialTheme`, or `applyRoundness()` on an existing theme |
@@ -453,21 +453,19 @@ Ask this first. Every path below ends in the same `<ThemeProvider theme={...}>`.
 
 ### ThemeProvider
 
-Wrap your app root to supply the theme to all components. Takes an MD3 theme, or a theme with your own role names for your own components. The components of `@rootnative/material3` read the MD3 color and typography roles, so they need a theme that keeps them, or an MD3 theme under the `material` key of yours. Defaults to the MD3 light theme when no theme is provided.
+Wrap your app root to supply the theme to all components. Takes an MD3 theme, or a theme with your own role names for your own components. The components of `@rootnative/material3` read the MD3 color and typography roles, so they need a theme that keeps them, or an MD3 theme under the `material` key of yours. Always pass `theme`: with none, `useTheme()` returns the MD3 light theme and warns in development, and a later release removes that default.
 
 ```tsx
 import { ThemeProvider } from '@rootnative/core'
-import { darkTheme } from '@rootnative/material3/theme'
+import { darkTheme, lightTheme } from '@rootnative/material3/theme'
 
-// Light theme (default)
-<ThemeProvider>{children}</ThemeProvider>
+// Light theme
+<ThemeProvider theme={lightTheme}>{children}</ThemeProvider>
 
 // Dark theme
 <ThemeProvider theme={darkTheme}>{children}</ThemeProvider>
 
 // Light/dark, following the OS setting
-import { lightTheme } from '@rootnative/material3/theme'
-
 <ThemeProvider theme={{ light: lightTheme, dark: darkTheme }}>
   {children}
 </ThemeProvider>
@@ -587,13 +585,14 @@ The overlay layer that each Root Native component package shares. In an app that
 
 Returns the current theme from the nearest `ThemeProvider`.
 
-Without a type parameter, returns `MaterialTheme`, the Material Design 3 theme type. Pass a custom theme type for typed access to your design system's tokens.
+Always pass the type of your theme. Without a type parameter, it returns `MaterialTheme`, the Material Design 3 theme type, and a later release returns `BaseTheme` there.
 
 ```tsx
 import { useTheme } from '@rootnative/core'
+import type { MaterialTheme } from '@rootnative/material3/theme'
 
-// Material Design 3 (default)
-const theme = useTheme()
+// Material Design 3
+const theme = useTheme<MaterialTheme>()
 // theme.colors.primary, theme.typography.bodyMedium, theme.spacing.md, etc.
 
 // Custom design system

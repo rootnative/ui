@@ -118,16 +118,15 @@ rule, not for ordinary content separation.
   code={`
   import { Column, Divider } from '@rootnative/material3'
   import { mdiResolver } from '@rootnative/material3/mdi'
-  import { ThemeProvider, useTheme } from '@rootnative/core'
+  import { ThemeProvider } from '@rootnative/core'
   import { SafeAreaProvider } from 'react-native-safe-area-context'
 
   function Demo() {
-    const theme = useTheme()
     return (
       <Column gap="lg" style={{ padding: 24 }}>
         <Divider />
         <Divider thickness={2} />
-        <Divider thickness={4} containerColor={theme.colors.primary} />
+        <Divider thickness={4} containerColor="#6750A4" />
       </Column>
     )
   }

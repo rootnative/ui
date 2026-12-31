@@ -4,7 +4,7 @@ const warned = new Set<string>()
 
 // `typeof`, because the root entry of core reaches this at import, and not
 // every web bundler defines `__DEV__`.
-function isDev(): boolean {
+export function isDev(): boolean {
   return typeof __DEV__ !== 'undefined' && __DEV__
 }
 
@@ -21,22 +21,17 @@ function warnMoved(name: string, from: string, to: string): void {
 }
 
 /**
- * Returns an object that warns at its first read, for a name that has a new
- * home. A production build gets `target` itself.
- *
- * In development it's a copy with getters. The first read turns the copy into
- * plain data, so a spread, a clone or a comparison sees a normal object. Code
- * that only passes the object on reads no key, so it prints nothing.
+ * Returns a copy of `target` with getters. The first read calls `warn` and
+ * turns the copy into plain data, so a spread, a clone or a comparison sees a
+ * normal object. Code that only passes the object on reads no key, so `warn`
+ * doesn't run.
  */
-export function deprecatedObject<T extends object>(
+export function warnAtFirstRead<T extends object>(
   target: T,
-  name: string,
-  from: string,
-  to: string,
+  warn: () => void,
 ): T {
-  if (!isDev()) return target
-
   const copy = {} as T
+  let isRead = false
   const keys = Object.keys(target) as (keyof T)[]
   const settle = () => {
     // A frozen copy can't change. Its getters stay, and they still work.
@@ -56,7 +51,8 @@ export function deprecatedObject<T extends object>(
       enumerable: true,
       configurable: true,
       get() {
-        warnMoved(name, from, to)
+        if (!isRead) warn()
+        isRead = true
         settle()
         return target[key]
       },
@@ -67,6 +63,20 @@ export function deprecatedObject<T extends object>(
     })
   }
   return copy
+}
+
+/**
+ * Returns an object that warns at its first read, for a name that has a new
+ * home. A production build gets `target` itself.
+ */
+export function deprecatedObject<T extends object>(
+  target: T,
+  name: string,
+  from: string,
+  to: string,
+): T {
+  if (!isDev()) return target
+  return warnAtFirstRead(target, () => warnMoved(name, from, to))
 }
 
 /** Returns `fn` with a warning at its first call in development. */

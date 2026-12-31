@@ -1,5 +1,9 @@
 import type { BaseTheme, ColorScheme } from '@rootnative/core'
 
+// `ThemeProvider` puts this key on its default theme in development. That theme
+// warns when code reads it.
+const IS_DEFAULT = Symbol.for('rootnative.defaultTheme')
+
 export interface ThemeFamilyOptions<T extends BaseTheme> {
   /**
    * The key on the theme root that holds the theme of this family, when the
@@ -22,7 +26,8 @@ export interface ThemeFamilyOptions<T extends BaseTheme> {
  * theme of the nearest provider: the root theme, else the theme under the
  * family key, else a theme that `complete` builds from the default.
  *
- * With no scheme (a provider with a single theme), the default is light.
+ * With no scheme (a provider with a single theme), the default is light. An app
+ * that gives no theme gets the default too.
  *
  * The result is cached for each theme object and scheme, so its identity is
  * stable across renders and `complete` runs one time for each pair.
@@ -39,6 +44,7 @@ export function createThemeFamily<T extends BaseTheme>({
   }
 
   function find(theme: BaseTheme, scheme: ColorScheme): T {
+    if (IS_DEFAULT in theme) return defaults[scheme]
     if (matches(theme)) return theme as T
 
     const own = theme[key]

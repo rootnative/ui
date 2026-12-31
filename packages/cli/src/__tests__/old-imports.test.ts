@@ -2,7 +2,11 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import fs from 'fs-extra'
 import { describe, expect, it } from 'vitest'
-import { OLD_THEME_NAMES, oldImportsIn } from '../lib/old-imports'
+import {
+  OLD_THEME_NAMES,
+  defaultThemeUsesIn,
+  oldImportsIn,
+} from '../lib/old-imports'
 
 const REPO = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
@@ -82,5 +86,52 @@ describe('oldImportsIn', () => {
     " * import { lightTheme } from '@rootnative/core'",
   ])('leaves out %s', (source) => {
     expect(namesIn(source)).toEqual([])
+  })
+})
+
+describe('defaultThemeUsesIn', () => {
+  const IMPORT = "import { ThemeProvider, useTheme } from '@rootnative/core'\n"
+  const usesIn = (code: string, file = 'App.tsx') =>
+    defaultThemeUsesIn(IMPORT + code, file).map(
+      ({ kind, line }) => `${kind}:${line}`,
+    )
+
+  it.each([
+    ['<ThemeProvider>', ['provider:2']],
+    ['<ThemeProvider iconResolver={mdiResolver}>', ['provider:2']],
+    [
+      '\n<ThemeProvider\n  iconResolver={(n) => <Icon theme={n} />}\n>',
+      ['provider:3'],
+    ],
+    ['const theme = useTheme()', ['type:2']],
+    [
+      'const { colors } = useTheme()\nconst a = useTheme()',
+      ['type:2', 'type:3'],
+    ],
+    ["const a = 'https://x.y'\nuseTheme().colors", ['type:3']],
+  ])('finds %j', (code, uses) => {
+    expect(usesIn(code)).toEqual(uses)
+  })
+
+  it.each([
+    '<ThemeProvider theme={lightTheme}>',
+    '<ThemeProvider\n  iconResolver={(n) => <Icon name={n} />}\n  theme={{ light, dark }}\n>',
+    '<ThemeProvider {...props}>',
+    'const theme = useTheme<MaterialTheme>()',
+    'const theme: AppTheme = useTheme()',
+    '// const theme = useTheme()',
+    '/* <ThemeProvider> */',
+    ' * const theme = useTheme()',
+  ])('leaves out %j', (code) => {
+    const isDocLine = code.startsWith(' *')
+    expect(usesIn(isDocLine ? `/**\n${code}\n */` : code)).toEqual([])
+  })
+
+  it('needs the import from core, and TypeScript for the type', () => {
+    const other = "import { ThemeProvider, useTheme } from './theme'\n"
+    const code = '<ThemeProvider>{useTheme()}</ThemeProvider>'
+
+    expect(defaultThemeUsesIn(other + code, 'App.tsx')).toEqual([])
+    expect(usesIn(code, 'App.jsx')).toEqual(['provider:2'])
   })
 })

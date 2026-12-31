@@ -126,15 +126,14 @@ overrides the block color.
   code={`
   import { Column, Skeleton } from '@rootnative/material3'
   import { mdiResolver } from '@rootnative/material3/mdi'
-  import { ThemeProvider, useTheme } from '@rootnative/core'
+  import { ThemeProvider } from '@rootnative/core'
   import { SafeAreaProvider } from 'react-native-safe-area-context'
 
   function Demo() {
-    const theme = useTheme()
     return (
       <Column gap="md" style={{ padding: 24 }}>
         <Skeleton animated={false} />
-        <Skeleton containerColor={theme.colors.secondaryContainer} />
+        <Skeleton containerColor="#E8DEF8" />
       </Column>
     )
   }

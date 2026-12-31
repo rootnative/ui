@@ -30,10 +30,11 @@ Wrap your app root in `ThemeProvider`:
 
 ```tsx
 import { ThemeProvider } from '@rootnative/core'
+import { lightTheme } from '@rootnative/material3/theme'
 
 export default function App() {
   return (
-    <ThemeProvider>
+    <ThemeProvider theme={lightTheme}>
       {/* Your app */}
     </ThemeProvider>
   )
@@ -44,7 +45,7 @@ export default function App() {
 
 ### ThemeProvider
 
-Provides the theme context to all child components. It takes an MD3 theme or a theme with your own roles. The default is the MD3 light theme.
+Provides the theme context to all child components. It takes an MD3 theme or a theme with your own roles. Pass a theme: a later release removes the MD3 light theme as the default.
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
@@ -59,8 +60,8 @@ Returns the current theme from the nearest `ThemeProvider`.
 ```tsx
 import { useTheme } from '@rootnative/core'
 
-// MD3 (default)
-const theme = useTheme()
+// MD3, with the type from `@rootnative/material3/theme`
+const theme = useTheme<MaterialTheme>()
 
 // Custom design system
 const theme = useTheme<MyTheme>()

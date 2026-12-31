@@ -1,5 +1,6 @@
 import { renderHook } from '@testing-library/react-native'
 import type { ReactNode } from 'react'
+import { createDefaultTheme, defaultTheme } from '../provider/defaultTheme'
 import { ThemeProvider } from '../provider/ThemeProvider'
 import { useTheme } from '../provider/useTheme'
 import { darkTheme } from '../theme/dark'
@@ -11,12 +12,49 @@ function wrapper({ children }: { children: ReactNode }) {
   return <ThemeProvider>{children}</ThemeProvider>
 }
 
-describe('useTheme', () => {
-  it('returns the light theme by default', () => {
+let warnSpy: jest.SpyInstance
+
+beforeEach(() => {
+  warnSpy = jest.spyOn(console, 'warn').mockImplementation(() => {})
+})
+
+afterEach(() => {
+  warnSpy.mockRestore()
+})
+
+describe('the default theme', () => {
+  it('stays quiet until the app reads it, then warns one time', () => {
     const { result } = renderHook(() => useTheme(), { wrapper })
-    expect(result.current).toBe(lightTheme)
+    expect(result.current === defaultTheme).toBe(true)
+    expect(warnSpy).not.toHaveBeenCalled()
+
+    expect({ ...result.current }).toEqual(lightTheme)
+    expect(result.current.colors.primary).toBe(lightTheme.colors.primary)
+    expect(warnSpy).toHaveBeenCalledTimes(1)
+    expect(warnSpy.mock.calls[0][0]).toContain(
+      'no `ThemeProvider` above it has a `theme`',
+    )
   })
 
+  it('is what an app with no provider gets', () => {
+    const { result } = renderHook(() => useTheme())
+    expect(result.current === defaultTheme).toBe(true)
+  })
+
+  it('warns one time when it is frozen', () => {
+    const theme = Object.freeze(createDefaultTheme())
+    void theme.colors
+    void theme.typography
+    expect(warnSpy).toHaveBeenCalledTimes(1)
+  })
+
+  it('gives a normal theme to a spread', () => {
+    const copy = { ...createDefaultTheme() }
+    expect(Object.getOwnPropertySymbols(copy)).toEqual([])
+  })
+})
+
+describe('useTheme', () => {
   it('returns a custom theme when provided', () => {
     function darkWrapper({ children }: { children: ReactNode }) {
       return <ThemeProvider theme={darkTheme}>{children}</ThemeProvider>
@@ -26,6 +64,7 @@ describe('useTheme', () => {
       wrapper: darkWrapper,
     })
     expect(result.current).toBe(darkTheme)
+    expect(warnSpy).not.toHaveBeenCalled()
   })
 
   it('provides the expected color structure', () => {

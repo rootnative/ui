@@ -1,10 +1,11 @@
+import { ThemeProvider } from '@rootnative/core'
 import type { BaseTheme } from '@rootnative/core'
 import { lightTheme } from '@rootnative/core/material'
 import {
   __resetWarnOnceForTests,
   renderWithTheme,
 } from '@rootnative/utils/test'
-import { screen } from '@testing-library/react-native'
+import { render, screen } from '@testing-library/react-native'
 import type { ReactElement } from 'react'
 import { StyleSheet, Text } from 'react-native'
 import { AppBar } from '../appbar'
@@ -241,6 +242,25 @@ const CASES: { name: string; ui: ReactElement }[] = [
   { name: 'Skeleton', ui: <Skeleton /> },
   { name: 'FAB', ui: <FAB icon="plus" label="Compose" /> },
 ]
+
+describe('an app that gives no theme', () => {
+  // The default theme of core warns at its first read, and it's one object for
+  // the whole file. So one test renders every component.
+  it('gets no warning from a component', () => {
+    const warnSpy = jest.spyOn(console, 'warn').mockImplementation(() => {})
+    for (const { ui } of CASES) {
+      const { unmount } = render(
+        <ThemeProvider iconResolver={() => null}>
+          <PortalHost>{ui}</PortalHost>
+        </ThemeProvider>,
+      )
+      unmount()
+    }
+    const messages = warnSpy.mock.calls.map(([message]) => String(message))
+    warnSpy.mockRestore()
+    expect(messages.filter((text) => text.includes('useTheme'))).toEqual([])
+  })
+})
 
 describe('a theme that is not an MD3 theme', () => {
   let errorSpy: jest.SpyInstance

@@ -40,7 +40,24 @@ same way. Import it from `@rootnative/material3/create-theme`.
 The `@rootnative/dynamic-color` package is deprecated too. Import the same names from
 `@rootnative/material3/dynamic-color`.
 
-`npx rootnative doctor` lists each old import in your project, with the new one. In a
+Two defaults of `@rootnative/core` are Material Design 3 today, and a later
+release removes both:
+
+- With no `theme` on a `ThemeProvider` above it, `useTheme()` returns the light
+  Material Design 3 theme. In development, it prints one warning when your code
+  reads that theme. Pass a `theme` to `ThemeProvider`. The components keep
+  their own default.
+- `useTheme()` with no type returns `MaterialTheme`. A later release returns
+  `BaseTheme`. Write `useTheme<MaterialTheme>()`.
+
+A component that gets a theme of another design system reads its colors and
+typography, with the Material Design 3 defaults for the rest. A later release
+uses the default theme for every token. Put a Material Design 3 theme
+[under the `material` key](./theming.md#use-library-components-with-a-custom-theme)
+of your theme.
+
+`npx rootnative doctor` lists each old import and each use of these two defaults
+in your project, with the code to write. In a
 project that copies components, the themes and their types come from
 [your own theme file](./cli.md#the-theme-file).
 

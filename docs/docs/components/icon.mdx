@@ -17,15 +17,14 @@ the color stay consistent with the library.
   code={`
   import { Icon, Row, Typography } from '@rootnative/material3'
   import { mdiResolver } from '@rootnative/material3/mdi'
-  import { ThemeProvider, useTheme } from '@rootnative/core'
+  import { ThemeProvider } from '@rootnative/core'
   import { SafeAreaProvider } from 'react-native-safe-area-context'
 
   function Screen() {
-    const theme = useTheme()
     return (
       <Row gap="md" align="center" style={{ padding: 24 }}>
         <Icon source="star" />
-        <Icon source="heart" size={32} color={theme.colors.primary} />
+        <Icon source="heart" size={32} color="#6750A4" />
         <Icon source="wifi-strength-4" accessibilityLabel="Wi-Fi connected" />
         <Typography variant="bodyMedium">Three icons</Typography>
       </Row>

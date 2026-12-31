@@ -206,6 +206,7 @@ The checks include:
 - `react-native-svg` and `react-native-safe-area-context` are installed (a hard failure when one is missing and the project uses `@rootnative/material3`, or a component that you added imports it)
 - The optional peer dependency (`@react-native-vector-icons/material-design-icons` for `mdiResolver`), reported as a warning
 - No file imports a name that a later release removes, from `@rootnative/core` or `@rootnative/dynamic-color`. A warning gives the file, the line and the new import of each one
+- Each `ThemeProvider` has a `theme`, and each `useTheme()` has a type. A later release removes both defaults, so a warning lists the file and the line of each one that needs a change
 
 ## Configuration
 

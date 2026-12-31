@@ -231,6 +231,41 @@ describe('doctor, the imports that core deprecates', () => {
     expect((await run()).text).toContain('[pass] No deprecated import')
   })
 
+  it('lists each use of the default theme, with the code to write', async () => {
+    await project(
+      ['@rootnative/components', '@rootnative/material3'],
+      [SVG, SAFE_AREA],
+    )
+    await newCore()
+    await write(
+      'App.tsx',
+      "import { ThemeProvider } from '@rootnative/core'\n<ThemeProvider>",
+    )
+    await write(
+      'src/Home.tsx',
+      "import { useTheme } from '@rootnative/core'\nuseTheme()\n\nuseTheme()",
+    )
+    const { text, failed } = await run()
+
+    expect(failed).toBe(false)
+    expect(text).toContain('[pass] No deprecated import')
+    expect(text).toContain('App.tsx:2\n')
+    expect(text).toContain('theme={lightTheme}')
+    expect(text).toContain('src/Home.tsx:2, 4\n')
+    expect(text).toContain('useTheme<MaterialTheme>()')
+    expect(text).toContain(
+      "'@rootnative/material3/theme': MaterialTheme, lightTheme",
+    )
+  })
+
+  it('leaves out the default theme in a copied file', async () => {
+    await project([], [])
+    await newCore()
+    await copied("import { useTheme } from '@rootnative/core'\nuseTheme()\n")
+
+    expect((await run()).text).not.toContain('has no type')
+  })
+
   it('says nothing with a core that has the names only in its root', async () => {
     await project([], [])
     await write('App.tsx', OLD)

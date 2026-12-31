@@ -15,11 +15,12 @@ Wrap your app with `ThemeProvider` to supply the MD3 theme:
 
 ```tsx
 import { ThemeProvider } from '@rootnative/core'
+import { lightTheme } from '@rootnative/material3/theme'
 
 export default function App() {
   return (
-    <ThemeProvider>
-      {/* All components use the default light theme */}
+    <ThemeProvider theme={lightTheme}>
+      {/* All components use the light theme */}
     </ThemeProvider>
   )
 }
@@ -858,13 +859,14 @@ With the rule, `Stack.Toolbar` on Android asks you to install `@expo/ui`. Your o
 
 ### Access theme values
 
-Use the `useTheme` hook in any component:
+Use the `useTheme` hook in any component, with the type of your theme:
 
 ```tsx
 import { useTheme } from '@rootnative/core'
+import type { MaterialTheme } from '@rootnative/material3/theme'
 
 function MyComponent() {
-  const theme = useTheme()
+  const theme = useTheme<MaterialTheme>()
   return (
     <View style={{ backgroundColor: theme.colors.surface }}>
       <Text style={{ color: theme.colors.onSurface }}>Hello</Text>
@@ -1105,7 +1107,7 @@ Each theme has `colors` and `typography`. The other groups are part of
 
 | Goal | API |
 |------|-----|
-| Use MD3 defaults | `<ThemeProvider>` |
+| Use MD3 defaults | `<ThemeProvider theme={lightTheme}>` |
 | Dark mode | `<ThemeProvider theme={darkTheme}>` |
 | Follow the OS light/dark setting | `<ThemeProvider theme={{ light, dark }}>` |
 | Let the user switch theme | `const { scheme, setMode } = useThemeMode()` |

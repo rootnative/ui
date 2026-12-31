@@ -10,6 +10,7 @@ import {
   motionTransitions,
 } from '../theme/motionAdapter'
 import type { BaseTheme } from '../theme/types'
+import { defaultTheme } from './defaultTheme'
 import { IconResolverContext } from './IconResolverContext'
 import type { IconResolver } from './IconResolverContext'
 import { THEME_MODE_STORAGE_KEY } from './storageKey'
@@ -53,6 +54,9 @@ export interface ThemeProviderProps {
    * Pass a `{ light, dark }` pair to enable light/dark switching: the provider
    * then resolves which one to use from `mode` plus the OS setting, and
    * `useThemeMode()` becomes available to descendants.
+   *
+   * With no theme, the provider gives the light Material Design 3 theme. A
+   * later release removes this default for `useTheme()`, so pass a theme.
    *
    * @default lightTheme (Material Design 3)
    */
@@ -134,13 +138,13 @@ export interface ThemeProviderProps {
 /**
  * Provides a theme to all child components via context.
  * Works with any design system — Material Design 3 or custom themes.
- * Defaults to the Material Design 3 light theme when no theme is provided.
  *
  * @example
- * // Material Design 3 (default)
+ * // Material Design 3
  * import { ThemeProvider } from '@rootnative/core'
+ * import { lightTheme } from '@rootnative/material3/theme'
  *
- * <ThemeProvider>
+ * <ThemeProvider theme={lightTheme}>
  *   <App />
  * </ThemeProvider>
  *
@@ -310,7 +314,7 @@ export function ThemeProvider({
     ? scheme === 'dark'
       ? pair.dark
       : pair.light
-    : ((theme as BaseTheme | undefined) ?? lightTheme)
+    : ((theme as BaseTheme | undefined) ?? defaultTheme)
 
   // Not `pair` itself: an inline `{ light, dark }` is a new object each time.
   const hasPair = pair !== null
@@ -329,7 +333,9 @@ export function ThemeProvider({
   // A theme of another design system has no such tokens, and a library
   // component below it still animates by these names. So the default names
   // fill the gaps, and a name from above wins over a default.
-  const motion = materialMotionOf(resolvedTheme)
+  const motion = materialMotionOf(
+    resolvedTheme === defaultTheme ? lightTheme : resolvedTheme,
+  )
   const { transitions: parentTransitions } = useMotionConfig()
   const transitions = React.useMemo(
     () =>

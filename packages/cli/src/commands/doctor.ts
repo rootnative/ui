@@ -16,7 +16,7 @@ import {
 } from '../lib/inertia'
 import { logger } from '../lib/logger'
 import { findOldImports } from '../lib/old-imports'
-import type { OldImport } from '../lib/old-imports'
+import type { DefaultThemeUse, OldImport } from '../lib/old-imports'
 import type { ProjectInfo, RootNativeConfig } from '../lib/types'
 
 type Status = 'pass' | 'warn' | 'fail' | 'info'
@@ -107,13 +107,15 @@ async function checkOldImports(
   config: RootNativeConfig | null,
   project: ProjectInfo,
 ): Promise<void> {
-  const found = await findOldImports(cwd)
+  const { imports: found, defaults } = await findOldImports(cwd)
+  const isCopied = config ? await copiedFileTest(config, cwd) : () => false
+  const ownDefaults = defaults.filter(({ file }) => !isCopied(file))
   if (found.length === 0) {
     logCheck('pass', 'No deprecated import')
+    await checkDefaultTheme(ownDefaults, cwd, config, project)
     return
   }
 
-  const isCopied = config ? await copiedFileTest(config, cwd) : () => false
   const copied = new Set(
     found.map(({ file }) => file).filter((file) => isCopied(file)),
   )
@@ -128,8 +130,66 @@ async function checkOldImports(
   }
 
   const own = found.filter(({ file }) => !copied.has(file))
-  if (own.length === 0) return
+  if (own.length > 0) await listOldImports(own, cwd, config, project)
+  await checkDefaultTheme(ownDefaults, cwd, config, project)
+}
 
+/** One line for each file, such as `src/App.tsx:4, 9`. */
+function filesWithLines(uses: DefaultThemeUse[]): string[] {
+  const lines = new Map<string, number[]>()
+  for (const { file, line } of uses)
+    lines.set(file, [...(lines.get(file) ?? []), line])
+  return [...lines].map(([file, at]) => `${file}:${at.join(', ')}`)
+}
+
+/**
+ * Core drops its Material Design 3 defaults: the theme of a `ThemeProvider`
+ * with no `theme`, and the type of a `useTheme()` with no type.
+ */
+async function checkDefaultTheme(
+  uses: DefaultThemeUse[],
+  cwd: string,
+  config: RootNativeConfig | null,
+  project: ProjectInfo,
+): Promise<void> {
+  const providers = uses.filter(({ kind }) => kind === 'provider')
+  const types = uses.filter(({ kind }) => kind === 'type')
+  const names: string[] = []
+
+  if (providers.length > 0) {
+    names.push('lightTheme')
+    logCheck(
+      'warn',
+      '`ThemeProvider` has no `theme`. A later release removes the default theme that `useTheme` returns:',
+    )
+    for (const line of filesWithLines(providers))
+      console.log(`         ${line}`)
+    console.log(`         Write: ${chalk.bold('theme={lightTheme}')}`)
+  }
+  if (types.length > 0) {
+    names.push('MaterialTheme')
+    logCheck(
+      'warn',
+      '`useTheme()` has no type. A later release returns `BaseTheme` there, not `MaterialTheme`:',
+    )
+    for (const line of filesWithLines(types)) console.log(`         ${line}`)
+    console.log(`         Write: ${chalk.bold('useTheme<MaterialTheme>()')}`)
+  }
+  if (names.length > 0)
+    await printNewHomes(
+      [{ names, from: '@rootnative/core' }],
+      cwd,
+      config,
+      project,
+    )
+}
+
+async function listOldImports(
+  own: OldImport[],
+  cwd: string,
+  config: RootNativeConfig | null,
+  project: ProjectInfo,
+): Promise<void> {
   logCheck(
     'warn',
     `${new Set(own.map(({ file }) => file)).size} file(s) import a deprecated name. A later release removes it:`,
@@ -141,7 +201,7 @@ async function checkOldImports(
 }
 
 async function printNewHomes(
-  imports: OldImport[],
+  imports: Pick<OldImport, 'names' | 'from'>[],
   cwd: string,
   config: RootNativeConfig | null,
   project: ProjectInfo,
