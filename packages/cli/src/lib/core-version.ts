@@ -2,6 +2,7 @@ import path from 'node:path'
 import fs from 'fs-extra'
 import semver from 'semver'
 import { expectOk, request } from './request'
+import { getCliVersion } from './version'
 
 const CORE_PACKUMENT_URL = 'https://registry.npmjs.org/@rootnative/core'
 
@@ -12,8 +13,26 @@ export interface PackageRelease {
 }
 
 export interface CorePackument {
+  /** The version that this CLI installs, see {@link versionToInstall}. */
   latest?: string
   versions: Record<string, PackageRelease>
+}
+
+/**
+ * The version of core that this CLI installs, from the dist-tags on npm. That's
+ * `latest`. A CLI from the dist-tag `next`, such as `0.3.0-next.0`, takes the
+ * version on `next`, so `npx rootnative@next` tests the next release. Between
+ * two breaking releases, `next` stays on an old version, so `latest` wins when
+ * it's newer.
+ */
+export function versionToInstall(
+  tags: Record<string, string> | undefined,
+  cliVersion = getCliVersion(),
+): string | undefined {
+  const latest = tags?.latest
+  const next = tags?.next
+  if (!next || !cliVersion.includes('-next.')) return latest
+  return latest && semver.gt(latest, next) ? latest : next
 }
 
 /**
@@ -33,7 +52,10 @@ export async function fetchCorePackument(): Promise<CorePackument | null> {
         }>,
       { headers: { accept: 'application/vnd.npm.install-v1+json' } },
     )
-    return { latest: data['dist-tags']?.latest, versions: data.versions ?? {} }
+    return {
+      latest: versionToInstall(data['dist-tags']),
+      versions: data.versions ?? {},
+    }
   } catch {
     return null
   }

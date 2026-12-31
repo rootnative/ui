@@ -4,6 +4,7 @@ import { execa } from 'execa'
 import fs from 'fs-extra'
 import prompts from 'prompts'
 import { DEFAULT_CONFIG } from '../lib/config'
+import { versionToInstall } from '../lib/core-version'
 import { createSpinner, logger } from '../lib/logger'
 import { expectOk, request } from '../lib/request'
 import type { PackageManager } from '../lib/types'
@@ -62,7 +63,7 @@ async function resolveTemplateSource(): Promise<TemplateSource> {
           'dist-tags'?: Record<string, string>
         }>,
     )
-    const version = data['dist-tags']?.latest
+    const version = versionToInstall(data['dist-tags'])
     if (!version) return fallback
 
     // Check if the release tag has templates
