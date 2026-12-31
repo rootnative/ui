@@ -5,6 +5,7 @@ import Tabs from '@theme/Tabs'
 function toYarn(cmd: string): string {
   return cmd
     .replace(/^npm install\b/, 'yarn add')
+    .replace(/^npm uninstall\b/, 'yarn remove')
     .replace(/^npm run /, 'yarn ')
     .replace(/^npx /, 'yarn dlx ')
 }
@@ -12,6 +13,7 @@ function toYarn(cmd: string): string {
 function toPnpm(cmd: string): string {
   return cmd
     .replace(/^npm install\b/, 'pnpm add')
+    .replace(/^npm uninstall\b/, 'pnpm remove')
     .replace(/^npm run /, 'pnpm ')
     .replace(/^npx /, 'pnpm dlx ')
 }

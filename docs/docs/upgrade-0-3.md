@@ -15,7 +15,10 @@ their props, their subpaths and their look.
 :::tip
 
 `0.2.4` has the old and the new imports. So you can update to `0.2.4`, change your
-code while everything works, and then move to `0.3.0`.
+code while everything works, and then move to `0.3.0`. Write the versions in the
+install. Without them, you get `0.3.0`:
+
+<PackageManagerTabs cmd="npm install @rootnative/core@~0.2.4 @rootnative/components@~0.2.4 @rootnative/material3@~0.2.4" />
 
 :::
 
@@ -25,11 +28,14 @@ too. They change two sizes of `FAB`, and they need `@rootnative/inertia` `0.1.x`
 
 ## Update the packages
 
-First uninstall the packages that you no longer need. `@rootnative/material3` has
-everything from both. If you do this after the install, your package manager can
+First uninstall the package that you no longer need. `@rootnative/material3` has
+everything from it. If you do this after the install, your package manager can
 warn about a wrong peer version:
 
-<PackageManagerTabs cmd="npm uninstall @rootnative/components @rootnative/dynamic-color" />
+<PackageManagerTabs cmd="npm uninstall @rootnative/components" />
+
+If your app has `@rootnative/dynamic-color`, uninstall it too. It has no `0.3.0`,
+and `@rootnative/material3` has its names.
 
 Then install the new versions:
 
@@ -37,11 +43,15 @@ Then install the new versions:
 
 If you use `@rootnative/icons`, add `@rootnative/icons@~0.3.0`.
 
+Update these packages together. A `0.2.x` version of one doesn't work with a
+`0.3.0` version of another, and `doctor` tells you when the versions don't fit.
+
 :::note
 
 You can keep `@rootnative/components` for now. Don't uninstall it, and add
 `@rootnative/components@~0.3.0` to the install. It exports everything from
-`@rootnative/material3`, so those imports keep working.
+`@rootnative/material3`, so those imports keep working. It needs
+`@rootnative/material3` in your project. Yarn doesn't install that for you.
 
 :::
 
@@ -159,7 +169,8 @@ every token, and it prints one warning in development.
 ## Errors that you can see
 
 An app that skips `0.2.4` gets no warning before the update. These errors mean that
-an old import is left. `npx rootnative@latest doctor` lists each one:
+an old import or an old package is left. `npx rootnative@latest doctor` lists each
+one:
 
 | Error | What to do |
 | --- | --- |
@@ -169,6 +180,9 @@ an old import is left. `npx rootnative@latest doctor` lists each one:
 | `Unable to resolve "@rootnative/core/create-theme"` | Import `createMaterialTheme` from `@rootnative/material3/create-theme` |
 | `Unable to resolve "@rootnative/dynamic-color"` | Import the same name from `@rootnative/material3/dynamic-color` |
 | `Unable to resolve "@rootnative/components"` | [Rename the package](#rename-the-component-package) |
+| `Unable to resolve module @rootnative/material3/button` from a file of `@rootnative/components` | Your app has `@rootnative/components` `0.3.0` without the package that has the code. [Install `@rootnative/material3`](#update-the-packages) |
+| `Module '"@rootnative/components/button"' has no exported member 'Button'` | The same. The component isn't gone |
+| A warning about an incorrect or unmet peer dependency of a `@rootnative` package | The versions don't fit. [Update the packages](#update-the-packages) together |
 | `useTheme returned an empty theme` | [Pass a theme](#pass-a-theme-when-your-code-reads-it) |
 | `'theme.spacing' is of type 'unknown'` | [Give `useTheme` a type](#give-usetheme-a-type) |
 
