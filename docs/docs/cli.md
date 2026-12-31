@@ -305,6 +305,7 @@ The checks:
 | Component integrity | Every installed component directory has an `index.ts`. Skipped without a config | warn |
 | Utility barrel | `rootnative-utils.ts` exists. Skipped without a config | warn |
 | Animation engine | `@rootnative/inertia` is installed — every animated component imports it — and its version is in the range of your `@rootnative/core`. A mismatch prints the install command that fixes it | fail |
+| Package versions | `@rootnative/core`, `@rootnative/material3`, `@rootnative/components` and `@rootnative/icons` have versions that fit each other. A mismatch prints the install command that puts them on one line | fail |
 | Required peers | `react-native-svg` and `react-native-safe-area-context` are installed. Skipped when the project doesn't use `@rootnative/material3` and no component that you added imports them | fail |
 | Optional peers | `@react-native-vector-icons/material-design-icons` status (needed only by `mdiResolver`) | warn |
 | Moved names | No file imports a Material Design 3 name from `@rootnative/core`, or a name from `@rootnative/dynamic-color`. `0.3.0` removed them. No file imports from `@rootnative/components` when your project doesn't have that package. `doctor` prints the file, the line and the new import of each one. It also lists each `useTheme()` with no type, and each `ThemeProvider` with no `theme` when your code calls `useTheme`. Skipped when your core is older than `0.2.4` | fail for an import (warn with core `0.2.4`), warn or info for the rest |

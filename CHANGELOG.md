@@ -88,6 +88,12 @@ change, with the new import. The guide has each step:
   upgrade` tells you to run `doctor` when it moves your project to a new line.
   In a project with an older core, `doctor` links the upgrade guide.
 
+- **New: `rootnative doctor` fails when the versions of the packages don't fit
+  each other.** An update of only one package, or a package manager that
+  installs no peers, leaves such a mix. `doctor` names each package and prints
+  the command that puts them on one line. Each install command of `doctor` for
+  a `@rootnative` package now has the version that fits your core.
+
 - **Fix: `rootnative doctor` says `upgrade --all`, not `update --all`.** In a
   project that pinned an older registry, `update --all` wrote the same old
   files again.

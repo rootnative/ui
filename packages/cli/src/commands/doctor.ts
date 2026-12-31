@@ -22,6 +22,7 @@ import type {
   ImportPlace,
   OldImport,
 } from '../lib/old-imports'
+import { findVersionMismatch, sameLineSpec } from '../lib/package-versions'
 import type { ProjectInfo, RootNativeConfig } from '../lib/types'
 import { getCliVersion } from '../lib/version'
 
@@ -152,6 +153,37 @@ interface OldNamesContext {
   config: RootNativeConfig | null
   project: ProjectInfo
   oldNames: OldNames
+  coreVersion: string
+}
+
+/**
+ * The command that installs our own packages in the line of the installed
+ * core. A bare name installs the newest version, which can need another core.
+ */
+function installForCore(
+  names: string[],
+  { project, coreVersion }: OldNamesContext,
+): string {
+  return getInstallCommand(
+    project.packageManager,
+    names.map((name) => sameLineSpec(name, coreVersion)),
+  )
+}
+
+/**
+ * Fails when the packages that release together don't fit each other.
+ * Returns the number of issues.
+ */
+function checkPackageVersions(cwd: string, project: ProjectInfo): number {
+  const mismatch = findVersionMismatch(cwd)
+  if (!mismatch) return 0
+
+  logCheck('fail', "The Root Native UI packages don't fit each other:")
+  for (const problem of mismatch.problems) console.log(`         ${problem}`)
+  const fix = getInstallCommand(project.packageManager, mismatch.install)
+  console.log(`         Run: ${chalk.bold(fix)}`)
+  if (mismatch.crossesUpgrade) printGuide()
+  return 1
 }
 
 /**
@@ -230,8 +262,9 @@ async function checkOldImports(context: OldNamesContext): Promise<number> {
  */
 async function checkComponentImports(
   imports: ImportPlace[],
-  { cwd, project }: OldNamesContext,
+  context: OldNamesContext,
 ): Promise<boolean> {
+  const { cwd } = context
   const deps = getProjectDeps(cwd)
   if (
     imports.length === 0 ||
@@ -250,7 +283,7 @@ async function checkComponentImports(
     `         Replace ${chalk.bold(`'${OLD_COMPONENT_PACKAGE}'`)} with ${chalk.bold("'@rootnative/material3'")} in each import. Each subpath keeps its name`,
   )
   if (!('@rootnative/material3' in deps)) {
-    const install = getPeerInstallCommand(project, ['@rootnative/material3'])
+    const install = installForCore(['@rootnative/material3'], context)
     console.log(`         Run: ${chalk.bold(install)}`)
   }
   return true
@@ -330,8 +363,9 @@ async function listOldImports(
 
 async function printNewHomes(
   imports: Pick<OldImport, 'names' | 'from'>[],
-  { cwd, config, project, oldNames }: OldNamesContext,
+  context: OldNamesContext,
 ): Promise<void> {
+  const { cwd, config, oldNames } = context
   const deps = getProjectDeps(cwd)
   const usesPackage = COMPONENT_PACKAGES.some((name) => name in deps)
   const themePath = config
@@ -376,11 +410,11 @@ async function printNewHomes(
   if (needsPackage && !('@rootnative/material3' in deps)) {
     // In 0.2.4, `@rootnative/components` has the code of the package and is a
     // peer of it.
-    const install = getPeerInstallCommand(
-      project,
+    const install = installForCore(
       oldNames === 'removed'
         ? ['@rootnative/material3']
         : ['@rootnative/material3', '@rootnative/components'],
+      context,
     )
     console.log(`         Run: ${chalk.bold(install)}`)
   }
@@ -453,10 +487,12 @@ export async function doctorCommand(cwd: string): Promise<void> {
   )
 
   let oldNames: OldNames | null = null
+  let coreVersion = ''
 
   if (await fs.pathExists(corePkgPath)) {
     const corePkg = await fs.readJSON(corePkgPath)
     oldNames = oldNamesOf(corePkg)
+    coreVersion = corePkg.version
     logCheck('pass', `@rootnative/core@${corePkg.version} installed`)
     if (semver.lt(corePkg.version, '0.3.0-0'))
       logCheck(
@@ -586,7 +622,10 @@ export async function doctorCommand(cwd: string): Promise<void> {
     issues++
   }
 
-  // 9. Check the peers that the project loads: through the root entry of the
+  // 9. Check that the packages that release together fit each other
+  issues += checkPackageVersions(cwd, project)
+
+  // 10. Check the peers that the project loads: through the root entry of the
   // package, or through a component that `add` copied. A project that copied
   // only Typography needs neither, so a missing peer is no issue there.
   const projectDeps = getProjectDeps(cwd)
@@ -614,7 +653,7 @@ export async function doctorCommand(cwd: string): Promise<void> {
     issues++
   }
 
-  // 10. Check optional peer deps
+  // 11. Check optional peer deps
   const vectorIconsInstalled = await fs.pathExists(
     path.join(
       nodeModules,
@@ -634,11 +673,17 @@ export async function doctorCommand(cwd: string): Promise<void> {
     )
   }
 
-  // 11. Name each import that core 0.3.0 breaks
+  // 12. Name each import that core 0.3.0 breaks
   if (oldNames)
-    issues += await checkOldImports({ cwd, config, project, oldNames })
+    issues += await checkOldImports({
+      cwd,
+      config,
+      project,
+      oldNames,
+      coreVersion,
+    })
 
-  // 12. Check for the theme import that an older CLI leaves
+  // 13. Check for the theme import that an older CLI leaves
   if (config && (await hasUnresolvedTheme(config, cwd, copiedSource))) {
     logCheck(
       'fail',

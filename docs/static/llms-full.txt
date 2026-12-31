@@ -386,6 +386,8 @@ Check project health: config validity, core installation, RN version, file integ
 
 Fails when the installed `@rootnative/inertia` is outside the range of the installed core, and prints the install command that fixes it.
 
+Fails when the installed `@rootnative/core`, `@rootnative/material3`, `@rootnative/components` and `@rootnative/icons` don't fit each other, for example after an update of only one of them. It prints the install command that puts them on one line.
+
 ---
 
 ## @rootnative/utils

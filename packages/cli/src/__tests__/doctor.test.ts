@@ -112,6 +112,122 @@ describe('doctor, the peers that the component package loads', () => {
   })
 })
 
+describe('doctor, the versions of the packages that release together', () => {
+  const GUIDE = 'https://rootnative.org/ui/upgrade-0-3/'
+  const MISMATCH = "[fail] The Root Native UI packages don't fit each other"
+
+  const install = (
+    name: string,
+    version: string,
+    peerDependencies: Record<string, string> = {},
+  ) =>
+    fs.outputJSON(path.join(cwd, 'node_modules', name, 'package.json'), {
+      name,
+      version,
+      peerDependencies,
+    })
+  const run = async () => {
+    const { lines, failed } = await doctor()
+    return { text: lines.join('\n'), failed }
+  }
+
+  beforeEach(async () => {
+    await project(['@rootnative/components'], [SVG, SAFE_AREA])
+    await fs.outputFile(path.join(cwd, 'yarn.lock'), '')
+  })
+
+  it('fails for a new core with the old components', async () => {
+    await install('@rootnative/core', '0.3.0')
+    await install('@rootnative/components', '0.2.2', {
+      '@rootnative/core': '~0.2.2',
+    })
+    const { text, failed } = await run()
+
+    expect(failed).toBe(true)
+    expect(text).toContain(MISMATCH)
+    expect(text).toContain(
+      '@rootnative/components@0.2.2 needs @rootnative/core ~0.2.2, but 0.3.0 is installed',
+    )
+    expect(text).toContain(
+      'Run: yarn add @rootnative/material3@~0.3.0 @rootnative/components@~0.3.0\n',
+    )
+    expect(text).toContain(`Guide: ${GUIDE}`)
+  })
+
+  it('fails for an old core with the new packages', async () => {
+    await install('@rootnative/material3', '0.3.0', {
+      '@rootnative/core': '~0.3.0',
+    })
+    await install('@rootnative/components', '0.3.0', {
+      '@rootnative/material3': '~0.3.0',
+    })
+    const { text, failed } = await run()
+
+    expect(failed).toBe(true)
+    expect(text).toContain(
+      '@rootnative/material3@0.3.0 needs @rootnative/core ~0.3.0, but 0.2.2 is installed',
+    )
+    expect(text).toContain('Run: yarn add @rootnative/core@~0.3.0\n')
+  })
+
+  it('fails when the new components lack material3', async () => {
+    await install('@rootnative/core', '0.3.0')
+    await install('@rootnative/components', '0.3.0', {
+      '@rootnative/material3': '~0.3.0',
+    })
+    const { text, failed } = await run()
+
+    expect(failed).toBe(true)
+    expect(text).toContain(
+      "@rootnative/components@0.3.0 needs @rootnative/material3, and it isn't installed",
+    )
+    expect(text).toContain('Run: yarn add @rootnative/material3@~0.3.0\n')
+    expect(text).not.toContain(`Guide: ${GUIDE}`)
+  })
+
+  it('fails for icons of another line', async () => {
+    await install('@rootnative/core', '0.3.0')
+    await install('@rootnative/icons', '0.2.4', {
+      '@rootnative/core': '~0.2.4',
+    })
+
+    expect((await run()).text).toContain(
+      'Run: yarn add @rootnative/icons@~0.3.0\n',
+    )
+  })
+
+  it.each([
+    ['a prerelease of the line', '0.3.0-next.0', '~0.3.0-next.0'],
+    ['a later version of the line', '0.3.2', '~0.3.0'],
+  ])('passes with %s', async (_, core, range) => {
+    await install('@rootnative/core', core)
+    await install('@rootnative/material3', '0.3.0', {
+      '@rootnative/core': range,
+    })
+    await install('@rootnative/components', '0.3.0', {
+      '@rootnative/material3': '~0.3.0',
+    })
+    const { text, failed } = await run()
+
+    expect(failed).toBe(false)
+    expect(text).not.toContain(MISMATCH)
+  })
+
+  it('reads no optional peer', async () => {
+    await fs.outputJSON(
+      path.join(cwd, 'node_modules/@rootnative/components/package.json'),
+      {
+        name: '@rootnative/components',
+        version: '0.2.2',
+        peerDependencies: { '@rootnative/icons': '~0.2.2' },
+        peerDependenciesMeta: { '@rootnative/icons': { optional: true } },
+      },
+    )
+
+    expect((await run()).text).not.toContain(MISMATCH)
+  })
+})
+
 describe('doctor, the names that left core', () => {
   const OLD = "import { ThemeProvider, lightTheme } from '@rootnative/core'\n"
   const CREATE =
@@ -172,7 +288,7 @@ describe('doctor, the names that left core', () => {
     expect(text).toContain(
       "'@rootnative/material3/dynamic-color': useDynamicTheme",
     )
-    expect(text).toContain('expo install @rootnative/material3')
+    expect(text).toContain('npm install @rootnative/material3@~0.2.4')
     expect(text).not.toContain('rootnative-theme')
   })
 
@@ -182,7 +298,7 @@ describe('doctor, the names that left core', () => {
     await write('App.tsx', OLD)
 
     expect((await run()).text).toContain(
-      'npx expo install @rootnative/material3 @rootnative/components',
+      'npm install @rootnative/material3@~0.2.4 @rootnative/components@~0.2.4\n',
     )
   })
 
@@ -227,7 +343,7 @@ describe('doctor, the names that left core', () => {
     const { text } = await run()
 
     expect(text).toContain("'@rootnative/material3/create-theme'")
-    expect(text).toContain('expo install @rootnative/material3')
+    expect(text).toContain('npm install @rootnative/material3@~0.2.4')
     expect(text).not.toContain('upgrade --all')
   })
 
@@ -308,7 +424,7 @@ describe('doctor, the names that left core', () => {
       expect(text).toContain('[fail] 2 file(s) import a name that moved')
       expect(text).toContain("App.tsx:1  lightTheme from '@rootnative/core'")
       expect(text).toContain("'@rootnative/material3/theme': lightTheme")
-      expect(text).toContain('npx expo install @rootnative/material3\n')
+      expect(text).toContain(`npm install @rootnative/material3@~${core}\n`)
       expect(text).toContain('1 issue(s) found')
       expect(text).toContain(`Guide: ${GUIDE}`)
       expect(text).not.toContain('later release')
@@ -384,7 +500,7 @@ describe('doctor, the names that left core', () => {
       expect(text).toContain("with '@rootnative/material3' in each import")
       expect(text).toContain(`Guide: ${GUIDE}`)
       expect(text).toContain('1 issue(s) found')
-      expect(text).not.toContain('expo install')
+      expect(text).not.toContain('Run:')
     })
 
     it('gives the install command when material3 is missing too', async () => {
@@ -393,7 +509,7 @@ describe('doctor, the names that left core', () => {
       await write('App.tsx', IMPORTS)
 
       expect((await run()).text).toContain(
-        'npx expo install @rootnative/material3\n',
+        'npm install @rootnative/material3@~0.3.0\n',
       )
     })
 

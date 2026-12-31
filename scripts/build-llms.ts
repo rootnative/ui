@@ -3558,6 +3558,8 @@ Show available components with install status.
 Check project health: config validity, core installation, RN version, file integrity, peer deps, and imports of the MD3 names from \`@rootnative/core\` and \`@rootnative/dynamic-color\` (with the file, the line and the new import of each one; a failure with core \`0.3.0\` or later). Fails for an import from \`@rootnative/components\` in a project that doesn't have that package. Lists each \`useTheme()\` with no type, and each \`ThemeProvider\` with no \`theme\` when the app calls \`useTheme\`.
 
 Fails when the installed \`@rootnative/inertia\` is outside the range of the installed core, and prints the install command that fixes it.
+
+Fails when the installed \`@rootnative/core\`, \`@rootnative/material3\`, \`@rootnative/components\` and \`@rootnative/icons\` don't fit each other, for example after an update of only one of them. It prints the install command that puts them on one line.
 `
 }
 
