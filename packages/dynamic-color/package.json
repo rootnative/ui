@@ -1,6 +1,6 @@
 {
   "name": "@rootnative/dynamic-color",
-  "version": "0.2.3",
+  "version": "0.2.4",
   "description": "Deprecated: use @rootnative/material3/dynamic-color. Material You dynamic color for Root Native UI.",
   "sideEffects": false,
   "main": "dist/index.mjs",
@@ -48,7 +48,7 @@
   },
   "peerDependencies": {
     "@expo/ui": "^57.0.0 || ^58.0.0 || ^59.0.0",
-    "@rootnative/core": "~0.2.3",
+    "@rootnative/core": "~0.2.4",
     "expo": "^57.0.0 || ^58.0.0 || ^59.0.0",
     "react": "~19.2.3 || >=19.3.0 <20.0.0",
     "react-native": "~0.86.0 || ~0.88.0 || ~0.89.0"

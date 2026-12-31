@@ -13,7 +13,7 @@
   "theme": "registry/rootnative-theme.ts",
   "componentDependencies": ["navigation-bar"],
   "dependencies": {
-    "@rootnative/core": "~0.2.3"
+    "@rootnative/core": "~0.2.4"
   },
   "optionalDependencies": {}
 }

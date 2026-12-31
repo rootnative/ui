@@ -35,7 +35,7 @@
   "theme": "registry/rootnative-theme.ts",
   "componentDependencies": ["divider", "portal"],
   "dependencies": {
-    "@rootnative/core": "~0.2.3",
+    "@rootnative/core": "~0.2.4",
     "react-native-safe-area-context": ">=4.0.0",
     "@rootnative/inertia": ">=0.1.0",
     "react-native-reanimated": "~4.5.0 || ~4.7.0 || ~4.8.0",

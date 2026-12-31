@@ -1,6 +1,6 @@
 {
   "name": "@rootnative/material3",
-  "version": "0.2.2",
+  "version": "0.2.4",
   "description": "Material Design 3 for Root Native UI: the components, the themes and the dynamic color, in one package.",
   "private": false,
   "type": "module",
@@ -366,7 +366,7 @@
     "lint": "eslint build.mjs --max-warnings 0"
   },
   "peerDependencies": {
-    "@rootnative/components": "~0.2.2"
+    "@rootnative/components": "~0.2.4"
   },
   "devDependencies": {
     "@rootnative/components": "workspace:*"
