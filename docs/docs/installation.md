@@ -100,6 +100,8 @@ match, it prints the install command that fixes them.
 
 ## Install packages
 
+To move an app from `0.2.x`, see [Upgrade to 0.3.0](./upgrade-0-3.md).
+
 <PackageManagerTabs cmd="npm install @rootnative/core @rootnative/material3" />
 
 ### Peer dependencies

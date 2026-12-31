@@ -58,7 +58,7 @@ import { Button, Card } from '@rootnative/material3'
 
 ## Themes
 
-`ThemeProvider` uses the light theme when you pass none. To follow the color scheme of the system, pass both:
+With no `theme` on `ThemeProvider`, the components use the light theme. To follow the color scheme of the system, pass both:
 
 ```tsx
 import { ThemeProvider } from '@rootnative/core'

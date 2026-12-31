@@ -83,7 +83,7 @@ Options:
 - `-d, --dry-run` — Preview without writing files
 - `--package-manager <pm>` — Package manager to use (`npm`, `yarn`, `pnpm`, `bun`)
 
-**The theme file.** The first `add` writes `rootnative-theme.ts` into the `lib/` directory: `lightTheme`, `darkTheme`, `defaultTopAppBarTokens`, `applyRoundness` and the MD3 types (`MaterialTheme`, `Colors`, …). The copied components import from it. The project owns it: edit the colors in it, and no CLI command overwrites it. In a project that copies components, import the themes from there, not from `@rootnative/core` (deprecated):
+**The theme file.** The first `add` writes `rootnative-theme.ts` into the `lib/` directory: `lightTheme`, `darkTheme`, `defaultTopAppBarTokens`, `applyRoundness` and the MD3 types (`MaterialTheme`, `Colors`, …). The copied components import from it. The project owns it: edit the colors in it, and no CLI command overwrites it. In a project that copies components, import the themes from there:
 
 ```tsx
 import { ThemeProvider } from '@rootnative/core'
@@ -115,7 +115,7 @@ npx rootnative upgrade -y      # Non-interactive — skip confirmation
 Options:
 - `-y, --yes` — Skip confirmation prompt, also the one of `--all`
 - `-a, --all` — Also update the installed component files, not just the package
-- `--latest` — Move to the newest line, also across a breaking change
+- `--latest` — Move to the newest line, also across a breaking change. Run it with the newest CLI, `npx rootnative@latest upgrade --latest --all`, then run `npx rootnative@latest doctor`
 - `--package-manager <pm>` — Package manager to use (`npm`, `yarn`, `pnpm`, `bun`)
 
 What it does:
@@ -135,4 +135,4 @@ Show available components with install status.
 
 #### `rootnative doctor`
 
-Check project health: config validity, core installation, RN version, file integrity, peer deps, and deprecated imports from `@rootnative/core` and `@rootnative/dynamic-color` (with the file, the line and the new import of each one). Lists each `ThemeProvider` with no `theme` and each `useTheme()` with no type. Fails when the installed `@rootnative/inertia` is outside the range of the installed core, and prints the install command that fixes it.
+Check project health: config validity, core installation, RN version, file integrity, peer deps, and imports of the MD3 names from `@rootnative/core` and `@rootnative/dynamic-color` (with the file, the line and the new import of each one; a failure with core `0.3.0` or later). Lists each `useTheme()` with no type, and each `ThemeProvider` with no `theme` when the app calls `useTheme`. Fails when the installed `@rootnative/inertia` is outside the range of the installed core, and prints the install command that fixes it.

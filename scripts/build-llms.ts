@@ -3001,7 +3001,19 @@ repeating the providers in every file.`
 // ============================================================
 
 function coreContent(): string {
-  return `### When to pick which — theme paths
+  return `### The MD3 names are in \`@rootnative/material3\`
+
+\`@rootnative/core\` is the theme engine for any design system. Since \`0.3.0\` it has no MD3 theme, so an import of one of these names from it fails:
+
+| Name | Import from |
+| --- | --- |
+| \`lightTheme\`, \`darkTheme\`, \`defaultTopAppBarTokens\`, \`applyRoundness\`, \`motionTransitions\`, and the types \`MaterialTheme\`, \`Colors\`, \`Typography\`, \`Shape\`, \`Spacing\`, \`Elevation\`, \`ElevationLevel\`, \`ShadowOffset\`, \`StateLayer\`, \`Motion\`, \`MotionSpring\`, \`TopAppBarTokens\` | \`@rootnative/material3/theme\` |
+| \`createMaterialTheme\` | \`@rootnative/material3/create-theme\` |
+| \`useDynamicTheme\`, \`getSystemColors\`, \`isDynamicColorAvailable\` | \`@rootnative/material3/dynamic-color\` |
+
+In a project that copies components with the CLI, the themes and their types come from \`@/lib/rootnative-theme\`. \`npx rootnative doctor\` lists each old import. The upgrade guide: https://rootnative.org/ui/upgrade-0-3/
+
+### When to pick which — theme paths
 
 Ask this first. Every path below ends in the same \`<ThemeProvider theme={...}>\`.
 
@@ -3021,7 +3033,7 @@ Ask this first. Every path below ends in the same \`<ThemeProvider theme={...}>\
 
 ### ThemeProvider
 
-Wrap your app root to supply the theme to all components. Takes an MD3 theme, or a theme with your own role names for your own components. The components of \`@rootnative/material3\` read the MD3 color and typography roles, so they need a theme that keeps them, or an MD3 theme under the \`material\` key of yours. Always pass \`theme\`: with none, \`useTheme()\` returns the MD3 light theme and warns in development, and a later release removes that default.
+Wrap your app root to supply the theme to all components. Takes an MD3 theme, or a theme with your own role names for your own components. The components of \`@rootnative/material3\` read the MD3 color and typography roles, so they need a theme that keeps them, or an MD3 theme under the \`material\` key of yours. Always pass \`theme\`: with none, the library components use the MD3 light theme, but \`useTheme()\` returns a theme with no tokens and warns in development.
 
 \`\`\`tsx
 import { ThemeProvider } from '@rootnative/core'
@@ -3059,7 +3071,7 @@ const custom: MaterialTheme = {
 \`\`\`
 
 Props:
-- \`theme?: BaseTheme | { light: BaseTheme; dark: BaseTheme }\` — A single theme, or a light/dark pair. A pair enables \`useThemeMode()\`. Default: \`lightTheme\` (MD3)
+- \`theme?: BaseTheme | { light: BaseTheme; dark: BaseTheme }\` — A single theme, or a light/dark pair. A pair enables \`useThemeMode()\`. No default: core has no theme of its own
 - \`mode?: 'system' | 'light' | 'dark'\` — Controlled mode. Leave unset and use \`setMode()\` instead. Pair with \`onModeChange\`. On a static web export, \`'system'\` renders light on the server and while the client hydrates, then follows the OS on the render after hydration. No hydration gate is needed around it. A dark-scheme reader sees light until hydration ends; see "Static export: the dark first paint (web)". A nested provider with a pair and none of \`mode\`, \`defaultMode\` and \`storage\` follows the mode of its parent; see "Nested providers"
 - \`defaultMode?: 'system' | 'light' | 'dark'\` — Initial mode when uncontrolled. Default: \`'system'\`. On a nested provider, setting it gives the provider a mode of its own
 - \`onModeChange?: (mode: ThemeMode) => void\`
@@ -3153,7 +3165,7 @@ The overlay layer that each Root Native component package shares. In an app that
 
 Returns the current theme from the nearest \`ThemeProvider\`.
 
-Always pass the type of your theme. Without a type parameter, it returns \`MaterialTheme\`, the Material Design 3 theme type, and a later release returns \`BaseTheme\` there.
+Always pass the type of your theme. Without a type parameter, it returns \`BaseTheme\`, so \`theme.spacing.md\` is a type error.
 
 \`\`\`tsx
 import { useTheme } from '@rootnative/core'
@@ -3491,7 +3503,7 @@ Options:
 - \`-d, --dry-run\` — Preview without writing files
 - \`--package-manager <pm>\` — Package manager to use (\`npm\`, \`yarn\`, \`pnpm\`, \`bun\`)
 
-**The theme file.** The first \`add\` writes \`rootnative-theme.ts\` into the \`lib/\` directory: \`lightTheme\`, \`darkTheme\`, \`defaultTopAppBarTokens\`, \`applyRoundness\` and the MD3 types (\`MaterialTheme\`, \`Colors\`, …). The copied components import from it. The project owns it: edit the colors in it, and no CLI command overwrites it. In a project that copies components, import the themes from there, not from \`@rootnative/core\` (deprecated):
+**The theme file.** The first \`add\` writes \`rootnative-theme.ts\` into the \`lib/\` directory: \`lightTheme\`, \`darkTheme\`, \`defaultTopAppBarTokens\`, \`applyRoundness\` and the MD3 types (\`MaterialTheme\`, \`Colors\`, …). The copied components import from it. The project owns it: edit the colors in it, and no CLI command overwrites it. In a project that copies components, import the themes from there:
 
 \`\`\`tsx
 import { ThemeProvider } from '@rootnative/core'
@@ -3523,7 +3535,7 @@ npx rootnative upgrade -y      # Non-interactive — skip confirmation
 Options:
 - \`-y, --yes\` — Skip confirmation prompt, also the one of \`--all\`
 - \`-a, --all\` — Also update the installed component files, not just the package
-- \`--latest\` — Move to the newest line, also across a breaking change
+- \`--latest\` — Move to the newest line, also across a breaking change. Run it with the newest CLI, \`npx rootnative@latest upgrade --latest --all\`, then run \`npx rootnative@latest doctor\`
 - \`--package-manager <pm>\` — Package manager to use (\`npm\`, \`yarn\`, \`pnpm\`, \`bun\`)
 
 What it does:
@@ -3543,7 +3555,7 @@ Show available components with install status.
 
 #### \`rootnative doctor\`
 
-Check project health: config validity, core installation, RN version, file integrity, peer deps, and deprecated imports from \`@rootnative/core\` and \`@rootnative/dynamic-color\` (with the file, the line and the new import of each one). Lists each \`ThemeProvider\` with no \`theme\` and each \`useTheme()\` with no type. Fails when the installed \`@rootnative/inertia\` is outside the range of the installed core, and prints the install command that fixes it.
+Check project health: config validity, core installation, RN version, file integrity, peer deps, and imports of the MD3 names from \`@rootnative/core\` and \`@rootnative/dynamic-color\` (with the file, the line and the new import of each one; a failure with core \`0.3.0\` or later). Lists each \`useTheme()\` with no type, and each \`ThemeProvider\` with no \`theme\` when the app calls \`useTheme\`. Fails when the installed \`@rootnative/inertia\` is outside the range of the installed core, and prints the install command that fixes it.
 `
 }
 
@@ -3752,7 +3764,7 @@ function generateCoreLlms(): string {
 
 > Version: ${CORE_VERSION}
 > Peer deps: react ${CORE_REACT}, react-native ${CORE_RN}, @rootnative/inertia ${CORE_INERTIA_PEER} (required — every animation runs on it)
-> createMaterialTheme needs no extra install — its color engine (@material/material-color-utilities) is bundled behind the create-theme subpath
+> No theme of its own: the MD3 themes and createMaterialTheme are in @rootnative/material3
 
 ## Quick Start
 

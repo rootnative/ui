@@ -5,7 +5,7 @@
 
 React Native components in your design. They run in Expo Go, on iOS, Android, and the web. Material Design 3 is the default look, not the only one. Change the theme, one component, or its source code at any time. Part of [Root Native UI](https://github.com/rootnative/ui).
 
-> **New app?** Install [`@rootnative/material3`](https://www.npmjs.com/package/@rootnative/material3) and import from it. It has each component and theme of this package under the same names. This package only re-exports it, so your imports from `@rootnative/components` keep working.
+> **New app?** Install [`@rootnative/material3`](https://www.npmjs.com/package/@rootnative/material3) and import from it. It has each component and theme of this package under the same names. This package only exports the same names again, so your imports from `@rootnative/components` keep working.
 
 ## Install
 

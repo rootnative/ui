@@ -244,6 +244,14 @@ adapters in the same install.
 npx rootnative upgrade
 ```
 
+To move to a newer line, run the newest CLI. An older one can write an import that doesn't
+work in your project. Then `doctor` lists the code that the new line breaks:
+
+```bash
+npx rootnative@latest upgrade --latest --all
+npx rootnative@latest doctor
+```
+
 **Options:**
 
 | Flag | Description |

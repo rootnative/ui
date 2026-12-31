@@ -35,6 +35,7 @@ const sidebars: SidebarsConfig = {
       items: [
         { type: 'doc', id: 'cli', label: 'CLI' },
         { type: 'doc', id: 'api-stability', label: 'API Stability' },
+        { type: 'doc', id: 'upgrade-0-3', label: 'Upgrade to 0.3.0' },
         { type: 'doc', id: 'llms', label: 'For AI Agents' },
       ],
     },
