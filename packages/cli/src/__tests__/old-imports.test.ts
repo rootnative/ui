@@ -18,12 +18,17 @@ const namesIn = (source: string) =>
   oldImportsIn(source, 'App.tsx').flatMap(({ names }) => names)
 
 describe('OLD_THEME_NAMES', () => {
-  it('has each name that core deprecates', async () => {
+  it('has the names of the theme entry of material3, and core has none', async () => {
     const surface = await fs.readJSON(path.join(REPO, 'api-surface.json'))
-    const { deprecated } = surface['@rootnative/core']
+    const { exports: core, subpaths } = surface['@rootnative/core']
+    const { exports: material3 } = surface['@rootnative/material3']
 
-    expect([...OLD_THEME_NAMES].sort()).toEqual(deprecated['.'])
-    expect(deprecated['./create-theme']).toEqual(['createMaterialTheme'])
+    expect([...OLD_THEME_NAMES].sort()).toEqual(material3['./theme'])
+    expect(OLD_THEME_NAMES.filter((name) => core['.'].includes(name))).toEqual(
+      [],
+    )
+    expect(material3['./create-theme']).toEqual(['createMaterialTheme'])
+    expect(subpaths).not.toContain('./create-theme')
   })
 
   it('needs no list for @rootnative/dynamic-color: the package is gone, and material3 has each name', async () => {
@@ -153,6 +158,7 @@ describe('findOldImports', () => {
       expect(await findOldImports(template)).toEqual({
         imports: [],
         defaults: [],
+        themeReaders: [name === 'blank' ? 'App.tsx' : 'app/index.tsx'],
       })
     },
   )

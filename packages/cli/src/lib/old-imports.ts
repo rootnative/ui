@@ -1,7 +1,7 @@
 import path from 'node:path'
 import fs from 'fs-extra'
 
-/** The MD3 names that the root of `@rootnative/core` deprecates. */
+/** The MD3 names that the root of `@rootnative/core` had before 0.3.0. */
 export const OLD_THEME_NAMES: readonly string[] = [
   'Colors',
   'Elevation',
@@ -67,7 +67,17 @@ function importedNames(list: string): string[] {
     .filter(Boolean)
 }
 
-/** Each import in `source` of a name that moves to `@rootnative/material3`. */
+/** The names that `source` imports from the root of core. */
+function coreNamesIn(source: string): Set<string> {
+  const names = new Set<string>()
+  for (const match of source.matchAll(NAMED_IMPORT_REGEX)) {
+    if (match[3] !== CORE) continue
+    for (const name of importedNames(match[1] ?? '')) names.add(name)
+  }
+  return names
+}
+
+/** Each import in `source` of a name that moved to `@rootnative/material3`. */
 export function oldImportsIn(source: string, file: string): OldImport[] {
   const found: OldImport[] = []
   for (const match of source.matchAll(NAMED_IMPORT_REGEX)) {
@@ -127,20 +137,15 @@ function propsAt(source: string, start: number): string {
 }
 
 /**
- * Each place in `source` that depends on the Material Design 3 defaults of
- * core: a `ThemeProvider` with no `theme`, and a `useTheme()` with no type in a
+ * Each place in `source` that depends on the Material Design 3 defaults that
+ * core had before 0.3.0: a `ThemeProvider` with no `theme`, and a `useTheme()` with no type in a
  * TypeScript file.
  */
 export function defaultThemeUsesIn(
   source: string,
   file: string,
 ): DefaultThemeUse[] {
-  const imported = new Set<string>()
-  for (const match of source.matchAll(NAMED_IMPORT_REGEX)) {
-    if (match[3] !== CORE) continue
-    for (const name of importedNames(match[1] ?? '')) imported.add(name)
-  }
-
+  const imported = coreNamesIn(source)
   const code = withoutComments(source)
   const found: DefaultThemeUse[] = []
   const add = (kind: DefaultThemeUse['kind'], index: number) =>
@@ -164,15 +169,18 @@ export function defaultThemeUsesIn(
 }
 
 /**
- * What a later release of core breaks in the source files of a project: the old
- * imports, and the uses of the default theme.
+ * What core 0.3.0 breaks in the source files of a project: the old imports, and
+ * the uses of the default theme.
  */
 export async function findOldImports(cwd: string): Promise<{
   imports: OldImport[]
   defaults: DefaultThemeUse[]
+  /** The files that import `useTheme`. */
+  themeReaders: string[]
 }> {
   const imports: OldImport[] = []
   const defaults: DefaultThemeUse[] = []
+  const themeReaders: string[] = []
 
   async function scan(dir: string): Promise<void> {
     const entries = await fs.readdir(dir, { withFileTypes: true })
@@ -187,10 +195,11 @@ export async function findOldImports(cwd: string): Promise<{
         const source = await fs.readFile(full, 'utf-8')
         imports.push(...oldImportsIn(source, file))
         defaults.push(...defaultThemeUsesIn(source, file))
+        if (coreNamesIn(source).has('useTheme')) themeReaders.push(file)
       }
     }
   }
 
   await scan(cwd)
-  return { imports, defaults }
+  return { imports, defaults, themeReaders }
 }

@@ -414,4 +414,11 @@ export async function upgradeCommand(
       yes: options.yes,
     })
   }
+
+  if (crossesLine) {
+    logger.info(
+      `Run ${chalk.bold('npx rootnative doctor')} to find the code that the new line breaks.`,
+    )
+    logger.break()
+  }
 }

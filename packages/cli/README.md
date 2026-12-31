@@ -205,8 +205,9 @@ The checks include:
 - `@rootnative/inertia` is installed (a hard failure when it is missing, because every animated component needs it), and its version is in the range of your `@rootnative/core` (a hard failure too, with the install command that fixes it)
 - `react-native-svg` and `react-native-safe-area-context` are installed (a hard failure when one is missing and the project uses `@rootnative/material3`, or a component that you added imports it)
 - The optional peer dependency (`@react-native-vector-icons/material-design-icons` for `mdiResolver`), reported as a warning
-- No file imports a name that a later release removes, from `@rootnative/core` or `@rootnative/dynamic-color`. A warning gives the file, the line and the new import of each one
-- Each `ThemeProvider` has a `theme`, and each `useTheme()` has a type. A later release removes both defaults, so a warning lists the file and the line of each one that needs a change
+- No file imports a Material Design 3 name from `@rootnative/core`, or a name from `@rootnative/dynamic-color`. `0.3.0` removed them. The check gives the file, the line and the new import of each one: a hard failure with core `0.3.0` or later, and a warning with core `0.2.4`
+- Each `ThemeProvider` has a `theme` when your code calls `useTheme`, and each `useTheme()` has a type. `0.3.0` removed both defaults, so the check lists the file and the line of each one
+- No copied component imports `../theme`. An older version of the CLI leaves that import, and the check gives the command that repairs it (a hard failure)
 
 ## Configuration
 

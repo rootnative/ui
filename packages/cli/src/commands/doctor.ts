@@ -1,6 +1,7 @@
 import path from 'node:path'
 import chalk from 'chalk'
 import fs from 'fs-extra'
+import semver from 'semver'
 import { configExists, readConfig, resolveAliasPath } from '../lib/config'
 import { getInstalledPackage, getProjectDeps } from '../lib/core-version'
 import {
@@ -18,6 +19,7 @@ import { logger } from '../lib/logger'
 import { findOldImports } from '../lib/old-imports'
 import type { DefaultThemeUse, OldImport } from '../lib/old-imports'
 import type { ProjectInfo, RootNativeConfig } from '../lib/types'
+import { getCliVersion } from '../lib/version'
 
 type Status = 'pass' | 'warn' | 'fail' | 'info'
 
@@ -72,6 +74,26 @@ async function readCopiedSource(componentsDir: string): Promise<string> {
 
 const THEME_MODULE = 'rootnative-theme'
 
+/**
+ * True when a copy still has the theme import of our own source. A CLI from
+ * before 0.3.0 doesn't rewrite it.
+ */
+async function hasUnresolvedTheme(
+  config: RootNativeConfig,
+  cwd: string,
+  copiedSource: string,
+): Promise<boolean> {
+  if (!copiedSource.includes("from '../theme'")) return false
+  const theme = path.join(
+    resolveAliasPath(config.aliases.components, cwd),
+    'theme',
+  )
+  const own = await Promise.all(
+    [theme, `${theme}.ts`, `${theme}.tsx`].map((file) => fs.pathExists(file)),
+  )
+  return !own.includes(true)
+}
+
 /** The files that `add` wrote: each component folder, and each listed util. */
 async function copiedFileTest(
   config: RootNativeConfig,
@@ -98,22 +120,62 @@ async function copiedFileTest(
 }
 
 /**
- * Names each import that a later release removes, with the import that replaces
- * it in this project. The runtime warning names only `@rootnative/material3`,
- * and a project that copies components can take the themes from its own file.
+ * What the installed core does with the MD3 names: 0.2.4 deprecates them, and
+ * 0.3.0 doesn't have them.
  */
-async function checkOldImports(
-  cwd: string,
-  config: RootNativeConfig | null,
-  project: ProjectInfo,
-): Promise<void> {
-  const { imports: found, defaults } = await findOldImports(cwd)
+type OldNames = 'deprecated' | 'removed'
+
+function oldNamesOf(core: {
+  version: string
+  exports?: Record<string, unknown>
+}): OldNames | null {
+  // `-0` admits a prerelease of 0.3.0 too.
+  if (semver.gte(core.version, '0.3.0-0')) return 'removed'
+  // The release that deprecates the names is the one that adds this entry.
+  return core.exports?.['./material'] ? 'deprecated' : null
+}
+
+/** Everything that the lines about the old names need. */
+interface OldNamesContext {
+  cwd: string
+  config: RootNativeConfig | null
+  project: ProjectInfo
+  oldNames: OldNames
+}
+
+/**
+ * Moves the registry pin to the installed core, then updates each copy. With
+ * `update --all`, a project that still pins an older registry gets the same old
+ * source again.
+ */
+const REFRESH_COPIES = 'npx rootnative upgrade --all'
+
+/**
+ * Names each import that core 0.3.0 breaks, with the import that replaces it in
+ * this project. The runtime warning names only `@rootnative/material3`, and a
+ * project that copies components can take the themes from its own file.
+ *
+ * Returns the number of issues. An old import is one only when the installed
+ * core doesn't have the name.
+ */
+async function checkOldImports(context: OldNamesContext): Promise<number> {
+  const { cwd, config, oldNames } = context
+  const isRemoved = oldNames === 'removed'
+  const { imports: found, defaults, themeReaders } = await findOldImports(cwd)
   const isCopied = config ? await copiedFileTest(config, cwd) : () => false
-  const ownDefaults = defaults.filter(({ file }) => !isCopied(file))
+  const readsTheme = themeReaders.some((file) => !isCopied(file))
+  // The components have a default theme of their own. So a provider with no
+  // theme matters only to an app that reads the theme itself.
+  const ownDefaults = defaults.filter(
+    ({ file, kind }) => !isCopied(file) && (kind === 'type' || readsTheme),
+  )
   if (found.length === 0) {
-    logCheck('pass', 'No deprecated import')
-    await checkDefaultTheme(ownDefaults, cwd, config, project)
-    return
+    logCheck(
+      'pass',
+      isRemoved ? 'No import of a removed name' : 'No deprecated import',
+    )
+    await checkDefaultTheme(ownDefaults, context)
+    return 0
   }
 
   const copied = new Set(
@@ -121,17 +183,22 @@ async function checkOldImports(
   )
   if (copied.size > 0) {
     logCheck(
-      'warn',
-      `${copied.size} copied file(s) import the MD3 theme from @rootnative/core. A later release removes it there.`,
+      isRemoved ? 'fail' : 'warn',
+      `${copied.size} copied file(s) import the MD3 theme from @rootnative/core. ` +
+        (isRemoved
+          ? 'Your version of core has no MD3 theme.'
+          : 'A later release removes it there.'),
     )
     console.log(
-      `         Run: ${chalk.bold('npx rootnative update --all')} to move them to the theme file of this project`,
+      `         Run: ${chalk.bold(REFRESH_COPIES)} to move them to the theme file of this project`,
     )
   }
 
   const own = found.filter(({ file }) => !copied.has(file))
-  if (own.length > 0) await listOldImports(own, cwd, config, project)
-  await checkDefaultTheme(ownDefaults, cwd, config, project)
+  if (own.length > 0) await listOldImports(own, context)
+  await checkDefaultTheme(ownDefaults, context)
+  if (!isRemoved) return 0
+  return (copied.size > 0 ? 1 : 0) + (own.length > 0 ? 1 : 0)
 }
 
 /** One line for each file, such as `src/App.tsx:4, 9`. */
@@ -143,15 +210,14 @@ function filesWithLines(uses: DefaultThemeUse[]): string[] {
 }
 
 /**
- * Core drops its Material Design 3 defaults: the theme of a `ThemeProvider`
+ * Core 0.3.0 has no Material Design 3 defaults: the theme of a `ThemeProvider`
  * with no `theme`, and the type of a `useTheme()` with no type.
  */
 async function checkDefaultTheme(
   uses: DefaultThemeUse[],
-  cwd: string,
-  config: RootNativeConfig | null,
-  project: ProjectInfo,
+  context: OldNamesContext,
 ): Promise<void> {
+  const isRemoved = context.oldNames === 'removed'
   const providers = uses.filter(({ kind }) => kind === 'provider')
   const types = uses.filter(({ kind }) => kind === 'type')
   const names: string[] = []
@@ -160,7 +226,9 @@ async function checkDefaultTheme(
     names.push('lightTheme')
     logCheck(
       'warn',
-      '`ThemeProvider` has no `theme`. A later release removes the default theme that `useTheme` returns:',
+      isRemoved
+        ? '`ThemeProvider` has no `theme`, so `useTheme` returns a theme with no tokens:'
+        : '`ThemeProvider` has no `theme`. A later release removes the default theme that `useTheme` returns:',
     )
     for (const line of filesWithLines(providers))
       console.log(`         ${line}`)
@@ -168,43 +236,46 @@ async function checkDefaultTheme(
   }
   if (types.length > 0) {
     names.push('MaterialTheme')
+    // With 0.3.0, `useTheme()` with no type is right for an app that reads no
+    // MD3 token, so it's no warning there.
     logCheck(
-      'warn',
-      '`useTheme()` has no type. A later release returns `BaseTheme` there, not `MaterialTheme`:',
+      isRemoved ? 'info' : 'warn',
+      isRemoved
+        ? '`useTheme()` has no type, so it returns `BaseTheme`. For an MD3 theme, give it the type:'
+        : '`useTheme()` has no type. A later release returns `BaseTheme` there, not `MaterialTheme`:',
     )
     for (const line of filesWithLines(types)) console.log(`         ${line}`)
     console.log(`         Write: ${chalk.bold('useTheme<MaterialTheme>()')}`)
   }
   if (names.length > 0)
-    await printNewHomes(
-      [{ names, from: '@rootnative/core' }],
-      cwd,
-      config,
-      project,
-    )
+    await printNewHomes([{ names, from: '@rootnative/core' }], context)
 }
 
 async function listOldImports(
   own: OldImport[],
-  cwd: string,
-  config: RootNativeConfig | null,
-  project: ProjectInfo,
+  context: OldNamesContext,
 ): Promise<void> {
-  logCheck(
-    'warn',
-    `${new Set(own.map(({ file }) => file)).size} file(s) import a deprecated name. A later release removes it:`,
-  )
+  const files = new Set(own.map(({ file }) => file)).size
+  if (context.oldNames === 'removed') {
+    logCheck(
+      'fail',
+      `${files} file(s) import a name that moved to another package:`,
+    )
+  } else {
+    logCheck(
+      'warn',
+      `${files} file(s) import a deprecated name. A later release removes it:`,
+    )
+  }
   for (const { file, line, names, from } of own) {
     console.log(`         ${file}:${line}  ${names.join(', ')} from '${from}'`)
   }
-  await printNewHomes(own, cwd, config, project)
+  await printNewHomes(own, context)
 }
 
 async function printNewHomes(
   imports: Pick<OldImport, 'names' | 'from'>[],
-  cwd: string,
-  config: RootNativeConfig | null,
-  project: ProjectInfo,
+  { cwd, config, project, oldNames }: OldNamesContext,
 ): Promise<void> {
   const deps = getProjectDeps(cwd)
   const usesPackage = COMPONENT_PACKAGES.some((name) => name in deps)
@@ -244,14 +315,18 @@ async function printNewHomes(
   }
   if (usesThemeFile && !hasThemeFile) {
     console.log(
-      `         Run: ${chalk.bold('npx rootnative update --all')} to get that theme file`,
+      `         Run: ${chalk.bold(REFRESH_COPIES)} to get that theme file`,
     )
   }
   if (needsPackage && !('@rootnative/material3' in deps)) {
-    const install = getPeerInstallCommand(project, [
-      '@rootnative/material3',
-      '@rootnative/components',
-    ])
+    // In 0.2.4, `@rootnative/components` has the code of the package and is a
+    // peer of it.
+    const install = getPeerInstallCommand(
+      project,
+      oldNames === 'removed'
+        ? ['@rootnative/material3']
+        : ['@rootnative/material3', '@rootnative/components'],
+    )
     console.log(`         Run: ${chalk.bold(install)}`)
   }
 }
@@ -322,12 +397,11 @@ export async function doctorCommand(cwd: string): Promise<void> {
     'package.json',
   )
 
-  let hasOldThemeNames = false
+  let oldNames: OldNames | null = null
 
   if (await fs.pathExists(corePkgPath)) {
     const corePkg = await fs.readJSON(corePkgPath)
-    // The release that deprecates the names is the one that adds this entry.
-    hasOldThemeNames = Boolean(corePkg.exports?.['./material'])
+    oldNames = oldNamesOf(corePkg)
     logCheck('pass', `@rootnative/core@${corePkg.version} installed`)
 
     // `add` and `update` copy the source of the pinned tag. Source of another
@@ -500,8 +574,21 @@ export async function doctorCommand(cwd: string): Promise<void> {
     )
   }
 
-  // 11. Name each import that a later release of core removes
-  if (hasOldThemeNames) await checkOldImports(cwd, config, project)
+  // 11. Name each import that core 0.3.0 breaks
+  if (oldNames)
+    issues += await checkOldImports({ cwd, config, project, oldNames })
+
+  // 12. Check for the theme import that an older CLI leaves
+  if (config && (await hasUnresolvedTheme(config, cwd, copiedSource))) {
+    logCheck(
+      'fail',
+      "A copied component imports '../theme', and this project has no such folder. An older version of the CLI copied it.",
+    )
+    console.log(
+      `         Run: ${chalk.bold(`npx rootnative@${getCliVersion()} upgrade --all`)}`,
+    )
+    issues++
+  }
 
   logger.break()
 
