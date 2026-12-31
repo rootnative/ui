@@ -26,11 +26,18 @@ describe('OLD_THEME_NAMES', () => {
     expect(deprecated['./create-theme']).toEqual(['createMaterialTheme'])
   })
 
-  it('needs no list for @rootnative/dynamic-color: each name is old', async () => {
+  it('needs no list for @rootnative/dynamic-color: the package is gone, and material3 has each name', async () => {
     const surface = await fs.readJSON(path.join(REPO, 'api-surface.json'))
-    const { exports, deprecated } = surface['@rootnative/dynamic-color']
+    const { exports } = surface['@rootnative/material3']
 
-    expect(deprecated).toEqual(exports)
+    expect(surface['@rootnative/dynamic-color']).toBeUndefined()
+    expect(exports['./dynamic-color']).toEqual([
+      'SystemColorPair',
+      'SystemColors',
+      'getSystemColors',
+      'isDynamicColorAvailable',
+      'useDynamicTheme',
+    ])
   })
 })
 

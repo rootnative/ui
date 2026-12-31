@@ -37,7 +37,7 @@ warning when your code reads it. Import the same names from
 `createMaterialTheme` from `@rootnative/core/create-theme` is deprecated in the
 same way. Import it from `@rootnative/material3/create-theme`.
 
-The `@rootnative/dynamic-color` package is deprecated too. Import the same names from
+The `@rootnative/dynamic-color` package has no new version. Import the same names from
 `@rootnative/material3/dynamic-color`.
 
 Two defaults of `@rootnative/core` are Material Design 3 today, and a later

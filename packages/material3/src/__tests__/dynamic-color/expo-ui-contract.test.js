@@ -1,11 +1,12 @@
 import { readdirSync, readFileSync } from 'fs'
 import { dirname, join } from 'path'
-import { SYSTEM_ROLE_NAMES } from '../../../material3/src/dynamic-color/mapColors'
+import { SYSTEM_ROLE_NAMES } from '../../dynamic-color/mapColors'
 
 // `systemColors.ts` reads the native module of `@expo/ui` by its name, not
 // through the JS entry of that package, so no type check sees a rename there.
 // This file reads the Kotlin source of the installed `@expo/ui` in its place.
-// CI runs it on each supported Expo SDK.
+// CI runs it on each supported Expo SDK. It's JavaScript, because the types of
+// Node in this package give the workspace a second copy of `@rootnative/inertia`.
 
 const androidSource = join(
   dirname(require.resolve('@expo/ui/package.json')),
@@ -13,7 +14,7 @@ const androidSource = join(
   'src',
 )
 
-function kotlinFiles(dir: string): string[] {
+function kotlinFiles(dir) {
   return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
     const path = join(dir, entry.name)
     if (entry.isDirectory()) return kotlinFiles(path)

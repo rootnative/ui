@@ -470,28 +470,5 @@
         "withLegacyMdiFallback"
       ]
     }
-  },
-  "@rootnative/dynamic-color": {
-    "subpaths": [
-      "."
-    ],
-    "exports": {
-      ".": [
-        "SystemColorPair",
-        "SystemColors",
-        "getSystemColors",
-        "isDynamicColorAvailable",
-        "useDynamicTheme"
-      ]
-    },
-    "deprecated": {
-      ".": [
-        "SystemColorPair",
-        "SystemColors",
-        "getSystemColors",
-        "isDynamicColorAvailable",
-        "useDynamicTheme"
-      ]
-    }
   }
 }

@@ -34,9 +34,6 @@ const MATERIAL3_VERSION: string = readPkg(
 ).version
 const CLI_VERSION: string = readPkg('packages/cli/package.json').version
 const ICONS_VERSION: string = readPkg('packages/icons/package.json').version
-const DYNAMIC_COLOR_VERSION: string = readPkg(
-  'packages/dynamic-color/package.json',
-).version
 // Read the inertia peer range rather than hard-coding it. A literal here
 // drifted two releases behind (it still said `>=0.0.4` at 0.0.6), because a
 // version bump has no reason to bring anyone to this file.
@@ -104,15 +101,6 @@ const COMPONENTS_MATERIAL3_PEER: string = peerOf(
 const ICONS_CORE_PEER: string = peerOf('icons', '@rootnative/core')
 const ICONS_REACT: string = peerOf('icons', 'react')
 const ICONS_RN: string = peerOf('icons', 'react-native')
-
-const DYNAMIC_COLOR_CORE_PEER: string = peerOf(
-  'dynamic-color',
-  '@rootnative/core',
-)
-const DYNAMIC_COLOR_EXPO: string = peerOf('dynamic-color', 'expo')
-const DYNAMIC_COLOR_EXPO_UI: string = peerOf('dynamic-color', '@expo/ui')
-const DYNAMIC_COLOR_REACT: string = peerOf('dynamic-color', 'react')
-const DYNAMIC_COLOR_RN: string = peerOf('dynamic-color', 'react-native')
 
 const CLI_NODE: string = readPkg('packages/cli/package.json').engines.node
 
@@ -3908,7 +3896,7 @@ ${iconsContent()}`
 }
 
 // ============================================================
-// @rootnative/dynamic-color
+// @rootnative/material3/dynamic-color
 // ============================================================
 
 function dynamicColorContent(): string {
@@ -3959,18 +3947,6 @@ export default function Root() {
 - A missing native module doesn't throw. The theme keeps its colors, and a development build prints one warning.
 - Expo Router loads \`@expo/ui\` for \`Stack.Toolbar\` on Android when the package is installed: about 320 KB more in the Android bundle. The theming docs have a Metro rule that leaves it out: https://rootnative.org/ui/theming#bundle-size-with-expo-router
 `
-}
-
-function generateDynamicColorLlms(): string {
-  return `# @rootnative/dynamic-color — Material You Dynamic Color for Root Native UI
-
-> **Deprecated.** Use \`@rootnative/material3/dynamic-color\`: the same names with the same results. This package still works, and a later release removes it. To move, install \`@rootnative/material3\` and \`@rootnative/components\`, change the import, and remove \`@rootnative/dynamic-color\`. Keep \`@expo/ui\`.
-
-> Version: ${DYNAMIC_COLOR_VERSION}
-> Peer deps: @rootnative/core ${DYNAMIC_COLOR_CORE_PEER}, expo ${DYNAMIC_COLOR_EXPO}, react ${DYNAMIC_COLOR_REACT}, react-native ${DYNAMIC_COLOR_RN}
-> Optional peer dep: @expo/ui ${DYNAMIC_COLOR_EXPO_UI}. Install it with \`npx expo install @expo/ui\`: a build needs its native module
-
-${dynamicColorContent()}`
 }
 
 // ============================================================
@@ -4092,10 +4068,6 @@ const outputs = [
   { file: 'packages/components/llms.txt', content: generateComponentsLlms() },
   { file: 'packages/cli/llms.txt', content: generateCliLlms() },
   { file: 'packages/icons/llms.txt', content: generateIconsLlms() },
-  {
-    file: 'packages/dynamic-color/llms.txt',
-    content: generateDynamicColorLlms(),
-  },
   { file: 'docs/static/llms-full.txt', content: generateFullLlms() },
 ]
 
