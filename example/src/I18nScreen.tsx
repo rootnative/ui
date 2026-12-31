@@ -8,6 +8,7 @@ import {
   TextField,
   Typography,
 } from '@rootnative/material3'
+import type { MaterialTheme } from '@rootnative/material3/theme'
 import type { PageAlternate, PageMeta } from '@rootnative/seo'
 import { PageHead } from '@rootnative/seo/expo-router'
 import { Link } from 'expo-router'
@@ -80,7 +81,7 @@ export function i18nMeta(language: Language): PageMeta {
 
 /** The i18n demo in one language. `app/i18n.tsx` and `app/de/i18n.tsx` render it. */
 export function I18nScreen({ language }: { language: Language }) {
-  const theme = useTheme()
+  const theme = useTheme<MaterialTheme>()
   const copy = COPY[language]
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')

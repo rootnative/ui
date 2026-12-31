@@ -1,5 +1,4 @@
 import { isDev, warnAtFirstRead } from '../internal/deprecated'
-import { lightTheme } from '../theme/light'
 import type { BaseTheme } from '../theme/types'
 
 // `createThemeFamily` in `utils` reads the same key. A component family has a
@@ -8,24 +7,22 @@ const IS_DEFAULT = Symbol.for('rootnative.defaultTheme')
 
 function warnDefaultTheme(): void {
   console.warn(
-    '[rootnative] `useTheme` returned the light Material Design 3 theme, ' +
-      'because no `ThemeProvider` above it has a `theme`. A later release ' +
-      'removes this default. Pass `theme={lightTheme}` to `ThemeProvider`, ' +
-      'with `lightTheme` from `@rootnative/material3/theme`. Run ' +
-      '`npx rootnative doctor` to find the import for your project.',
+    '[rootnative] `useTheme` returned an empty theme, because no ' +
+      '`ThemeProvider` above it has a `theme`. Pass `theme` to ' +
+      '`ThemeProvider`, for example the `lightTheme` of Material Design 3. ' +
+      'Run `npx rootnative doctor` to find the import for your project.',
   )
 }
 
 export function createDefaultTheme(): BaseTheme {
-  if (!isDev()) return lightTheme
-  const theme: BaseTheme = warnAtFirstRead(lightTheme, warnDefaultTheme)
+  const empty: BaseTheme = { colors: {}, typography: {} }
+  const theme = isDev() ? warnAtFirstRead(empty, warnDefaultTheme) : empty
   // Not enumerable, so a spread of the default gives a normal theme.
-  Object.defineProperty(theme, IS_DEFAULT, { value: true })
-  return theme
+  return Object.defineProperty(theme, IS_DEFAULT, { value: true })
 }
 
 /**
- * The theme of an app that gives none. In development it warns when the app
- * reads it.
+ * The theme of an app that gives none. It belongs to no design system, so it
+ * has no tokens. In development it warns when the app reads it.
  */
 export const defaultTheme: BaseTheme = /* @__PURE__ */ createDefaultTheme()

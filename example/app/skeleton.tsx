@@ -8,6 +8,7 @@ import {
   Skeleton,
   Typography,
 } from '@rootnative/material3'
+import type { MaterialTheme } from '@rootnative/material3/theme'
 import { useState } from 'react'
 import { ScrollView, StyleSheet } from 'react-native'
 import { catalogMetadata } from '../src/metadata'
@@ -19,7 +20,7 @@ export function generateMetadata() {
 }
 
 export default function SkeletonScreen() {
-  const theme = useTheme()
+  const theme = useTheme<MaterialTheme>()
   const [loaded, setLoaded] = useState(false)
 
   const captionStyle = { color: theme.colors.onSurfaceVariant }

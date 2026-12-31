@@ -11,6 +11,7 @@ import {
   TextField,
   Typography,
 } from '@rootnative/material3'
+import type { MaterialTheme } from '@rootnative/material3/theme'
 import { useMemo, useState } from 'react'
 import { ScrollView, StyleSheet } from 'react-native'
 import { catalogMetadata } from '../src/metadata'
@@ -22,7 +23,7 @@ type OpenSheet = 'basic' | 'snap' | 'standard' | 'persistent' | 'form' | null
 const PLACES = Array.from({ length: 12 }, (_, i) => `Place ${i + 1}`)
 
 function DemoIcon({ name }: { name: string }) {
-  const theme = useTheme()
+  const theme = useTheme<MaterialTheme>()
   return <Icon source={name} size={24} color={theme.colors.onSurfaceVariant} />
 }
 
@@ -31,7 +32,7 @@ export function generateMetadata() {
 }
 
 export default function BottomSheetScreen() {
-  const theme = useTheme()
+  const theme = useTheme<MaterialTheme>()
   const [open, setOpen] = useState<OpenSheet>(null)
   const [snapIndex, setSnapIndex] = useState(0)
   const [name, setName] = useState('')

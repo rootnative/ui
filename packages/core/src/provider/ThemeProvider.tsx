@@ -3,7 +3,6 @@ import * as React from 'react'
 import { useColorScheme } from 'react-native'
 import { useIsHydrating } from '../internal/useIsHydrating'
 import { useMarkThemeReady } from '../internal/useMarkThemeReady'
-import { lightTheme } from '../theme/light'
 import {
   defaultMotionTransitions,
   materialMotionOf,
@@ -55,10 +54,9 @@ export interface ThemeProviderProps {
    * then resolves which one to use from `mode` plus the OS setting, and
    * `useThemeMode()` becomes available to descendants.
    *
-   * With no theme, the provider gives the light Material Design 3 theme. A
-   * later release removes this default for `useTheme()`, so pass a theme.
-   *
-   * @default lightTheme (Material Design 3)
+   * With no theme, each library component uses the default theme of its own
+   * design system, and `useTheme()` returns a theme with no tokens. So pass a
+   * theme when your own code reads one.
    */
   theme?: BaseTheme | ThemePair
   /**
@@ -330,12 +328,11 @@ export function ThemeProvider({
   // their own <MotionConfig> to add names or scope reduced motion — nested
   // providers merge, child wins.
   //
-  // A theme of another design system has no such tokens, and a library
-  // component below it still animates by these names. So the default names
-  // fill the gaps, and a name from above wins over a default.
-  const motion = materialMotionOf(
-    resolvedTheme === defaultTheme ? lightTheme : resolvedTheme,
-  )
+  // A theme of another design system has no such tokens, as the default theme
+  // has none, and a library component below it still animates by these names.
+  // So the default names fill the gaps, and a name from above wins over a
+  // default.
+  const motion = materialMotionOf(resolvedTheme)
   const { transitions: parentTransitions } = useMotionConfig()
   const transitions = React.useMemo(
     () =>

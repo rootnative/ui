@@ -92,7 +92,7 @@ describe('motionTransitions', () => {
 describe('ThemeProvider motion registration', () => {
   it('registers the named transitions for descendants', () => {
     function wrapper({ children }: { children: ReactNode }) {
-      return <ThemeProvider>{children}</ThemeProvider>
+      return <ThemeProvider theme={lightTheme}>{children}</ThemeProvider>
     }
     const { result } = renderHook(() => useNamedTransitions(), { wrapper })
     expect(Object.keys(result.current).sort()).toEqual([
@@ -124,6 +124,33 @@ describe('ThemeProvider motion registration', () => {
       tension: 1234,
       friction: 70,
     })
+  })
+
+  it('registers the default MD3 springs with no theme', () => {
+    const { result } = renderHook(() => useNamedTransitions(), {
+      wrapper: ({ children }: { children: ReactNode }) => (
+        <ThemeProvider>{children}</ThemeProvider>
+      ),
+    })
+    expect(result.current).toEqual(motionTransitions(lightTheme.motion))
+  })
+
+  it('keeps the names of a parent provider with no theme of its own', () => {
+    const parent = {
+      ...lightTheme,
+      motion: {
+        ...lightTheme.motion,
+        springFastEffects: { tension: 3333, friction: 70, mass: 1 },
+      },
+    }
+    const { result } = renderHook(() => useNamedTransitions(), {
+      wrapper: ({ children }: { children: ReactNode }) => (
+        <ThemeProvider theme={parent}>
+          <ThemeProvider>{children}</ThemeProvider>
+        </ThemeProvider>
+      ),
+    })
+    expect(result.current['state-hover']).toMatchObject({ tension: 3333 })
   })
 
   describe('for a theme of another design system', () => {

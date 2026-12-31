@@ -810,7 +810,7 @@ export function generateMetadata() {
 
 export default function HomeScreen() {
   const router = useRouter()
-  const theme = useTheme()
+  const theme = useTheme<MaterialTheme>()
   const { width } = useWindowDimensions()
   const hydrated = useHydrated()
   // The docs homepage embeds this app in a phone frame with `?embed=1`. Its own

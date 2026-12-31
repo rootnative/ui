@@ -10,6 +10,7 @@ import {
   type NavigationRailItem,
   Typography,
 } from '@rootnative/material3'
+import type { MaterialTheme } from '@rootnative/material3/theme'
 import { useMemo, useState } from 'react'
 import { ScrollView, StyleSheet, View } from 'react-native'
 import { catalogMetadata } from '../src/metadata'
@@ -36,7 +37,7 @@ const PANELS: Record<string, string> = {
 }
 
 function NavigationRailScreenContent() {
-  const theme = useTheme()
+  const theme = useTheme<MaterialTheme>()
   const [destination, setDestination] = useState('home')
 
   const scrollStyle = useMemo(

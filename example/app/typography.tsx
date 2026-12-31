@@ -1,5 +1,6 @@
 import { useTheme } from '@rootnative/core'
 import { Container, Typography } from '@rootnative/material3'
+import type { MaterialTheme } from '@rootnative/material3/theme'
 import { ScrollView, StyleSheet, View } from 'react-native'
 import { catalogMetadata } from '../src/metadata'
 import { ScreenIntro } from '../src/ScreenIntro'
@@ -36,7 +37,7 @@ export function generateMetadata() {
 }
 
 export default function TypographyScreen() {
-  const theme = useTheme()
+  const theme = useTheme<MaterialTheme>()
 
   return (
     <ScrollView>

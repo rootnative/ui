@@ -7,6 +7,7 @@ import {
   Row,
   Typography,
 } from '@rootnative/material3'
+import type { MaterialTheme } from '@rootnative/material3/theme'
 import { useEffect, useState } from 'react'
 import { ScrollView, StyleSheet } from 'react-native'
 import { catalogMetadata } from '../src/metadata'
@@ -18,7 +19,7 @@ export function generateMetadata() {
 }
 
 export default function ProgressScreen() {
-  const theme = useTheme()
+  const theme = useTheme<MaterialTheme>()
   const [value, setValue] = useState(0.25)
 
   // Auto-advance demo for showing the determinate animation transitions.

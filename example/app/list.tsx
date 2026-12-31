@@ -12,6 +12,7 @@ import {
   Switch,
   Typography,
 } from '@rootnative/material3'
+import type { MaterialTheme } from '@rootnative/material3/theme'
 import { useState } from 'react'
 import { Alert, ScrollView, StyleSheet, View } from 'react-native'
 import { catalogMetadata } from '../src/metadata'
@@ -23,12 +24,12 @@ const longSupporting =
   'so let me know if you want to grab brunch somewhere near the park.'
 
 function DemoIcon({ name }: { name: string }) {
-  const theme = useTheme()
+  const theme = useTheme<MaterialTheme>()
   return <Icon source={name} size={24} color={theme.colors.onSurfaceVariant} />
 }
 
 function Avatar({ label }: { label: string }) {
-  const theme = useTheme()
+  const theme = useTheme<MaterialTheme>()
   return (
     <View
       style={[

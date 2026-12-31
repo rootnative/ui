@@ -7,6 +7,7 @@ import {
   Row,
   Typography,
 } from '@rootnative/material3'
+import type { MaterialTheme } from '@rootnative/material3/theme'
 import { useMemo } from 'react'
 import { ScrollView, StyleSheet } from 'react-native'
 import { catalogMetadata } from '../src/metadata'
@@ -16,7 +17,7 @@ import { ScreenNavFooter } from '../src/ScreenNavFooter'
 const SIZES = [16, 20, 24, 32, 40, 48]
 
 function IconScreenContent() {
-  const theme = useTheme()
+  const theme = useTheme<MaterialTheme>()
 
   const scrollStyle = useMemo(
     () => [styles.scroll, { backgroundColor: theme.colors.surface }],

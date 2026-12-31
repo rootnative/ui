@@ -8,6 +8,7 @@ import {
   Row,
   Typography,
 } from '@rootnative/material3'
+import type { MaterialTheme } from '@rootnative/material3/theme'
 import { useMemo, useState } from 'react'
 import { ScrollView, StyleSheet } from 'react-native'
 import { catalogMetadata } from '../src/metadata'
@@ -56,7 +57,7 @@ function MailDestinations() {
 }
 
 function NavigationDrawerScreenContent() {
-  const theme = useTheme()
+  const theme = useTheme<MaterialTheme>()
   const [open, setOpen] = useState(false)
   const [destination, setDestination] = useState('inbox')
   const [standardDestination, setStandardDestination] = useState('inbox')

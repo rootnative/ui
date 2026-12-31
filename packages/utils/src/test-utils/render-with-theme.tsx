@@ -8,7 +8,7 @@ import { testMdiResolver } from './mdi-resolver'
 export interface RenderWithThemeOptions extends Omit<RenderOptions, 'wrapper'> {
   /**
    * The theme of the provider: any theme, a `{ light, dark }` pair, or `'dark'`
-   * for the MD3 dark theme. Defaults to the MD3 light theme.
+   * for the MD3 dark theme. With none, each component uses its own default.
    */
   theme?: ThemeProviderProps['theme'] | 'dark'
   /** Which theme of a pair to use. Without it, the pair follows the OS. */

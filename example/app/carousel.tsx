@@ -46,7 +46,7 @@ const labelOf = (place: Place) => place.title
 
 /** A colored item with a label that fades out as the item shrinks. */
 function PlaceItem({ item, progress }: CarouselItemInfo<Place>) {
-  const theme = useTheme()
+  const theme = useTheme<MaterialTheme>()
   const fade = useInterpolatedStyle(progress, { opacity: [0, 1] })
   const fill = useMemo(
     () => [styles.fill, { backgroundColor: theme.colors[item.tone] }],
@@ -69,7 +69,7 @@ function PlaceItem({ item, progress }: CarouselItemInfo<Place>) {
 
 /** A colored item with no label, for the variants that keep one size. */
 function Swatch({ item }: CarouselItemInfo<Place>) {
-  const theme = useTheme()
+  const theme = useTheme<MaterialTheme>()
   const fill = useMemo(
     () => [styles.fill, { backgroundColor: theme.colors[item.tone] }],
     [theme, item.tone],
@@ -78,7 +78,7 @@ function Swatch({ item }: CarouselItemInfo<Place>) {
 }
 
 function CarouselScreenContent() {
-  const theme = useTheme()
+  const theme = useTheme<MaterialTheme>()
   const [index, setIndex] = useState(0)
   const [pressed, setPressed] = useState<string | null>(null)
   const carouselRef = useRef<CarouselRef>(null)

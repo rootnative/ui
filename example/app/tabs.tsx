@@ -7,6 +7,7 @@ import {
   type TabItem,
   Typography,
 } from '@rootnative/material3'
+import type { MaterialTheme } from '@rootnative/material3/theme'
 import { useMemo, useState } from 'react'
 import { ScrollView, StyleSheet } from 'react-native'
 import { catalogMetadata } from '../src/metadata'
@@ -41,7 +42,7 @@ const PANELS: Record<string, string> = {
 }
 
 function TabsScreenContent() {
-  const theme = useTheme()
+  const theme = useTheme<MaterialTheme>()
   const [section, setSection] = useState('flights')
   const [scrollableSection, setScrollableSection] = useState('reviews')
 

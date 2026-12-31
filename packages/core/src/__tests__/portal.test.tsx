@@ -9,7 +9,7 @@ import { Portal, PORTAL_LAYERS, PortalHost } from '../portal'
 function renderInTheme(ui: ReactElement) {
   return render(ui, {
     wrapper: ({ children }: { children: ReactNode }) => (
-      <ThemeProvider>{children}</ThemeProvider>
+      <ThemeProvider theme={lightTheme}>{children}</ThemeProvider>
     ),
   })
 }
@@ -330,8 +330,8 @@ describe('Portal theme scope', () => {
     expect(screen.getByTestId('portal-primary').props.children).toBe(
       darkTheme.colors.primary,
     )
-    expect(screen.getByTestId('root-primary').props.children).not.toBe(
-      darkTheme.colors.primary,
+    expect(screen.getByTestId('root-primary').props.children).toBe(
+      lightTheme.colors.primary,
     )
     expect(screen.getByText('nested:star')).toBeTruthy()
   })

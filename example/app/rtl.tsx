@@ -15,6 +15,7 @@ import {
   TextField,
   Typography,
 } from '@rootnative/material3'
+import type { MaterialTheme } from '@rootnative/material3/theme'
 import { isRTLDirection } from '@rootnative/utils'
 import { ScrollView, StyleSheet } from 'react-native'
 import { catalogMetadata } from '../src/metadata'
@@ -23,7 +24,7 @@ import { ScreenNavFooter } from '../src/ScreenNavFooter'
 import { useHydrated } from '../src/use-hydrated'
 
 function SectionTitle({ children }: { children: string }) {
-  const { colors } = useTheme()
+  const { colors } = useTheme<MaterialTheme>()
   return (
     <Typography
       variant="labelLarge"
@@ -35,12 +36,12 @@ function SectionTitle({ children }: { children: string }) {
 }
 
 function DemoIcon({ name }: { name: string }) {
-  const { colors } = useTheme()
+  const { colors } = useTheme<MaterialTheme>()
   return <Icon source={name} size={24} color={colors.onSurfaceVariant} />
 }
 
 function Cell({ label }: { label: string }) {
-  const { colors } = useTheme()
+  const { colors } = useTheme<MaterialTheme>()
   return (
     <Box
       align="center"
@@ -58,7 +59,7 @@ export function generateMetadata() {
 }
 
 export default function RTLScreen() {
-  const { colors } = useTheme()
+  const { colors } = useTheme<MaterialTheme>()
   // The export server renders LTR, so the hydration render must do the same.
   const hydrated = useHydrated()
   const direction = hydrated && isRTLDirection() ? 'RTL' : 'LTR'

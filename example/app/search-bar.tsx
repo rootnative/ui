@@ -7,6 +7,7 @@ import {
   SearchBar,
   Typography,
 } from '@rootnative/material3'
+import type { MaterialTheme } from '@rootnative/material3/theme'
 import { useMemo, useState } from 'react'
 import {} from 'react-native'
 import { catalogMetadata } from '../src/metadata'
@@ -18,7 +19,7 @@ export function generateMetadata() {
 }
 
 export default function SearchBarScreen() {
-  const theme = useTheme()
+  const theme = useTheme<MaterialTheme>()
   const [query, setQuery] = useState('')
   const [lastSearch, setLastSearch] = useState<string | null>(null)
   const [voiceQuery, setVoiceQuery] = useState('')

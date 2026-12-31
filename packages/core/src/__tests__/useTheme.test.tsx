@@ -23,13 +23,13 @@ afterEach(() => {
 })
 
 describe('the default theme', () => {
-  it('stays quiet until the app reads it, then warns one time', () => {
+  it('has no tokens, and warns one time when the app reads it', () => {
     const { result } = renderHook(() => useTheme(), { wrapper })
     expect(result.current === defaultTheme).toBe(true)
     expect(warnSpy).not.toHaveBeenCalled()
 
-    expect({ ...result.current }).toEqual(lightTheme)
-    expect(result.current.colors.primary).toBe(lightTheme.colors.primary)
+    expect({ ...result.current }).toEqual({ colors: {}, typography: {} })
+    expect(result.current.colors.primary).toBeUndefined()
     expect(warnSpy).toHaveBeenCalledTimes(1)
     expect(warnSpy.mock.calls[0][0]).toContain(
       'no `ThemeProvider` above it has a `theme`',
@@ -52,14 +52,26 @@ describe('the default theme', () => {
     const copy = { ...createDefaultTheme() }
     expect(Object.getOwnPropertySymbols(copy)).toEqual([])
   })
+
+  it('has the mark for a component family, and no warning, in production', () => {
+    const globals = globalThis as { __DEV__?: boolean }
+    const dev = globals.__DEV__
+    globals.__DEV__ = false
+    const theme = createDefaultTheme()
+    globals.__DEV__ = dev
+
+    expect(Symbol.for('rootnative.defaultTheme') in theme).toBe(true)
+    expect({ ...theme }).toEqual({ colors: {}, typography: {} })
+    expect(warnSpy).not.toHaveBeenCalled()
+  })
 })
 
 describe('useTheme', () => {
-  it('returns a custom theme when provided', () => {
-    function darkWrapper({ children }: { children: ReactNode }) {
-      return <ThemeProvider theme={darkTheme}>{children}</ThemeProvider>
-    }
+  function darkWrapper({ children }: { children: ReactNode }) {
+    return <ThemeProvider theme={darkTheme}>{children}</ThemeProvider>
+  }
 
+  it('returns a custom theme when provided', () => {
     const { result } = renderHook(() => useTheme(), {
       wrapper: darkWrapper,
     })
@@ -67,18 +79,10 @@ describe('useTheme', () => {
     expect(warnSpy).not.toHaveBeenCalled()
   })
 
-  it('provides the expected color structure', () => {
-    const { result } = renderHook(() => useTheme(), { wrapper })
-    expect(result.current.colors).toHaveProperty('primary')
-    expect(result.current.colors).toHaveProperty('onPrimary')
-    expect(result.current.colors).toHaveProperty('surface')
-    expect(result.current.colors).toHaveProperty('onSurface')
-  })
-
-  it('provides typography tokens', () => {
-    const { result } = renderHook(() => useTheme(), { wrapper })
-    expect(result.current.typography).toHaveProperty('bodyMedium')
-    expect(result.current.typography).toHaveProperty('headlineLarge')
+  it('has the type BaseTheme when it gets no type', () => {
+    const { result } = renderHook(() => useTheme(), { wrapper: darkWrapper })
+    // @ts-expect-error `BaseTheme` has no MD3 group.
+    expect(result.current.shape.cornerFull).toBe(darkTheme.shape.cornerFull)
   })
 })
 

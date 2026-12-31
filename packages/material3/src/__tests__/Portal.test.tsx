@@ -318,14 +318,15 @@ describe('Portal theme scope', () => {
           </Portal>
         </ThemeProvider>
       </PortalHost>,
+      { theme: lightTheme },
     )
 
     expect(await screen.findByTestId('portal-primary')).toBeTruthy()
     expect(screen.getByTestId('portal-primary').props.children).toBe(
       darkTheme.colors.primary,
     )
-    expect(screen.getByTestId('root-primary').props.children).not.toBe(
-      darkTheme.colors.primary,
+    expect(screen.getByTestId('root-primary').props.children).toBe(
+      lightTheme.colors.primary,
     )
     expect(screen.getByText('nested:star')).toBeTruthy()
   })

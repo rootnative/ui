@@ -1,5 +1,6 @@
 import { useTheme } from '@rootnative/core'
 import { Card, Column, Container, Typography } from '@rootnative/material3'
+import type { MaterialTheme } from '@rootnative/material3/theme'
 import type { PageMeta } from '@rootnative/seo'
 import { PageHead } from '@rootnative/seo/expo-router'
 import { Link } from 'expo-router'
@@ -23,7 +24,7 @@ export function generateMetadata() {
 }
 
 export default function ShowcaseListScreen() {
-  const theme = useTheme()
+  const theme = useTheme<MaterialTheme>()
 
   const scrollStyle = useMemo(
     () => [styles.scroll, { backgroundColor: theme.colors.surface }],

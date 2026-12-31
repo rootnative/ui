@@ -12,6 +12,7 @@ import {
   type ToolbarVariant,
   Typography,
 } from '@rootnative/material3'
+import type { MaterialTheme } from '@rootnative/material3/theme'
 import { useMemo, useState } from 'react'
 import { ScrollView, StyleSheet, View } from 'react-native'
 import { catalogMetadata } from '../src/metadata'
@@ -357,7 +358,7 @@ function ExpandDemo({ onAction }: { onAction: (message: string) => void }) {
 }
 
 function ToolbarScreenContent() {
-  const theme = useTheme()
+  const theme = useTheme<MaterialTheme>()
   const [lastAction, setLastAction] = useState('Nothing pressed yet.')
 
   const scrollStyle = useMemo(

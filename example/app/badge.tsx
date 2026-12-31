@@ -9,6 +9,7 @@ import {
   Row,
   Typography,
 } from '@rootnative/material3'
+import type { MaterialTheme } from '@rootnative/material3/theme'
 import { useState } from 'react'
 import { ScrollView, StyleSheet } from 'react-native'
 import { catalogMetadata } from '../src/metadata'
@@ -20,7 +21,7 @@ export function generateMetadata() {
 }
 
 export default function BadgeScreen() {
-  const theme = useTheme()
+  const theme = useTheme<MaterialTheme>()
   const [count, setCount] = useState(3)
   const [tab, setTab] = useState('inbox')
 

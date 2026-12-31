@@ -7,6 +7,7 @@ import {
   Row,
   Typography,
 } from '@rootnative/material3'
+import type { MaterialTheme } from '@rootnative/material3/theme'
 import { usePathname } from 'expo-router'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Linking, Platform, StyleSheet, View } from 'react-native'
@@ -33,7 +34,7 @@ const monoFontFamily = Platform.select({
  * comes from `RouteHead` in the root layout, from the same catalog entry.
  */
 export function ScreenIntro() {
-  const theme = useTheme()
+  const theme = useTheme<MaterialTheme>()
   const pathname = usePathname()
   const hydrated = useHydrated()
   const entry = useMemo(() => findEntry(pathname), [pathname])
