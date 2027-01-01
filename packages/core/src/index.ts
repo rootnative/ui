@@ -19,6 +19,8 @@ export type {
   IconRenderProps,
   IconResolver,
   IconSource,
+  Register,
+  RegisteredTheme,
   ThemeMode,
   ThemeModeContextValue,
   ThemeModeStorage,

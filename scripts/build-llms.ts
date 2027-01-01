@@ -3165,7 +3165,19 @@ The overlay layer that each Root Native component package shares. In an app that
 
 Returns the current theme from the nearest \`ThemeProvider\`.
 
-Always pass the type of your theme. Without a type parameter, it returns \`BaseTheme\`, so \`theme.spacing.md\` is a type error.
+Register the type of your theme one time, in a file such as \`theme.d.ts\`. Then \`useTheme()\` with no type parameter returns it. Without a registration and without a type parameter, it returns \`BaseTheme\`, so \`theme.spacing.md\` is a type error.
+
+\`\`\`ts
+import type { MaterialTheme } from '@rootnative/material3/theme'
+
+declare module '@rootnative/core' {
+  interface Register {
+    theme: MaterialTheme
+  }
+}
+\`\`\`
+
+A type parameter at the call wins over the registration:
 
 \`\`\`tsx
 import { useTheme } from '@rootnative/core'

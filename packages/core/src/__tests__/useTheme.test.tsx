@@ -3,6 +3,7 @@ import type { ReactNode } from 'react'
 import { createDefaultTheme, defaultTheme } from '../provider/defaultTheme'
 import { ThemeProvider } from '../provider/ThemeProvider'
 import { useTheme } from '../provider/useTheme'
+import type { RegisteredTheme, ThemeOf } from '../provider/useTheme'
 import { darkTheme } from '../test-support/themes'
 import { defineTheme } from '../theme/defineTheme'
 import type { BaseTheme } from '../theme/types'
@@ -149,5 +150,41 @@ describe('ThemeProvider with custom theme', () => {
   it('defineTheme returns the same object', () => {
     expect(customTheme.colors.brand).toBe('#FF6B00')
     expect(customTheme.radius).toEqual({ card: 12 })
+  })
+})
+
+type Equal<A, B> =
+  (<T>() => T extends A ? 1 : 2) extends <T>() => T extends B ? 1 : 2
+    ? true
+    : false
+
+// This package registers no theme. A registration here would change the type
+// of each `useTheme()` in the package, so the test gives `ThemeOf` the shape
+// that an app registers.
+describe('the registered theme type', () => {
+  interface AppTheme extends BaseTheme {
+    spacing: { md: number }
+  }
+
+  it('is the `theme` key of the register', () => {
+    const registered: Equal<ThemeOf<{ theme: AppTheme }>, AppTheme> = true
+    expect(registered).toBe(true)
+  })
+
+  it('is `BaseTheme` with no registration, or with a `theme` that is no theme', () => {
+    // eslint-disable-next-line @typescript-eslint/no-empty-object-type
+    const none: Equal<ThemeOf<{}>, BaseTheme> = true
+    const noTheme: Equal<ThemeOf<{ theme: string }>, BaseTheme> = true
+    const unregistered: Equal<RegisteredTheme, BaseTheme> = true
+    expect([none, noTheme, unregistered]).toEqual([true, true, true])
+  })
+
+  it('is the default of `useTheme`, and a type parameter wins', () => {
+    const plain: Equal<ReturnType<typeof useTheme>, RegisteredTheme> = true
+    const explicit: Equal<
+      ReturnType<typeof useTheme<AppTheme>>,
+      AppTheme
+    > = true
+    expect([plain, explicit]).toEqual([true, true])
   })
 })

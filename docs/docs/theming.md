@@ -883,6 +883,61 @@ function MyComponent() {
 }
 ```
 
+### Register the type of your theme
+
+To leave the type out of each call, register it one time. Add a file to your
+app, for example `theme.d.ts` next to `tsconfig.json`:
+
+```ts
+import type { MaterialTheme } from '@rootnative/material3/theme'
+
+declare module '@rootnative/core' {
+  interface Register {
+    theme: MaterialTheme
+  }
+}
+```
+
+Then `useTheme()` with no type returns `MaterialTheme` in each file:
+
+```tsx
+const theme = useTheme()
+theme.spacing.md // typed
+```
+
+A type at the call still wins: `useTheme<BrandTheme>()`. Register the type of
+the theme that you pass to `ThemeProvider`. TypeScript can't compare the two.
+This needs `@rootnative/core` `0.3.1` or later.
+
+**With two themes.** A light and a dark theme have one type, so register that
+type.
+
+When a [custom theme holds an MD3 theme](#use-library-components-with-a-custom-theme)
+under its `material` key, the app still passes one theme. Register the type of
+that theme, and one call reads both groups of tokens:
+
+```ts
+import type { MaterialTheme } from '@rootnative/material3/theme'
+import type { BrandTheme } from './brand-theme'
+
+declare module '@rootnative/core' {
+  interface Register {
+    theme: BrandTheme & { material: MaterialTheme }
+  }
+}
+```
+
+```tsx
+const theme = useTheme()
+theme.colors.brand // your tokens
+theme.material.colors.primary // the MD3 tokens
+```
+
+When a [nested provider](#nested-providers) gives one part of the app a theme of
+another type, register the type that most of the app uses. Below the nested
+provider, pass the type at the call: `useTheme<BrandTheme>()`. Don't register a
+union of the two types: each call must then find out which theme it has.
+
 ### `applyRoundness` — scale the corner tokens directly
 
 The [`roundness` option](#spec-aligned-options) of `createMaterialTheme` is the usual way to reshape the corners, but it's a seed-color API. When you override an existing theme instead, `applyRoundness(multiplier)` returns the same scaled `Shape` object on its own:
@@ -1072,7 +1127,8 @@ needs a `material` key too.
 
 ### Access custom theme values
 
-Pass your theme type as a generic to `useTheme`:
+Pass your theme type as a generic to `useTheme`, or
+[register it one time](#register-the-type-of-your-theme) with `theme: BrandTheme`:
 
 ```tsx
 import { useTheme } from '@rootnative/core'

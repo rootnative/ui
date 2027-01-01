@@ -13,7 +13,6 @@ import type {
   AppBarColorScheme,
   AppBarVariant,
 } from '@rootnative/material3'
-import type { MaterialTheme } from '@rootnative/material3/theme'
 import { useRouter } from 'expo-router'
 import { useMemo } from 'react'
 import { ScrollView, StyleSheet } from 'react-native'
@@ -122,7 +121,7 @@ export function generateMetadata() {
 
 export default function AppBarScreen() {
   const router = useRouter()
-  const theme = useTheme<MaterialTheme>()
+  const theme = useTheme()
   const previewStyle = useMemo(
     () => ({
       borderWidth: 1,

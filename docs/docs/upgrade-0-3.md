@@ -151,21 +151,27 @@ The components still have their own default theme. An app that never calls
 
 `useTheme()` with no type returned `MaterialTheme`. Now it returns `BaseTheme`,
 which has only `colors` and `typography`. So TypeScript reports an error on
-`theme.spacing.md`. Pass the type of your theme:
+`theme.spacing.md`.
+
+Register the type of your theme one time, and no call changes. Add a file to
+your app, for example `theme.d.ts` next to `tsconfig.json`:
+
+```ts
+import type { MaterialTheme } from '@rootnative/material3/theme'
+
+declare module '@rootnative/core' {
+  interface Register {
+    theme: MaterialTheme
+  }
+}
+```
+
+This needs `@rootnative/core` `0.3.1` or later. You can also pass the type at a
+call:
 
 ```diff
 -const theme = useTheme()
 +const theme = useTheme<MaterialTheme>()
-```
-
-When many files read the theme, write the type one time, in a hook of your own.
-Then call that hook in place of `useTheme`:
-
-```tsx
-import { useTheme } from '@rootnative/core'
-import type { MaterialTheme } from '@rootnative/material3/theme'
-
-export const useAppTheme = () => useTheme<MaterialTheme>()
 ```
 
 ## Check a theme that isn't Material Design 3

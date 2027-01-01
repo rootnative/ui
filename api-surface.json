@@ -23,6 +23,8 @@
         "PortalHostProps",
         "PortalLayerName",
         "PortalProps",
+        "Register",
+        "RegisteredTheme",
         "THEME_MODE_STORAGE_KEY",
         "ThemeMode",
         "ThemeModeContextValue",
