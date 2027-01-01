@@ -1,6 +1,6 @@
 {
   "name": "@rootnative/components",
-  "version": "0.3.0-next.0",
+  "version": "0.3.0-next.1",
   "description": "React Native components in your design. They run in Expo Go. Material Design 3 is the default look, not the only one. Part of Root Native UI.",
   "private": false,
   "type": "module",
@@ -369,7 +369,7 @@
     "lint": "eslint build.mjs --max-warnings 0"
   },
   "peerDependencies": {
-    "@rootnative/material3": "~0.3.0-next.0"
+    "@rootnative/material3": "~0.3.0-next.1"
   },
   "devDependencies": {
     "@rootnative/material3": "workspace:*"
