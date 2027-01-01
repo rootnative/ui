@@ -2,18 +2,18 @@
   "name": "typography",
   "description": "Text component using the MD3 type scale — 15 base variants (displayLarge to labelSmall) plus their Expressive *Emphasized counterparts.",
   "files": [
-    "packages/components/src/typography/Typography.tsx",
-    "packages/components/src/typography/index.ts",
-    "packages/components/src/typography/styles.ts",
-    "packages/components/src/typography/types.ts",
-    "packages/components/src/internal/useMaterialTheme.ts",
-    "packages/components/src/internal/warnOnce.ts"
+    "packages/material3/src/typography/Typography.tsx",
+    "packages/material3/src/typography/index.ts",
+    "packages/material3/src/typography/styles.ts",
+    "packages/material3/src/typography/types.ts",
+    "packages/material3/src/internal/useMaterialTheme.ts",
+    "packages/material3/src/internal/warnOnce.ts"
   ],
   "utils": ["theme-family", "warn-once"],
   "theme": "registry/rootnative-theme.ts",
   "componentDependencies": [],
   "dependencies": {
-    "@rootnative/core": "~0.2.4"
+    "@rootnative/core": "~0.3.0-next.1"
   },
   "optionalDependencies": {}
 }

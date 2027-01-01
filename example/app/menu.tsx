@@ -10,6 +10,7 @@ import {
   Row,
   Typography,
 } from '@rootnative/material3'
+import type { MaterialTheme } from '@rootnative/material3/theme'
 import { selectRTL } from '@rootnative/utils'
 import { useMemo, useState } from 'react'
 import { ScrollView, StyleSheet } from 'react-native'
@@ -20,7 +21,7 @@ import { ScreenNavFooter } from '../src/ScreenNavFooter'
 const SORTS = ['Name', 'Date modified', 'Size'] as const
 
 function MenuScreenContent() {
-  const theme = useTheme()
+  const theme = useTheme<MaterialTheme>()
   const [lastAction, setLastAction] = useState('nothing yet')
   const [controlledOpen, setControlledOpen] = useState(false)
   const [sort, setSort] = useState<(typeof SORTS)[number]>('Name')

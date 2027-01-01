@@ -2,8 +2,9 @@ import path from 'node:path'
 import fs from 'fs-extra'
 import semver from 'semver'
 import { expectOk, request } from './request'
+import { getCliVersion } from './version'
 
-const CORE_PACKUMENT_URL = 'https://registry.npmjs.org/@rootnative/core'
+const NPM_REGISTRY_URL = 'https://registry.npmjs.org'
 
 export interface PackageRelease {
   version: string
@@ -12,20 +13,45 @@ export interface PackageRelease {
 }
 
 export interface CorePackument {
+  /** The version that this CLI installs, see {@link versionToInstall}. */
   latest?: string
   versions: Record<string, PackageRelease>
+}
+
+/**
+ * The version of core that this CLI installs, from the dist-tags on npm. That's
+ * `latest`. A CLI from the dist-tag `next`, such as `0.3.0-next.0`, takes the
+ * version on `next`, so `npx rootnative@next` tests the next release. Between
+ * two breaking releases, `next` stays on an old version, so `latest` wins when
+ * it's newer.
+ */
+export function versionToInstall(
+  tags: Record<string, string> | undefined,
+  cliVersion = getCliVersion(),
+): string | undefined {
+  const latest = tags?.latest
+  const next = tags?.next
+  if (!next || !cliVersion.includes('-next.')) return latest
+  return latest && semver.gt(latest, next) ? latest : next
 }
 
 /**
  * The versions of `@rootnative/core` on npm, each with its peer ranges, or
  * null when npm gives no answer.
  */
-export async function fetchCorePackument(): Promise<CorePackument | null> {
+export function fetchCorePackument(): Promise<CorePackument | null> {
+  return fetchPackument('@rootnative/core')
+}
+
+/** The same for another package that releases with core. */
+export async function fetchPackument(
+  packageName: string,
+): Promise<CorePackument | null> {
   try {
     // The abbreviated document has the peer ranges of each version, and none
     // of the README text of the full one.
     const data = await request(
-      CORE_PACKUMENT_URL,
+      `${NPM_REGISTRY_URL}/${packageName}`,
       (response) =>
         expectOk(response).json() as Promise<{
           'dist-tags'?: Record<string, string>
@@ -33,7 +59,10 @@ export async function fetchCorePackument(): Promise<CorePackument | null> {
         }>,
       { headers: { accept: 'application/vnd.npm.install-v1+json' } },
     )
-    return { latest: data['dist-tags']?.latest, versions: data.versions ?? {} }
+    return {
+      latest: versionToInstall(data['dist-tags']),
+      versions: data.versions ?? {},
+    }
   } catch {
     return null
   }

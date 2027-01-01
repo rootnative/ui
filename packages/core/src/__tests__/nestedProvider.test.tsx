@@ -10,9 +10,12 @@ import {
   useThemeMode,
 } from '../index'
 import type { IconResolver, ThemeMode, ThemeModeStorage } from '../index'
-import { createMaterialTheme } from '../theme/createMaterialTheme'
-import { darkTheme } from '../theme/dark'
-import { lightTheme } from '../theme/light'
+import {
+  darkTheme,
+  lightTheme,
+  nestedDarkTheme,
+  nestedLightTheme,
+} from '../test-support/themes'
 
 jest.mock('react-native/Libraries/Utilities/useColorScheme')
 
@@ -21,8 +24,7 @@ const mockedUseColorScheme = useColorScheme as jest.MockedFunction<
 >
 
 const rootPair = { light: lightTheme, dark: darkTheme }
-const seeded = createMaterialTheme('#1E3A8A')
-const nestedPair = { light: seeded.lightTheme, dark: seeded.darkTheme }
+const nestedPair = { light: nestedLightTheme, dark: nestedDarkTheme }
 
 const resolver: IconResolver = (name) => <Text>{name}</Text>
 
@@ -75,7 +77,7 @@ describe('the mode of a nested provider', () => {
 
     expect(text('nested-mode')).toBe('dark')
     expect(text('nested-scheme')).toBe('dark')
-    expect(text('nested-primary')).toBe(seeded.darkTheme.colors.primary)
+    expect(text('nested-primary')).toBe(nestedDarkTheme.colors.primary)
   })
 
   it('follows the uncontrolled mode of the parent as it changes', () => {
@@ -95,7 +97,7 @@ describe('the mode of a nested provider', () => {
     })
 
     expect(text('nested-scheme')).toBe('dark')
-    expect(text('nested-primary')).toBe(seeded.darkTheme.colors.primary)
+    expect(text('nested-primary')).toBe(nestedDarkTheme.colors.primary)
   })
 
   it('sets the mode of the parent from below the nested provider', () => {

@@ -1,6 +1,6 @@
 # @rootnative/cli — CLI for Root Native UI
 
-> Version: 0.2.4
+> Version: 0.3.0-next.1
 > Binary: `rootnative`
 > Requirements: Node ^22.13.0 || ^24.3.0 || >=26.0.0
 
@@ -62,7 +62,7 @@ Creates `rootnative.json`:
   "$schema": "https://rootnative.org/ui/schema.json",
   "aliases": { "components": "@/components/ui", "lib": "@/lib" },
   "registryUrl": "https://raw.githubusercontent.com/rootnative/ui",
-  "registryVersion": "v0.2.4"
+  "registryVersion": "v0.3.0-next.1"
 }
 ```
 
@@ -83,7 +83,7 @@ Options:
 - `-d, --dry-run` — Preview without writing files
 - `--package-manager <pm>` — Package manager to use (`npm`, `yarn`, `pnpm`, `bun`)
 
-**The theme file.** The first `add` writes `rootnative-theme.ts` into the `lib/` directory: `lightTheme`, `darkTheme`, `defaultTopAppBarTokens`, `applyRoundness` and the MD3 types (`MaterialTheme`, `Colors`, …). The copied components import from it. The project owns it: edit the colors in it, and no CLI command overwrites it. In a project that copies components, import the themes from there, not from `@rootnative/core` (deprecated):
+**The theme file.** The first `add` writes `rootnative-theme.ts` into the `lib/` directory: `lightTheme`, `darkTheme`, `defaultTopAppBarTokens`, `applyRoundness` and the MD3 types (`MaterialTheme`, `Colors`, …). The copied components import from it. The project owns it: edit the colors in it, and no CLI command overwrites it. In a project that copies components, import the themes from there:
 
 ```tsx
 import { ThemeProvider } from '@rootnative/core'
@@ -105,7 +105,7 @@ Options:
 
 #### `rootnative upgrade`
 
-Upgrade `@rootnative/core` to the newest version of its line (the versions with the same first two digits, such as `0.1.x`), and install any new peer dependencies. A newer line can have breaking changes, so `upgrade` only tells you about it.
+Upgrade `@rootnative/core` to the newest version of its line (the versions with the same first two digits, such as `0.1.x`), and install any new peer dependencies. `@rootnative/material3`, `@rootnative/components` and `@rootnative/icons` move with it, when the project has them. It works in a project with no `rootnative.json` too. A newer line can have breaking changes, so `upgrade` only tells you about it.
 
 ```bash
 npx rootnative upgrade         # Interactive — shows plan and prompts before installing
@@ -115,7 +115,7 @@ npx rootnative upgrade -y      # Non-interactive — skip confirmation
 Options:
 - `-y, --yes` — Skip confirmation prompt, also the one of `--all`
 - `-a, --all` — Also update the installed component files, not just the package
-- `--latest` — Move to the newest line, also across a breaking change
+- `--latest` — Move to the newest line, also across a breaking change. Run it with the newest CLI, `npx rootnative@latest upgrade --latest --all`, then run `npx rootnative@latest doctor`
 - `--package-manager <pm>` — Package manager to use (`npm`, `yarn`, `pnpm`, `bun`)
 
 What it does:
@@ -135,4 +135,8 @@ Show available components with install status.
 
 #### `rootnative doctor`
 
-Check project health: config validity, core installation, RN version, file integrity, peer deps, and deprecated imports from `@rootnative/core` and `@rootnative/dynamic-color` (with the file, the line and the new import of each one). Lists each `ThemeProvider` with no `theme` and each `useTheme()` with no type. Fails when the installed `@rootnative/inertia` is outside the range of the installed core, and prints the install command that fixes it.
+Check project health: config validity, core installation, RN version, file integrity, peer deps, and imports of the MD3 names from `@rootnative/core` and `@rootnative/dynamic-color` (with the file, the line and the new import of each one, and the total of the lines and the files; a failure with core `0.3.0` or later, and a preview of the work with a core older than `0.2.4`). Fails for an import from `@rootnative/components` in a project that doesn't have that package. Lists each `useTheme()` with no type, and each `ThemeProvider` with no `theme` when the app calls `useTheme`.
+
+Fails when the installed `@rootnative/inertia` is outside the range of the installed core, and prints the install command that fixes it.
+
+Fails when the installed `@rootnative/core`, `@rootnative/material3`, `@rootnative/components` and `@rootnative/icons` don't fit each other, for example after an update of only one of them. It prints the install command that puts them on one line.

@@ -11,6 +11,7 @@ import {
   Row,
   Typography,
 } from '@rootnative/material3'
+import type { MaterialTheme } from '@rootnative/material3/theme'
 import { alphaColor } from '@rootnative/utils'
 import { useMemo, useState } from 'react'
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native'
@@ -20,7 +21,7 @@ import { ScreenNavFooter } from '../src/ScreenNavFooter'
 
 function ToastDemo() {
   const [visible, setVisible] = useState(false)
-  const theme = useTheme()
+  const theme = useTheme<MaterialTheme>()
 
   const toastStyle = useMemo(
     () => [
@@ -61,7 +62,7 @@ function ToastDemo() {
 
 function DialogDemo() {
   const [open, setOpen] = useState(false)
-  const theme = useTheme()
+  const theme = useTheme<MaterialTheme>()
 
   const dialogStyle = useMemo(
     () => [
@@ -123,7 +124,7 @@ function DialogDemo() {
  */
 function StackingDemo() {
   const [open, setOpen] = useState(false)
-  const theme = useTheme()
+  const theme = useTheme<MaterialTheme>()
 
   const scrimStyle = useMemo(
     () => [
@@ -197,7 +198,7 @@ function StackingDemo() {
  */
 function NamedHostDemo() {
   const [visible, setVisible] = useState(false)
-  const theme = useTheme()
+  const theme = useTheme<MaterialTheme>()
 
   const badgeStyle = useMemo(
     () => [
@@ -248,7 +249,7 @@ export function generateMetadata() {
 }
 
 export default function PortalScreen() {
-  const theme = useTheme()
+  const theme = useTheme<MaterialTheme>()
   const mutedTextStyle = useMemo(
     () => ({ color: theme.colors.onSurfaceVariant }),
     [theme.colors.onSurfaceVariant],

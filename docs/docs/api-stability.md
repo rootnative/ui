@@ -16,50 +16,15 @@ Everything that you can reach through the declared `exports` of a package:
 
 | Package | Covered |
 |---|---|
-| `@rootnative/core` | `.`, `./create-theme`, `./static-export` and `./portal` |
+| `@rootnative/core` | `.`, `./static-export` and `./portal` |
 | `@rootnative/material3` | the root barrel, each component subpath, `./theme`, `./create-theme`, `./dynamic-color` and `./mdi` |
 | `@rootnative/components` | the same entries as `@rootnative/material3` |
 | `@rootnative/icons` | `.` |
 | `@rootnative/cli` | command names, their flags, and the shape of `rootnative.json` |
 
-Two entries resolve and aren't covered: `@rootnative/core/material` and
-`@rootnative/core/material/create-theme`. They hold the Material Design 3 themes
-for the component packages, and they can go away in any release. Import the
-themes from `@rootnative/material3/theme`.
-
-The Material Design 3 names in the root of `@rootnative/core` are deprecated:
-`lightTheme`, `darkTheme`, `defaultTopAppBarTokens`, `applyRoundness`,
-`motionTransitions`, and types such as `MaterialTheme` and `Colors`. They still
-work, and a later release removes them. In development, each value prints one
-warning when your code reads it. Import the same names from
-`@rootnative/material3/theme`.
-
-`createMaterialTheme` from `@rootnative/core/create-theme` is deprecated in the
-same way. Import it from `@rootnative/material3/create-theme`.
-
-The `@rootnative/dynamic-color` package is deprecated too. Import the same names from
-`@rootnative/material3/dynamic-color`.
-
-Two defaults of `@rootnative/core` are Material Design 3 today, and a later
-release removes both:
-
-- With no `theme` on a `ThemeProvider` above it, `useTheme()` returns the light
-  Material Design 3 theme. In development, it prints one warning when your code
-  reads that theme. Pass a `theme` to `ThemeProvider`. The components keep
-  their own default.
-- `useTheme()` with no type returns `MaterialTheme`. A later release returns
-  `BaseTheme`. Write `useTheme<MaterialTheme>()`.
-
-A component that gets a theme of another design system reads its colors and
-typography, with the Material Design 3 defaults for the rest. A later release
-uses the default theme for every token. Put a Material Design 3 theme
-[under the `material` key](./theming.md#use-library-components-with-a-custom-theme)
-of your theme.
-
-`npx rootnative doctor` lists each old import and each use of these two defaults
-in your project, with the code to write. In a
-project that copies components, the themes and their types come from
-[your own theme file](./cli.md#the-theme-file).
+`@rootnative/core` has no Material Design 3 name since `0.3.0`. The themes, their
+types and `createMaterialTheme` are in `@rootnative/material3`. To move an app from
+`0.2.x`, see [Upgrade to 0.3.0](./upgrade-0-3.md).
 
 There is no deep import. The `exports` maps resolve only the subpaths named
 above. Nothing under `dist/` or `src/` is addressable, so none of it is API.

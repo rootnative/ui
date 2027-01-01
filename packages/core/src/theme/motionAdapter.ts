@@ -1,88 +1,75 @@
-import type { NamedTransitions, TransitionConfig } from '@rootnative/inertia'
-import { lightTheme } from './light'
-import type { BaseTheme, Motion, MotionSpring } from './types'
+import type { NamedTransitions } from '@rootnative/inertia'
+import type { BaseTheme } from './types'
 
-// Registered so the names autocomplete (and typos are compile errors)
-// anywhere inertia accepts a `TransitionName` — the `transition` prop,
-// `useAnimation`, `useGestureLayer`, etc.
-declare module '@rootnative/inertia' {
-  interface RegisteredTransitions {
-    'state-hover': TransitionConfig
-    'state-press': TransitionConfig
-    'state-focus': TransitionConfig
-    'spring-fast-spatial': TransitionConfig
-    'spring-default-spatial': TransitionConfig
-    'spring-slow-spatial': TransitionConfig
-    'spring-fast-effects': TransitionConfig
-    'spring-default-effects': TransitionConfig
-    'spring-slow-effects': TransitionConfig
-  }
-}
-
-const SPRING_TOKENS = [
-  'springFastSpatial',
-  'springDefaultSpatial',
-  'springSlowSpatial',
-  'springFastEffects',
-  'springDefaultEffects',
-  'springSlowEffects',
-] as const satisfies readonly (keyof Motion)[]
-
-type MotionSprings = Pick<Motion, (typeof SPRING_TOKENS)[number]>
-
-/**
- * True when `motion` carries the six MD3 spring tokens that
- * {@link motionTransitions} reads. A theme of another design system has no
- * `motion` group, or one of its own shape.
- */
-function hasMotionSprings(motion: unknown): motion is MotionSprings {
-  if (typeof motion !== 'object' || motion === null) return false
-  const tokens = motion as Record<string, MotionSpring | undefined>
-  return SPRING_TOKENS.every((name) => typeof tokens[name] === 'object')
+interface Spring {
+  tension: number
+  friction: number
+  mass: number
 }
 
 /**
- * Map a theme's motion tokens into inertia's named-transition registry.
- * `ThemeProvider` feeds the result to `<MotionConfig transitions>`, making
- * `theme.motion.*` the single source of truth components (and consumers)
- * reference by name instead of hand-rolling `withTiming`/`withSpring`
- * configs.
+ * The springs of a theme that has none. They are the values of the default
+ * Material Design 3 theme, and a test in `material3` compares the two.
  *
- * The state-layer names encode the library's interaction motion policy —
- * per MD3 Expressive, state-layer color/opacity feedback rides the
- * fast-effects spring (small-element effects, critically damped). The
- * spring names expose the theme's `MotionSpring` tokens verbatim.
+ * Core keeps them because a component animates by the names of
+ * {@link transitionsOf} under any theme, and under none. An unknown name moves
+ * with another spring.
  */
-export function motionTransitions(motion: MotionSprings): NamedTransitions {
+const DEFAULT_SPRINGS = {
+  springFastSpatial: { tension: 800, friction: 33.94, mass: 1 },
+  springDefaultSpatial: { tension: 380, friction: 31.19, mass: 1 },
+  springSlowSpatial: { tension: 200, friction: 22.63, mass: 1 },
+  springFastEffects: { tension: 3800, friction: 123.29, mass: 1 },
+  springDefaultEffects: { tension: 1600, friction: 80, mass: 1 },
+  springSlowEffects: { tension: 800, friction: 56.57, mass: 1 },
+} satisfies Record<string, Spring>
+
+type Springs = Record<keyof typeof DEFAULT_SPRINGS, Spring>
+
+/**
+ * True when `motion` carries the six springs that {@link transitionsOf} reads.
+ * It tests the shape, because the theme file of a CLI project has no other
+ * mark. A theme of another design system has no `motion` group, or one of its
+ * own shape.
+ */
+function hasSprings(motion: unknown): motion is Springs {
+  if (typeof motion !== 'object' || motion === null) return false
+  const tokens = motion as Record<string, Spring | undefined>
+  return Object.keys(DEFAULT_SPRINGS).every(
+    (name) => typeof tokens[name] === 'object',
+  )
+}
+
+/** The named transitions that `ThemeProvider` gives to `<MotionConfig>`. */
+export function transitionsOf(springs: Springs): NamedTransitions {
   return {
-    'state-hover': { type: 'spring', ...motion.springFastEffects },
-    'state-press': { type: 'spring', ...motion.springFastEffects },
-    'state-focus': { type: 'spring', ...motion.springFastEffects },
-    'spring-fast-spatial': { type: 'spring', ...motion.springFastSpatial },
+    'state-hover': { type: 'spring', ...springs.springFastEffects },
+    'state-press': { type: 'spring', ...springs.springFastEffects },
+    'state-focus': { type: 'spring', ...springs.springFastEffects },
+    'spring-fast-spatial': { type: 'spring', ...springs.springFastSpatial },
     'spring-default-spatial': {
       type: 'spring',
-      ...motion.springDefaultSpatial,
+      ...springs.springDefaultSpatial,
     },
-    'spring-slow-spatial': { type: 'spring', ...motion.springSlowSpatial },
-    'spring-fast-effects': { type: 'spring', ...motion.springFastEffects },
+    'spring-slow-spatial': { type: 'spring', ...springs.springSlowSpatial },
+    'spring-fast-effects': { type: 'spring', ...springs.springFastEffects },
     'spring-default-effects': {
       type: 'spring',
-      ...motion.springDefaultEffects,
+      ...springs.springDefaultEffects,
     },
-    'spring-slow-effects': { type: 'spring', ...motion.springSlowEffects },
+    'spring-slow-effects': { type: 'spring', ...springs.springSlowEffects },
   }
 }
 
 /**
- * The MD3 spring tokens of a theme, `null` when it has none. A theme of
- * another design system can hold an MD3 theme under its `material` key. The
- * library components read that theme, so its springs come first.
+ * The springs of a theme, `null` when it has none. A theme of another design
+ * system can hold a Material Design 3 theme under its `material` key. The
+ * components of that system read that theme, so its springs come first.
  */
-export function materialMotionOf(theme: BaseTheme): MotionSprings | null {
+export function springsOf(theme: BaseTheme): Springs | null {
   const material = theme.material as { motion?: unknown } | null | undefined
-  if (hasMotionSprings(material?.motion)) return material.motion
-  return hasMotionSprings(theme.motion) ? theme.motion : null
+  if (hasSprings(material?.motion)) return material.motion
+  return hasSprings(theme.motion) ? theme.motion : null
 }
 
-/** The names of the default MD3 theme. The light and dark springs are equal. */
-export const defaultMotionTransitions = motionTransitions(lightTheme.motion)
+export const defaultTransitions = transitionsOf(DEFAULT_SPRINGS)

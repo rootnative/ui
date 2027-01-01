@@ -3,9 +3,8 @@ import type { ReactNode } from 'react'
 import { createDefaultTheme, defaultTheme } from '../provider/defaultTheme'
 import { ThemeProvider } from '../provider/ThemeProvider'
 import { useTheme } from '../provider/useTheme'
-import { darkTheme } from '../theme/dark'
+import { darkTheme } from '../test-support/themes'
 import { defineTheme } from '../theme/defineTheme'
-import { lightTheme } from '../theme/light'
 import type { BaseTheme } from '../theme/types'
 
 function wrapper({ children }: { children: ReactNode }) {
@@ -23,17 +22,18 @@ afterEach(() => {
 })
 
 describe('the default theme', () => {
-  it('stays quiet until the app reads it, then warns one time', () => {
+  it('has no tokens, and warns one time when the app reads it', () => {
     const { result } = renderHook(() => useTheme(), { wrapper })
     expect(result.current === defaultTheme).toBe(true)
     expect(warnSpy).not.toHaveBeenCalled()
 
-    expect({ ...result.current }).toEqual(lightTheme)
-    expect(result.current.colors.primary).toBe(lightTheme.colors.primary)
+    expect({ ...result.current }).toEqual({ colors: {}, typography: {} })
+    expect(result.current.colors.primary).toBeUndefined()
     expect(warnSpy).toHaveBeenCalledTimes(1)
     expect(warnSpy.mock.calls[0][0]).toContain(
       'no `ThemeProvider` above it has a `theme`',
     )
+    expect(warnSpy.mock.calls[0][0]).toContain('/theming/#themeprovider')
   })
 
   it('is what an app with no provider gets', () => {
@@ -52,14 +52,28 @@ describe('the default theme', () => {
     const copy = { ...createDefaultTheme() }
     expect(Object.getOwnPropertySymbols(copy)).toEqual([])
   })
+
+  // A web bundler can leave `__DEV__` undefined.
+  it.each([false, undefined])('is quiet when __DEV__ is %s', (value) => {
+    const globals = globalThis as { __DEV__?: boolean }
+    const dev = globals.__DEV__
+    globals.__DEV__ = value
+    const theme = createDefaultTheme()
+    globals.__DEV__ = dev
+
+    // The mark for a component family.
+    expect(Symbol.for('rootnative.defaultTheme') in theme).toBe(true)
+    expect({ ...theme }).toEqual({ colors: {}, typography: {} })
+    expect(warnSpy).not.toHaveBeenCalled()
+  })
 })
 
 describe('useTheme', () => {
-  it('returns a custom theme when provided', () => {
-    function darkWrapper({ children }: { children: ReactNode }) {
-      return <ThemeProvider theme={darkTheme}>{children}</ThemeProvider>
-    }
+  function darkWrapper({ children }: { children: ReactNode }) {
+    return <ThemeProvider theme={darkTheme}>{children}</ThemeProvider>
+  }
 
+  it('returns a custom theme when provided', () => {
     const { result } = renderHook(() => useTheme(), {
       wrapper: darkWrapper,
     })
@@ -67,18 +81,12 @@ describe('useTheme', () => {
     expect(warnSpy).not.toHaveBeenCalled()
   })
 
-  it('provides the expected color structure', () => {
-    const { result } = renderHook(() => useTheme(), { wrapper })
-    expect(result.current.colors).toHaveProperty('primary')
-    expect(result.current.colors).toHaveProperty('onPrimary')
-    expect(result.current.colors).toHaveProperty('surface')
-    expect(result.current.colors).toHaveProperty('onSurface')
-  })
-
-  it('provides typography tokens', () => {
-    const { result } = renderHook(() => useTheme(), { wrapper })
-    expect(result.current.typography).toHaveProperty('bodyMedium')
-    expect(result.current.typography).toHaveProperty('headlineLarge')
+  it('has the type BaseTheme when it gets no type', () => {
+    const { result } = renderHook(() => useTheme(), { wrapper: darkWrapper })
+    const primary: string | undefined = result.current.colors.primary
+    expect(primary).toBe(darkTheme.colors.primary)
+    // @ts-expect-error `shape` is not a known group of `BaseTheme`
+    expect(() => result.current.shape.cornerFull).toThrow()
   })
 })
 
@@ -123,11 +131,7 @@ describe('ThemeProvider with custom theme', () => {
         letterSpacing: 0.5,
       },
     },
-    shape: lightTheme.shape,
-    spacing: lightTheme.spacing,
-    stateLayer: lightTheme.stateLayer,
-    elevation: lightTheme.elevation,
-    motion: lightTheme.motion,
+    radius: { card: 12 },
   })
 
   it('provides a custom theme via ThemeProvider', () => {
@@ -144,6 +148,6 @@ describe('ThemeProvider with custom theme', () => {
 
   it('defineTheme returns the same object', () => {
     expect(customTheme.colors.brand).toBe('#FF6B00')
-    expect(customTheme.spacing).toBe(lightTheme.spacing)
+    expect(customTheme.radius).toEqual({ card: 12 })
   })
 })

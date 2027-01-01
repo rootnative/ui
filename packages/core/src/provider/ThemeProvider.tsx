@@ -1,18 +1,19 @@
 import { MotionConfig, useMotionConfig } from '@rootnative/inertia'
+import type { TransitionConfig } from '@rootnative/inertia'
 import * as React from 'react'
 import { useColorScheme } from 'react-native'
 import { useIsHydrating } from '../internal/useIsHydrating'
 import { useMarkThemeReady } from '../internal/useMarkThemeReady'
-import { lightTheme } from '../theme/light'
 import {
-  defaultMotionTransitions,
-  materialMotionOf,
-  motionTransitions,
+  defaultTransitions,
+  springsOf,
+  transitionsOf,
 } from '../theme/motionAdapter'
 import type { BaseTheme } from '../theme/types'
 import { defaultTheme } from './defaultTheme'
 import { IconResolverContext } from './IconResolverContext'
 import type { IconResolver } from './IconResolverContext'
+import { missingPairTheme, warnUndefinedTheme } from './missingTheme'
 import { THEME_MODE_STORAGE_KEY } from './storageKey'
 import { ThemeContext } from './ThemeContext'
 import { ThemeModeContext } from './ThemeModeContext'
@@ -23,6 +24,24 @@ import type {
   ThemeModeStorage,
 } from './ThemeModeContext'
 import { ThemeSchemeContext } from './ThemeSchemeContext'
+
+// Registered so the names autocomplete (and typos are compile errors)
+// anywhere inertia accepts a `TransitionName` — the `transition` prop,
+// `useAnimation`, `useGestureLayer`, etc. It must stay in a module that the
+// root entry exports from: the type bundler drops it from any other one.
+declare module '@rootnative/inertia' {
+  interface RegisteredTransitions {
+    'state-hover': TransitionConfig
+    'state-press': TransitionConfig
+    'state-focus': TransitionConfig
+    'spring-fast-spatial': TransitionConfig
+    'spring-default-spatial': TransitionConfig
+    'spring-slow-spatial': TransitionConfig
+    'spring-fast-effects': TransitionConfig
+    'spring-default-effects': TransitionConfig
+    'spring-slow-effects': TransitionConfig
+  }
+}
 
 /**
  * A light/dark pair. Matches what `createMaterialTheme()` returns, so its
@@ -55,10 +74,9 @@ export interface ThemeProviderProps {
    * then resolves which one to use from `mode` plus the OS setting, and
    * `useThemeMode()` becomes available to descendants.
    *
-   * With no theme, the provider gives the light Material Design 3 theme. A
-   * later release removes this default for `useTheme()`, so pass a theme.
-   *
-   * @default lightTheme (Material Design 3)
+   * With no theme, each library component uses the default theme of its own
+   * design system, and `useTheme()` returns a theme with no tokens. So pass a
+   * theme when your own code reads one.
    */
   theme?: BaseTheme | ThemePair
   /**
@@ -174,15 +192,17 @@ export interface ThemeProviderProps {
  *   <Screen />
  * </ThemeProvider>
  */
-export function ThemeProvider({
-  theme,
-  mode: controlledMode,
-  defaultMode,
-  onModeChange,
-  storage,
-  iconResolver,
-  children,
-}: ThemeProviderProps) {
+export function ThemeProvider(props: ThemeProviderProps) {
+  const {
+    theme,
+    mode: controlledMode,
+    defaultMode,
+    onModeChange,
+    storage,
+    iconResolver,
+    children,
+  } = props
+  if (theme === undefined && 'theme' in props) warnUndefinedTheme()
   const pair = theme && isThemePair(theme) ? theme : null
   const parentModeValue = React.useContext(ThemeModeContext)
   const parentIconResolver = React.useContext(IconResolverContext)
@@ -315,6 +335,7 @@ export function ThemeProvider({
       ? pair.dark
       : pair.light
     : ((theme as BaseTheme | undefined) ?? defaultTheme)
+  if (!resolvedTheme) throw missingPairTheme(scheme)
 
   // Not `pair` itself: an inline `{ light, dark }` is a new object each time.
   const hasPair = pair !== null
@@ -330,19 +351,18 @@ export function ThemeProvider({
   // their own <MotionConfig> to add names or scope reduced motion — nested
   // providers merge, child wins.
   //
-  // A theme of another design system has no such tokens, and a library
-  // component below it still animates by these names. So the default names
-  // fill the gaps, and a name from above wins over a default.
-  const motion = materialMotionOf(
-    resolvedTheme === defaultTheme ? lightTheme : resolvedTheme,
-  )
+  // A theme of another design system has no such tokens, as the default theme
+  // has none, and a library component below it still animates by these names.
+  // So the default names fill the gaps, and a name from above wins over a
+  // default.
+  const springs = springsOf(resolvedTheme)
   const { transitions: parentTransitions } = useMotionConfig()
   const transitions = React.useMemo(
     () =>
-      motion
-        ? motionTransitions(motion)
-        : { ...defaultMotionTransitions, ...parentTransitions },
-    [motion, parentTransitions],
+      springs
+        ? transitionsOf(springs)
+        : { ...defaultTransitions, ...parentTransitions },
+    [springs, parentTransitions],
   )
 
   return (

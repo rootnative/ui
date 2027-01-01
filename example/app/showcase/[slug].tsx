@@ -6,6 +6,7 @@ import {
   Row,
   Typography,
 } from '@rootnative/material3'
+import type { MaterialTheme } from '@rootnative/material3/theme'
 import { resolveUrl } from '@rootnative/seo'
 import type { PageMeta } from '@rootnative/seo'
 import { Picture } from '@rootnative/seo/expo-image'
@@ -68,7 +69,7 @@ export function generateMetadata(_request: unknown, params: { slug?: string }) {
 }
 
 export default function ShowcaseScreen() {
-  const theme = useTheme()
+  const theme = useTheme<MaterialTheme>()
   const { slug } = useLocalSearchParams<{ slug: string }>()
   const entry = findShowcase(slug)
   const meta = showcaseMeta(entry)

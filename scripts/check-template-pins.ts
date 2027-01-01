@@ -1,6 +1,6 @@
 /**
  * Guards that the `templates/` runtime pins match the SDK band this repo
- * develops against, and satisfy the `@rootnative/components` peer ranges.
+ * develops against, and satisfy the `@rootnative/material3` peer ranges.
  *
  * Why this exists: the templates lagged a whole Expo SDK behind and nothing
  * caught it. `chore: bump to SDK 57` moved `example/`, the packages and the
@@ -12,7 +12,7 @@
  * template: `npm install` exits 0 with no error and *no warning*, quietly
  * bumping inertia to satisfy its peer while leaving react at 19.1.0,
  * react-native at 0.81.5, Reanimated at 4.1.7 and worklets at 0.5.1 — every one
- * outside the range `@rootnative/components` declares. `--strict-peer-deps`
+ * outside the range `@rootnative/material3` declares. `--strict-peer-deps`
  * does report it, but that is not the default and the pristine Expo SDK 57
  * template fails it too, so it is no use as a gate. The mismatch therefore has
  * **no install-time signal at all**: it surfaces when the app is built or run,
@@ -38,7 +38,7 @@
  *      installed Expo SDK itself publishes, and what `npx expo install` writes.
  *      It covers react, react-native and every `expo-*` / `react-native-*`
  *      package a template declares.
- *   2. `packages/components/package.json` peer ranges — what a consumer's
+ *   2. `packages/material3/package.json` peer ranges — what a consumer's
  *      package manager actually enforces at install time.
  *
  * `expo`, `typescript` and `@types/react` are in neither, so they are compared
@@ -186,15 +186,12 @@ if (!fs.existsSync(path.join(ROOT, bundledPath))) {
 }
 
 const bundled = readJson<Record<string, string>>(bundledPath)
-const components = readJson<Pkg>('packages/components/package.json')
+const material3 = readJson<Pkg>('packages/material3/package.json')
 const example = readJson<Pkg>('example/package.json')
 
-const material3Peers =
-  readJson<Pkg>('packages/material3/package.json').peerDependencies ?? {}
-
-const peers = components.peerDependencies ?? {}
+const peers = material3.peerDependencies ?? {}
 const optionalPeers = new Set(
-  Object.entries(components.peerDependenciesMeta ?? {})
+  Object.entries(material3.peerDependenciesMeta ?? {})
     .filter(([, meta]) => meta.optional)
     .map(([name]) => name),
 )
@@ -210,7 +207,7 @@ const expoVersion = readJson<{ version: string }>(
 const sdkLabel = `Expo SDK ${expoVersion.split('.')[0]}`
 
 notes.push(`${sdkLabel} version map: ${Object.keys(bundled).length} packages`)
-notes.push(`components peers: ${Object.keys(peers).length}`)
+notes.push(`material3 peers: ${Object.keys(peers).length}`)
 
 for (const name of TEMPLATES) {
   const rel = `templates/${name}/package.json`
@@ -247,11 +244,11 @@ for (const name of TEMPLATES) {
     check(label, dep, declared, expected, 'the example app')
   }
 
-  // 4. Every required peer of `@rootnative/components` must be declared, and
+  // 4. Every required peer of `@rootnative/material3` must be declared, and
   //    every declared peer must satisfy its range — this is what a consumer's
   //    package manager enforces on `npm install`.
   for (const [dep, peerRange] of Object.entries(peers)) {
-    // The `@rootnative/*` pins are `create.ts`'s job (core, components) or
+    // The `@rootnative/*` pins are `create.ts`'s job (core, material3) or
     // check:inertia-pins's (inertia). Neither is a plain semver literal here.
     if (dep.startsWith('@rootnative/')) continue
 
@@ -264,12 +261,13 @@ for (const name of TEMPLATES) {
       }
       continue
     }
-    check(label, dep, declared, peerRange, 'the components peer range')
+    check(label, dep, declared, peerRange, 'the material3 peer range')
   }
 
   // 5. The templates import `@rootnative/material3`. Yarn installs no peers, so
   //    a template that leaves out a peer of it doesn't run there.
-  for (const dep of ['@rootnative/material3', ...Object.keys(material3Peers)]) {
+  const own = Object.keys(peers).filter((dep) => dep.startsWith('@rootnative/'))
+  for (const dep of ['@rootnative/material3', ...own]) {
     if (!deps[dep]) problems.push(`${label}: does not declare ${dep}`)
   }
 
@@ -284,7 +282,7 @@ if (process.argv.includes('--list')) {
 
 if (problems.length === 0) {
   console.log(
-    `Template pins match the installed Expo SDK and the components peer ranges.`,
+    `Template pins match the installed Expo SDK and the material3 peer ranges.`,
   )
 } else {
   console.error('\nTemplate pin drift\n')

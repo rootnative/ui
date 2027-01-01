@@ -26,6 +26,10 @@ export default function App() {
 }
 ```
 
+Pass a `theme` when your own code calls `useTheme()`. Without one, `useTheme()`
+returns a theme with no tokens and prints one warning in development. The library
+components then use the light MD3 theme.
+
 `ThemeProvider` also takes `iconResolver`, which renders string icon names
 such as `leadingIcon="check"`. Pass `mdiResolver` from
 `@rootnative/material3/mdi` for MaterialDesignIcons, or your own resolver.
@@ -862,7 +866,8 @@ With the rule, `Stack.Toolbar` on Android asks you to install `@expo/ui`. Your o
 
 ### Access theme values
 
-Use the `useTheme` hook in any component, with the type of your theme:
+Use the `useTheme` hook in any component, with the type of your theme. Without a
+type, it returns [`BaseTheme`](#basetheme):
 
 ```tsx
 import { useTheme } from '@rootnative/core'
@@ -914,9 +919,9 @@ three cases:
 :::caution
 
 Don't give a library component a theme with no MD3 theme in it. The component
-then takes the default MD3 theme of the current scheme for each token that
-your theme doesn't have, so it doesn't match your design. In development, the
-console says so one time.
+then takes the default MD3 theme of the current scheme and ignores your theme,
+also a role name that both have, such as `primary`. So it doesn't match your
+design. In development, the console says so one time.
 
 :::
 

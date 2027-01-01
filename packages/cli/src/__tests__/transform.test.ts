@@ -84,47 +84,61 @@ describe('transformImports', () => {
     })
   })
 
-  describe('@rootnative/core/material → the theme file', () => {
-    const source = [
-      "import { lightTheme } from '@rootnative/core/material'",
-      "import type { MaterialTheme } from '@rootnative/core/material'",
-      "import { useTheme } from '@rootnative/core'",
-    ].join('\n')
-    const themeFile = 'registry/rootnative-theme.ts'
-    const options = { config, componentName: 'button', installedComponents }
+  // The second is the entry of core that 0.2.4 has, and a project can pin that
+  // release.
+  describe.each(['../theme', '@rootnative/core/material'])(
+    '%s → the theme file',
+    (specifier) => {
+      const source = [
+        `import { lightTheme } from '${specifier}'`,
+        `import type { MaterialTheme } from '${specifier}'`,
+        "import { useTheme } from '@rootnative/core'",
+      ].join('\n')
+      const themeFile = 'registry/rootnative-theme.ts'
+      const options = { config, componentName: 'button', installedComponents }
 
-    it('rewrites it to the lib alias', () => {
-      expect(transformImports(source, { ...options, themeFile })).toBe(
-        [
-          "import { lightTheme } from '@/lib/rootnative-theme'",
-          "import type { MaterialTheme } from '@/lib/rootnative-theme'",
-          "import { useTheme } from '@rootnative/core'",
-        ].join('\n'),
-      )
-    })
+      it('rewrites it to the lib alias', () => {
+        expect(transformImports(source, { ...options, themeFile })).toBe(
+          [
+            "import { lightTheme } from '@/lib/rootnative-theme'",
+            "import type { MaterialTheme } from '@/lib/rootnative-theme'",
+            "import { useTheme } from '@rootnative/core'",
+          ].join('\n'),
+        )
+      })
 
-    it('rewrites it for a relative alias', () => {
-      const aliases = { components: './components/ui', lib: './lib' }
-      expect(
-        transformImports(source, {
-          ...options,
-          themeFile,
-          config: { ...config, aliases },
-        }),
-      ).toContain("import { lightTheme } from '../../../lib/rootnative-theme'")
-    })
+      it('rewrites it for a relative alias', () => {
+        const aliases = { components: './components/ui', lib: './lib' }
+        expect(
+          transformImports(source, {
+            ...options,
+            themeFile,
+            config: { ...config, aliases },
+          }),
+        ).toContain(
+          "import { lightTheme } from '../../../lib/rootnative-theme'",
+        )
+      })
 
-    it('rewrites it to the next file in a util', () => {
-      expect(transformUtilImports(source, themeFile)).toContain(
-        "import { lightTheme } from './rootnative-theme'",
-      )
-    })
+      it('rewrites it in a shared file that sits next to the theme folder', () => {
+        const shared = "import type { ElevationLevel } from './theme'"
+        expect(transformImports(shared, { ...options, themeFile })).toBe(
+          "import type { ElevationLevel } from '@/lib/rootnative-theme'",
+        )
+      })
 
-    it('stays when the registry has no theme file', () => {
-      expect(transformImports(source, options)).toBe(source)
-      expect(transformUtilImports(source)).toBe(source)
-    })
-  })
+      it('rewrites it to the next file in a util', () => {
+        expect(transformUtilImports(source, themeFile)).toContain(
+          "import { lightTheme } from './rootnative-theme'",
+        )
+      })
+
+      it('stays when the registry has no theme file', () => {
+        expect(transformImports(source, options)).toBe(source)
+        expect(transformUtilImports(source)).toBe(source)
+      })
+    },
+  )
 
   describe('inter-component imports → alias paths', () => {
     it('rewrites ../icon-button to alias', () => {

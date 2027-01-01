@@ -6,7 +6,7 @@
 
 # @rootnative/core
 
-The theme engine of [Root Native UI](https://github.com/rootnative/ui), a React Native component library. It ships with Material Design 3, and it takes the tokens of your own design system too.
+The theme engine of [Root Native UI](https://github.com/rootnative/ui), a React Native component library. It works with any design system, and it has no theme of its own. The components and the themes of Material Design 3 are in [`@rootnative/material3`](https://www.npmjs.com/package/@rootnative/material3).
 
 ## Install
 
@@ -20,13 +20,12 @@ Peer dependencies: `react ~19.2.3 || >=19.3.0 <20.0.0`, `react-native ~0.86.0 ||
 npm and pnpm install the required peers for you. Yarn classic doesn't, so add
 it by hand there.
 
-`createMaterialTheme` needs no extra install. Its MD3 color engine
-(`@material/material-color-utilities`) is bundled behind the
-`@rootnative/material3/create-theme` subpath.
+To move an app from `0.2.x`, read
+[Upgrade to 0.3.0](https://rootnative.org/ui/upgrade-0-3/).
 
 ## Quick start (Material Design 3)
 
-Wrap your app root in `ThemeProvider`:
+Install `@rootnative/material3`, and wrap your app root in `ThemeProvider`:
 
 ```tsx
 import { ThemeProvider } from '@rootnative/core'
@@ -45,17 +44,17 @@ export default function App() {
 
 ### ThemeProvider
 
-Provides the theme context to all child components. It takes an MD3 theme or a theme with your own roles. Pass a theme: a later release removes the MD3 light theme as the default.
+Provides the theme context to all child components. It takes an MD3 theme or a theme with your own roles. With no `theme`, the components use the light MD3 theme, and `useTheme()` returns a theme with no tokens. So pass a theme when your own code reads one.
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
-| `theme` | `BaseTheme` | `lightTheme` (MD3) | The theme object |
+| `theme` | `BaseTheme \| { light, dark }` | none | The theme, or a light and dark pair |
 | `iconResolver` | `IconResolver` | none | Resolves a string icon name (`leadingIcon="check"`) to an icon node. Set it once at the app root to use Lucide, SF Symbols, custom SVGs, and so on. Built-in adapters: [`@rootnative/icons`](https://www.npmjs.com/package/@rootnative/icons). A nested provider without it uses the resolver of its parent |
 | `children` | `ReactNode` | — | The app content |
 
 ### useTheme()
 
-Returns the current theme from the nearest `ThemeProvider`.
+Returns the current theme from the nearest `ThemeProvider`. Pass the type of your theme. Without a type, it returns `BaseTheme`.
 
 ```tsx
 import { useTheme } from '@rootnative/core'
@@ -107,7 +106,7 @@ const appTheme = defineTheme({
 
 ### createMaterialTheme(seedColor)
 
-Makes a complete MD3 light and dark theme from one seed color, with Google's HCT color space.
+Makes a complete MD3 light and dark theme from one seed color, with Google's HCT color space. It's in `@rootnative/material3`.
 
 ```tsx
 import { createMaterialTheme } from '@rootnative/material3/create-theme'
@@ -124,7 +123,7 @@ or check a theme in CI.
 
 ### applyRoundness(roundness)
 
-Scales the MD3 corner radius tokens by a multiplier: `0` = sharp corners, `1` = the MD3 default, `2` = double rounding. `cornerNone` stays `0` and `cornerFull` stays `999`.
+It's in `@rootnative/material3` too. It scales the MD3 corner radius tokens by a multiplier: `0` = sharp corners, `1` = the MD3 default, `2` = double rounding. `cornerNone` stays `0` and `cornerFull` stays `999`.
 
 ```tsx
 import { lightTheme, applyRoundness } from '@rootnative/material3/theme'
@@ -179,10 +178,9 @@ theme. It takes the icon resolver of its parent when it gets no
 `iconResolver`. With a `{ light, dark }` pair and none of `mode`,
 `defaultMode` and `storage`, it follows the mode of its parent, and its
 `setMode()` sets the mode of the parent. An overlay (`Dialog`, `Menu`, ...)
-renders its content at the `PortalHost`, so the components inside it take the
-theme of the provider above the host. The
-[theming guide](https://rootnative.org/ui/theming/#nested-providers)
-shows the two fixes.
+renders at the `PortalHost`, and it takes the theme of the provider where you
+write it. See the
+[theming guide](https://rootnative.org/ui/theming/#nested-providers).
 
 ### Static export: the dark first paint
 

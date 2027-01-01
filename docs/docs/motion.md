@@ -100,7 +100,7 @@ function MotionIsland({ children }) {
 }
 ```
 
-`motionTransitions(motion)` takes the `motion` object of a theme and returns the `NamedTransitions` of inertia: the nine names in the table, resolved against those tokens. You don't need it for normal use. `ThemeProvider` already calls it and feeds the result to its own `MotionConfig`, and a nested `MotionConfig` inherits what the parent registered. Use it in two cases: when you override `reducedMotion` on a nested config and want to carry the transitions of the theme through explicitly, or when you drive inertia outside a `ThemeProvider`.
+`motionTransitions(motion)` takes the `motion` object of a theme and returns the `NamedTransitions` of inertia: the nine names in the table, resolved against those tokens. You don't need it for normal use. `ThemeProvider` already registers the same names in its own `MotionConfig`, and a nested `MotionConfig` inherits what the parent registered. Use it in two cases: when you override `reducedMotion` on a nested config and want to carry the transitions of the theme through explicitly, or when you drive inertia outside a `ThemeProvider`.
 
 ### Retuning motion
 

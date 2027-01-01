@@ -2,7 +2,7 @@ import chalk from 'chalk'
 import { execa } from 'execa'
 import prompts from 'prompts'
 import semver from 'semver'
-import { readConfig, writeConfig } from '../lib/config'
+import { configExists, readConfig, writeConfig } from '../lib/config'
 import {
   fetchCorePackument,
   fitsReactNative,
@@ -26,9 +26,12 @@ import {
   rangeForReactNative,
 } from '../lib/inertia'
 import { createSpinner, logger } from '../lib/logger'
+import { planMovesWithCore } from '../lib/package-versions'
 import { resolveRegistryVersion } from '../lib/registry-version'
 import type { PackageManager } from '../lib/types'
 import { updateCommand } from './update'
+
+const DYNAMIC_COLOR = '@rootnative/dynamic-color'
 
 interface PeerDepDiff {
   added: Record<string, string>
@@ -129,8 +132,9 @@ export async function upgradeCommand(
 ): Promise<void> {
   logger.break()
 
-  // 1. Read config and detect project
-  await readConfig(cwd)
+  // 1. Read config and detect project. A project that installs the packages
+  // from npm has no config, and no copied file to update.
+  const hasConfig = await configExists(cwd)
   const spinner = createSpinner('Detecting project...')
   spinner.start()
   const project = await detectProject(cwd)
@@ -177,9 +181,15 @@ export async function upgradeCommand(
   const projectDeps = getProjectDeps(cwd)
   const inertia = getInstalledPackage(cwd, INERTIA)
   const inertiaRange = inertiaRangeOf(target)
+  const { moves, unknown } = await planMovesWithCore(
+    cwd,
+    projectDeps,
+    targetVersion,
+  )
+  const movesCore = installed.version !== targetVersion
 
   // 4. Compare versions
-  if (installed.version === targetVersion) {
+  if (!movesCore && moves.length === 0) {
     logger.break()
     logger.success(
       newerLine
@@ -198,9 +208,9 @@ export async function upgradeCommand(
     }
     logger.break()
 
-    await repinRegistryVersion(cwd, installed.version)
+    if (hasConfig) await repinRegistryVersion(cwd, installed.version)
 
-    if (options.all) {
+    if (options.all && hasConfig) {
       logger.info('Updating installed components...')
       await updateCommand([], cwd, {
         all: true,
@@ -272,9 +282,29 @@ export async function upgradeCommand(
   logger.break()
   console.log(chalk.bold('Upgrade plan:'))
   logger.break()
-  console.log(
-    `  ${chalk.cyan('upgrade')} @rootnative/core ${chalk.dim(`v${installed.version}`)} → ${chalk.green(`v${target.version}`)}`,
-  )
+  if (movesCore) {
+    console.log(
+      `  ${chalk.cyan('upgrade')} @rootnative/core ${chalk.dim(`v${installed.version}`)} → ${chalk.green(`v${target.version}`)}`,
+    )
+  }
+  for (const { name, from, to } of moves) {
+    console.log(
+      from
+        ? `  ${chalk.cyan('upgrade')} ${name} ${chalk.dim(`v${from}`)} → ${chalk.green(`v${to}`)}`
+        : `  ${chalk.green('install')} ${name} ${chalk.green(`v${to}`)} ${chalk.dim('(a package of this project needs it)')}`,
+    )
+  }
+  for (const name of unknown) {
+    logger.warn(
+      `npm has no version of ${name} for @rootnative/core ${target.version}. Update it by hand.`,
+    )
+  }
+  if (DYNAMIC_COLOR in projectDeps && semver.gte(target.version, '0.3.0-0')) {
+    logger.break()
+    logger.info(
+      `${DYNAMIC_COLOR} has no version for @rootnative/core ${target.version}. Uninstall it, and import its names from @rootnative/material3/dynamic-color.`,
+    )
+  }
 
   const newDeps = Object.keys(newPeers)
   if (newDeps.length > 0) {
@@ -349,11 +379,15 @@ export async function upgradeCommand(
   const packageManager = options.packageManager ?? project.packageManager
   const commands = [
     ...getInstallCommands({ type: project.type, packageManager }, newPeers),
-    getInstallCommand(packageManager, [coreSpec, ...inertiaSpecs]).split(' '),
+    getInstallCommand(packageManager, [
+      ...(movesCore ? [coreSpec] : []),
+      ...moves.map(({ name, to }) => `${name}@${to}`),
+      ...inertiaSpecs,
+    ]).split(' '),
   ]
 
   logger.break()
-  logger.info('Upgrading @rootnative/core...')
+  logger.info('Upgrading the Root Native UI packages...')
   logger.break()
 
   try {
@@ -381,6 +415,12 @@ export async function upgradeCommand(
     )
   }
 
+  if (moves.length > 0) {
+    logger.success(
+      `Installed ${moves.map(({ name, to }) => `${name}@${to}`).join(', ')}`,
+    )
+  }
+
   if (inertiaSpecs.length > 0) {
     logger.success(`Installed ${inertiaSpecs.join(', ')}`)
   }
@@ -401,17 +441,25 @@ export async function upgradeCommand(
 
   // 11. Re-pin the registry to the tag matching the version just installed,
   // before any component files are re-fetched.
-  await repinRegistryVersion(cwd, updated?.version ?? target.version)
+  if (hasConfig)
+    await repinRegistryVersion(cwd, updated?.version ?? target.version)
 
   logger.break()
 
   // 12. Optionally update all installed component files
-  if (options.all) {
+  if (options.all && hasConfig) {
     logger.info('Updating installed components...')
     await updateCommand([], cwd, {
       all: true,
       dryRun: false,
       yes: options.yes,
     })
+  }
+
+  if (crossesLine) {
+    logger.info(
+      `Run ${chalk.bold('npx rootnative doctor')} to find the code that the new line breaks.`,
+    )
+    logger.break()
   }
 }

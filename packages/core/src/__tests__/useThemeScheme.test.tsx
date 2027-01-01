@@ -9,8 +9,7 @@ import {
   useThemeScope,
 } from '../index'
 import type { ThemeScope } from '../index'
-import { darkTheme } from '../theme/dark'
-import { lightTheme } from '../theme/light'
+import { darkTheme, lightTheme } from '../test-support/themes'
 
 jest.mock('react-native/Libraries/Utilities/useColorScheme')
 

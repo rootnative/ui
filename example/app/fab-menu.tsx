@@ -9,6 +9,7 @@ import {
   Typography,
 } from '@rootnative/material3'
 import type { FABMenuSize, FABMenuVariant } from '@rootnative/material3'
+import type { MaterialTheme } from '@rootnative/material3/theme'
 import type { ReactNode } from 'react'
 import { useMemo, useState } from 'react'
 import { ScrollView, StyleSheet, View } from 'react-native'
@@ -49,7 +50,7 @@ function Frame({
   tall?: boolean
   align?: 'start' | 'end'
 }) {
-  const theme = useTheme()
+  const theme = useTheme<MaterialTheme>()
   const style = useMemo(
     () => [
       styles.frame,

@@ -233,7 +233,8 @@ The [theme file](#the-theme-file) is the exception. `update` adds it when you ha
 ### `upgrade`
 
 Upgrades `@rootnative/core` to the newest version of its line, and installs each new peer
-dependency. A line is the versions with the same first two digits, such as `0.1.x`. A
+dependency. `@rootnative/material3`, `@rootnative/components` and `@rootnative/icons` move
+with it, when your project has them. It works in a project with no `rootnative.json` too. A line is the versions with the same first two digits, such as `0.1.x`. A
 newer line can have breaking changes, so `upgrade` only tells you about it. Use
 `--latest` to move to the newest line.
 
@@ -242,6 +243,14 @@ adapters in the same install.
 
 ```bash
 npx rootnative upgrade
+```
+
+To move to a newer line, run the newest CLI. An older one can write an import that doesn't
+work in your project. Then `doctor` lists the code that the new line breaks:
+
+```bash
+npx rootnative@latest upgrade --latest --all
+npx rootnative@latest doctor
 ```
 
 **Options:**
@@ -297,9 +306,11 @@ The checks:
 | Component integrity | Every installed component directory has an `index.ts`. Skipped without a config | warn |
 | Utility barrel | `rootnative-utils.ts` exists. Skipped without a config | warn |
 | Animation engine | `@rootnative/inertia` is installed — every animated component imports it — and its version is in the range of your `@rootnative/core`. A mismatch prints the install command that fixes it | fail |
+| Package versions | `@rootnative/core`, `@rootnative/material3`, `@rootnative/components` and `@rootnative/icons` have versions that fit each other. A mismatch prints the install command that puts them on one line | fail |
 | Required peers | `react-native-svg` and `react-native-safe-area-context` are installed. Skipped when the project doesn't use `@rootnative/material3` and no component that you added imports them | fail |
 | Optional peers | `@react-native-vector-icons/material-design-icons` status (needed only by `mdiResolver`) | warn |
-| Deprecated imports | No file imports a name that a later release removes, from `@rootnative/core` or `@rootnative/dynamic-color`. `doctor` prints the file, the line and the new import of each one. It also lists each `ThemeProvider` with no `theme` and each `useTheme()` with no type, because a later release removes both defaults. Skipped when your version of core deprecates nothing | warn |
+| Moved names | No file imports a Material Design 3 name from `@rootnative/core`, or a name from `@rootnative/dynamic-color`. `0.3.0` removed them. No file imports from `@rootnative/components` when your project doesn't have that package. `doctor` prints the file, the line and the new import of each one. It also lists each `useTheme()` with no type, and each `ThemeProvider` with no `theme` when your code calls `useTheme`. The last line gives the total of the lines and the files | fail for an import (warn with core `0.2.4`), warn or info for the rest. With an older core, each list is a preview of the work for `0.3.0`: info |
+| Old copies | No copied component imports `../theme`. An older version of the CLI leaves that import, and `doctor` prints the command that repairs it. Skipped without a config | fail |
 
 Only the `fail` rows count in the issue total of the summary line. The `info` rows never
 do, so `doctor` runs and exits with zero on a project straight out of `create`.
@@ -444,7 +455,7 @@ The CLI rewrites the imports in the copied component files, so they work in your
 |---------------------------|-------------|
 | `from '@rootnative/core'` | Unchanged (npm package) |
 | `from '@rootnative/inertia'` | Unchanged (npm package) |
-| `from '@rootnative/core/material'` | `from '@/lib/rootnative-theme'` |
+| `from '../theme'` | `from '@/lib/rootnative-theme'` |
 | `from '@rootnative/utils'` | `from '@/lib/rootnative-utils'` |
 | `from '../icon-button'` | `from '@/components/ui/icon-button'` |
 | `from '../internal/useStateLayer'` | `from './useStateLayer'` (flattened into the directory of the component) |

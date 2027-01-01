@@ -7,6 +7,7 @@ import {
   Row,
   Typography,
 } from '@rootnative/material3'
+import type { MaterialTheme } from '@rootnative/material3/theme'
 import { isRTLDirection } from '@rootnative/utils'
 import { usePathname, useRouter } from 'expo-router'
 import { useMemo } from 'react'
@@ -20,7 +21,7 @@ interface NavCardProps {
 }
 
 function NavCard({ entry, direction }: NavCardProps) {
-  const theme = useTheme()
+  const theme = useTheme<MaterialTheme>()
   const router = useRouter()
   const isPrevious = direction === 'previous'
   // The chevron glyphs are physical, not logical — flip them

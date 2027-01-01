@@ -20,7 +20,7 @@ import { fileURLToPath } from 'node:url'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const ROOT = path.resolve(__dirname, '..')
-const COMPONENTS_SRC = path.join(ROOT, 'packages/components/src')
+const COMPONENTS_SRC = path.join(ROOT, 'packages/material3/src')
 
 const readPkg = (p: string) =>
   JSON.parse(fs.readFileSync(path.join(ROOT, p), 'utf-8'))
@@ -34,24 +34,21 @@ const MATERIAL3_VERSION: string = readPkg(
 ).version
 const CLI_VERSION: string = readPkg('packages/cli/package.json').version
 const ICONS_VERSION: string = readPkg('packages/icons/package.json').version
-const DYNAMIC_COLOR_VERSION: string = readPkg(
-  'packages/dynamic-color/package.json',
-).version
 // Read the inertia peer range rather than hard-coding it. A literal here
 // drifted two releases behind (it still said `>=0.0.4` at 0.0.6), because a
 // version bump has no reason to bring anyone to this file.
 //
 // Read it *per package*, not once. The ranges are deliberately allowed to
-// differ — `components` uses far more inertia API than `core`, so it carries
+// differ — `material3` uses far more inertia API than `core`, so it carries
 // the higher floor — and one shared constant quietly published `core`'s
-// lower floor as the requirement for `components` too.
+// lower floor as the requirement for `material3` too.
 const inertiaPeerOf = (pkg: string): string =>
   readPkg(`packages/${pkg}/package.json`).peerDependencies[
     '@rootnative/inertia'
   ]
 
 const CORE_INERTIA_PEER: string = inertiaPeerOf('core')
-const COMPONENTS_INERTIA_PEER: string = inertiaPeerOf('components')
+const COMPONENTS_INERTIA_PEER: string = inertiaPeerOf('material3')
 
 // Every other runtime requirement in the generated headers is read the same
 // way, and for the same reason the inertia range already is. A literal here has
@@ -79,43 +76,31 @@ const peerOf = (pkg: string, dep: string): string => {
 const CORE_REACT: string = peerOf('core', 'react')
 const CORE_RN: string = peerOf('core', 'react-native')
 
-const COMPONENTS_CORE_PEER: string = peerOf('components', '@rootnative/core')
-const COMPONENTS_REACT: string = peerOf('components', 'react')
-const COMPONENTS_RN: string = peerOf('components', 'react-native')
+const COMPONENTS_CORE_PEER: string = peerOf('material3', '@rootnative/core')
+const COMPONENTS_REACT: string = peerOf('material3', 'react')
+const COMPONENTS_RN: string = peerOf('material3', 'react-native')
 const COMPONENTS_SAFE_AREA: string = peerOf(
-  'components',
+  'material3',
   'react-native-safe-area-context',
 )
 const COMPONENTS_REANIMATED: string = peerOf(
-  'components',
+  'material3',
   'react-native-reanimated',
 )
-const COMPONENTS_WORKLETS: string = peerOf(
-  'components',
-  'react-native-worklets',
-)
+const COMPONENTS_WORKLETS: string = peerOf('material3', 'react-native-worklets')
 const COMPONENTS_VECTOR_ICONS: string = peerOf(
-  'components',
+  'material3',
   '@react-native-vector-icons/material-design-icons',
 )
 
-const MATERIAL3_COMPONENTS_PEER: string = peerOf(
-  'material3',
-  '@rootnative/components',
+const COMPONENTS_MATERIAL3_PEER: string = peerOf(
+  'components',
+  '@rootnative/material3',
 )
 
 const ICONS_CORE_PEER: string = peerOf('icons', '@rootnative/core')
 const ICONS_REACT: string = peerOf('icons', 'react')
 const ICONS_RN: string = peerOf('icons', 'react-native')
-
-const DYNAMIC_COLOR_CORE_PEER: string = peerOf(
-  'dynamic-color',
-  '@rootnative/core',
-)
-const DYNAMIC_COLOR_EXPO: string = peerOf('dynamic-color', 'expo')
-const DYNAMIC_COLOR_EXPO_UI: string = peerOf('dynamic-color', '@expo/ui')
-const DYNAMIC_COLOR_REACT: string = peerOf('dynamic-color', 'react')
-const DYNAMIC_COLOR_RN: string = peerOf('dynamic-color', 'react-native')
 
 const CLI_NODE: string = readPkg('packages/cli/package.json').engines.node
 
@@ -470,14 +455,14 @@ function parseComponentDir(dirName: string): ParseResult {
 // Formatting Helpers
 // ============================================================
 
-// `keyof <CoreType>` expanded to its literal members. A prop whose type is
-// derived from a core type (TypographyVariant is `keyof Typography`) would
+// `keyof <ThemeType>` expanded to its literal members. A prop whose type is
+// derived from a theme type (TypographyVariant is `keyof Typography`) would
 // otherwise reach consumers as the bare alias text, which tells an agent
 // reading node_modules nothing about the accepted values. Keys are read from
-// core's declaration, so this cannot drift from the theme.
-function coreTypeKeys(typeName: string): string[] | null {
+// the declaration of the theme, so this cannot drift from it.
+function themeTypeKeys(typeName: string): string[] | null {
   const source = fs.readFileSync(
-    path.join(ROOT, 'packages/core/src/theme/types.ts'),
+    path.join(ROOT, 'packages/material3/src/theme/types.ts'),
     'utf-8',
   )
   const decl = source.match(
@@ -494,7 +479,7 @@ function resolveTypeAlias(type: string, aliases: TypeAliasInfo[]): string {
 
   const keyofMatch = resolved.match(/^keyof (\w+)$/)
   if (keyofMatch) {
-    const keys = coreTypeKeys(keyofMatch[1]!)
+    const keys = themeTypeKeys(keyofMatch[1]!)
     if (keys) return keys.map((k) => `'${k}'`).join(' | ')
   }
 
@@ -3016,7 +3001,19 @@ repeating the providers in every file.`
 // ============================================================
 
 function coreContent(): string {
-  return `### When to pick which — theme paths
+  return `### The MD3 names are in \`@rootnative/material3\`
+
+\`@rootnative/core\` is the theme engine for any design system. Since \`0.3.0\` it has no MD3 theme, so an import of one of these names from it fails:
+
+| Name | Import from |
+| --- | --- |
+| \`lightTheme\`, \`darkTheme\`, \`defaultTopAppBarTokens\`, \`applyRoundness\`, \`motionTransitions\`, and the types \`MaterialTheme\`, \`Colors\`, \`Typography\`, \`Shape\`, \`Spacing\`, \`Elevation\`, \`ElevationLevel\`, \`ShadowOffset\`, \`StateLayer\`, \`Motion\`, \`MotionSpring\`, \`TopAppBarTokens\` | \`@rootnative/material3/theme\` |
+| \`createMaterialTheme\` | \`@rootnative/material3/create-theme\` |
+| \`useDynamicTheme\`, \`getSystemColors\`, \`isDynamicColorAvailable\` | \`@rootnative/material3/dynamic-color\` |
+
+In a project that copies components with the CLI, the themes and their types come from \`@/lib/rootnative-theme\`. \`npx rootnative doctor\` lists each old import. The upgrade guide: https://rootnative.org/ui/upgrade-0-3/
+
+### When to pick which — theme paths
 
 Ask this first. Every path below ends in the same \`<ThemeProvider theme={...}>\`.
 
@@ -3036,7 +3033,7 @@ Ask this first. Every path below ends in the same \`<ThemeProvider theme={...}>\
 
 ### ThemeProvider
 
-Wrap your app root to supply the theme to all components. Takes an MD3 theme, or a theme with your own role names for your own components. The components of \`@rootnative/material3\` read the MD3 color and typography roles, so they need a theme that keeps them, or an MD3 theme under the \`material\` key of yours. Always pass \`theme\`: with none, \`useTheme()\` returns the MD3 light theme and warns in development, and a later release removes that default.
+Wrap your app root to supply the theme to all components. Takes an MD3 theme, or a theme with your own role names for your own components. The components of \`@rootnative/material3\` read the MD3 color and typography roles, so they need a theme that keeps them, or an MD3 theme under the \`material\` key of yours. Always pass \`theme\`: with none, the library components use the MD3 light theme, but \`useTheme()\` returns a theme with no tokens and warns in development.
 
 \`\`\`tsx
 import { ThemeProvider } from '@rootnative/core'
@@ -3074,7 +3071,7 @@ const custom: MaterialTheme = {
 \`\`\`
 
 Props:
-- \`theme?: BaseTheme | { light: BaseTheme; dark: BaseTheme }\` — A single theme, or a light/dark pair. A pair enables \`useThemeMode()\`. Default: \`lightTheme\` (MD3)
+- \`theme?: BaseTheme | { light: BaseTheme; dark: BaseTheme }\` — A single theme, or a light/dark pair. A pair enables \`useThemeMode()\`. No default: core has no theme of its own
 - \`mode?: 'system' | 'light' | 'dark'\` — Controlled mode. Leave unset and use \`setMode()\` instead. Pair with \`onModeChange\`. On a static web export, \`'system'\` renders light on the server and while the client hydrates, then follows the OS on the render after hydration. No hydration gate is needed around it. A dark-scheme reader sees light until hydration ends; see "Static export: the dark first paint (web)". A nested provider with a pair and none of \`mode\`, \`defaultMode\` and \`storage\` follows the mode of its parent; see "Nested providers"
 - \`defaultMode?: 'system' | 'light' | 'dark'\` — Initial mode when uncontrolled. Default: \`'system'\`. On a nested provider, setting it gives the provider a mode of its own
 - \`onModeChange?: (mode: ThemeMode) => void\`
@@ -3168,7 +3165,7 @@ The overlay layer that each Root Native component package shares. In an app that
 
 Returns the current theme from the nearest \`ThemeProvider\`.
 
-Always pass the type of your theme. Without a type parameter, it returns \`MaterialTheme\`, the Material Design 3 theme type, and a later release returns \`BaseTheme\` there.
+Always pass the type of your theme. Without a type parameter, it returns \`BaseTheme\`, so \`theme.spacing.md\` is a type error.
 
 \`\`\`tsx
 import { useTheme } from '@rootnative/core'
@@ -3506,7 +3503,7 @@ Options:
 - \`-d, --dry-run\` — Preview without writing files
 - \`--package-manager <pm>\` — Package manager to use (\`npm\`, \`yarn\`, \`pnpm\`, \`bun\`)
 
-**The theme file.** The first \`add\` writes \`rootnative-theme.ts\` into the \`lib/\` directory: \`lightTheme\`, \`darkTheme\`, \`defaultTopAppBarTokens\`, \`applyRoundness\` and the MD3 types (\`MaterialTheme\`, \`Colors\`, …). The copied components import from it. The project owns it: edit the colors in it, and no CLI command overwrites it. In a project that copies components, import the themes from there, not from \`@rootnative/core\` (deprecated):
+**The theme file.** The first \`add\` writes \`rootnative-theme.ts\` into the \`lib/\` directory: \`lightTheme\`, \`darkTheme\`, \`defaultTopAppBarTokens\`, \`applyRoundness\` and the MD3 types (\`MaterialTheme\`, \`Colors\`, …). The copied components import from it. The project owns it: edit the colors in it, and no CLI command overwrites it. In a project that copies components, import the themes from there:
 
 \`\`\`tsx
 import { ThemeProvider } from '@rootnative/core'
@@ -3528,7 +3525,7 @@ Options:
 
 #### \`rootnative upgrade\`
 
-Upgrade \`@rootnative/core\` to the newest version of its line (the versions with the same first two digits, such as \`0.1.x\`), and install any new peer dependencies. A newer line can have breaking changes, so \`upgrade\` only tells you about it.
+Upgrade \`@rootnative/core\` to the newest version of its line (the versions with the same first two digits, such as \`0.1.x\`), and install any new peer dependencies. \`@rootnative/material3\`, \`@rootnative/components\` and \`@rootnative/icons\` move with it, when the project has them. It works in a project with no \`rootnative.json\` too. A newer line can have breaking changes, so \`upgrade\` only tells you about it.
 
 \`\`\`bash
 npx rootnative upgrade         # Interactive — shows plan and prompts before installing
@@ -3538,7 +3535,7 @@ npx rootnative upgrade -y      # Non-interactive — skip confirmation
 Options:
 - \`-y, --yes\` — Skip confirmation prompt, also the one of \`--all\`
 - \`-a, --all\` — Also update the installed component files, not just the package
-- \`--latest\` — Move to the newest line, also across a breaking change
+- \`--latest\` — Move to the newest line, also across a breaking change. Run it with the newest CLI, \`npx rootnative@latest upgrade --latest --all\`, then run \`npx rootnative@latest doctor\`
 - \`--package-manager <pm>\` — Package manager to use (\`npm\`, \`yarn\`, \`pnpm\`, \`bun\`)
 
 What it does:
@@ -3558,7 +3555,11 @@ Show available components with install status.
 
 #### \`rootnative doctor\`
 
-Check project health: config validity, core installation, RN version, file integrity, peer deps, and deprecated imports from \`@rootnative/core\` and \`@rootnative/dynamic-color\` (with the file, the line and the new import of each one). Lists each \`ThemeProvider\` with no \`theme\` and each \`useTheme()\` with no type. Fails when the installed \`@rootnative/inertia\` is outside the range of the installed core, and prints the install command that fixes it.
+Check project health: config validity, core installation, RN version, file integrity, peer deps, and imports of the MD3 names from \`@rootnative/core\` and \`@rootnative/dynamic-color\` (with the file, the line and the new import of each one, and the total of the lines and the files; a failure with core \`0.3.0\` or later, and a preview of the work with a core older than \`0.2.4\`). Fails for an import from \`@rootnative/components\` in a project that doesn't have that package. Lists each \`useTheme()\` with no type, and each \`ThemeProvider\` with no \`theme\` when the app calls \`useTheme\`.
+
+Fails when the installed \`@rootnative/inertia\` is outside the range of the installed core, and prints the install command that fixes it.
+
+Fails when the installed \`@rootnative/core\`, \`@rootnative/material3\`, \`@rootnative/components\` and \`@rootnative/icons\` don't fit each other, for example after an update of only one of them. It prints the install command that puts them on one line.
 `
 }
 
@@ -3767,7 +3768,7 @@ function generateCoreLlms(): string {
 
 > Version: ${CORE_VERSION}
 > Peer deps: react ${CORE_REACT}, react-native ${CORE_RN}, @rootnative/inertia ${CORE_INERTIA_PEER} (required — every animation runs on it)
-> createMaterialTheme needs no extra install — its color engine (@material/material-color-utilities) is bundled behind the create-theme subpath
+> No theme of its own: the MD3 themes and createMaterialTheme are in @rootnative/material3
 
 ## Quick Start
 
@@ -3855,21 +3856,18 @@ function generateMaterial3Llms(): string {
   return `# @rootnative/material3 — Material Design 3 for React Native
 
 > Version: ${MATERIAL3_VERSION}
-> Peer deps: @rootnative/components ${MATERIAL3_COMPONENTS_PEER} (the code that this package exports; npm and pnpm install it for you, and with Yarn you add it by hand). Import from @rootnative/material3, not from it
-> Peer deps of @rootnative/components: ${COMPONENTS_PEERS}
+> Peer deps: ${COMPONENTS_PEERS}
 ${optionalPeerNotes()}
 
 ${componentsBody()}`
 }
 
 /**
- * An app on `@rootnative/components` reads this file. Its entries have the
- * names of `@rootnative/material3`, so only the package name differs.
+ * An app on `@rootnative/components` reads this file. The package re-exports
+ * `@rootnative/material3`, so only the package name differs.
  */
 function generateComponentsLlms(): string {
-  const body = `> Version: ${COMPONENTS_VERSION}
-> Peer deps: ${COMPONENTS_PEERS}
-${optionalPeerNotes()}
+  const body = `${optionalPeerNotes()}
 
 ${componentsBody()}`.replaceAll(
     '@rootnative/material3',
@@ -3878,7 +3876,9 @@ ${componentsBody()}`.replaceAll(
   return `# @rootnative/components — MD3 UI Components for React Native
 
 > In a new app, install \`@rootnative/material3\` and import from it: the same names and the same subpaths. An app that imports from \`@rootnative/components\` keeps working.
-
+> Version: ${COMPONENTS_VERSION}
+> Peer deps: @rootnative/material3 ${COMPONENTS_MATERIAL3_PEER} (the code that this package exports; npm and pnpm install it for you, and with Yarn you add it by hand)
+> Peer deps of @rootnative/material3: ${COMPONENTS_PEERS}
 ${body}`
 }
 
@@ -3912,7 +3912,7 @@ ${iconsContent()}`
 }
 
 // ============================================================
-// @rootnative/dynamic-color
+// @rootnative/material3/dynamic-color
 // ============================================================
 
 function dynamicColorContent(): string {
@@ -3965,18 +3965,6 @@ export default function Root() {
 `
 }
 
-function generateDynamicColorLlms(): string {
-  return `# @rootnative/dynamic-color — Material You Dynamic Color for Root Native UI
-
-> **Deprecated.** Use \`@rootnative/material3/dynamic-color\`: the same names with the same results. This package still works, and a later release removes it. To move, install \`@rootnative/material3\` and \`@rootnative/components\`, change the import, and remove \`@rootnative/dynamic-color\`. Keep \`@expo/ui\`.
-
-> Version: ${DYNAMIC_COLOR_VERSION}
-> Peer deps: @rootnative/core ${DYNAMIC_COLOR_CORE_PEER}, expo ${DYNAMIC_COLOR_EXPO}, react ${DYNAMIC_COLOR_REACT}, react-native ${DYNAMIC_COLOR_RN}
-> Optional peer dep: @expo/ui ${DYNAMIC_COLOR_EXPO_UI}. Install it with \`npx expo install @expo/ui\`: a build needs its native module
-
-${dynamicColorContent()}`
-}
-
 // ============================================================
 // @rootnative/seo
 // ============================================================
@@ -4025,7 +4013,7 @@ Pass name directly: \`npx rootnative create my-app\`
 pnpm add @rootnative/core @rootnative/material3 @rootnative/inertia react-native-safe-area-context react-native-svg react-native-reanimated react-native-worklets @react-native-vector-icons/material-design-icons
 \`\`\`
 
-Each package in this line is required, except the icon font. With Yarn, add \`@rootnative/components\` too: it's a required peer of \`@rootnative/material3\`, and Yarn installs no peers. \`ThemeProvider\` imports \`@rootnative/inertia\`, and inertia imports Reanimated, so each app needs Reanimated and Worklets.
+Each package in this line is required, except the icon font. \`ThemeProvider\` imports \`@rootnative/inertia\`, and inertia imports Reanimated, so each app needs Reanimated and Worklets.
 
 On Expo, add \`expo-font\` too: the icon font loads through it at run time. On the web, an app whose \`main\` is \`expo/AppEntry.js\` also needs \`import 'expo-font'\` once in \`App.tsx\`, or each icon draws as an empty box. On bare React Native, don't install \`expo-font\`. Run \`npx rnvi-update-plist package.json ios/<AppName>/Info.plist\` and \`pod install\`, then build the app again: the native build embeds the icon font.
 
@@ -4096,10 +4084,6 @@ const outputs = [
   { file: 'packages/components/llms.txt', content: generateComponentsLlms() },
   { file: 'packages/cli/llms.txt', content: generateCliLlms() },
   { file: 'packages/icons/llms.txt', content: generateIconsLlms() },
-  {
-    file: 'packages/dynamic-color/llms.txt',
-    content: generateDynamicColorLlms(),
-  },
   { file: 'docs/static/llms-full.txt', content: generateFullLlms() },
 ]
 

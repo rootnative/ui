@@ -8,8 +8,7 @@ import {
   schemeGuardCss,
   schemeGuardScript,
 } from '../static-export'
-import { darkTheme } from '../theme/dark'
-import { lightTheme } from '../theme/light'
+import { darkTheme, lightTheme } from '../test-support/themes'
 
 const pair = { light: lightTheme, dark: darkTheme }
 

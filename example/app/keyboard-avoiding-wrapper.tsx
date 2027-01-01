@@ -12,6 +12,7 @@ import {
   Typography,
 } from '@rootnative/material3'
 import type { ButtonGroupItem, SliderValue } from '@rootnative/material3'
+import type { MaterialTheme } from '@rootnative/material3/theme'
 import { useMemo, useState } from 'react'
 import type { KeyboardAvoidingViewProps } from 'react-native'
 import { StyleSheet } from 'react-native'
@@ -44,7 +45,7 @@ export default function KeyboardAvoidingWrapperScreen() {
   const [city, setCity] = useState('')
   const [notes, setNotes] = useState('')
 
-  const theme = useTheme()
+  const theme = useTheme<MaterialTheme>()
   const subtleStyle = useMemo(
     () => ({ color: theme.colors.onSurfaceVariant }),
     [theme.colors.onSurfaceVariant],

@@ -7,13 +7,14 @@ import {
   Row,
   Typography,
 } from '@rootnative/material3'
+import type { MaterialTheme } from '@rootnative/material3/theme'
 import { ScrollView, StyleSheet } from 'react-native'
 import { catalogMetadata } from '../src/metadata'
 import { ScreenIntro } from '../src/ScreenIntro'
 import { ScreenNavFooter } from '../src/ScreenNavFooter'
 
 function Swatch({ label, wide }: { label: string; wide?: boolean }) {
-  const { colors } = useTheme()
+  const { colors } = useTheme<MaterialTheme>()
   return (
     <Box
       p="sm"
@@ -35,7 +36,7 @@ export function generateMetadata() {
 }
 
 export default function LayoutScreen() {
-  const { colors } = useTheme()
+  const { colors } = useTheme<MaterialTheme>()
 
   return (
     <ScrollView style={styles.container}>

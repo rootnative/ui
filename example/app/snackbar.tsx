@@ -13,6 +13,7 @@ import {
   useSnackbar,
   useSnackbarOffset,
 } from '@rootnative/material3'
+import type { MaterialTheme } from '@rootnative/material3/theme'
 import { useMemo, useState } from 'react'
 import { ScrollView, StyleSheet, View } from 'react-native'
 import { catalogMetadata } from '../src/metadata'
@@ -42,7 +43,7 @@ function PinnedBar() {
 }
 
 function Demos() {
-  const theme = useTheme()
+  const theme = useTheme<MaterialTheme>()
   const snackbar = useSnackbar()
   const [lastReason, setLastReason] = useState<string>('—')
   const [barPinned, setBarPinned] = useState(false)

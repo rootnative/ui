@@ -8,6 +8,7 @@ import {
   Row,
   Typography,
 } from '@rootnative/material3'
+import type { MaterialTheme } from '@rootnative/material3/theme'
 import { useMemo } from 'react'
 import { ScrollView, StyleSheet, View } from 'react-native'
 import { catalogMetadata } from '../src/metadata'
@@ -19,7 +20,7 @@ export function generateMetadata() {
 }
 
 export default function DividerScreen() {
-  const theme = useTheme()
+  const theme = useTheme<MaterialTheme>()
 
   const scrollStyle = useMemo(
     () => [styles.scroll, { backgroundColor: theme.colors.surface }],

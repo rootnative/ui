@@ -8,14 +8,16 @@
  * two `ListItem` props that don't exist. Every one of those is mechanically
  * detectable, so detecting it by hand once a year is the wrong plan.
  *
- * Three groups of checks:
+ * Four groups of checks:
  *
  *   cli-reference   `docs/docs/cli.md` vs `packages/cli/src` + `registry/`
  *   component-props every JSX prop in every docs example vs the component's
  *                   real props type, resolved through the TypeScript checker so
  *                   inherited React Native props count too
  *   props-coverage  the other direction — every prop the library declares is
- *                   documented in `packages/components/llms.txt`
+ *                   documented in `packages/material3/llms.txt`
+ *   message-links   each link to this docs site in the source of a package
+ *                   names a page and a heading that exist
  *
  * `props-coverage` exists because the other two are one-directional: they prove
  * a documented prop is real, never that a real prop is documented. `Box.justify`
@@ -55,8 +57,10 @@ const CLI_SRC = path.join(ROOT, 'packages/cli/src/index.ts')
 const DOCTOR_SRC = path.join(ROOT, 'packages/cli/src/commands/doctor.ts')
 const REGISTRY_DIR = path.join(ROOT, 'registry/components')
 const DOCS_DIR = path.join(ROOT, 'docs/docs')
-const COMPONENTS_ENTRY = path.join(ROOT, 'packages/components/src/index.ts')
-const COMPONENTS_LLMS = path.join(ROOT, 'packages/components/llms.txt')
+const COMPONENTS_ENTRY = path.join(ROOT, 'packages/material3/src/index.ts')
+const COMPONENTS_LLMS = path.join(ROOT, 'packages/material3/llms.txt')
+const PACKAGES_DIR = path.join(ROOT, 'packages')
+const DOCS_SITE = 'https://rootnative.org/ui/'
 
 interface Problem {
   check: string
@@ -638,7 +642,7 @@ function checkPropsCoverage() {
   if (documented.size === 0) {
     fail(
       check,
-      'parsed zero prop bullets out of packages/components/llms.txt — the `- `name?: type`` format changed, so this check is blind. Fix the parser.',
+      'parsed zero prop bullets out of packages/material3/llms.txt — the `- `name?: type`` format changed, so this check is blind. Fix the parser.',
     )
     return
   }
@@ -662,6 +666,110 @@ function checkPropsCoverage() {
 }
 
 // ---------------------------------------------------------------------------
+// message-links
+// ---------------------------------------------------------------------------
+
+// A warning or an error of a package can name a docs page. The docs build
+// fails on a broken link between two pages, but it doesn't read the packages.
+// A heading that gets a new name breaks the link in a released message, and a
+// release can't take it back.
+
+function sourceFiles(dir: string): string[] {
+  return fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+    const full = path.join(dir, entry.name)
+    if (entry.isDirectory()) {
+      return entry.name === '__tests__' ? [] : sourceFiles(full)
+    }
+    return /\.tsx?$/.test(entry.name) ? [full] : []
+  })
+}
+
+/** The anchor that Docusaurus gives a heading. */
+function headingAnchor(heading: string): string {
+  const explicit = /\{#([^}]+)\}\s*$/.exec(heading)
+  if (explicit?.[1]) return explicit[1]
+  return heading
+    .trim()
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}\s_-]/gu, '')
+    .replace(/\s/g, '-')
+}
+
+function pageAnchors(file: string): Set<string> {
+  const anchors = new Set<string>()
+  let inFence = false
+  for (const line of read(file).split('\n')) {
+    if (/^\s*(```|~~~)/.test(line)) {
+      inFence = !inFence
+      continue
+    }
+    if (inFence) continue
+    const heading = /^#{1,6}\s+(.+)$/.exec(line)
+    if (heading?.[1]) anchors.add(headingAnchor(heading[1]))
+  }
+  return anchors
+}
+
+/** Each page of the site by its path, such as `theming/`. */
+function docsPages(): Map<string, string> {
+  const pages = new Map<string, string>()
+  for (const file of docFiles(DOCS_DIR)) {
+    const slug = /^---\n[\s\S]*?^slug:\s*(\S+)[\s\S]*?^---$/m.exec(read(file))
+    const route = slug?.[1]
+      ? slug[1].replace(/^\//, '')
+      : path
+          .relative(DOCS_DIR, file)
+          .replace(/\.mdx?$/, '')
+          .replace(/(^|\/)index$/, '')
+    pages.set(route === '' ? '' : `${route}/`, file)
+  }
+  return pages
+}
+
+function checkMessageLinks() {
+  const check = 'message-links'
+  const pages = docsPages()
+  const link = /https:\/\/rootnative\.org\/ui\/([^\s'"`)\\]*)/g
+  let total = 0
+
+  for (const pkg of fs.readdirSync(PACKAGES_DIR)) {
+    const src = path.join(PACKAGES_DIR, pkg, 'src')
+    if (!fs.existsSync(src)) continue
+    for (const file of sourceFiles(src)) {
+      for (const match of read(file).matchAll(link)) {
+        const [pagePath = '', anchor] = (match[1] ?? '').split('#')
+        // A file of the site, such as `llms.txt`, isn't a docs page.
+        if (/\.[a-z]+$/.test(pagePath)) continue
+        total++
+        const where = `${path.relative(ROOT, file)}: \`${match[0]}\``
+        const page = pages.get(pagePath)
+        if (page === undefined) {
+          fail(
+            check,
+            `${where} names no docs page. A page path ends with \`/\`, such as \`${DOCS_SITE}theming/\`.`,
+          )
+          continue
+        }
+        if (anchor !== undefined && !pageAnchors(page).has(anchor)) {
+          fail(
+            check,
+            `${where}: \`${path.relative(ROOT, page)}\` has no heading with the anchor \`#${anchor}\`. Give the heading its old anchor with \`{#${anchor}}\`, or change the link.`,
+          )
+        }
+      }
+    }
+  }
+
+  if (total === 0) {
+    fail(
+      check,
+      `found no link to ${DOCS_SITE} in \`packages/*/src\`, so this check is blind. Fix the scan.`,
+    )
+  }
+  notes.push(`message links: ${total} link(s) to a docs page`)
+}
+
+// ---------------------------------------------------------------------------
 
 function main() {
   const doc = read(CLI_DOC)
@@ -670,6 +778,7 @@ function main() {
   checkDoctorChecks(doc)
   checkComponentProps()
   checkPropsCoverage()
+  checkMessageLinks()
 
   if (process.argv.includes('--list')) {
     for (const note of notes) console.log(`  ${note}`)

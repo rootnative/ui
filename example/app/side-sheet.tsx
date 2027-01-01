@@ -11,6 +11,7 @@ import {
   SideSheet,
   Typography,
 } from '@rootnative/material3'
+import type { MaterialTheme } from '@rootnative/material3/theme'
 import { selectRTL } from '@rootnative/utils'
 import { useMemo, useState } from 'react'
 import { ScrollView, StyleSheet } from 'react-native'
@@ -28,7 +29,7 @@ export function generateMetadata() {
 }
 
 export default function SideSheetScreen() {
-  const theme = useTheme()
+  const theme = useTheme<MaterialTheme>()
   const [open, setOpen] = useState<OpenSheet>(null)
   const [genres, setGenres] = useState<string[]>(['Drama'])
   const [unwatched, setUnwatched] = useState(true)

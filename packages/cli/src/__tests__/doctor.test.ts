@@ -4,6 +4,7 @@ import fs from 'fs-extra'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { doctorCommand } from '../commands/doctor'
 import { DEFAULT_CONFIG } from '../lib/config'
+import { getCliVersion } from '../lib/version'
 
 const SVG = 'react-native-svg'
 const SAFE_AREA = 'react-native-safe-area-context'
@@ -111,10 +112,128 @@ describe('doctor, the peers that the component package loads', () => {
   })
 })
 
-describe('doctor, the imports that core deprecates', () => {
+describe('doctor, the versions of the packages that release together', () => {
+  const GUIDE = 'https://rootnative.org/ui/upgrade-0-3/'
+  const MISMATCH = "[fail] The Root Native UI packages don't fit each other"
+
+  const install = (
+    name: string,
+    version: string,
+    peerDependencies: Record<string, string> = {},
+  ) =>
+    fs.outputJSON(path.join(cwd, 'node_modules', name, 'package.json'), {
+      name,
+      version,
+      peerDependencies,
+    })
+  const run = async () => {
+    const { lines, failed } = await doctor()
+    return { text: lines.join('\n'), failed }
+  }
+
+  beforeEach(async () => {
+    await project(['@rootnative/components'], [SVG, SAFE_AREA])
+    await fs.outputFile(path.join(cwd, 'yarn.lock'), '')
+  })
+
+  it('fails for a new core with the old components', async () => {
+    await install('@rootnative/core', '0.3.0')
+    await install('@rootnative/components', '0.2.2', {
+      '@rootnative/core': '~0.2.2',
+    })
+    const { text, failed } = await run()
+
+    expect(failed).toBe(true)
+    expect(text).toContain(MISMATCH)
+    expect(text).toContain(
+      '@rootnative/components@0.2.2 needs @rootnative/core ~0.2.2, but 0.3.0 is installed',
+    )
+    expect(text).toContain(
+      'Run: yarn add @rootnative/material3@~0.3.0 @rootnative/components@~0.3.0\n',
+    )
+    expect(text).toContain(`Guide: ${GUIDE}`)
+  })
+
+  it('fails for an old core with the new packages', async () => {
+    await install('@rootnative/material3', '0.3.0', {
+      '@rootnative/core': '~0.3.0',
+    })
+    await install('@rootnative/components', '0.3.0', {
+      '@rootnative/material3': '~0.3.0',
+    })
+    const { text, failed } = await run()
+
+    expect(failed).toBe(true)
+    expect(text).toContain(
+      '@rootnative/material3@0.3.0 needs @rootnative/core ~0.3.0, but 0.2.2 is installed',
+    )
+    expect(text).toContain('Run: yarn add @rootnative/core@~0.3.0\n')
+  })
+
+  it('fails when the new components lack material3', async () => {
+    await install('@rootnative/core', '0.3.0')
+    await install('@rootnative/components', '0.3.0', {
+      '@rootnative/material3': '~0.3.0',
+    })
+    const { text, failed } = await run()
+
+    expect(failed).toBe(true)
+    expect(text).toContain(
+      "@rootnative/components@0.3.0 needs @rootnative/material3, and it isn't installed",
+    )
+    expect(text).toContain('Run: yarn add @rootnative/material3@~0.3.0\n')
+    expect(text).not.toContain(`Guide: ${GUIDE}`)
+  })
+
+  it('fails for icons of another line', async () => {
+    await install('@rootnative/core', '0.3.0')
+    await install('@rootnative/icons', '0.2.4', {
+      '@rootnative/core': '~0.2.4',
+    })
+
+    expect((await run()).text).toContain(
+      'Run: yarn add @rootnative/icons@~0.3.0\n',
+    )
+  })
+
+  it.each([
+    ['a prerelease of the line', '0.3.0-next.0', '~0.3.0-next.0'],
+    ['a later version of the line', '0.3.2', '~0.3.0'],
+  ])('passes with %s', async (_, core, range) => {
+    await install('@rootnative/core', core)
+    await install('@rootnative/material3', '0.3.0', {
+      '@rootnative/core': range,
+    })
+    await install('@rootnative/components', '0.3.0', {
+      '@rootnative/material3': '~0.3.0',
+    })
+    const { text, failed } = await run()
+
+    expect(failed).toBe(false)
+    expect(text).not.toContain(MISMATCH)
+  })
+
+  it('reads no optional peer', async () => {
+    await fs.outputJSON(
+      path.join(cwd, 'node_modules/@rootnative/components/package.json'),
+      {
+        name: '@rootnative/components',
+        version: '0.2.2',
+        peerDependencies: { '@rootnative/icons': '~0.2.2' },
+        peerDependenciesMeta: { '@rootnative/icons': { optional: true } },
+      },
+    )
+
+    expect((await run()).text).not.toContain(MISMATCH)
+  })
+})
+
+describe('doctor, the names that left core', () => {
   const OLD = "import { ThemeProvider, lightTheme } from '@rootnative/core'\n"
   const CREATE =
     "import { createMaterialTheme } from '@rootnative/core/create-theme'\n"
+
+  const GUIDE = 'https://rootnative.org/ui/upgrade-0-3/'
 
   /** The core that deprecates the names has the internal entry. */
   const newCore = () =>
@@ -125,6 +244,12 @@ describe('doctor, the imports that core deprecates', () => {
         version: '0.2.4',
         exports: { './material': {} },
       },
+    )
+  /** The core that doesn't have them. */
+  const coreWithout = (version = '0.3.0') =>
+    fs.outputJSON(
+      path.join(cwd, 'node_modules/@rootnative/core/package.json'),
+      { name: '@rootnative/core', version, exports: { './portal': {} } },
     )
   const write = (file: string, source: string) =>
     fs.outputFile(path.join(cwd, file), source)
@@ -163,7 +288,7 @@ describe('doctor, the imports that core deprecates', () => {
     expect(text).toContain(
       "'@rootnative/material3/dynamic-color': useDynamicTheme",
     )
-    expect(text).toContain('expo install @rootnative/material3')
+    expect(text).toContain('npm install @rootnative/material3@~0.2.4')
     expect(text).not.toContain('rootnative-theme')
   })
 
@@ -173,7 +298,7 @@ describe('doctor, the imports that core deprecates', () => {
     await write('App.tsx', OLD)
 
     expect((await run()).text).toContain(
-      'npx expo install @rootnative/material3 @rootnative/components',
+      'npm install @rootnative/material3@~0.2.4 @rootnative/components@~0.2.4\n',
     )
   })
 
@@ -185,7 +310,7 @@ describe('doctor, the imports that core deprecates', () => {
     const { text } = await run()
 
     expect(text).toContain("'@/lib/rootnative-theme'")
-    expect(text).toContain('npx rootnative update --all')
+    expect(text).toContain('npx rootnative upgrade --all')
     expect(text).not.toContain('@rootnative/material3')
   })
 
@@ -204,7 +329,7 @@ describe('doctor, the imports that core deprecates', () => {
     const { text } = await run()
 
     expect(text).toContain('2 copied file(s)')
-    expect(text).toContain('npx rootnative update --all')
+    expect(text).toContain('npx rootnative upgrade --all')
     expect(text).not.toContain('Thing.tsx')
     expect(text).not.toContain('Import from')
   })
@@ -218,8 +343,8 @@ describe('doctor, the imports that core deprecates', () => {
     const { text } = await run()
 
     expect(text).toContain("'@rootnative/material3/create-theme'")
-    expect(text).toContain('expo install @rootnative/material3')
-    expect(text).not.toContain('update --all')
+    expect(text).toContain('npm install @rootnative/material3@~0.2.4')
+    expect(text).not.toContain('upgrade --all')
   })
 
   it('reads no file outside the source of the app', async () => {
@@ -258,6 +383,18 @@ describe('doctor, the imports that core deprecates', () => {
     )
   })
 
+  it('leaves out a provider in an app that never reads the theme', async () => {
+    await project([], [])
+    await newCore()
+    await copied("import { useTheme } from '@rootnative/core'\n")
+    await write(
+      'App.tsx',
+      "import { ThemeProvider } from '@rootnative/core'\n<ThemeProvider>",
+    )
+
+    expect((await run()).text).not.toContain('has no `theme`')
+  })
+
   it('leaves out the default theme in a copied file', async () => {
     await project([], [])
     await newCore()
@@ -266,10 +403,184 @@ describe('doctor, the imports that core deprecates', () => {
     expect((await run()).text).not.toContain('has no type')
   })
 
-  it('says nothing with a core that has the names only in its root', async () => {
-    await project([], [])
-    await write('App.tsx', OLD)
+  it('gives a preview with a core that has the names only in its root', async () => {
+    await project(['@rootnative/components'], [SVG, SAFE_AREA])
+    await write('App.tsx', `${OLD}<ThemeProvider>`)
+    await write('src/theme.ts', CREATE)
+    await write(
+      'src/Home.tsx',
+      "import { useTheme } from '@rootnative/core'\nuseTheme()",
+    )
+    const { text, failed } = await run()
 
-    expect((await run()).text).not.toContain('deprecated')
+    expect(failed).toBe(false)
+    expect(text).not.toContain('deprecated')
+    expect(text).not.toMatch(/\[warn\].*(import|ThemeProvider|useTheme)/)
+    expect(text).not.toContain('Run:')
+    expect(text).toContain(`Before you move to it, read ${GUIDE}`)
+    expect(text).toContain('[info] 2 file(s) import a name that 0.3.0 moves')
+    expect(text).toContain("'@rootnative/material3/theme': lightTheme")
+    expect(text).toContain('`0.3.0` removes the default theme')
+    expect(text).toContain('`0.3.0` returns `BaseTheme` there')
+    expect(text).toContain(
+      'In total: 4 line(s) in 3 file(s), to change after the update to 0.3.0',
+    )
+  })
+
+  it('passes the preview of a project with no old name', async () => {
+    await project([], [])
+    await write('App.tsx', "import { View } from 'react-native'\n")
+
+    expect((await run()).text).toContain(
+      '[pass] No import of a name that 0.3.0 moves',
+    )
+  })
+
+  describe.each(['0.3.0-next.0', '0.3.0', '0.4.1'])('with core %s', (core) => {
+    it('fails for each old import, and needs only material3', async () => {
+      await project([], [])
+      await coreWithout(core)
+      await write('App.tsx', OLD)
+      await write('src/theme.ts', CREATE)
+      const { text, failed } = await run()
+
+      expect(failed).toBe(true)
+      expect(text).toContain('[fail] 2 file(s) import a name that moved')
+      expect(text).toContain(
+        'In total: 2 line(s) in 2 file(s), from the lists above',
+      )
+      expect(text).toContain("App.tsx:1  lightTheme from '@rootnative/core'")
+      expect(text).toContain("'@rootnative/material3/theme': lightTheme")
+      expect(text).toContain(`npm install @rootnative/material3@~${core}\n`)
+      expect(text).toContain('1 issue(s) found')
+      expect(text).toContain(`Guide: ${GUIDE}`)
+      expect(text).not.toContain('later release')
+      expect(text).not.toContain('Before you move to it')
+    })
+  })
+
+  it('fails for a copied file with an old import', async () => {
+    await project([], [])
+    await coreWithout()
+    await copied("import type { MaterialTheme } from '@rootnative/core'\n")
+    const { text, failed } = await run()
+
+    expect(failed).toBe(true)
+    expect(text).toContain('[fail] 1 copied file(s)')
+    expect(text).toContain('npx rootnative upgrade --all')
+  })
+
+  it('passes a project that moved, also with an untyped useTheme', async () => {
+    await project(['@rootnative/material3'], [SVG, SAFE_AREA])
+    await coreWithout()
+    await write(
+      'App.tsx',
+      "import { ThemeProvider, useTheme } from '@rootnative/core'\n" +
+        "import { lightTheme } from '@rootnative/material3/theme'\n" +
+        '<ThemeProvider theme={lightTheme}>{useTheme().colors.primary}',
+    )
+    const { text, failed } = await run()
+
+    expect(failed).toBe(false)
+    expect(text).toContain('[pass] No import of a removed name')
+    expect(text).toContain('[info] `useTheme()` has no type')
+    expect(text).toContain('App.tsx:3\n')
+  })
+
+  it('warns about a provider with no theme when the app reads it', async () => {
+    await project(['@rootnative/material3'], [SVG, SAFE_AREA])
+    await coreWithout()
+    await write(
+      'App.tsx',
+      "import { ThemeProvider } from '@rootnative/core'\n<ThemeProvider>",
+    )
+    await write(
+      'src/Home.tsx',
+      "import { useTheme } from '@rootnative/core'\nuseTheme<MaterialTheme>()",
+    )
+    const { text, failed } = await run()
+
+    expect(failed).toBe(false)
+    expect(text).toContain('[warn] `ThemeProvider` has no `theme`, so')
+    expect(text).toContain('theme={lightTheme}')
+  })
+
+  describe('an import from @rootnative/components', () => {
+    const IMPORTS =
+      "import { Button } from '@rootnative/components'\n" +
+      "import { FAB } from '@rootnative/components/fab'\n"
+
+    it.each([
+      ['0.2.4', newCore],
+      ['0.3.0', coreWithout],
+    ])('fails without the package, with core %s', async (_, core) => {
+      await project(['@rootnative/material3'], [SVG, SAFE_AREA])
+      await core()
+      await write('App.tsx', IMPORTS)
+      await write('src/Home.tsx', `\n${IMPORTS}`)
+      const { text, failed } = await run()
+
+      expect(failed).toBe(true)
+      expect(text).toContain('[fail] 2 file(s) import from')
+      expect(text).toContain('         App.tsx:1, 2\n')
+      expect(text).toContain(
+        'In total: 4 line(s) in 2 file(s), from the lists above',
+      )
+      expect(text).toContain('         src/Home.tsx:2, 3\n')
+      expect(text).toContain("with '@rootnative/material3' in each import")
+      expect(text).toContain(`Guide: ${GUIDE}`)
+      expect(text).toContain('1 issue(s) found')
+      expect(text).not.toContain('Run:')
+    })
+
+    it('gives the install command when material3 is missing too', async () => {
+      await project([], [])
+      await coreWithout()
+      await write('App.tsx', IMPORTS)
+
+      expect((await run()).text).toContain(
+        'npm install @rootnative/material3@~0.3.0\n',
+      )
+    })
+
+    it.each([
+      ['package.json has', ['@rootnative/components'], []],
+      ['node_modules has', [], ['@rootnative/components']],
+    ])('is fine when %s the package', async (_, deps, installed) => {
+      await project(
+        ['@rootnative/material3', ...deps],
+        [SVG, SAFE_AREA, ...installed],
+      )
+      await coreWithout()
+      await write('App.tsx', IMPORTS)
+      const { text, failed } = await run()
+
+      expect(failed).toBe(false)
+      expect(text).not.toContain('import from @rootnative/components')
+    })
+  })
+
+  describe('a copy from a CLI that is older than the registry', () => {
+    const STALE = "import type { MaterialTheme } from '../theme'\n"
+
+    it('fails, and gives the version of the CLI that repairs it', async () => {
+      await project([], [])
+      await coreWithout()
+      await copied(STALE)
+      const { text, failed } = await run()
+
+      expect(failed).toBe(true)
+      expect(text).toContain("imports '../theme'")
+      expect(text).toContain(`npx rootnative@${getCliVersion()} upgrade --all`)
+    })
+
+    it('is fine when the project has a theme folder there', async () => {
+      await project([], [])
+      await coreWithout()
+      await copied(STALE)
+      await write('src/components/ui/theme/index.ts', '')
+
+      expect((await run()).failed).toBe(false)
+    })
   })
 })

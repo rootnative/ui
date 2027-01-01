@@ -1,8 +1,0 @@
-/** @type {import('jest').Config} */
-module.exports = {
-  preset: '@react-native/jest-preset',
-  moduleFileExtensions: ['ts', 'tsx', 'js', 'jsx', 'json'],
-  transformIgnorePatterns: [
-    'node_modules/(?!((jest-)?react-native|@react-native(-community)?)/)',
-  ],
-}

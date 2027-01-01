@@ -8,6 +8,7 @@ import {
   SearchView,
   Typography,
 } from '@rootnative/material3'
+import type { MaterialTheme } from '@rootnative/material3/theme'
 import { useMemo, useRef, useState } from 'react'
 import { ScrollView, View } from 'react-native'
 import type { ViewInstance } from 'react-native'
@@ -28,7 +29,7 @@ export function generateMetadata() {
 }
 
 export default function SearchViewScreen() {
-  const theme = useTheme()
+  const theme = useTheme<MaterialTheme>()
   const [open, setOpen] = useState(false)
   const [query, setQuery] = useState('')
   const [lastSearch, setLastSearch] = useState<string | null>(null)

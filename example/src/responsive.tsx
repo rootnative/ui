@@ -5,6 +5,7 @@ import {
   type BreakpointValues,
 } from '@rootnative/core'
 import type { TypographyVariant } from '@rootnative/material3'
+import type { MaterialTheme } from '@rootnative/material3/theme'
 import { useCallback, useMemo, type ReactNode } from 'react'
 import {
   Platform,
@@ -66,7 +67,7 @@ export function useBreakpointStyle<T, S extends ViewStyle | TextStyle>(
 export function useBreakpointTypography(
   variants: BreakpointValues<TypographyVariant>,
 ): TextStyle {
-  const { typography } = useTheme()
+  const { typography } = useTheme<MaterialTheme>()
   const toStyle = useCallback(
     (variant: TypographyVariant): TextStyle => typography[variant],
     [typography],

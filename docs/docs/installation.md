@@ -100,6 +100,8 @@ match, it prints the install command that fixes them.
 
 ## Install packages
 
+To move an app from `0.2.x`, see [Upgrade to 0.3.0](./upgrade-0-3.md).
+
 <PackageManagerTabs cmd="npm install @rootnative/core @rootnative/material3" />
 
 ### Peer dependencies
@@ -116,7 +118,6 @@ What each package does, and which one you can leave out:
 
 | Package | Status | Powers | Skip when |
 |---------|--------|--------|-----------|
-| `@rootnative/components` | **required** | The code of the components. `@rootnative/material3` exports it with the themes and the dynamic color | Never. Import from `@rootnative/material3`, not from this package. npm and pnpm install it for you. With Yarn, add it by hand |
 | `react-native-reanimated` | **required** | `@rootnative/inertia`, and through it `ThemeProvider`, the state-layer transitions, and the gesture-driven components (Slider, Switch) | Never. `ThemeProvider` imports `@rootnative/inertia`, and inertia imports Reanimated, so each app needs it |
 | `react-native-worklets` | **required** | The worklet runtime of Reanimated 4 | Never |
 | `react-native-safe-area-context` | **required** | Safe-area insets in AppBar, BottomAppBar, BottomSheet, Dialog, Layout, Menu, NavigationBar, NavigationDrawer, Portal, SearchView, SideSheet, Snackbar, Toolbar and Tooltip | Never |

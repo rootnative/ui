@@ -65,7 +65,7 @@ import path from 'node:path'
 const ROOT = path.resolve(import.meta.dirname, '..')
 const DIST = process.argv[2]
   ? path.resolve(process.argv[2])
-  : path.join(ROOT, 'packages/components/dist')
+  : path.join(ROOT, 'packages/material3/dist')
 
 /**
  * A callback that opens with the directive, as esbuild emits it: an arrow with
@@ -157,7 +157,7 @@ for (const hook of WORKLETIZED_HOOKS) {
           'matches by callee name and reads `call` here, so the callback ' +
           'never becomes a worklet and the component crashes at runtime with ' +
           '"updater is not a function (it is Object)". Check that ' +
-          "`format: 'esm'` is still set in packages/components/tsup.config.ts.",
+          "`format: 'esm'` is still set in packages/material3/tsup.config.ts.",
       )
     }
   }

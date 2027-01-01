@@ -1,6 +1,7 @@
 import { useTheme } from '@rootnative/core'
 import { Column, Container, Slider, Typography } from '@rootnative/material3'
 import type { SliderValue } from '@rootnative/material3'
+import type { MaterialTheme } from '@rootnative/material3/theme'
 import { useState } from 'react'
 import { ScrollView, StyleSheet } from 'react-native'
 import { catalogMetadata } from '../src/metadata'
@@ -12,7 +13,7 @@ export function generateMetadata() {
 }
 
 export default function SliderScreen() {
-  const theme = useTheme()
+  const theme = useTheme<MaterialTheme>()
   const [continuous, setContinuous] = useState(0.4)
   const [discrete, setDiscrete] = useState(40)
   const [withIcons, setWithIcons] = useState(0.6)

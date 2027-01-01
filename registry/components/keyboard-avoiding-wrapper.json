@@ -2,15 +2,15 @@
   "name": "keyboard-avoiding-wrapper",
   "description": "Zero-config keyboard-aware wrapper with platform-specific behavior for form layouts.",
   "files": [
-    "packages/components/src/keyboard-avoiding-wrapper/KeyboardAvoidingWrapper.tsx",
-    "packages/components/src/keyboard-avoiding-wrapper/index.ts",
-    "packages/components/src/keyboard-avoiding-wrapper/styles.ts",
-    "packages/components/src/keyboard-avoiding-wrapper/types.ts"
+    "packages/material3/src/keyboard-avoiding-wrapper/KeyboardAvoidingWrapper.tsx",
+    "packages/material3/src/keyboard-avoiding-wrapper/index.ts",
+    "packages/material3/src/keyboard-avoiding-wrapper/styles.ts",
+    "packages/material3/src/keyboard-avoiding-wrapper/types.ts"
   ],
   "utils": [],
   "componentDependencies": [],
   "dependencies": {
-    "@rootnative/core": "~0.2.4"
+    "@rootnative/core": "~0.3.0-next.1"
   },
   "optionalDependencies": {}
 }

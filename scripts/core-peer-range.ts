@@ -15,8 +15,8 @@
  *   npx tsx scripts/core-peer-range.ts <core version> [package dir...]
  *
  * It prints the range, and writes it into each named package that has a
- * `@rootnative/core` peer or, as `@rootnative/material3` has, a
- * `@rootnative/components` peer. `build-registry.ts` imports `corePeerRange`.
+ * `@rootnative/core` peer or, as `@rootnative/components` has, a
+ * `@rootnative/material3` peer. `build-registry.ts` imports `corePeerRange`.
  */
 import fs from 'node:fs'
 import path from 'node:path'
@@ -39,7 +39,7 @@ export function corePeerRange(version: string): string {
  * The packages of this repo that are a peer of another one. They release
  * together with one version, so they get the same range.
  */
-const PACKAGE_PEERS = ['@rootnative/core', '@rootnative/components']
+const PACKAGE_PEERS = ['@rootnative/core', '@rootnative/material3']
 
 function writePeerRange(packageDir: string, range: string): void {
   const pkgPath = path.resolve(

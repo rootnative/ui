@@ -1,4 +1,5 @@
 import { DEFAULT_CONFIG } from './config'
+import { versionToInstall } from './core-version'
 import { expectOk, request } from './request'
 
 const NPM_REGISTRY = 'https://registry.npmjs.org'
@@ -61,7 +62,7 @@ export async function resolveRegistryVersion(
             'dist-tags'?: Record<string, string>
           }>,
       )
-      version = data['dist-tags']?.latest
+      version = versionToInstall(data['dist-tags'])
       if (!version) {
         return { version: fallback, fallback: { reason: 'no-latest-tag' } }
       }

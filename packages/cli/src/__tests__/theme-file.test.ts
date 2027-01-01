@@ -14,7 +14,8 @@ const REPO = path.resolve(
   '../../../..',
 )
 const THEME = 'registry/rootnative-theme.ts'
-const SPECIFIER = '@rootnative/core/material'
+/** The entry of core that the components of 0.2.4 read the themes from. */
+const OLD_SPECIFIER = '@rootnative/core/material'
 
 const config: RootNativeConfig = {
   aliases: { components: '@/components/ui', lib: '@/lib' },
@@ -81,7 +82,7 @@ beforeEach(async () => {
   themePath = path.join(cwd, 'src/lib/rootnative-theme.ts')
   // Each package is present, so `add` has nothing to install.
   const { peerDependencies } = await fs.readJSON(
-    path.join(REPO, 'packages/components/package.json'),
+    path.join(REPO, 'packages/material3/package.json'),
   )
   await fs.writeJSON(path.join(cwd, 'package.json'), {
     dependencies: peerDependencies,
@@ -104,13 +105,11 @@ describe('the theme file of a project', () => {
     expect(await fs.readFile(themePath, 'utf-8')).toBe(
       await fs.readFile(path.join(REPO, THEME), 'utf-8'),
     )
-    expect(await importersOf(SPECIFIER)).toEqual([])
+    expect(await importersOf('../theme')).toEqual([])
+    expect(await importersOf('./theme')).toEqual([])
     expect(await importersOf('@/lib/rootnative-theme')).toContain(
       'components/ui/button/useMaterialTheme.ts',
     )
-    expect(await importersOf('./rootnative-theme')).toEqual([
-      'lib/elevation.ts',
-    ])
   })
 
   it('does not come with a component that reads no theme', async () => {
@@ -189,6 +188,8 @@ describe('the theme file of a project', () => {
   it('is not needed with an older registry', async () => {
     serve((text, url) => {
       if (url.endsWith(THEME)) throw new Error('HTTP 404')
+      if (/\.tsx?$/.test(url))
+        return text.replaceAll("from '../theme'", `from '${OLD_SPECIFIER}'`)
       return url.includes('/registry/components/')
         ? JSON.stringify({ ...JSON.parse(text), theme: undefined })
         : text
@@ -197,7 +198,7 @@ describe('the theme file of a project', () => {
     await update(['button'])
 
     expect(await fs.pathExists(themePath)).toBe(false)
-    expect(await importersOf(SPECIFIER)).toContain(
+    expect(await importersOf(OLD_SPECIFIER)).toContain(
       'components/ui/button/useMaterialTheme.ts',
     )
   })

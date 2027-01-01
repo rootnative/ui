@@ -9,6 +9,7 @@ import {
   TextField,
   Typography,
 } from '@rootnative/material3'
+import type { MaterialTheme } from '@rootnative/material3/theme'
 import { useMemo, useState } from 'react'
 import { ScrollView, StyleSheet } from 'react-native'
 import { catalogMetadata } from '../src/metadata'
@@ -18,7 +19,7 @@ import { ScreenNavFooter } from '../src/ScreenNavFooter'
 type OpenDialog = 'basic' | 'icon' | 'persistent' | 'form' | 'fullscreen' | null
 
 function DialogScreenContent() {
-  const theme = useTheme()
+  const theme = useTheme<MaterialTheme>()
   const [open, setOpen] = useState<OpenDialog>(null)
   const [name, setName] = useState('Ada Lovelace')
 

@@ -9,6 +9,7 @@ import {
   Tooltip,
   Typography,
 } from '@rootnative/material3'
+import type { MaterialTheme } from '@rootnative/material3/theme'
 import { useMemo, useState } from 'react'
 import { ScrollView, StyleSheet } from 'react-native'
 import { catalogMetadata } from '../src/metadata'
@@ -16,7 +17,7 @@ import { ScreenIntro } from '../src/ScreenIntro'
 import { ScreenNavFooter } from '../src/ScreenNavFooter'
 
 function TooltipScreenContent() {
-  const theme = useTheme()
+  const theme = useTheme<MaterialTheme>()
   const [helpOpen, setHelpOpen] = useState(false)
 
   const scrollStyle = useMemo(

@@ -25,11 +25,8 @@ string icon names with MaterialDesignIcons. An app with its own `iconResolver`
 never imports it. Expo is retiring `@expo/vector-icons` in favour of this
 package, so the library doesn't use the old one.
 
-`@rootnative/components` is a required peer too. It has the code that this
-package exports. Import from `@rootnative/material3`, not from it.
-
 npm and pnpm install the required peers for you. Yarn classic installs no
-peers at all, so add each one by hand there, `@rootnative/components` too.
+peers at all, so add each one by hand there.
 
 The current versions support Expo SDK 57 (React Native 0.86), Expo SDK 58
 (React Native 0.88) and Expo SDK 59 (React Native 0.89). Keep Reanimated and worklets on the versions of one SDK.
@@ -61,7 +58,7 @@ import { Button, Card } from '@rootnative/material3'
 
 ## Themes
 
-`ThemeProvider` uses the light theme when you pass none. To follow the color scheme of the system, pass both:
+With no `theme` on `ThemeProvider`, the components use the light theme. To follow the color scheme of the system, pass both:
 
 ```tsx
 import { ThemeProvider } from '@rootnative/core'

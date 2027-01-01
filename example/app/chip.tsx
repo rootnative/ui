@@ -1,5 +1,6 @@
 import { useTheme } from '@rootnative/core'
 import { Chip, Column, Container, Row, Typography } from '@rootnative/material3'
+import type { MaterialTheme } from '@rootnative/material3/theme'
 import { useState } from 'react'
 import { Alert, ScrollView, StyleSheet, View } from 'react-native'
 import { catalogMetadata } from '../src/metadata'
@@ -11,7 +12,7 @@ export function generateMetadata() {
 }
 
 export default function ChipScreen() {
-  const theme = useTheme()
+  const theme = useTheme<MaterialTheme>()
   const [filters, setFilters] = useState<Record<string, boolean>>({
     Recent: true,
     Popular: false,

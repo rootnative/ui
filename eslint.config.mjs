@@ -6,27 +6,6 @@ import reactNativePlugin from 'eslint-plugin-react-native'
 import prettierConfig from 'eslint-config-prettier'
 import importPlugin from 'eslint-plugin-import'
 
-// `packages/core/src/theme/deprecated.ts` declares them.
-const DEPRECATED_CORE_NAMES = [
-  'Colors',
-  'Elevation',
-  'ElevationLevel',
-  'MaterialTheme',
-  'Motion',
-  'MotionSpring',
-  'ShadowOffset',
-  'Shape',
-  'Spacing',
-  'StateLayer',
-  'TopAppBarTokens',
-  'Typography',
-  'applyRoundness',
-  'darkTheme',
-  'defaultTopAppBarTokens',
-  'lightTheme',
-  'motionTransitions',
-]
-
 export default [
   {
     ignores: [
@@ -38,7 +17,7 @@ export default [
       '!docs/scripts/*.mjs',
       '!example/scripts/*.mjs',
       '!example/e2e/*.mjs',
-      '!packages/material3/build.mjs',
+      '!packages/components/build.mjs',
       'node_modules/**',
       '**/node_modules/**',
       'dist/**',
@@ -127,7 +106,7 @@ export default [
       // A lint rule rather than a test: the warning is `warnOnce`-guarded, so
       // only the first offender in a process is ever observable and a
       // per-component test passes for everyone after it. Use the shared table
-      // in `packages/components/src/internal/pointerEvents.ts`, appended last
+      // in `packages/material3/src/internal/pointerEvents.ts`, appended last
       // in the style array — that is where the prop used to land.
       'react/forbid-component-props': [
         'error',
@@ -215,12 +194,11 @@ export default [
   {
     // A component reads the theme through `useMaterialTheme`. `useTheme`
     // casts any theme to the MD3 type, so a component that got a theme of
-    // another design system threw on the first token it read. The MD3 names
-    // in the root of core are deprecated, and an app would see the warning.
-    files: ['packages/components/src/**/*.{ts,tsx}'],
+    // another design system threw on the first token it read.
+    files: ['packages/material3/src/**/*.{ts,tsx}'],
     ignores: [
       '**/__tests__/**',
-      'packages/components/src/internal/useMaterialTheme.ts',
+      'packages/material3/src/internal/useMaterialTheme.ts',
     ],
     rules: {
       'no-restricted-imports': [
@@ -229,14 +207,9 @@ export default [
           paths: [
             {
               name: '@rootnative/core',
-              importNames: ['useTheme', ...DEPRECATED_CORE_NAMES],
+              importNames: ['useTheme'],
               message:
-                'For useTheme, use useMaterialTheme from internal/useMaterialTheme. It completes a theme that is not an MD3 theme. For an MD3 theme or type, import from @rootnative/core/material.',
-            },
-            {
-              name: '@rootnative/core/create-theme',
-              message:
-                'Import it from @rootnative/core/material/create-theme. The old entry prints a deprecation warning.',
+                'Use useMaterialTheme from internal/useMaterialTheme. It gives the default MD3 theme under a theme that is not an MD3 theme.',
             },
             {
               name: '@rootnative/core/portal',

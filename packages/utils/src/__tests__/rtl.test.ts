@@ -81,7 +81,7 @@ describe('transformOrigin', () => {
 describe('resolveLogical on native', () => {
   // Native resolves a logical key in an inline style itself, in either
   // direction, so the key passes through. The web half, where the key turns
-  // physical, is in `packages/components/src/__tests__/web/rtl.web.test.tsx`.
+  // physical, is in `packages/material3/src/__tests__/web/rtl.web.test.tsx`.
   it('keeps the logical key in LTR', () => {
     withRTL(false, () => {
       expect(resolveLogicalKey('start')).toBe('start')
@@ -133,7 +133,7 @@ describe('swapsLeftAndRight on native', () => {
   })
 
   // The web half is in
-  // `packages/components/src/__tests__/web/rtl-swap.web.test.tsx`.
+  // `packages/material3/src/__tests__/web/rtl-swap.web.test.tsx`.
   it('never asks for a mirror by hand', () => {
     withSwapFlag(false, () => {
       withRTL(true, () => expect(webKeepsPhysicalSides()).toBe(false))

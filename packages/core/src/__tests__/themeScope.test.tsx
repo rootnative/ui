@@ -11,9 +11,12 @@ import {
   useThemeScope,
 } from '../index'
 import type { IconResolver, ThemeScope } from '../index'
-import { createMaterialTheme } from '../theme/createMaterialTheme'
-import { darkTheme } from '../theme/dark'
-import { lightTheme } from '../theme/light'
+import {
+  darkTheme,
+  lightTheme,
+  nestedDarkTheme,
+  nestedLightTheme,
+} from '../test-support/themes'
 
 jest.mock('react-native/Libraries/Utilities/useColorScheme')
 
@@ -22,8 +25,7 @@ const mockedUseColorScheme = useColorScheme as jest.MockedFunction<
 >
 
 const rootPair = { light: lightTheme, dark: darkTheme }
-const seeded = createMaterialTheme('#1E3A8A')
-const nestedPair = { light: seeded.lightTheme, dark: seeded.darkTheme }
+const nestedPair = { light: nestedLightTheme, dark: nestedDarkTheme }
 
 const rootResolver: IconResolver = (name) => <Text>root:{name}</Text>
 const nestedResolver: IconResolver = (name) => <Text>nested:{name}</Text>
@@ -129,7 +131,7 @@ describe('useThemeScope and ThemeScopeProvider', () => {
     fireEvent.press(screen.getByTestId('capture-done'))
 
     expect(text('root-primary')).toBe(lightTheme.colors.primary)
-    expect(text('carried-primary')).toBe(seeded.lightTheme.colors.primary)
+    expect(text('carried-primary')).toBe(nestedLightTheme.colors.primary)
     expect(screen.getByText('nested:star')).toBeTruthy()
     expect(text('carried-mode')).toBe('light')
     expect(text('root-hover')).not.toBe('999')

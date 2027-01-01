@@ -10,6 +10,7 @@ import {
   Menu,
   Typography,
 } from '@rootnative/material3'
+import type { MaterialTheme } from '@rootnative/material3/theme'
 import { useMemo, useState } from 'react'
 import { ScrollView, StyleSheet, View } from 'react-native'
 import { catalogMetadata } from '../src/metadata'
@@ -50,7 +51,7 @@ function HideOnScrollDemo({ actions }: { actions: BottomAppBarAction[] }) {
 }
 
 function BottomAppBarScreenContent() {
-  const theme = useTheme()
+  const theme = useTheme<MaterialTheme>()
   const [lastPress, setLastPress] = useState('Nothing pressed yet.')
 
   const scrollStyle = useMemo(

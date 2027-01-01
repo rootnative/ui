@@ -1,7 +1,7 @@
 /**
  * Registry Build Script
  *
- * Scans packages/components/src/ and packages/utils/src/ to auto-generate
+ * Scans packages/material3/src/ and packages/utils/src/ to auto-generate
  * all registry JSON files for the Root Native CLI.
  *
  * Usage:
@@ -10,7 +10,7 @@
  *
  * The `--check` mode exists because the committed registry went stale without
  * anything noticing. 21 of 29 entries were missing
- * `packages/components/src/internal/pointerEvents.ts` from their `files` list:
+ * `packages/material3/src/internal/pointerEvents.ts` from their `files` list:
  * somebody added the import, nobody re-ran this script, and every guard stayed
  * green. `check-inertia-pins.ts` reads these files, but only compares the
  * inertia floor in each one, so the file lists were unguarded. The registry is
@@ -24,7 +24,7 @@ import { fileURLToPath } from 'node:url'
 import * as prettier from 'prettier'
 import ts from 'typescript'
 import {
-  THEME_SPECIFIER,
+  isThemeImport,
   transformImports,
   transformUtilImports,
 } from '../packages/cli/src/lib/transform'
@@ -32,12 +32,12 @@ import { corePeerRange } from './core-peer-range'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const ROOT = path.resolve(__dirname, '..')
-const COMPONENTS_SRC = path.join(ROOT, 'packages/components/src')
+const COMPONENTS_SRC = path.join(ROOT, 'packages/material3/src')
 const REGISTRY_DIR = path.join(ROOT, 'registry')
 
-// Read version from packages/components/package.json
+// Read version from packages/material3/package.json
 const componentsPkg = JSON.parse(
-  fs.readFileSync(path.join(ROOT, 'packages/components/package.json'), 'utf-8'),
+  fs.readFileSync(path.join(ROOT, 'packages/material3/package.json'), 'utf-8'),
 )
 const VERSION = componentsPkg.version as string
 
@@ -55,7 +55,7 @@ const VERSION = componentsPkg.version as string
  * releases behind for the same reason.
  */
 /**
- * The exact range `packages/components` declares for a peer.
+ * The exact range `packages/material3` declares for a peer.
  *
  * Unlike `INERTIA_FLOOR` this keeps the **upper** bound, because for the
  * animation runtime the upper bound is the consumer's constraint too. A bare
@@ -68,7 +68,7 @@ const peerRange = (name: string): string => {
 
   if (!range) {
     throw new Error(
-      `packages/components/package.json declares no ${name} peer — ` +
+      `packages/material3/package.json declares no ${name} peer — ` +
         'the registry cannot derive what the CLI should install.',
     )
   }
@@ -82,7 +82,7 @@ const INERTIA_FLOOR = (() => {
 
   if (!range) {
     throw new Error(
-      'packages/components/package.json declares no @rootnative/inertia peer — ' +
+      'packages/material3/package.json declares no @rootnative/inertia peer — ' +
         'the registry cannot derive the floor the CLI should install.',
     )
   }
@@ -175,7 +175,8 @@ for (const [util, exports] of Object.entries(UTIL_TYPE_EXPORTS)) {
 // tsup has no entry for it — so scaffolding it at a consumer would be wrong.
 // `mdi` is a resolver behind a subpath, not a component. A CLI project that
 // wants the MDI default writes the four-line resolver from the docs.
-// `theme` and `create-theme` re-export core. A CLI project has core already.
+// `theme` ships as one file, `THEME_FILE`. The color engine of `create-theme`
+// is too big for a copy.
 // `dynamic-color` is a hook for the root of the app, not a component.
 const SKIP_DIRS = new Set([
   '__tests__',
@@ -290,7 +291,7 @@ function getComponentFiles(componentDir: string): string[] {
   return fs
     .readdirSync(fullDir)
     .filter((f) => f.endsWith('.ts') || f.endsWith('.tsx'))
-    .map((f) => `packages/components/src/${componentDir}/${f}`)
+    .map((f) => `packages/material3/src/${componentDir}/${f}`)
 }
 
 /**
@@ -339,6 +340,7 @@ function findUnresolvedImports(entry: ComponentEntry): string[] {
     const content = fs.readFileSync(path.join(ROOT, file), 'utf-8')
     for (const match of content.matchAll(/from\s+['"](\.\.?\/[^'"]+)['"]/g)) {
       const specifier = match[1] as string
+      if (isThemeImport(specifier)) continue
       const name = installedName(specifier)
       if (name !== undefined && !shipped.has(name)) {
         unresolved.add(
@@ -363,7 +365,7 @@ function findUnrewrittenImports(entry: ComponentEntry): string[] {
     for (const specifier of importedModules(installed)) {
       if (
         specifier === '@rootnative/utils' ||
-        specifier === THEME_SPECIFIER ||
+        isThemeImport(specifier) ||
         specifier.startsWith('../')
       ) {
         problems.push(
@@ -494,8 +496,8 @@ function analyzeImports(componentDir: string): {
 
   const collectPackages = (content: string, file: string) => {
     for (const specifier of importedModules(content)) {
+      if (isThemeImport(specifier)) usesTheme = true
       if (specifier.startsWith('.')) continue
-      if (specifier === THEME_SPECIFIER) usesTheme = true
       const name = packageOf(specifier)
       if (DETECTED_PACKAGES.has(name)) externalDeps.add(name)
       else if (!GIVEN_PACKAGES.has(name)) {
@@ -576,10 +578,10 @@ function buildComponentEntry(componentDir: string): ComponentEntry {
     ...getComponentFiles(componentDir),
     ...Array.from(internalFiles)
       .sort()
-      .map((f) => `packages/components/src/internal/${f}`),
+      .map((f) => `packages/material3/src/internal/${f}`),
     ...Array.from(sharedRootFiles)
       .sort()
-      .map((f) => `packages/components/src/${f}`),
+      .map((f) => `packages/material3/src/${f}`),
   ]
 
   const dependencies: Record<string, string> = {
@@ -596,7 +598,7 @@ function buildComponentEntry(componentDir: string): ComponentEntry {
   // to require() this in a try/catch and fall back to a plain View, which made
   // it optional when reached indirectly. That lazy require did not survive tsup
   // `splitting: true`, so the import is static now and Metro fails without the
-  // package — see the comment in packages/components/src/safe-area.tsx.
+  // package — see the comment in packages/material3/src/safe-area.tsx.
   if (externalDeps.has('react-native-safe-area-context')) {
     dependencies['react-native-safe-area-context'] = peerRange(
       'react-native-safe-area-context',
@@ -675,7 +677,7 @@ function buildUtilsRegistry(): Record<string, UtilRegistryEntry> {
 
 /** The MD3 theme that the CLI copies into the `lib/` of a project, one time. */
 const THEME_FILE = 'registry/rootnative-theme.ts'
-const THEME_SRC = 'packages/core/src/theme'
+const THEME_SRC = 'packages/material3/src/theme'
 
 /** In the order that the copied file declares them. */
 const THEME_MODULES = [
@@ -686,9 +688,6 @@ const THEME_MODULES = [
   'light',
   'dark',
 ]
-
-/** No design system owns these types, so they stay in the root of core. */
-const CORE_TYPES = new Set(['BaseTheme', 'FontWeight', 'TypographyToken'])
 
 /** `ThemeProvider` calls it, so a project has no use for a copy. */
 const NOT_COPIED = new Set(['motionTransitions'])
@@ -703,15 +702,14 @@ function parseSource(file: string): ts.SourceFile {
   return ts.createSourceFile(file, content, ts.ScriptTarget.Latest, true)
 }
 
-/** The names that `@rootnative/core/material` exports. */
-function materialNames(): string[] {
-  return parseSource('packages/core/src/material/index.ts').statements.flatMap(
-    (statement) =>
-      ts.isExportDeclaration(statement) &&
-      statement.exportClause &&
-      ts.isNamedExports(statement.exportClause)
-        ? statement.exportClause.elements.map((element) => element.name.text)
-        : [],
+/** The names that `@rootnative/material3/theme` exports. */
+function themeNames(): string[] {
+  return parseSource(`${THEME_SRC}/index.ts`).statements.flatMap((statement) =>
+    ts.isExportDeclaration(statement) &&
+    statement.exportClause &&
+    ts.isNamedExports(statement.exportClause)
+      ? statement.exportClause.elements.map((element) => element.name.text)
+      : [],
   )
 }
 
@@ -730,13 +728,11 @@ function declaredName(statement: ts.Statement): string | undefined {
 }
 
 /**
- * Joins the theme modules of core into one file with no import between them.
- * It takes the source text of core, so the copied values can't drift.
+ * Joins the theme modules into one file with no import between them. It takes
+ * the source text of the modules, so the copied values can't drift.
  */
 function buildThemeFile(): string {
-  const exported = new Set(
-    materialNames().filter((name) => !NOT_COPIED.has(name)),
-  )
+  const exported = new Set(themeNames().filter((name) => !NOT_COPIED.has(name)))
   const missing = new Set(exported)
   const coreTypes = new Set<string>()
   const parts: string[] = []
@@ -747,6 +743,11 @@ function buildThemeFile(): string {
       if (ts.isImportDeclaration(statement)) {
         const from = (statement.moduleSpecifier as ts.StringLiteral).text
         if (THEME_MODULES.includes(from.replace(/^\.\//, ''))) continue
+        const names = statement.importClause?.namedBindings
+        if (from === '@rootnative/core' && names && ts.isNamedImports(names)) {
+          for (const { name } of names.elements) coreTypes.add(name.text)
+          continue
+        }
         throw new Error(
           `${file} imports ${from}, and ${THEME_FILE} can't. Add the module ` +
             'to THEME_MODULES, or remove the import.',
@@ -760,14 +761,6 @@ function buildThemeFile(): string {
             statement.getText().slice(0, 60),
         )
       }
-      if (CORE_TYPES.has(name)) continue
-
-      const collectCoreTypes = (node: ts.Node): void => {
-        if (ts.isIdentifier(node) && CORE_TYPES.has(node.text))
-          coreTypes.add(node.text)
-        ts.forEachChild(node, collectCoreTypes)
-      }
-      collectCoreTypes(statement)
 
       missing.delete(name)
       const comments = statement

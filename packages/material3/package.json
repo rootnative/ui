@@ -1,6 +1,6 @@
 {
   "name": "@rootnative/material3",
-  "version": "0.2.4",
+  "version": "0.3.0-next.1",
   "description": "Material Design 3 for Root Native UI: the components, the themes and the dynamic color, in one package.",
   "private": false,
   "type": "module",
@@ -8,190 +8,238 @@
   "main": "dist/index.js",
   "module": "dist/index.js",
   "types": "dist/index.d.ts",
+  "react-native": "dist/index.js",
+  "source": "src/index.ts",
   "exports": {
     "./package.json": "./package.json",
     ".": {
       "types": "./dist/index.d.ts",
+      "react-native": "./dist/index.js",
       "default": "./dist/index.js"
     },
     "./typography": {
       "types": "./dist/typography/index.d.ts",
+      "react-native": "./dist/typography/index.js",
       "default": "./dist/typography/index.js"
     },
     "./layout": {
       "types": "./dist/layout/index.d.ts",
+      "react-native": "./dist/layout/index.js",
       "default": "./dist/layout/index.js"
     },
     "./button": {
       "types": "./dist/button/index.d.ts",
+      "react-native": "./dist/button/index.js",
       "default": "./dist/button/index.js"
     },
     "./button-group": {
       "types": "./dist/button-group/index.d.ts",
+      "react-native": "./dist/button-group/index.js",
       "default": "./dist/button-group/index.js"
     },
     "./split-button": {
       "types": "./dist/split-button/index.d.ts",
+      "react-native": "./dist/split-button/index.js",
       "default": "./dist/split-button/index.js"
     },
     "./icon-button": {
       "types": "./dist/icon-button/index.d.ts",
+      "react-native": "./dist/icon-button/index.js",
       "default": "./dist/icon-button/index.js"
     },
     "./icon": {
       "types": "./dist/icon/index.d.ts",
+      "react-native": "./dist/icon/index.js",
       "default": "./dist/icon/index.js"
     },
     "./appbar": {
       "types": "./dist/appbar/index.d.ts",
+      "react-native": "./dist/appbar/index.js",
       "default": "./dist/appbar/index.js"
     },
     "./bottom-app-bar": {
       "types": "./dist/bottom-app-bar/index.d.ts",
+      "react-native": "./dist/bottom-app-bar/index.js",
       "default": "./dist/bottom-app-bar/index.js"
     },
     "./toolbar": {
       "types": "./dist/toolbar/index.d.ts",
+      "react-native": "./dist/toolbar/index.js",
       "default": "./dist/toolbar/index.js"
     },
     "./card": {
       "types": "./dist/card/index.d.ts",
+      "react-native": "./dist/card/index.js",
       "default": "./dist/card/index.js"
     },
     "./chip": {
       "types": "./dist/chip/index.d.ts",
+      "react-native": "./dist/chip/index.js",
       "default": "./dist/chip/index.js"
     },
     "./checkbox": {
       "types": "./dist/checkbox/index.d.ts",
+      "react-native": "./dist/checkbox/index.js",
       "default": "./dist/checkbox/index.js"
     },
     "./radio": {
       "types": "./dist/radio/index.d.ts",
+      "react-native": "./dist/radio/index.js",
       "default": "./dist/radio/index.js"
     },
     "./switch": {
       "types": "./dist/switch/index.d.ts",
+      "react-native": "./dist/switch/index.js",
       "default": "./dist/switch/index.js"
     },
     "./text-field": {
       "types": "./dist/text-field/index.d.ts",
+      "react-native": "./dist/text-field/index.js",
       "default": "./dist/text-field/index.js"
     },
     "./search-bar": {
       "types": "./dist/search-bar/index.d.ts",
+      "react-native": "./dist/search-bar/index.js",
       "default": "./dist/search-bar/index.js"
     },
     "./search-view": {
       "types": "./dist/search-view/index.d.ts",
+      "react-native": "./dist/search-view/index.js",
       "default": "./dist/search-view/index.js"
     },
     "./dialog": {
       "types": "./dist/dialog/index.d.ts",
+      "react-native": "./dist/dialog/index.js",
       "default": "./dist/dialog/index.js"
     },
     "./bottom-sheet": {
       "types": "./dist/bottom-sheet/index.d.ts",
+      "react-native": "./dist/bottom-sheet/index.js",
       "default": "./dist/bottom-sheet/index.js"
     },
     "./side-sheet": {
       "types": "./dist/side-sheet/index.d.ts",
+      "react-native": "./dist/side-sheet/index.js",
       "default": "./dist/side-sheet/index.js"
     },
     "./divider": {
       "types": "./dist/divider/index.d.ts",
+      "react-native": "./dist/divider/index.js",
       "default": "./dist/divider/index.js"
     },
     "./menu": {
       "types": "./dist/menu/index.d.ts",
+      "react-native": "./dist/menu/index.js",
       "default": "./dist/menu/index.js"
     },
     "./tooltip": {
       "types": "./dist/tooltip/index.d.ts",
+      "react-native": "./dist/tooltip/index.js",
       "default": "./dist/tooltip/index.js"
     },
     "./tabs": {
       "types": "./dist/tabs/index.d.ts",
+      "react-native": "./dist/tabs/index.js",
       "default": "./dist/tabs/index.js"
     },
     "./carousel": {
       "types": "./dist/carousel/index.d.ts",
+      "react-native": "./dist/carousel/index.js",
       "default": "./dist/carousel/index.js"
     },
     "./navigation-bar": {
       "types": "./dist/navigation-bar/index.d.ts",
+      "react-native": "./dist/navigation-bar/index.js",
       "default": "./dist/navigation-bar/index.js"
     },
     "./navigation-rail": {
       "types": "./dist/navigation-rail/index.d.ts",
+      "react-native": "./dist/navigation-rail/index.js",
       "default": "./dist/navigation-rail/index.js"
     },
     "./navigation-drawer": {
       "types": "./dist/navigation-drawer/index.d.ts",
+      "react-native": "./dist/navigation-drawer/index.js",
       "default": "./dist/navigation-drawer/index.js"
     },
     "./list": {
       "types": "./dist/list/index.d.ts",
+      "react-native": "./dist/list/index.js",
       "default": "./dist/list/index.js"
     },
     "./keyboard-avoiding-wrapper": {
       "types": "./dist/keyboard-avoiding-wrapper/index.d.ts",
+      "react-native": "./dist/keyboard-avoiding-wrapper/index.js",
       "default": "./dist/keyboard-avoiding-wrapper/index.js"
     },
     "./avatar": {
       "types": "./dist/avatar/index.d.ts",
+      "react-native": "./dist/avatar/index.js",
       "default": "./dist/avatar/index.js"
     },
     "./badge": {
       "types": "./dist/badge/index.d.ts",
+      "react-native": "./dist/badge/index.js",
       "default": "./dist/badge/index.js"
     },
     "./portal": {
       "types": "./dist/portal/index.d.ts",
+      "react-native": "./dist/portal/index.js",
       "default": "./dist/portal/index.js"
     },
     "./snackbar": {
       "types": "./dist/snackbar/index.d.ts",
+      "react-native": "./dist/snackbar/index.js",
       "default": "./dist/snackbar/index.js"
     },
     "./slider": {
       "types": "./dist/slider/index.d.ts",
+      "react-native": "./dist/slider/index.js",
       "default": "./dist/slider/index.js"
     },
     "./progress": {
       "types": "./dist/progress/index.d.ts",
+      "react-native": "./dist/progress/index.js",
       "default": "./dist/progress/index.js"
     },
     "./loading-indicator": {
       "types": "./dist/loading-indicator/index.d.ts",
+      "react-native": "./dist/loading-indicator/index.js",
       "default": "./dist/loading-indicator/index.js"
     },
     "./skeleton": {
       "types": "./dist/skeleton/index.d.ts",
+      "react-native": "./dist/skeleton/index.js",
       "default": "./dist/skeleton/index.js"
     },
     "./fab": {
       "types": "./dist/fab/index.d.ts",
+      "react-native": "./dist/fab/index.js",
       "default": "./dist/fab/index.js"
     },
     "./fab-menu": {
       "types": "./dist/fab-menu/index.d.ts",
+      "react-native": "./dist/fab-menu/index.js",
       "default": "./dist/fab-menu/index.js"
     },
     "./mdi": {
       "types": "./dist/mdi/index.d.ts",
+      "react-native": "./dist/mdi/index.js",
       "default": "./dist/mdi/index.js"
     },
     "./theme": {
       "types": "./dist/theme/index.d.ts",
+      "react-native": "./dist/theme/index.js",
       "default": "./dist/theme/index.js"
     },
     "./create-theme": {
       "types": "./dist/create-theme/index.d.ts",
+      "react-native": "./dist/create-theme/index.js",
       "default": "./dist/create-theme/index.js"
     },
     "./dynamic-color": {
       "types": "./dist/dynamic-color/index.d.ts",
+      "react-native": "./dist/dynamic-color/index.native.js",
       "default": "./dist/dynamic-color/index.js"
     }
   },
@@ -361,14 +409,59 @@
     "web"
   ],
   "scripts": {
-    "build": "node build.mjs",
-    "sync": "node build.mjs --sync",
-    "lint": "eslint build.mjs --max-warnings 0"
+    "build": "NODE_OPTIONS=--max-old-space-size=8192 tsup",
+    "typecheck": "tsc --noEmit",
+    "test": "jest --passWithNoTests",
+    "lint": "eslint . --max-warnings 0"
   },
   "peerDependencies": {
-    "@rootnative/components": "~0.2.4"
+    "@expo/ui": "^57.0.0 || ^58.0.0 || ^59.0.0",
+    "@react-native-vector-icons/material-design-icons": ">=13.0.0",
+    "@rootnative/core": "~0.3.0-next.1",
+    "@rootnative/inertia": "~0.1.0",
+    "expo": "^57.0.0 || ^58.0.0 || ^59.0.0",
+    "react": "~19.2.3 || >=19.3.0 <20.0.0",
+    "react-native": "~0.86.0 || ~0.88.0 || ~0.89.0",
+    "react-native-reanimated": "~4.5.0 || ~4.7.0 || ~4.8.0",
+    "react-native-safe-area-context": ">=4.0.0",
+    "react-native-svg": ">=15.0.0",
+    "react-native-worklets": "~0.10.0 || ~0.13.0 || ~0.14.0"
+  },
+  "peerDependenciesMeta": {
+    "@expo/ui": {
+      "optional": true
+    },
+    "@react-native-vector-icons/material-design-icons": {
+      "optional": true
+    },
+    "expo": {
+      "optional": true
+    }
   },
   "devDependencies": {
-    "@rootnative/components": "workspace:*"
+    "@expo/ui": "~58.1.1",
+    "@material/material-color-utilities": "^0.4.0",
+    "@react-native-vector-icons/material-design-icons": "^13.1.5",
+    "@react-native/babel-preset": "^0.88.2",
+    "@react-native/jest-preset": "^0.88.2",
+    "@rootnative/core": "workspace:*",
+    "@rootnative/inertia": "0.1.0",
+    "@rootnative/utils": "workspace:*",
+    "@testing-library/react": "^16.3.3",
+    "@testing-library/react-native": "^13.3.3",
+    "@types/jest": "^29.5.14",
+    "@types/react": "^19.3.3",
+    "expo": "~58.1.2",
+    "jest": "^29.7.0",
+    "jest-environment-jsdom": "^29.7.0",
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
+    "react-native": "0.88.2",
+    "react-native-reanimated": "4.7.1",
+    "react-native-web": "^0.21.4",
+    "react-native-worklets": "0.13.0",
+    "react-test-renderer": "19.3.0",
+    "tsup": "^9.0.0",
+    "typescript": "^5.9.3"
   }
 }

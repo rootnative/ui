@@ -37,16 +37,13 @@ const PACKAGES: PackageSpec[] = [
     dir: 'packages/core',
     entries: {
       '.': 'dist/index.d.mts',
-      './create-theme': 'dist/create-theme/index.d.mts',
       './static-export': 'dist/static-export/index.d.mts',
       './portal': 'dist/portal/index.d.mts',
-      './material': 'dist/material/index.d.mts',
-      './material/create-theme': 'dist/material/create-theme/index.d.mts',
     },
   },
   {
-    name: '@rootnative/components',
-    dir: 'packages/components',
+    name: '@rootnative/material3',
+    dir: 'packages/material3',
     entries: {
       '.': 'dist/index.d.ts',
       './theme': 'dist/theme/index.d.ts',
@@ -57,11 +54,6 @@ const PACKAGES: PackageSpec[] = [
   {
     name: '@rootnative/icons',
     dir: 'packages/icons',
-    entries: { '.': 'dist/index.d.mts' },
-  },
-  {
-    name: '@rootnative/dynamic-color',
-    dir: 'packages/dynamic-color',
     entries: { '.': 'dist/index.d.mts' },
   },
 ]

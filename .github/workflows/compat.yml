@@ -16,6 +16,7 @@ on:
   push:
     branches:
       - main
+      - next
       - 'release/**'
     paths:
       - 'packages/components/**'
@@ -69,18 +70,18 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      # components ships `dist` only — its react-native export condition points
+      # material3 ships `dist` only — its react-native export condition points
       # there — so the tarball must be built before it is packed.
       - name: Build
         run: pnpm run build
 
       # Pack from the package directory so the step does not depend on the
       # pnpm version: `pnpm --filter <pkg> pack` only exists in pnpm 10+.
-      - name: Pack components
-        working-directory: packages/components
+      - name: Pack material3
+        working-directory: packages/material3
         run: pnpm pack --pack-destination ../../pack
 
-      # core releases with components, and the matrix installs every tarball
+      # core releases with material3, and the matrix installs every tarball
       # of the artifact. Without core here the cell takes the last core
       # release from the registry, which can declare the previous SDK band.
       - name: Pack core
@@ -88,15 +89,15 @@ jobs:
         run: pnpm pack --pack-destination ../../pack
 
       # The matrix bundles only the `package` that it gets, so a cell checks the
-      # peer range of material3 and not its re-exports.
-      - name: Pack material3
-        working-directory: packages/material3
+      # peer range of components and not its re-exports.
+      - name: Pack components
+        working-directory: packages/components
         run: pnpm pack --pack-destination ../../pack
 
       - name: Upload candidate
         uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5.0.0
         with:
-          name: candidate-components
+          name: candidate-material3
           path: pack/*.tgz
           if-no-files-found: error
           retention-days: 1
@@ -109,8 +110,8 @@ jobs:
       # A release branch names the cells of its line in `fixtures` here, and
       # in the compat job of the release workflow, when it is cut. With no
       # `fixtures`, the matrix runs the cells of main.
-      package: '@rootnative/components'
-      tarball-artifact: candidate-components
+      package: '@rootnative/material3'
+      tarball-artifact: candidate-material3
       # Enforced. Each range names the runtime of each supported Expo SDK,
       # with one part for each SDK, so it admits no combination that npm
       # would reject.

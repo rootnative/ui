@@ -1,6 +1,5 @@
 import { defineTheme } from '../theme/defineTheme'
-import { lightTheme } from '../theme/light'
-import type { BaseTheme, MaterialTheme, TypographyToken } from '../theme/types'
+import type { BaseTheme, TypographyToken } from '../theme/types'
 
 const body: TypographyToken = {
   fontFamily: 'Inter',
@@ -12,8 +11,8 @@ const body: TypographyToken = {
 
 /**
  * The type check reads this file, so each call below is also a type test of
- * the contract: `BaseTheme` needs `colors` and `typography` and no MD3 group,
- * and `MaterialTheme` needs the MD3 groups.
+ * the contract: `BaseTheme` needs `colors` and `typography`, and no group of a
+ * design system.
  */
 describe('defineTheme', () => {
   it('takes a theme with only colors and typography', () => {
@@ -39,27 +38,9 @@ describe('defineTheme', () => {
     expect(control).toBe(8)
   })
 
-  it('takes the MD3 theme with tokens beside it', () => {
-    interface AppTheme extends MaterialTheme {
-      status: { success: string }
-    }
-    const theme = defineTheme<AppTheme>({
-      ...lightTheme,
-      status: { success: '#388E3C' },
-    })
-    expect(theme.shape.cornerFull).toBe(lightTheme.shape.cornerFull)
-  })
-
-  it('requires the MD3 groups on the MD3 theme', () => {
-    const withoutMotion = { ...lightTheme, motion: undefined }
-    // @ts-expect-error `motion` is required on `MaterialTheme`
-    const theme: MaterialTheme = withoutMotion
-    expect(theme.motion).toBeUndefined()
-  })
-
-  it('has no MD3 group on the base theme', () => {
+  it('has no other group on the base theme', () => {
     const base: BaseTheme = { colors: {}, typography: {} }
-    // The index signature gives `unknown`, not `Shape`.
+    // The index signature gives `unknown`.
     const shape: unknown = base.shape
     expect(shape).toBeUndefined()
     // @ts-expect-error `shape` is not a known group of `BaseTheme`

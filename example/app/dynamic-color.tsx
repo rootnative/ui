@@ -15,7 +15,12 @@ import {
   isDynamicColorAvailable,
   useDynamicTheme,
 } from '@rootnative/material3/dynamic-color'
-import { darkTheme, lightTheme, type Colors } from '@rootnative/material3/theme'
+import {
+  darkTheme,
+  lightTheme,
+  type Colors,
+  type MaterialTheme,
+} from '@rootnative/material3/theme'
 import { useMemo, useState } from 'react'
 import { ScrollView, StyleSheet } from 'react-native'
 import { catalogMetadata } from '../src/metadata'
@@ -43,7 +48,7 @@ const SWATCHES: [Role, Role][] = [
 ]
 
 function Swatch({ role, onRole }: { role: Role; onRole: Role }) {
-  const { colors } = useTheme()
+  const { colors } = useTheme<MaterialTheme>()
   const boxStyle = useMemo(
     () => [
       styles.swatch,
@@ -65,7 +70,7 @@ function Swatch({ role, onRole }: { role: Role; onRole: Role }) {
 }
 
 function Preview() {
-  const { colors } = useTheme()
+  const { colors } = useTheme<MaterialTheme>()
   const [checked, setChecked] = useState(true)
   const surfaceStyle = useMemo(
     () => [styles.preview, { backgroundColor: colors.surface }],
@@ -108,7 +113,7 @@ export function generateMetadata() {
 }
 
 export default function DynamicColorScreen() {
-  const { colors } = useTheme()
+  const { colors } = useTheme<MaterialTheme>()
   const theme = useDynamicTheme(FALLBACK)
   const available = isDynamicColorAvailable()
   const noteStyle = useMemo(

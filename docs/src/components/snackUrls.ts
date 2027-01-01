@@ -5,7 +5,7 @@
  * release the moment one ships.
  */
 export interface SnackVersions {
-  components: string
+  material3: string
   core: string
   inertia: string
   sdk: string
@@ -137,14 +137,6 @@ export {
   },
 ]
 
-/**
- * `@rootnative/material3` only re-exports `@rootnative/components`. Snack makes
- * a bundle of each package, so a Snack imports the package with the code.
- */
-const SNACK_PACKAGES: Record<string, string> = {
-  '@rootnative/material3': '@rootnative/components',
-}
-
 /** Removes the indent a sample has from its place in the MDX file. */
 function dedent(code: string): string {
   const lines = code.replace(/^\n+|\s+$/g, '').split('\n')
@@ -165,12 +157,6 @@ function toSnackFiles(source: string): Record<string, SnackFile> {
     const localPath = `'./${local.file.replace(/\.js$/, '')}'`
     for (const text of quoted) app = app.split(text).join(localPath)
     files[local.file] = { type: 'CODE', contents: local.contents }
-  }
-
-  for (const [name, target] of Object.entries(SNACK_PACKAGES)) {
-    for (const quote of ["'", '"']) {
-      app = app.split(quote + name + quote).join(quote + target + quote)
-    }
   }
 
   return {
@@ -211,7 +197,7 @@ export function buildSnackUrls({
   const source = dedent(code)
 
   const allDependencies = [
-    `@rootnative/components@${versions.components}`,
+    `@rootnative/material3@${versions.material3}`,
     `@rootnative/core@${versions.core}`,
     // Required peer of both packages above — Snack resolves from npm and
     // will not pull it in on its own.
