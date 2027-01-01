@@ -11,7 +11,7 @@ function warnDefaultTheme(): void {
       '`ThemeProvider` above it has a `theme`. Pass `theme` to ' +
       '`ThemeProvider`, for example the `lightTheme` of Material Design 3. ' +
       'Run `npx rootnative@latest doctor` to find the import for your ' +
-      'project. The guide: https://rootnative.org/ui/upgrade-0-3/',
+      'project. See https://rootnative.org/ui/theming/#themeprovider',
   )
 }
 

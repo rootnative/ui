@@ -9,7 +9,7 @@ type Theme = ComponentProps<typeof ThemeProvider>['theme']
 /** What a bundler gives for a name that core no longer exports. */
 const moved = undefined as unknown as typeof lightTheme
 
-const GUIDE = 'https://rootnative.org/ui/upgrade-0-3/'
+const GUIDE = 'https://rootnative.org/ui/upgrade-0-3/#change-the-theme-imports'
 
 let warnSpy: jest.SpyInstance
 let errorSpy: jest.SpyInstance

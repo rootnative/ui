@@ -7,7 +7,7 @@ const HOW_TO_FIX =
   'names come from `@rootnative/material3/theme`. An import of one from ' +
   '`@rootnative/core` gives `undefined`. Run `npx rootnative@latest doctor` ' +
   'to list each old import. The guide: ' +
-  'https://rootnative.org/ui/upgrade-0-3/'
+  'https://rootnative.org/ui/upgrade-0-3/#change-the-theme-imports'
 
 export function missingPairTheme(scheme: 'light' | 'dark'): Error {
   return new Error(
