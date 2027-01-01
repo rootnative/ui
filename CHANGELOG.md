@@ -10,6 +10,72 @@ Versions follow modified semver: a breaking change bumps the middle digit
 When a release deprecates a name, your editor marks it. A deprecated
 function or object also prints one warning in development mode.
 
+## 0.3.1 — 2027-01-02
+
+**With this release, you register the type of your theme one time, and
+`useTheme()` needs no type at each call. The new `doctor --fix` makes most
+changes of an update to `0.3.x` for you.** No breaking changes. The
+`@rootnative/core` peer of `material3` and `icons` is now `~0.3.1`, so update
+the packages together:
+
+```bash
+npm install @rootnative/core@~0.3.1 @rootnative/material3@~0.3.1
+```
+
+If you use `@rootnative/icons` or `@rootnative/components`, add them with
+`@~0.3.1` too. If you copy the components with the CLI, run
+`npx rootnative@latest upgrade --all` instead. It replaces the copied files, so
+commit your own changes to them first.
+
+- **New: `Register` in `@rootnative/core`, for the type of your theme.** Add a
+  `theme` key to it in one file of your app, for example `rootnative.d.ts`:
+
+  ```ts
+  import type { MaterialTheme } from '@rootnative/material3/theme'
+
+  declare module '@rootnative/core' {
+    interface Register {
+      theme: MaterialTheme
+    }
+  }
+  ```
+
+  Then `useTheme()` with no type parameter returns that type in each file. A
+  type parameter still wins, and without a registration `useTheme()` returns
+  `BaseTheme` as before. `RegisteredTheme` is the type that the app registered.
+  See
+  [Register the type of your theme](https://rootnative.org/ui/theming/#register-the-type-of-your-theme).
+
+- **New: the templates of `rootnative create` register the theme type.** A new
+  project has a `rootnative.d.ts`, and its screens call `useTheme()` with no type.
+  Write `npx rootnative@latest create`: an older CLI doesn't copy the file.
+
+- **New: `doctor --fix` makes the changes of an update to `0.3.x`.** It
+  changes each import of a name that moved to `@rootnative/material3`, and each
+  import from `@rootnative/components` after you uninstall that package. It
+  also adds `rootnative.d.ts`. Commit your work first, and read the changes
+  with `git diff`. It adds no `theme` to a `ThemeProvider`, and it leaves a
+  copied component to `upgrade --all`:
+
+  ```bash
+  npx rootnative@latest doctor --fix
+  ```
+
+- **Changed: `doctor` counts the `useTheme()` calls with no type, and prints
+  the one file that registers the type.** Before, it listed each call and told
+  you to write the type there. An app that registers its type gets no such
+  line, and the total has only the lines that you must change.
+
+- **Changed: `doctor` finds a moved name that your code reads from a namespace
+  import,** such as `core.lightTheme` after `import * as core from
+  '@rootnative/core'`. Before, it passed while the type check failed. For a
+  `ThemeProvider` with no `theme`, it now says that the old default was the
+  light theme.
+
+- **New: the notes for AI tools name `doctor --fix`.** The `CLAUDE.md` of a new
+  project, the pointer of `rootnative init` and `llms.txt` tell an agent to run
+  it after an update, and then the type check.
+
 ## 0.3.0 — 2027-01-01
 
 **Everything for Material Design 3 is now in one package,
