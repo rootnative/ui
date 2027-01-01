@@ -48,7 +48,14 @@ const interFontFaces = ['latin', 'latin-ext']
 // same tab.
 const demoLink = { href: '/demo/', target: '_top' }
 
+// deploy-web.yml builds the docs of this line from the branch
+// `release/<line>` and serves them at `<baseUrl><line>/`. Keep this value
+// equal to `ARCHIVED_LINE` in that workflow.
+const archivedLine = '0.2.x'
+
 const material3Pkg = readWorkspacePackage('material3')
+
+const currentLine = `${material3Pkg.version.split('.').slice(0, 2).join('.')}.x`
 
 // Snack encodes dependencies as a comma-separated `name@spec` list, so every
 // spec has to be a single whitespace-free token. Take the lowest version the
@@ -239,6 +246,21 @@ const config: Config = {
           to: '/cli',
           label: 'CLI',
           position: 'left',
+        },
+        {
+          type: 'dropdown',
+          label: currentLine,
+          position: 'right',
+          items: [
+            { label: currentLine, to: '/' },
+            // A full address: a relative one gets the `baseUrl` of the site that
+            // renders it, and the archive of this line has another one.
+            {
+              label: archivedLine,
+              href: `https://rootnative.org${baseUrl}${archivedLine}/`,
+              target: '_top',
+            },
+          ],
         },
         {
           ...demoLink,

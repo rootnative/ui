@@ -30,6 +30,9 @@ concurrency:
   group: pages
   cancel-in-progress: true
 
+env:
+  ARCHIVED_LINE: 0.2.x
+
 # Two jobs, as in the Pages example of GitHub. In one job, the deploy step asked
 # for the artifact about 2 seconds after the upload, and GitHub sometimes listed
 # none ("Found 0 artifact(s)"), so the deploy failed after a good build. The
@@ -68,6 +71,54 @@ jobs:
         run: |
           mkdir -p _site
           cp -r docs/build/. _site/
+
+      # The docs of the old line stay live at /ui/<line>/, built from the
+      # branch release/<line>. A build needs some minutes, so the cache holds
+      # the result until that branch or the archive config changes. After a
+      # docs fix on that branch, run this workflow by hand on main: a push
+      # there doesn't start it. Keep ARCHIVED_LINE equal to `archivedLine` in
+      # docs/docusaurus.config.ts.
+      - name: Find the commit of the archived line
+        id: archive
+        run: |
+          SHA="$(git ls-remote origin "refs/heads/release/$ARCHIVED_LINE" | cut -f1)"
+          if [ -z "$SHA" ]; then
+            echo "::error::The branch release/$ARCHIVED_LINE doesn't exist. Without it, each page below /ui/$ARCHIVED_LINE/ goes offline."
+            exit 1
+          fi
+          echo "sha=$SHA" >> "$GITHUB_OUTPUT"
+
+      - name: Restore the archived docs
+        id: archive-cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: _archive
+          key: docs-archive-${{ env.ARCHIVED_LINE }}-${{ steps.archive.outputs.sha }}-${{ hashFiles('docs/docusaurus.archive.config.ts') }}
+
+      - name: Checkout the archived line
+        if: steps.archive-cache.outputs.cache-hit != 'true'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ steps.archive.outputs.sha }}
+          path: _archived-line
+
+      # `docusaurus build` and not `docs:build`: the archive has no demo app.
+      - name: Build the archived docs
+        if: steps.archive-cache.outputs.cache-hit != 'true'
+        run: |
+          cp docs/docusaurus.archive.config.ts _archived-line/docs/
+          cd _archived-line
+          pnpm install --frozen-lockfile
+          pnpm run build
+          pnpm --filter @rootnative/docs exec docusaurus build \
+            --config docusaurus.archive.config.ts \
+            --out-dir "$GITHUB_WORKSPACE/_archive"
+
+      - name: Add the archived docs
+        run: |
+          test -f _archive/index.html
+          mkdir -p "_site/$ARCHIVED_LINE"
+          cp -r _archive/. "_site/$ARCHIVED_LINE/"
 
       - name: Add SPA fallback for demo routes
         run: |

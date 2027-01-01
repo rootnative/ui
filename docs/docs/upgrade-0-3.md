@@ -22,6 +22,9 @@ install. Without them, you get `0.3.0`:
 
 :::
 
+**Your app stays on `0.2.x` for now?** Its docs are at
+[rootnative.org/ui/0.2.x](https://rootnative.org/ui/0.2.x/).
+
 **Your app is on `0.1.x`?** Read the
 [breaking changes of `0.2.0`](https://github.com/rootnative/ui/blob/main/CHANGELOG.md)
 too. They change two sizes of `FAB`, and they need `@rootnative/inertia` `0.1.x`.
