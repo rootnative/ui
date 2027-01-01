@@ -1,10 +1,9 @@
 import { useTheme } from '@rootnative/core'
 import { Box, Column, Typography, Card } from '@rootnative/material3'
-import type { MaterialTheme } from '@rootnative/material3/theme'
 import { StyleSheet } from 'react-native'
 
 export default function HomeScreen() {
-  const theme = useTheme<MaterialTheme>()
+  const theme = useTheme()
 
   return (
     <Box
