@@ -77,20 +77,47 @@ function coreNamesIn(source: string): Set<string> {
   return names
 }
 
-/** Each import in `source` of a name that moved to `@rootnative/material3`. */
+const NAMESPACE_IMPORT_REGEX =
+  /^[ \t]*import\s+(?:type\s+)?\*\s+as\s+([\w$]+)\s+from\s*(['"])(@rootnative\/[\w/-]+)\2/gm
+
+/**
+ * Each import in `source` of a name that moved to `@rootnative/material3`. For
+ * a namespace import (`import * as core`), the names are the moved ones that
+ * the code reads from the namespace.
+ */
 export function oldImportsIn(source: string, file: string): OldImport[] {
   const found: OldImport[] = []
+  const isOld = (name: string, from: string) =>
+    from !== CORE || OLD_THEME_NAMES.includes(name)
+  const lineAt = (index: number) => source.slice(0, index).split('\n').length
+
   for (const match of source.matchAll(NAMED_IMPORT_REGEX)) {
     const from = match[3] ?? ''
     if (from !== CORE && !OLD_MODULES.has(from)) continue
-    const names = importedNames(match[1] ?? '').filter(
-      (name) => from !== CORE || OLD_THEME_NAMES.includes(name),
+    const names = importedNames(match[1] ?? '').filter((name) =>
+      isOld(name, from),
     )
     if (names.length === 0) continue
-    const line = source.slice(0, match.index).split('\n').length
-    found.push({ file, line, names, from })
+    found.push({ file, line: lineAt(match.index), names, from })
   }
-  return found
+
+  const code = withoutComments(source)
+  for (const match of code.matchAll(NAMESPACE_IMPORT_REGEX)) {
+    const [, namespace = '', , from = ''] = match
+    if (from !== CORE && !OLD_MODULES.has(from)) continue
+    const uses = code.matchAll(
+      new RegExp(
+        `(?<![\\w$.])${namespace.replace(/\$/g, '\\$')}\\.([\\w$]+)`,
+        'g',
+      ),
+    )
+    const names = [...new Set([...uses].map((use) => use[1] ?? ''))]
+      .filter((name) => isOld(name, from))
+      .sort()
+    if (names.length === 0) continue
+    found.push({ file, line: lineAt(match.index), names, from })
+  }
+  return found.sort((a, b) => a.line - b.line)
 }
 
 /** Before 0.3.0, the components were in this package. */

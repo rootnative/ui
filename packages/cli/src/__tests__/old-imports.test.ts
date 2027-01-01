@@ -49,6 +49,44 @@ describe('OLD_THEME_NAMES', () => {
 })
 
 describe('oldImportsIn', () => {
+  it('finds the old names that the code reads from a namespace import', () => {
+    const source = [
+      "import * as core from '@rootnative/core'",
+      "import * as colors from '@rootnative/core/create-theme'",
+      '',
+      'core.lightTheme.colors.primary',
+      'core.useTheme()',
+      'core.defaultTopAppBarTokens',
+      'core.lightTheme',
+      '// core.darkTheme',
+      'score.applyRoundness',
+      "colors.createMaterialTheme('#000')",
+    ].join('\n')
+
+    expect(oldImportsIn(source, 'App.tsx')).toEqual([
+      {
+        file: 'App.tsx',
+        line: 1,
+        names: ['defaultTopAppBarTokens', 'lightTheme'],
+        from: '@rootnative/core',
+      },
+      {
+        file: 'App.tsx',
+        line: 2,
+        names: ['createMaterialTheme'],
+        from: '@rootnative/core/create-theme',
+      },
+    ])
+  })
+
+  it.each([
+    "import * as core from '@rootnative/core'\ncore.useTheme()",
+    "// import * as core from '@rootnative/core'\ncore.lightTheme",
+    "import * as theme from '@rootnative/material3/theme'\ntheme.lightTheme",
+  ])('finds no old name in %j', (source) => {
+    expect(oldImportsIn(source, 'App.tsx')).toEqual([])
+  })
+
   it('finds only the old names, with the line', () => {
     const source = [
       "import { View } from 'react-native'",

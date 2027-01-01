@@ -77,6 +77,7 @@ describe('ensureLlmDocsPointer', () => {
     )
     expect(LLM_DOCS_POINTER).toContain('node_modules/@rootnative/core/llms.txt')
     expect(LLM_DOCS_POINTER).toContain('https://rootnative.org/ui/llms.txt')
+    expect(LLM_DOCS_POINTER).toContain('npx rootnative@latest doctor --fix')
     expect(LLM_DOCS_POINTER).toContain(
       'https://rootnative.org/ui/llms-full.txt',
     )

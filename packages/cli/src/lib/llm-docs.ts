@@ -20,6 +20,8 @@ This project uses Root Native UI (\`@rootnative/*\`). LLM-optimized docs:
 - https://rootnative.org/ui/llms-full.txt — hosted complete API reference (latest release)
 
 Prefer the \`node_modules\` copies — they match the installed version exactly.
+
+After an update of the \`@rootnative/*\` packages, run \`npx rootnative@latest doctor --fix\`, and then the type check of the project. \`doctor\` lists each change that is left, with the file, the line and the code to write.
 `
 
 export type LlmDocsPointerResult = 'created' | 'appended' | 'already-present'

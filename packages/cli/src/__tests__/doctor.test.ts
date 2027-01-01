@@ -530,6 +530,7 @@ describe('doctor, the names that left core', () => {
     expect(failed).toBe(false)
     expect(text).toContain('[warn] `ThemeProvider` has no `theme`, so')
     expect(text).toContain('theme={lightTheme}')
+    expect(text).toContain('Before 0.3.0, the default was this light')
   })
 
   describe('with `--fix`', () => {

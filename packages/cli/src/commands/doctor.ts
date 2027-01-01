@@ -385,6 +385,9 @@ async function checkDefaultTheme(
     for (const line of filesWithLines(providers))
       console.log(`         ${line}`)
     console.log(`         Write: ${chalk.bold('theme={lightTheme}')}`)
+    console.log(
+      '         Before 0.3.0, the default was this light Material Design 3 theme, so the look stays the same',
+    )
   }
   if (types.length > 0) {
     names.push('MaterialTheme')
