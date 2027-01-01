@@ -1,6 +1,6 @@
 {
   "name": "@rootnative/core",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "The theme engine of Root Native UI, a React Native component library. It works with any design system.",
   "private": false,
   "sideEffects": false,

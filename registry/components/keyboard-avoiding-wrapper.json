@@ -10,7 +10,7 @@
   "utils": [],
   "componentDependencies": [],
   "dependencies": {
-    "@rootnative/core": "~0.3.0"
+    "@rootnative/core": "~0.3.1"
   },
   "optionalDependencies": {}
 }
