@@ -376,8 +376,11 @@ describe('doctor, the names that left core', () => {
     expect(text).toContain('[pass] No deprecated import')
     expect(text).toContain('App.tsx:2\n')
     expect(text).toContain('theme={lightTheme}')
-    expect(text).toContain('src/Home.tsx:2, 4\n')
-    expect(text).toContain('useTheme<MaterialTheme>()')
+    expect(text).toContain('has no type in 2 place(s) in 1 file(s)')
+    expect(text).toContain('rootnative.d.ts')
+    expect(text).toContain('interface Register {')
+    expect(text).toContain('theme: MaterialTheme')
+    expect(text).toContain('In total: 1 line(s) in 1 file(s)')
     expect(text).toContain(
       "'@rootnative/material3/theme': MaterialTheme, lightTheme",
     )
@@ -423,7 +426,7 @@ describe('doctor, the names that left core', () => {
     expect(text).toContain('`0.3.0` removes the default theme')
     expect(text).toContain('`0.3.0` returns `BaseTheme` there')
     expect(text).toContain(
-      'In total: 4 line(s) in 3 file(s), to change after the update to 0.3.0',
+      'In total: 3 line(s) in 2 file(s), to change after the update to 0.3.0',
     )
   })
 
@@ -483,8 +486,31 @@ describe('doctor, the names that left core', () => {
 
     expect(failed).toBe(false)
     expect(text).toContain('[pass] No import of a removed name')
-    expect(text).toContain('[info] `useTheme()` has no type')
-    expect(text).toContain('App.tsx:3\n')
+    expect(text).toContain(
+      '[info] `useTheme()` has no type in 1 place(s) in 1 file(s)',
+    )
+    expect(text).not.toContain('In total')
+  })
+
+  it('leaves out `useTheme()` with no type when the app registers its theme type', async () => {
+    await project(['@rootnative/material3'], [SVG, SAFE_AREA])
+    await coreWithout()
+    await write(
+      'App.tsx',
+      "import { ThemeProvider, useTheme } from '@rootnative/core'\n" +
+        "import { lightTheme } from '@rootnative/material3/theme'\n" +
+        '<ThemeProvider theme={lightTheme}>{useTheme().colors.primary}',
+    )
+    await write(
+      'rootnative.d.ts',
+      "import type { MaterialTheme } from '@rootnative/material3/theme'\n" +
+        "declare module '@rootnative/core' {\n" +
+        '  interface Register {\n    theme: MaterialTheme\n  }\n}\n',
+    )
+    const { text, failed } = await run()
+
+    expect(failed).toBe(false)
+    expect(text).not.toContain('has no type')
   })
 
   it('warns about a provider with no theme when the app reads it', async () => {

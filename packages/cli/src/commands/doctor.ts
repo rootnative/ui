@@ -249,9 +249,15 @@ async function checkOldImports(context: OldNamesContext): Promise<number> {
   const ownDefaults = defaults.filter(
     ({ file, kind }) => !isCopied(file) && (kind === 'type' || readsTheme),
   )
+  // One registration file gives the calls with no type their type, so they
+  // aren't lines to change.
   const total = (own: ImportPlace[]) =>
     printTotal(
-      [...(brokenPackage ? componentImports : []), ...own, ...ownDefaults],
+      [
+        ...(brokenPackage ? componentImports : []),
+        ...own,
+        ...ownDefaults.filter(({ kind }) => kind === 'provider'),
+      ],
       oldNames,
     )
   if (found.length === 0) {
@@ -339,6 +345,18 @@ function filesWithLines(uses: ImportPlace[]): string[] {
   return [...lines].map(([file, at]) => `${file}:${at.join(', ')}`)
 }
 
+// Not `theme.d.ts`: TypeScript ignores a `.d.ts` file next to a `.ts` file with
+// the same name, and many apps have a `theme.ts`.
+const THEME_REGISTRATION_FILE = 'rootnative.d.ts'
+
+const THEME_REGISTRATION = [
+  "declare module '@rootnative/core' {",
+  '  interface Register {',
+  '    theme: MaterialTheme',
+  '  }',
+  '}',
+]
+
 /**
  * Core 0.3.0 has no Material Design 3 defaults: the theme of a `ThemeProvider`
  * with no `theme`, and the type of a `useTheme()` with no type.
@@ -367,16 +385,24 @@ async function checkDefaultTheme(
   }
   if (types.length > 0) {
     names.push('MaterialTheme')
+    const files = new Set(types.map(({ file }) => file)).size
+    const where = `in ${types.length} place(s) in ${files} file(s)`
     // With 0.3.0, `useTheme()` with no type is right for an app that reads no
     // MD3 token, so it's no warning there.
     logCheck(
       statusOf(oldNames, 'info'),
       isRemoved
-        ? '`useTheme()` has no type, so it returns `BaseTheme`. For an MD3 theme, give it the type:'
-        : `\`useTheme()\` has no type. ${LATER[oldNames]} returns \`BaseTheme\` there, not \`MaterialTheme\`:`,
+        ? `\`useTheme()\` has no type ${where}, so it returns \`BaseTheme\`. For an MD3 theme, register the type one time:`
+        : `\`useTheme()\` has no type ${where}. ${LATER[oldNames]} returns \`BaseTheme\` there, not \`MaterialTheme\`. Register the type one time:`,
     )
-    for (const line of filesWithLines(types)) console.log(`         ${line}`)
-    console.log(`         Write: ${chalk.bold('useTheme<MaterialTheme>()')}`)
+    console.log(
+      `         Add a file, for example ${chalk.bold(THEME_REGISTRATION_FILE)}, with:`,
+    )
+    for (const line of THEME_REGISTRATION)
+      console.log(`           ${chalk.bold(line)}`)
+    console.log(
+      `         It needs @rootnative/core 0.3.1 or later. With an older core, write ${chalk.bold('useTheme<MaterialTheme>()')} at each call.`,
+    )
   }
   if (names.length > 0)
     await printNewHomes([{ names, from: '@rootnative/core' }], context)

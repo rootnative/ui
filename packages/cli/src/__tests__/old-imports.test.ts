@@ -8,6 +8,7 @@ import {
   defaultThemeUsesIn,
   findOldImports,
   oldImportsIn,
+  registersThemeIn,
 } from '../lib/old-imports'
 
 const REPO = path.resolve(
@@ -191,4 +192,31 @@ describe('findOldImports', () => {
       })
     },
   )
+})
+
+describe('registersThemeIn', () => {
+  const registration = (body: string) =>
+    `declare module '@rootnative/core' {\n  interface Register {\n${body}\n  }\n}\n`
+
+  it('finds a `theme` key in the `Register` of core', () => {
+    expect(registersThemeIn(registration('    theme: MaterialTheme'))).toBe(
+      true,
+    )
+    expect(
+      registersThemeIn(
+        'declare module "@rootnative/core" { interface Register { theme: AppTheme } }',
+      ),
+    ).toBe(true)
+  })
+
+  it('finds none in other code', () => {
+    expect(registersThemeIn(registration('    other: string'))).toBe(false)
+    expect(registersThemeIn(`// ${registration('theme: X')}`)).toBe(false)
+    expect(
+      registersThemeIn(
+        "declare module 'other' { interface Register { theme: X } }",
+      ),
+    ).toBe(false)
+    expect(registersThemeIn('interface Register { theme: X }')).toBe(false)
+  })
 })

@@ -195,9 +195,21 @@ export function defaultThemeUsesIn(
   return found
 }
 
+const THEME_REGISTRATION_REGEX =
+  /declare\s+module\s+['"]@rootnative\/core['"]\s*\{[\s\S]*?\binterface\s+Register\s*\{[^}]*\btheme\s*:/
+
+/**
+ * True when `source` registers the theme type of the app in the `Register`
+ * interface of core. Each `useTheme()` with no type then returns that type.
+ */
+export function registersThemeIn(source: string): boolean {
+  return THEME_REGISTRATION_REGEX.test(withoutComments(source))
+}
+
 /**
  * What core 0.3.0 breaks in the source files of a project: the old imports, and
- * the uses of the default theme.
+ * the uses of the default theme. It leaves out each `useTheme()` with no type
+ * when a file registers the theme type of the app.
  */
 export async function findOldImports(cwd: string): Promise<{
   imports: OldImport[]
@@ -210,6 +222,7 @@ export async function findOldImports(cwd: string): Promise<{
   const defaults: DefaultThemeUse[] = []
   const themeReaders: string[] = []
   const componentImports: ImportPlace[] = []
+  let registersTheme = false
 
   async function scan(dir: string): Promise<void> {
     const entries = await fs.readdir(dir, { withFileTypes: true })
@@ -226,10 +239,19 @@ export async function findOldImports(cwd: string): Promise<{
         defaults.push(...defaultThemeUsesIn(source, file))
         if (coreNamesIn(source).has('useTheme')) themeReaders.push(file)
         componentImports.push(...componentImportsIn(source, file))
+        registersTheme ||= registersThemeIn(source)
       }
     }
   }
 
   await scan(cwd)
-  return { imports, defaults, themeReaders, componentImports }
+  // A registered theme type gives each `useTheme()` with no type that type.
+  return {
+    imports,
+    defaults: registersTheme
+      ? defaults.filter(({ kind }) => kind !== 'type')
+      : defaults,
+    themeReaders,
+    componentImports,
+  }
 }
