@@ -134,7 +134,7 @@ describe('templateFiles', () => {
         'App.tsx',
         'metro.config.js',
         'CLAUDE.md',
-        'theme.d.ts',
+        'rootnative.d.ts',
         'assets/icon.png',
       ]),
     )
@@ -143,7 +143,7 @@ describe('templateFiles', () => {
         'app/_layout.tsx',
         'app/index.tsx',
         'metro.config.js',
-        'theme.d.ts',
+        'rootnative.d.ts',
       ]),
     )
   })

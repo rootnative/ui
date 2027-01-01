@@ -154,7 +154,7 @@ which has only `colors` and `typography`. So TypeScript reports an error on
 `theme.spacing.md`.
 
 Register the type of your theme one time, and no call changes. Add a file to
-your app, for example `theme.d.ts` next to `tsconfig.json`:
+your app, for example `rootnative.d.ts` next to `tsconfig.json`:
 
 ```ts
 import type { MaterialTheme } from '@rootnative/material3/theme'
@@ -165,6 +165,9 @@ declare module '@rootnative/core' {
   }
 }
 ```
+
+Give the file a name that no `.ts` file next to it has. TypeScript ignores
+`theme.d.ts` when the folder has a `theme.ts`, and it prints no message.
 
 This needs `@rootnative/core` `0.3.1` or later. You can also pass the type at a
 call:

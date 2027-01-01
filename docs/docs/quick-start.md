@@ -61,7 +61,7 @@ my-app/
 ├── metro.config.js       # Sets the web runtime
 ├── package.json
 ├── tsconfig.json
-├── theme.d.ts            # The theme type that useTheme() returns
+├── rootnative.d.ts       # The theme type that useTheme() returns
 ├── README.md
 ├── CLAUDE.md             # Points AI agents at the Root Native LLM docs
 └── .gitignore

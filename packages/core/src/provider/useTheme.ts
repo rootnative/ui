@@ -42,7 +42,7 @@ export type RegisteredTheme = ThemeOf<Register>
  * and prints one warning in development when your code reads that theme.
  *
  * @example
- * // One time in the app, for example in `theme.d.ts`
+ * // One time in the app, for example in `rootnative.d.ts`
  * import type { MaterialTheme } from '@rootnative/material3/theme'
  *
  * declare module '@rootnative/core' {

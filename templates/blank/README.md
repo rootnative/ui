@@ -32,7 +32,7 @@ app.json              # Expo config
 metro.config.js       # Runs the web target on @rootnative/web
 package.json
 tsconfig.json
-theme.d.ts            # The theme type that useTheme() returns
+rootnative.d.ts       # The theme type that useTheme() returns
 CLAUDE.md             # Points AI agents at the Root Native LLM docs
 ```
 

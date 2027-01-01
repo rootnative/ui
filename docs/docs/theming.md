@@ -886,7 +886,7 @@ function MyComponent() {
 ### Register the type of your theme
 
 To leave the type out of each call, register it one time. Add a file to your
-app, for example `theme.d.ts` next to `tsconfig.json`:
+app, for example `rootnative.d.ts` next to `tsconfig.json`:
 
 ```ts
 import type { MaterialTheme } from '@rootnative/material3/theme'
@@ -897,6 +897,9 @@ declare module '@rootnative/core' {
   }
 }
 ```
+
+Give the file a name that no `.ts` file next to it has. TypeScript ignores
+`theme.d.ts` when the folder has a `theme.ts`, and it prints no message.
 
 Then `useTheme()` with no type returns `MaterialTheme` in each file:
 
