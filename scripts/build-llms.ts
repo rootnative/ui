@@ -3569,6 +3569,8 @@ Show available components with install status.
 
 Check project health: config validity, core installation, RN version, file integrity, peer deps, and imports of the MD3 names from \`@rootnative/core\` and \`@rootnative/dynamic-color\` (with the file, the line and the new import of each one, and the total of the lines and the files; a failure with core \`0.3.0\` or later, and a preview of the work with a core older than \`0.2.4\`). Fails for an import from \`@rootnative/components\` in a project that doesn't have that package. Lists each \`useTheme()\` with no type, and each \`ThemeProvider\` with no \`theme\` when the app calls \`useTheme\`.
 
+\`--fix\` writes the changes that the check of the MD3 names only lists: it changes each import of a moved name in the files of the app (and each import from \`@rootnative/components\` when the project doesn't have that package), and with \`@rootnative/core\` \`0.3.1\` or later it adds \`rootnative.d.ts\`, which registers the theme type. It changes no copied component, and it adds no \`theme\` to a \`ThemeProvider\`.
+
 Fails when the installed \`@rootnative/inertia\` is outside the range of the installed core, and prints the install command that fixes it.
 
 Fails when the installed \`@rootnative/core\`, \`@rootnative/material3\`, \`@rootnative/components\` and \`@rootnative/icons\` don't fit each other, for example after an update of only one of them. It prints the install command that puts them on one line.

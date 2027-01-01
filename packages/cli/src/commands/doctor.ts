@@ -9,6 +9,8 @@ import {
   getInstallCommand,
   getPeerInstallCommand,
 } from '../lib/detector'
+import { fixImports, themeRegistration } from '../lib/fix-imports'
+import type { HomeOf } from '../lib/fix-imports'
 import {
   fitsRange,
   INERTIA,
@@ -16,13 +18,14 @@ import {
   inertiaRangeOf,
 } from '../lib/inertia'
 import { logger } from '../lib/logger'
-import { findOldImports, OLD_COMPONENT_PACKAGE } from '../lib/old-imports'
+import { CORE, findOldImports, OLD_COMPONENT_PACKAGE } from '../lib/old-imports'
 import type {
   DefaultThemeUse,
   ImportPlace,
   OldImport,
 } from '../lib/old-imports'
 import { findVersionMismatch, sameLineSpec } from '../lib/package-versions'
+import { stripJsonComments } from '../lib/tsconfig-paths'
 import type { ProjectInfo, RootNativeConfig } from '../lib/types'
 import { getCliVersion } from '../lib/version'
 
@@ -435,11 +438,13 @@ async function listOldImports(
   await printNewHomes(own, context)
 }
 
-async function printNewHomes(
-  imports: Pick<OldImport, 'names' | 'from'>[],
-  context: OldNamesContext,
-): Promise<void> {
-  const { cwd, config, oldNames } = context
+/** Where each moved name is now, in this project. */
+async function resolveHomes({ cwd, config }: OldNamesContext): Promise<{
+  homeOf: HomeOf
+  /** The project takes the themes from a file of its own. */
+  usesThemeFile: boolean
+  hasThemeFile: boolean
+}> {
   const deps = getProjectDeps(cwd)
   const usesPackage = COMPONENT_PACKAGES.some((name) => name in deps)
   const themePath = config
@@ -448,7 +453,7 @@ async function printNewHomes(
   const hasThemeFile = themePath !== null && (await fs.pathExists(themePath))
   const usesThemeFile = config !== null && (hasThemeFile || !usesPackage)
 
-  const homeOf = (name: string, from: string): string => {
+  const homeOf: HomeOf = (name, from) => {
     if (from.endsWith('/dynamic-color'))
       return '@rootnative/material3/dynamic-color'
     // The theme file has no copy of the next two: the color engine is too big
@@ -459,6 +464,16 @@ async function printNewHomes(
       ? `${config.aliases.lib}/${THEME_MODULE}`
       : '@rootnative/material3/theme'
   }
+  return { homeOf, usesThemeFile, hasThemeFile }
+}
+
+async function printNewHomes(
+  imports: Pick<OldImport, 'names' | 'from'>[],
+  context: OldNamesContext,
+): Promise<void> {
+  const { cwd, oldNames } = context
+  const deps = getProjectDeps(cwd)
+  const { homeOf, usesThemeFile, hasThemeFile } = await resolveHomes(context)
 
   const homes = new Map<string, Set<string>>()
   for (const { names, from } of imports) {
@@ -496,7 +511,143 @@ async function printNewHomes(
   }
 }
 
-export async function doctorCommand(cwd: string): Promise<void> {
+const isPackageHome = (home: string): boolean =>
+  home.startsWith('@rootnative/material3')
+
+/** True when `include` of the tsconfig admits a `.d.ts` file at the root. */
+async function tsconfigReadsRootFiles(cwd: string): Promise<boolean> {
+  try {
+    const raw = await fs.readFile(path.join(cwd, 'tsconfig.json'), 'utf-8')
+    const { include } = JSON.parse(stripJsonComments(raw)) as {
+      include?: string[]
+    }
+    return (
+      !include ||
+      include.some((pattern) =>
+        /^(\.\/)?(\*\*\/)?\*(\.d)?(\.ts)?$/.test(pattern),
+      )
+    )
+  } catch {
+    return true
+  }
+}
+
+/**
+ * `doctor --fix`: writes the changes that the checks below only list. It
+ * changes the imports of the moved names in the files of the app, and adds the
+ * file that registers the theme type. It leaves a copied component to
+ * `upgrade --all`, and a `ThemeProvider` with no `theme` to the user.
+ */
+async function fixOldNames(context: OldNamesContext): Promise<void> {
+  const { cwd, config, oldNames, coreVersion } = context
+  if (oldNames === 'preview') {
+    logCheck(
+      'info',
+      '`--fix` changed nothing: the new imports need `@rootnative/core` 0.2.4 or later. Update the packages first',
+    )
+    return
+  }
+  const { imports, componentImports, defaults } = await findOldImports(cwd)
+  const isCopied = config ? await copiedFileTest(config, cwd) : () => false
+  const { homeOf, usesThemeFile, hasThemeFile } = await resolveHomes(context)
+  const deps = getProjectDeps(cwd)
+  const hasMaterial3 =
+    '@rootnative/material3' in deps ||
+    Boolean(getInstalledPackage(cwd, '@rootnative/material3'))
+  const hasComponents =
+    OLD_COMPONENT_PACKAGE in deps ||
+    Boolean(getInstalledPackage(cwd, OLD_COMPONENT_PACKAGE))
+
+  const own = imports.filter(({ file }) => !isCopied(file))
+  const homes = own.flatMap(({ names, from }) =>
+    names.map((name) => homeOf(name, from)),
+  )
+  // An import of a home that the project doesn't have breaks the app.
+  const missing =
+    homes.some(isPackageHome) && !hasMaterial3
+      ? '`@rootnative/material3` is not installed'
+      : homes.some((home) => !isPackageHome(home)) &&
+          usesThemeFile &&
+          !hasThemeFile
+        ? 'this project has no theme file yet'
+        : null
+  const moveComponents = !hasComponents && hasMaterial3
+  const files = new Set([
+    ...(missing ? [] : own.map(({ file }) => file)),
+    ...(moveComponents
+      ? componentImports
+          .map(({ file }) => file)
+          .filter((file) => !isCopied(file))
+      : []),
+  ])
+
+  const changed: string[] = []
+  for (const file of files) {
+    const full = path.join(cwd, file)
+    const source = await fs.readFile(full, 'utf-8')
+    const fixed = fixImports(source, {
+      homeOf,
+      moveNames: !missing,
+      moveComponents,
+    })
+    if (fixed === source) continue
+    await fs.writeFile(full, fixed)
+    changed.push(file)
+  }
+
+  const needsType = defaults.some(
+    ({ file, kind }) => kind === 'type' && !isCopied(file),
+  )
+  const registration = path.join(cwd, THEME_REGISTRATION_FILE)
+  let added = false
+  if (
+    needsType &&
+    semver.gte(coreVersion, '0.3.1-0') &&
+    !(await fs.pathExists(registration)) &&
+    !(await fs.pathExists(registration.replace(/\.d\.ts$/, '.ts')))
+  ) {
+    await fs.writeFile(
+      registration,
+      themeRegistration(homeOf('MaterialTheme', CORE)),
+    )
+    added = true
+  }
+
+  if (missing)
+    logCheck(
+      'info',
+      `\`--fix\` changed no import of a moved name: ${missing}. Run the command that the list below prints, then \`doctor --fix\` again`,
+    )
+  if (changed.length === 0 && !added) {
+    if (!missing) logCheck('info', '`--fix` found nothing to change')
+    return
+  }
+  logCheck(
+    'info',
+    `\`--fix\` changed ${changed.length} file(s)${added ? `, and added ${THEME_REGISTRATION_FILE}` : ''}:`,
+  )
+  for (const file of changed) console.log(`         ${file}`)
+  if (added) {
+    console.log(`         ${THEME_REGISTRATION_FILE}`)
+    if (!(await tsconfigReadsRootFiles(cwd)))
+      console.log(
+        `         Add ${chalk.bold(THEME_REGISTRATION_FILE)} to \`include\` in tsconfig.json`,
+      )
+  }
+  console.log(
+    `         Read the changes with ${chalk.bold('git diff')}. Then run your formatter and your linter`,
+  )
+}
+
+export interface DoctorOptions {
+  /** Write the changes that the checks only list. */
+  fix?: boolean
+}
+
+export async function doctorCommand(
+  cwd: string,
+  options: DoctorOptions = {},
+): Promise<void> {
   logger.break()
   console.log(chalk.bold('Root Native Doctor'))
   logger.break()
@@ -750,14 +901,11 @@ export async function doctorCommand(cwd: string): Promise<void> {
   }
 
   // 12. Name each import that core 0.3.0 breaks
-  if (oldNames)
-    issues += await checkOldImports({
-      cwd,
-      config,
-      project,
-      oldNames,
-      coreVersion,
-    })
+  if (oldNames) {
+    const context = { cwd, config, project, oldNames, coreVersion }
+    if (options.fix) await fixOldNames(context)
+    issues += await checkOldImports(context)
+  }
 
   // 13. Check for the theme import that an older CLI leaves
   if (config && (await hasUnresolvedTheme(config, cwd, copiedSource))) {

@@ -92,6 +92,19 @@ lists the two [defaults](#pass-a-theme-when-your-code-reads-it) that `0.3.0`
 removed. Its last line gives the total, so you know the size of the work. Run it
 before the update too: it gives the same lists for an app on an older version.
 
+After the update, `doctor` can make most of these changes for you:
+
+```bash
+npx rootnative@latest doctor --fix
+```
+
+It changes each import of a moved name, and it adds the file that
+[registers the type of your theme](#give-usetheme-a-type). After you uninstall
+`@rootnative/components`, it changes those imports too. Commit your work first,
+and read the changes with `git diff`. Then run your formatter and your linter:
+`--fix` can leave two imports from one module. It doesn't add a `theme` to a
+`ThemeProvider`, and it leaves a copied component to `upgrade --all`.
+
 ## Rename the component package
 
 Replace `@rootnative/components` with `@rootnative/material3` in each import. Each

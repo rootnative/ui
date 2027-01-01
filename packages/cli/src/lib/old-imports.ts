@@ -31,10 +31,10 @@ export interface OldImport {
   from: string
 }
 
-const CORE = '@rootnative/core'
+export const CORE = '@rootnative/core'
 
 /** Each name of these is an old one. The root of core has other names too. */
-const OLD_MODULES = new Set([
+export const OLD_MODULES = new Set([
   `${CORE}/create-theme`,
   // Internal: only a copied file has it, from a CLI that didn't know the theme
   // file.
@@ -129,7 +129,7 @@ export interface DefaultThemeUse {
 }
 
 /** Blanks each comment and keeps the line numbers. */
-function withoutComments(source: string): string {
+export function withoutComments(source: string): string {
   return source
     .replace(/\/\*[\s\S]*?\*\//g, (text) => text.replace(/[^\n]/g, ' '))
     .replace(/(?<!:)\/\/.*$/gm, (text) => ' '.repeat(text.length))

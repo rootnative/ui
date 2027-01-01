@@ -132,9 +132,14 @@ program
 program
   .command('doctor')
   .description('Check your project for issues')
-  .action(async () => {
+  .option(
+    '--fix',
+    'Change the imports of the moved names, and register the theme type',
+    false,
+  )
+  .action(async (options) => {
     try {
-      await doctorCommand(process.cwd())
+      await doctorCommand(process.cwd(), { fix: options.fix })
     } catch (error) {
       handleError(error)
     }

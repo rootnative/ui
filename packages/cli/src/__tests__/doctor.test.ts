@@ -3,6 +3,7 @@ import path from 'node:path'
 import fs from 'fs-extra'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { doctorCommand } from '../commands/doctor'
+import type { DoctorOptions } from '../commands/doctor'
 import { DEFAULT_CONFIG } from '../lib/config'
 import { getCliVersion } from '../lib/version'
 
@@ -41,8 +42,8 @@ async function copied(source: string) {
 }
 
 /** Runs doctor. Returns its lines, and whether it found an issue. */
-async function doctor() {
-  await doctorCommand(cwd)
+async function doctor(options?: DoctorOptions) {
+  await doctorCommand(cwd, options)
   const lines = vi.mocked(console.log).mock.calls.map((args) => args.join(' '))
   return { lines, failed: process.exitCode === 1 }
 }
@@ -529,6 +530,144 @@ describe('doctor, the names that left core', () => {
     expect(failed).toBe(false)
     expect(text).toContain('[warn] `ThemeProvider` has no `theme`, so')
     expect(text).toContain('theme={lightTheme}')
+  })
+
+  describe('with `--fix`', () => {
+    const read = (file: string) => fs.readFile(path.join(cwd, file), 'utf-8')
+    const fixed = async () => {
+      const { lines, failed } = await doctor({ fix: true })
+      return { text: lines.join('\n'), failed }
+    }
+    const USE = "import { useTheme } from '@rootnative/core'\nuseTheme()\n"
+
+    it('moves the imports, registers the theme type, and then passes', async () => {
+      await project(['@rootnative/material3'], [SVG, SAFE_AREA])
+      await coreWithout('0.3.1')
+      await write('src/theme.ts', OLD + CREATE)
+      await write('src/Home.tsx', USE)
+      const { text, failed } = await fixed()
+
+      expect(await read('src/theme.ts')).toBe(
+        "import { ThemeProvider } from '@rootnative/core'\n" +
+          "import { lightTheme } from '@rootnative/material3/theme'\n" +
+          "import { createMaterialTheme } from '@rootnative/material3/create-theme'\n",
+      )
+      expect(await read('rootnative.d.ts')).toContain(
+        "import type { MaterialTheme } from '@rootnative/material3/theme'",
+      )
+      expect(text).toContain('`--fix` changed 1 file(s), and added')
+      expect(text).toContain('         src/theme.ts\n')
+      expect(text).toContain('[pass] No import of a removed name')
+      expect(text).not.toContain('has no type')
+      expect(failed).toBe(false)
+    })
+
+    it('adds no registration with a core that has no `Register`', async () => {
+      await project(['@rootnative/material3'], [SVG, SAFE_AREA])
+      await coreWithout('0.3.0')
+      await write('src/Home.tsx', USE)
+      const { text } = await fixed()
+
+      expect(await fs.pathExists(path.join(cwd, 'rootnative.d.ts'))).toBe(false)
+      expect(text).toContain('`--fix` found nothing to change')
+      expect(text).toContain('has no type in 1 place(s)')
+    })
+
+    it('keeps a registration file that the project has', async () => {
+      await project(['@rootnative/material3'], [SVG, SAFE_AREA])
+      await coreWithout('0.3.1')
+      await write('src/Home.tsx', USE)
+      await write('rootnative.d.ts', '// mine\n')
+      await fixed()
+
+      expect(await read('rootnative.d.ts')).toBe('// mine\n')
+    })
+
+    it('names the tsconfig that leaves the new file out', async () => {
+      await project(['@rootnative/material3'], [SVG, SAFE_AREA])
+      await coreWithout('0.3.1')
+      await write('src/Home.tsx', USE)
+      await write('tsconfig.json', '{ "include": ["src"] }')
+
+      expect((await fixed()).text).toContain(
+        'Add rootnative.d.ts to `include` in tsconfig.json',
+      )
+    })
+
+    it('changes the package of the components in a project without it', async () => {
+      await project(['@rootnative/material3'], [SVG, SAFE_AREA])
+      await coreWithout()
+      await write(
+        'App.tsx',
+        "import { Button } from '@rootnative/components/button'\n",
+      )
+      const { failed } = await fixed()
+
+      expect(await read('App.tsx')).toBe(
+        "import { Button } from '@rootnative/material3/button'\n",
+      )
+      expect(failed).toBe(false)
+    })
+
+    it('leaves the imports of the components to a project with the package', async () => {
+      const source = "import { Button } from '@rootnative/components'\n"
+      await project(
+        ['@rootnative/components', '@rootnative/material3'],
+        [SVG, SAFE_AREA],
+      )
+      await coreWithout()
+      await write('App.tsx', source)
+      await fixed()
+
+      expect(await read('App.tsx')).toBe(source)
+    })
+
+    it('changes no import when the new package is not installed', async () => {
+      await project(['@rootnative/components'], [SVG, SAFE_AREA])
+      await coreWithout()
+      await write('App.tsx', OLD)
+      const { text, failed } = await fixed()
+
+      expect(await read('App.tsx')).toBe(OLD)
+      expect(text).toContain(
+        '`--fix` changed no import of a moved name: `@rootnative/material3` is not installed',
+      )
+      expect(failed).toBe(true)
+    })
+
+    it('changes nothing with a core that has only the old names', async () => {
+      await project(['@rootnative/components'], [SVG, SAFE_AREA])
+      await write('App.tsx', OLD)
+      const { text } = await fixed()
+
+      expect(await read('App.tsx')).toBe(OLD)
+      expect(text).toContain('`--fix` changed nothing')
+    })
+
+    it('leaves a copied component as it is', async () => {
+      await project(['@rootnative/material3'], [SVG, SAFE_AREA])
+      await coreWithout()
+      await copied(OLD)
+      await fixed()
+
+      expect(await read('src/components/ui/thing/Thing.tsx')).toBe(OLD)
+    })
+
+    it('takes the names from the theme file of a project that copies components', async () => {
+      await project([], [])
+      await coreWithout('0.3.1')
+      await copied('')
+      await write('src/lib/rootnative-theme.ts', '')
+      await write('src/App.tsx', OLD + USE)
+      await fixed()
+
+      expect(await read('src/App.tsx')).toContain(
+        "import { lightTheme } from '@/lib/rootnative-theme'\n",
+      )
+      expect(await read('rootnative.d.ts')).toContain(
+        "from '@/lib/rootnative-theme'",
+      )
+    })
   })
 
   describe('an import from @rootnative/components', () => {

@@ -259,9 +259,15 @@ function checkDoctorChecks(doc: string) {
     fail(check, 'cli.md has no `### `doctor`` section')
     return
   }
+  // The section also has the table of the flags, which is no check.
   const rows = section
     .split('\n')
-    .filter((row) => /^\|/.test(row) && !/^\|\s*-+/.test(row)).length
+    .filter(
+      (row) =>
+        /^\|/.test(row) &&
+        !/^\|\s*-+/.test(row) &&
+        !/^\|\s*(Flag\b|`-)/.test(row),
+    ).length
   const documented = Math.max(0, rows - 1) // minus the header row
 
   if (numbered === 0) {

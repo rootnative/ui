@@ -294,6 +294,21 @@ Finds common problems in your project.
 npx rootnative doctor
 ```
 
+**Options:**
+
+| Flag | Description |
+|------|-------------|
+| `--fix` | Change the imports of the moved names, and register the theme type |
+
+`doctor --fix` writes the changes that the "Moved names" check only lists, then
+it runs the checks. In the files of your app, it changes each import of a name
+that moved to `@rootnative/material3`, and each import from
+`@rootnative/components` when your project doesn't have that package. With
+`@rootnative/core` `0.3.1` or later, it adds `rootnative.d.ts`, which
+[registers the type of your theme](./theming.md#register-the-type-of-your-theme).
+It changes nothing in a copied component, and it adds no `theme` to a
+`ThemeProvider`. Commit your work first, and read the changes with `git diff`.
+
 The checks:
 
 | Check | Description | On failure |
@@ -309,7 +324,7 @@ The checks:
 | Package versions | `@rootnative/core`, `@rootnative/material3`, `@rootnative/components` and `@rootnative/icons` have versions that fit each other. A mismatch prints the install command that puts them on one line | fail |
 | Required peers | `react-native-svg` and `react-native-safe-area-context` are installed. Skipped when the project doesn't use `@rootnative/material3` and no component that you added imports them | fail |
 | Optional peers | `@react-native-vector-icons/material-design-icons` status (needed only by `mdiResolver`) | warn |
-| Moved names | No file imports a Material Design 3 name from `@rootnative/core`, or a name from `@rootnative/dynamic-color`. `0.3.0` removed them. No file imports from `@rootnative/components` when your project doesn't have that package. `doctor` prints the file, the line and the new import of each one. It also counts the `useTheme()` calls with no type, and prints the file that [registers the type of your theme](/theming#register-the-type-of-your-theme) one time. An app that registers its type gets no such line. It lists each `ThemeProvider` with no `theme` when your code calls `useTheme`. The last line gives the total of the lines and the files | fail for an import (warn with core `0.2.4`), warn or info for the rest. With an older core, each list is a preview of the work for `0.3.0`: info |
+| Moved names | No file imports a Material Design 3 name from `@rootnative/core`, or a name from `@rootnative/dynamic-color`. `0.3.0` removed them. No file imports from `@rootnative/components` when your project doesn't have that package. `doctor` prints the file, the line and the new import of each one. It also counts the `useTheme()` calls with no type, and prints the file that [registers the type of your theme](./theming.md#register-the-type-of-your-theme) one time. An app that registers its type gets no such line. It lists each `ThemeProvider` with no `theme` when your code calls `useTheme`. The last line gives the total of the lines and the files | fail for an import (warn with core `0.2.4`), warn or info for the rest. With an older core, each list is a preview of the work for `0.3.0`: info |
 | Old copies | No copied component imports `../theme`. An older version of the CLI leaves that import, and `doctor` prints the command that repairs it. Skipped without a config | fail |
 
 Only the `fail` rows count in the issue total of the summary line. The `info` rows never
