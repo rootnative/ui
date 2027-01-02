@@ -26,9 +26,10 @@ import {
   rangeForReactNative,
 } from '../lib/inertia'
 import { createSpinner, logger } from '../lib/logger'
-import { planMovesWithCore, specLike } from '../lib/package-versions'
+import { notesFor, planMovesWithCore, specLike } from '../lib/package-versions'
 import { resolveRegistryVersion } from '../lib/registry-version'
 import type { PackageManager } from '../lib/types'
+import { getCliVersion } from '../lib/version'
 import { updateCommand } from './update'
 
 const CORE = '@rootnative/core'
@@ -121,9 +122,9 @@ async function repinRegistryVersion(
   logger.success(`Registry pinned to ${chalk.bold(next.version)}`)
 }
 
-function logNewerLine(version: string): void {
+function logNewerLine(version: string, installed: string): void {
   logger.info(
-    `${chalk.bold(`v${version}`)} starts a newer line, with breaking changes. Read its CHANGELOG. Then run ${chalk.bold('rootnative upgrade --latest')} to move to it.`,
+    `${chalk.bold(`v${version}`)} starts a newer line, with breaking changes. Read ${chalk.bold(notesFor(installed, version))} first. Then run ${chalk.bold('rootnative upgrade --latest')} to move to it.`,
   )
 }
 
@@ -197,7 +198,7 @@ export async function upgradeCommand(
         ? `Already on the newest ${lineOf(installed.version)}.x version ${chalk.bold(`v${installed.version}`)}`
         : `Already on the latest version ${chalk.bold(`v${installed.version}`)}`,
     )
-    if (newerLine) logNewerLine(newerLine)
+    if (newerLine) logNewerLine(newerLine, installed.version)
     if (inertia && inertiaRange && !fitsRange(inertia.version, inertiaRange)) {
       const fix = getInstallCommand(
         options.packageManager ?? project.packageManager,
@@ -347,13 +348,13 @@ export async function upgradeCommand(
 
   if (newerLine) {
     logger.break()
-    logNewerLine(newerLine)
+    logNewerLine(newerLine, installed.version)
   }
 
   if (crossesLine) {
     logger.break()
     logger.warn(
-      `v${target.version} starts a new line, with breaking changes. Read its CHANGELOG before you go on.`,
+      `v${target.version} starts a new line, with breaking changes. Read ${chalk.bold(notesFor(installed.version, target.version))} before you go on.`,
     )
   }
 
@@ -471,8 +472,10 @@ export async function upgradeCommand(
   }
 
   if (crossesLine) {
+    // With the version: a bare `npx rootnative` can run an older CLI from the
+    // cache, which doesn't know the new line.
     logger.info(
-      `Run ${chalk.bold('npx rootnative doctor')} to find the code that the new line breaks.`,
+      `Run ${chalk.bold(`npx rootnative@${getCliVersion()} doctor`)} to find the code that the new line breaks.`,
     )
     logger.break()
   }

@@ -7,6 +7,7 @@ import { upgradeCommand } from '../commands/upgrade'
 import { DEFAULT_CONFIG } from '../lib/config'
 import type { PackageRelease } from '../lib/core-version'
 import { releaseForCore } from '../lib/package-versions'
+import { getCliVersion } from '../lib/version'
 
 vi.mock('execa', () => ({ execa: vi.fn(async () => ({})) }))
 vi.mock('../commands/update', () => ({ updateCommand: vi.fn() }))
@@ -125,7 +126,12 @@ describe('upgrade, in a project that installs the packages from npm', () => {
     expect(ran()).toEqual([
       'yarn add @rootnative/core@0.3.0 @rootnative/components@0.3.0 @rootnative/icons@0.3.0 @rootnative/material3@0.3.0',
     ])
-    expect(output.join('\n')).toContain('npx rootnative doctor')
+    expect(output.join('\n')).toContain(
+      `npx rootnative@${getCliVersion()} doctor`,
+    )
+    expect(output.join('\n')).toContain(
+      'Read https://rootnative.org/ui/upgrade-0-3/ before you go on',
+    )
   })
 
   it('moves the packages that an update of only core left behind', async () => {

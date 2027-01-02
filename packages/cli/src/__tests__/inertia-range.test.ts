@@ -115,14 +115,14 @@ describe('the inertia range of core', () => {
       '@rootnative/inertia@~0.2.0',
       '@rootnative/inertia-svg@~0.2.0',
     ])
-    expect(output.join('\n')).toContain('npx rootnative doctor')
+    expect(output.join('\n')).toMatch(/npx rootnative@\S+ doctor/)
   })
 
   it('upgrade leaves an inertia that fits', async () => {
     await project(release('0.2.0', OLD_RANGE), '0.1.4')
     await upgradeCommand(cwd, { yes: true })
     expect(installArgs()).toEqual(['add', '@rootnative/core@0.2.1'])
-    expect(output.join('\n')).not.toContain('npx rootnative doctor')
+    expect(output.join('\n')).not.toMatch(/npx rootnative\S* doctor/)
   })
 
   it('upgrade adds a missing inertia at a version that core admits', async () => {

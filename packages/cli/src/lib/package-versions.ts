@@ -13,6 +13,18 @@ const WITH_CORE = [MATERIAL3, COMPONENTS, '@rootnative/icons'] as const
 /** The packages that release together, with one version. */
 const RELEASED_TOGETHER = [CORE, ...WITH_CORE] as const
 
+/** The page that leads an app from an older version to 0.3.0. */
+export const UPGRADE_GUIDE = 'https://rootnative.org/ui/upgrade-0-3/'
+
+const CHANGELOG = 'https://github.com/rootnative/ui/blob/main/CHANGELOG.md'
+
+/** The page to read before a move from `from` to the newer line of `to`. */
+export function notesFor(from: string, to: string): string {
+  return semver.lt(from, '0.3.0-0') && semver.gte(to, '0.3.0-0')
+    ? UPGRADE_GUIDE
+    : CHANGELOG
+}
+
 /** The spec that installs `name` in the line of `version`. */
 export function sameLineSpec(name: string, version: string): string {
   return `${name}@~${version}`

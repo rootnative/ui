@@ -24,7 +24,11 @@ import type {
   ImportPlace,
   OldImport,
 } from '../lib/old-imports'
-import { findVersionMismatch, sameLineSpec } from '../lib/package-versions'
+import {
+  findVersionMismatch,
+  sameLineSpec,
+  UPGRADE_GUIDE,
+} from '../lib/package-versions'
 import { stripJsonComments } from '../lib/tsconfig-paths'
 import type { ProjectInfo, RootNativeConfig } from '../lib/types'
 import { getCliVersion } from '../lib/version'
@@ -127,8 +131,15 @@ async function copiedFileTest(
   }
 }
 
-/** The page that leads an app from an older version to 0.3.0. */
-const UPGRADE_GUIDE = 'https://rootnative.org/ui/upgrade-0-3/'
+/**
+ * Prints a command one time in a run. More than one check can need the same
+ * install, and a command under each of them reads as more than one step.
+ */
+function printRun(printed: Set<string>, command: string): void {
+  if (printed.has(command)) return
+  printed.add(command)
+  console.log(`         Run: ${chalk.bold(command)}`)
+}
 
 function printGuide(): void {
   console.log(`         Guide: ${chalk.bold(UPGRADE_GUIDE)}`)
@@ -139,7 +150,11 @@ function printGuide(): void {
  * one time. The lines of a copied file aren't in it, because a command updates
  * those.
  */
-function printTotal(places: ImportPlace[], oldNames: OldNames): void {
+function printTotal(
+  places: ImportPlace[],
+  oldNames: OldNames,
+  hasUntypedCalls: boolean,
+): void {
   const lines = new Set(places.map(({ file, line }) => `${file}:${line}`))
   if (lines.size === 0) return
   const files = new Set(places.map(({ file }) => file))
@@ -147,9 +162,13 @@ function printTotal(places: ImportPlace[], oldNames: OldNames): void {
     oldNames === 'preview'
       ? 'to change after the update to 0.3.0'
       : 'from the lists above'
+  // Without this, the count of the calls above reads as a part of the total.
+  const calls = hasUntypedCalls
+    ? ". The `useTheme()` calls aren't in it: one file covers them"
+    : ''
   logCheck(
     'info',
-    `In total: ${lines.size} line(s) in ${files.size} file(s), ${when}`,
+    `In total: ${lines.size} line(s) in ${files.size} file(s), ${when}${calls}`,
   )
 }
 
@@ -186,6 +205,8 @@ interface OldNamesContext {
   project: ProjectInfo
   oldNames: OldNames
   coreVersion: string
+  /** The commands that this run printed. */
+  printed: Set<string>
 }
 
 /**
@@ -206,14 +227,17 @@ function installForCore(
  * Fails when the packages that release together don't fit each other.
  * Returns the number of issues.
  */
-function checkPackageVersions(cwd: string, project: ProjectInfo): number {
+function checkPackageVersions(
+  cwd: string,
+  project: ProjectInfo,
+  printed: Set<string>,
+): number {
   const mismatch = findVersionMismatch(cwd)
   if (!mismatch) return 0
 
   logCheck('fail', "The Root Native UI packages don't fit each other:")
   for (const problem of mismatch.problems) console.log(`         ${problem}`)
-  const fix = getInstallCommand(project.packageManager, mismatch.install)
-  console.log(`         Run: ${chalk.bold(fix)}`)
+  printRun(printed, getInstallCommand(project.packageManager, mismatch.install))
   if (mismatch.crossesUpgrade) printGuide()
   return 1
 }
@@ -246,6 +270,10 @@ async function checkOldImports(context: OldNamesContext): Promise<number> {
     ? 1
     : 0
   const isCopied = config ? await copiedFileTest(config, cwd) : () => false
+  noteComponentImports(
+    componentImports.filter(({ file }) => !isCopied(file)),
+    context,
+  )
   const readsTheme = themeReaders.some((file) => !isCopied(file))
   // The components have a default theme of their own. So a provider with no
   // theme matters only to an app that reads the theme itself.
@@ -262,6 +290,7 @@ async function checkOldImports(context: OldNamesContext): Promise<number> {
         ...ownDefaults.filter(({ kind }) => kind === 'provider'),
       ],
       oldNames,
+      ownDefaults.some(({ kind }) => kind === 'type'),
     )
   if (found.length === 0) {
     logCheck(
@@ -333,11 +362,41 @@ async function checkComponentImports(
   console.log(
     `         Replace ${chalk.bold(`'${OLD_COMPONENT_PACKAGE}'`)} with ${chalk.bold("'@rootnative/material3'")} in each import. Each subpath keeps its name`,
   )
-  if (!('@rootnative/material3' in deps)) {
-    const install = installForCore(['@rootnative/material3'], context)
-    console.log(`         Run: ${chalk.bold(install)}`)
-  }
+  if (!('@rootnative/material3' in deps))
+    printRun(
+      context.printed,
+      installForCore(['@rootnative/material3'], context),
+    )
   return true
+}
+
+/**
+ * Says that the imports from the old package of the components still work, and
+ * how to remove that package. From 0.3.0 it only re-exports the other one, and
+ * nothing else in a run of `doctor` says so.
+ */
+function noteComponentImports(
+  imports: ImportPlace[],
+  { cwd, oldNames }: OldNamesContext,
+): void {
+  const has = (name: string) =>
+    name in getProjectDeps(cwd) || Boolean(getInstalledPackage(cwd, name))
+  if (
+    oldNames !== 'removed' ||
+    imports.length === 0 ||
+    !has(OLD_COMPONENT_PACKAGE) ||
+    !has('@rootnative/material3')
+  )
+    return
+
+  const files = new Set(imports.map(({ file }) => file)).size
+  logCheck(
+    'info',
+    `${imports.length} import(s) in ${files} file(s) come from ${OLD_COMPONENT_PACKAGE}. They work: that package re-exports @rootnative/material3`,
+  )
+  console.log(
+    `         To remove it: uninstall ${chalk.bold(OLD_COMPONENT_PACKAGE)}, then run ${chalk.bold(`npx rootnative@${getCliVersion()} doctor --fix`)}`,
+  )
 }
 
 /** One line for each file, such as `src/App.tsx:4, 9`. */
@@ -409,6 +468,8 @@ async function checkDefaultTheme(
     console.log(
       `         It needs @rootnative/core 0.3.1 or later. With an older core, write ${chalk.bold('useTheme<MaterialTheme>()')} at each call.`,
     )
+    console.log('         The calls:')
+    for (const line of filesWithLines(types)) console.log(`           ${line}`)
   }
   if (names.length > 0)
     await printNewHomes([{ names, from: '@rootnative/core' }], context)
@@ -510,7 +571,7 @@ async function printNewHomes(
         : ['@rootnative/material3', '@rootnative/components'],
       context,
     )
-    console.log(`         Run: ${chalk.bold(install)}`)
+    printRun(context.printed, install)
   }
 }
 
@@ -602,24 +663,25 @@ async function fixOldNames(context: OldNamesContext): Promise<void> {
     ({ file, kind }) => kind === 'type' && !isCopied(file),
   )
   const registration = path.join(cwd, THEME_REGISTRATION_FILE)
+  // The file imports the type, so it needs the home of the type too.
+  const typeHome = homeOf('MaterialTheme', CORE)
+  const hasTypeHome = isPackageHome(typeHome) ? hasMaterial3 : hasThemeFile
   let added = false
   if (
     needsType &&
+    hasTypeHome &&
     semver.gte(coreVersion, '0.3.1-0') &&
     !(await fs.pathExists(registration)) &&
     !(await fs.pathExists(registration.replace(/\.d\.ts$/, '.ts')))
   ) {
-    await fs.writeFile(
-      registration,
-      themeRegistration(homeOf('MaterialTheme', CORE)),
-    )
+    await fs.writeFile(registration, themeRegistration(typeHome))
     added = true
   }
 
   if (missing)
     logCheck(
       'info',
-      `\`--fix\` changed no import of a moved name: ${missing}. Run the command that the list below prints, then \`doctor --fix\` again`,
+      `\`--fix\` changed no import of a moved name: ${missing}. Run the install command that this run prints, then \`doctor --fix\` again`,
     )
   if (changed.length === 0 && !added) {
     if (!missing) logCheck('info', '`--fix` found nothing to change')
@@ -666,6 +728,14 @@ export async function doctorCommand(
 
   if (initialized) {
     logCheck('pass', 'rootnative.json found')
+  } else if (
+    [CORE, ...COMPONENT_PACKAGES].some((name) => name in getProjectDeps(cwd))
+  ) {
+    // An app that installs the packages read the `init` hint as a missing step.
+    logCheck(
+      'info',
+      'No rootnative.json. This app installs the packages from npm, so it needs none.',
+    )
   } else {
     logCheck(
       'info',
@@ -853,7 +923,8 @@ export async function doctorCommand(
   }
 
   // 9. Check that the packages that release together fit each other
-  issues += checkPackageVersions(cwd, project)
+  const printed = new Set<string>()
+  issues += checkPackageVersions(cwd, project, printed)
 
   // 10. Check the peers that the project loads: through the root entry of the
   // package, or through a component that `add` copied. A project that copied
@@ -905,7 +976,7 @@ export async function doctorCommand(
 
   // 12. Name each import that core 0.3.0 breaks
   if (oldNames) {
-    const context = { cwd, config, project, oldNames, coreVersion }
+    const context = { cwd, config, project, oldNames, coreVersion, printed }
     if (options.fix) await fixOldNames(context)
     issues += await checkOldImports(context)
   }

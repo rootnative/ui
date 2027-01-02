@@ -81,6 +81,20 @@ describe('doctor, the peers that the component package loads', () => {
     expect((await doctor()).failed).toBe(false)
   })
 
+  it('says that an app with the packages needs no rootnative.json', async () => {
+    await project(['@rootnative/core'], [SVG, SAFE_AREA])
+    const text = (await doctor()).lines.join('\n')
+
+    expect(text).toContain('This app installs the packages from npm')
+    expect(text).not.toContain('rootnative init')
+  })
+
+  it('names `init` in a project with no package of ours', async () => {
+    await project([], [SVG, SAFE_AREA])
+
+    expect((await doctor()).lines.join('\n')).toContain('Run "rootnative init"')
+  })
+
   it('names @rootnative/material3 when the project uses it', async () => {
     await project(
       ['@rootnative/components', '@rootnative/material3'],
@@ -533,6 +547,65 @@ describe('doctor, the names that left core', () => {
     expect(text).toContain('Before 0.3.0, the default was this light')
   })
 
+  it('lists the calls with no type, and keeps them out of the total', async () => {
+    await project(['@rootnative/material3'], [SVG, SAFE_AREA])
+    await coreWithout()
+    await write('src/theme.ts', OLD)
+    await write(
+      'src/Home.tsx',
+      "import { useTheme } from '@rootnative/core'\nuseTheme()\n",
+    )
+    const { text } = await run()
+
+    expect(text).toContain('         The calls:\n           src/Home.tsx:2\n')
+    expect(text).toContain(
+      "In total: 1 line(s) in 1 file(s), from the lists above. The `useTheme()` calls aren't in it",
+    )
+  })
+
+  it('says that the imports from the old package work, and how to remove it', async () => {
+    await project(
+      ['@rootnative/components', '@rootnative/material3'],
+      [SVG, SAFE_AREA, '@rootnative/components', '@rootnative/material3'],
+    )
+    await coreWithout()
+    await write(
+      'App.tsx',
+      "import { Button } from '@rootnative/components'\n" +
+        "import { Card } from '@rootnative/components/card'\n",
+    )
+    const { text, failed } = await run()
+
+    expect(failed).toBe(false)
+    expect(text).toContain(
+      '[info] 2 import(s) in 1 file(s) come from @rootnative/components. They work',
+    )
+    expect(text).toContain(`npx rootnative@${getCliVersion()} doctor --fix`)
+  })
+
+  it('prints the install command of a missing package one time', async () => {
+    await project(['@rootnative/components'], [SVG, SAFE_AREA])
+    await coreWithout('0.3.1')
+    await fs.outputJSON(
+      path.join(cwd, 'node_modules/@rootnative/components/package.json'),
+      {
+        name: '@rootnative/components',
+        version: '0.3.1',
+        peerDependencies: { '@rootnative/material3': '~0.3.1' },
+      },
+    )
+    await write('src/theme.ts', OLD)
+    await write(
+      'src/Home.tsx',
+      "import { useTheme } from '@rootnative/core'\nuseTheme()\n",
+    )
+    const { text } = await run()
+
+    expect(
+      text.split('Run: npm install @rootnative/material3@~0.3.1'),
+    ).toHaveLength(2)
+  })
+
   describe('with `--fix`', () => {
     const read = (file: string) => fs.readFile(path.join(cwd, file), 'utf-8')
     const fixed = async () => {
@@ -634,6 +707,15 @@ describe('doctor, the names that left core', () => {
         '`--fix` changed no import of a moved name: `@rootnative/material3` is not installed',
       )
       expect(failed).toBe(true)
+    })
+
+    it('adds no registration when the new package is not installed', async () => {
+      await project(['@rootnative/components'], [SVG, SAFE_AREA])
+      await coreWithout('0.3.1')
+      await write('src/Home.tsx', USE)
+      await fixed()
+
+      expect(await fs.pathExists(path.join(cwd, 'rootnative.d.ts'))).toBe(false)
     })
 
     it('changes nothing with a core that has only the old names', async () => {
