@@ -161,6 +161,42 @@ describe('upgrade, in a project that installs the packages from npm', () => {
     )
   })
 
+  it('keeps a `~` range, and gives a new package the style of core', async () => {
+    await project({ [CORE]: '0.2.2', [COMPONENTS]: '0.2.2', [ICONS]: '0.2.2' })
+    const file = path.join(cwd, 'package.json')
+    const pkg = await fs.readJSON(file)
+    Object.assign(pkg.dependencies, {
+      [CORE]: '~0.2.2',
+      [COMPONENTS]: '^0.2.2',
+    })
+    await fs.writeJSON(file, pkg)
+    await upgradeCommand(cwd, { yes: true, latest: true })
+
+    expect(ran()).toEqual([
+      'yarn add @rootnative/core@~0.3.0 @rootnative/components@~0.3.0 @rootnative/icons@0.3.0 @rootnative/material3@~0.3.0',
+    ])
+  })
+
+  it('fails with no terminal and no `--yes`, and installs nothing', async () => {
+    await project({ [CORE]: '0.2.2', [COMPONENTS]: '0.2.2' })
+    const isTTY = process.stdin.isTTY
+    process.stdin.isTTY = false
+    const exit = vi.spyOn(process, 'exit').mockImplementation(() => {
+      throw new Error('exit')
+    })
+    try {
+      await expect(upgradeCommand(cwd, { latest: true })).rejects.toThrow(
+        'exit',
+      )
+    } finally {
+      process.stdin.isTTY = isTTY
+    }
+
+    expect(exit).toHaveBeenCalledWith(1)
+    expect(ran()).toEqual([])
+    expect(output.join('\n')).toContain('--yes')
+  })
+
   it('moves the packages in a project of the copy workflow too', async () => {
     await project(
       { [CORE]: '0.2.2', [ICONS]: '0.2.2' },

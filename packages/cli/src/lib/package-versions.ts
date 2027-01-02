@@ -18,6 +18,22 @@ export function sameLineSpec(name: string, version: string): string {
   return `${name}@~${version}`
 }
 
+/**
+ * The spec that installs `version` of `name` and keeps the range style of the
+ * project. `entry` is the text in `package.json`: a `~` or a `^` range gives a
+ * `~` range, because a line is the first two digits. Each other entry gives
+ * the exact version.
+ */
+export function specLike(
+  name: string,
+  version: string,
+  entry: string | undefined,
+): string {
+  return entry && /^[~^]/.test(entry.trim())
+    ? sameLineSpec(name, version)
+    : `${name}@${version}`
+}
+
 export interface VersionMismatch {
   /** One sentence for each peer that is missing or has a wrong version. */
   problems: string[]

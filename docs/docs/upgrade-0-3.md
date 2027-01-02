@@ -42,6 +42,9 @@ It moves `@rootnative/core`, and each package of ours that your app has, to
 `@rootnative/material3`, which that package needs now. Then go to
 [Find the code to change](#find-the-code-to-change).
 
+The command asks one question before it installs. In a script, in CI or in an AI
+tool, add `--yes`. Without a terminal and without `--yes`, it stops with an error.
+
 You can also do it by hand. First uninstall the package that you no longer need. `@rootnative/material3` has
 everything from it. If you do this after the install, your package manager can
 warn about a wrong peer version:

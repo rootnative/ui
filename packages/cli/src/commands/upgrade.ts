@@ -26,11 +26,12 @@ import {
   rangeForReactNative,
 } from '../lib/inertia'
 import { createSpinner, logger } from '../lib/logger'
-import { planMovesWithCore } from '../lib/package-versions'
+import { planMovesWithCore, specLike } from '../lib/package-versions'
 import { resolveRegistryVersion } from '../lib/registry-version'
 import type { PackageManager } from '../lib/types'
 import { updateCommand } from './update'
 
+const CORE = '@rootnative/core'
 const DYNAMIC_COLOR = '@rootnative/dynamic-color'
 
 interface PeerDepDiff {
@@ -250,8 +251,13 @@ export async function upgradeCommand(
   }
 
   // 6. Determine what needs to be installed
-  // An exact version: a bare name installs `latest`, maybe of a newer line.
-  const coreSpec = `@rootnative/core@${target.version}`
+  // A version in each spec: a bare name installs `latest`, maybe of a newer
+  // line. The spec keeps the range style of the project, and a package that
+  // the project lacks gets the style of core.
+  const coreSpec = specLike(CORE, target.version, projectDeps[CORE])
+  const moveSpecs = moves.map(({ name, to }) =>
+    specLike(name, to, projectDeps[name] ?? projectDeps[CORE]),
+  )
   const reactNative = getProjectReactNative(cwd)
   const optionalMeta = target.peerDependenciesMeta ?? {}
 
@@ -360,7 +366,15 @@ export async function upgradeCommand(
 
   logger.break()
 
-  // 8. Confirm
+  // 8. Confirm. With no terminal, the question ends the process with no
+  // message and exit code 0, so a script reads a success.
+  if (!options.yes && !process.stdin.isTTY) {
+    logger.error(
+      `No terminal to ask the question on. Add ${chalk.bold('--yes')} to run the upgrade with no question.`,
+    )
+    process.exit(1)
+  }
+
   if (!options.yes) {
     const { proceed } = await prompts({
       type: 'confirm',
@@ -381,7 +395,7 @@ export async function upgradeCommand(
     ...getInstallCommands({ type: project.type, packageManager }, newPeers),
     getInstallCommand(packageManager, [
       ...(movesCore ? [coreSpec] : []),
-      ...moves.map(({ name, to }) => `${name}@${to}`),
+      ...moveSpecs,
       ...inertiaSpecs,
     ]).split(' '),
   ]
