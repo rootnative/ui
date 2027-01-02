@@ -16,6 +16,11 @@ export function fitsRange(version: string, range: string): boolean {
   return semver.satisfies(version, range, { includePrerelease: true })
 }
 
+/** True when `version` is above each version that `range` admits. */
+export function isNewerThanRange(version: string, range: string): boolean {
+  return semver.gtr(version, range, { includePrerelease: true })
+}
+
 /**
  * The newest line of a peer range, as one version spec with no space:
  * `~0.2.0` for `~0.1.0 || ~0.2.0`. `getInstallCommand` joins its packages with

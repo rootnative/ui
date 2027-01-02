@@ -149,6 +149,17 @@ describe('the inertia range of core', () => {
     expect(output.join('\n')).toContain('pnpm add @rootnative/inertia@~0.2.0')
   })
 
+  it('doctor sends an inertia that is newer than the range to upgrade', async () => {
+    await project(release('0.1.0', '~0.0.26'), '0.1.0')
+    await doctorCommand(cwd)
+    const text = output.join('\n')
+
+    expect(process.exitCode).toBe(1)
+    expect(text).toContain('Your inertia is newer than this core admits')
+    expect(text).toMatch(/Run: npx rootnative@\S+ upgrade\n/)
+    expect(text).not.toContain('@rootnative/inertia@~0.0.26')
+  })
+
   it('doctor passes an inertia that fits', async () => {
     await project(release('0.3.0', NEW_RANGE), '0.2.3')
     await doctorCommand(cwd)

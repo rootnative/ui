@@ -16,6 +16,7 @@ import {
   INERTIA,
   inertiaInstallSpecs,
   inertiaRangeOf,
+  isNewerThanRange,
 } from '../lib/inertia'
 import { logger } from '../lib/logger'
 import { CORE, findOldImports, OLD_COMPONENT_PACKAGE } from '../lib/old-imports'
@@ -906,11 +907,22 @@ export async function doctorCommand(
       'fail',
       `${INERTIA}@${inertia.version} installed, but @rootnative/core ${core?.version} needs ${inertiaRange}.`,
     )
-    const fix = getInstallCommand(
-      project.packageManager,
-      inertiaInstallSpecs(inertiaRange, getProjectDeps(cwd)),
-    )
-    console.log(`         Run: ${chalk.bold(fix)}`)
+    if (isNewerThanRange(inertia.version, inertiaRange)) {
+      // The install command of the range moves inertia back one line. A newer
+      // core admits this inertia, so the move is forward.
+      console.log(
+        `         Your inertia is newer than this core admits. Run: ${chalk.bold(`npx rootnative@${getCliVersion()} upgrade`)}`,
+      )
+      console.log(
+        `         If this line stays after that, add ${chalk.bold('--latest')}: then only a newer line of core admits it`,
+      )
+    } else {
+      const fix = getInstallCommand(
+        project.packageManager,
+        inertiaInstallSpecs(inertiaRange, getProjectDeps(cwd)),
+      )
+      console.log(`         Run: ${chalk.bold(fix)}`)
+    }
     issues++
   } else if (inertia) {
     logCheck('pass', `${INERTIA}@${inertia.version} installed`)
