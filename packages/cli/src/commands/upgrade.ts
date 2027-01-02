@@ -283,8 +283,16 @@ export async function upgradeCommand(
   }
 
   const isInertiaNew = !projectDeps[INERTIA]
+  const isInertiaAbove =
+    inertia !== null &&
+    inertiaRange !== undefined &&
+    isNewerThanRange(inertia.version, inertiaRange)
+  // The install of the range moves an inertia above it back one line. It
+  // stays when a newer line of core can admit it.
+  const keepsInertia = isInertiaAbove && newerLine !== null
   const movesInertia =
     inertiaRange !== undefined &&
+    !keepsInertia &&
     (isInertiaNew ||
       (inertia !== null && !fitsRange(inertia.version, inertiaRange)))
   const inertiaSpecs = movesInertia
@@ -329,11 +337,21 @@ export async function upgradeCommand(
   }
 
   for (const spec of inertiaSpecs) {
-    const action = isInertiaNew ? 'install' : 'upgrade'
     const reason = isInertiaNew
       ? '(new peer dependency)'
       : `(v${target.version} needs ${INERTIA} ${inertiaRange})`
-    console.log(`  ${chalk.green(action)} ${spec} ${chalk.dim(reason)}`)
+    const action = isInertiaNew
+      ? chalk.green('install')
+      : isInertiaAbove
+        ? chalk.yellow('downgrade')
+        : chalk.green('upgrade')
+    console.log(`  ${action} ${spec} ${chalk.dim(reason)}`)
+  }
+  if (keepsInertia) {
+    logger.break()
+    logger.warn(
+      `v${target.version} needs ${INERTIA} ${inertiaRange}, and this project has ${inertia?.version}. It stays as it is. Run ${chalk.bold('rootnative upgrade --latest')} for a core that admits it.`,
+    )
   }
 
   // Show optional deps that aren't installed

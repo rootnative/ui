@@ -118,6 +118,28 @@ describe('the inertia range of core', () => {
     expect(output.join('\n')).toMatch(/npx rootnative@\S+ doctor/)
   })
 
+  it('upgrade keeps an inertia above the range when a newer core exists', async () => {
+    await project(release('0.2.0', OLD_RANGE), '0.2.3')
+    await upgradeCommand(cwd, { yes: true })
+    const text = output.join('\n')
+
+    expect(installArgs()).toEqual(['add', '@rootnative/core@0.2.1'])
+    expect(text).toContain('this project has 0.2.3. It stays as it is')
+    expect(text).toContain('rootnative upgrade --latest')
+  })
+
+  it('upgrade names the downgrade of an inertia that no core admits', async () => {
+    await project(release('0.2.1', OLD_RANGE), '0.3.0')
+    await upgradeCommand(cwd, { yes: true, latest: true })
+
+    expect(installArgs()).toEqual([
+      'add',
+      '@rootnative/core@0.3.0',
+      '@rootnative/inertia@~0.2.0',
+    ])
+    expect(output.join('\n')).toContain('downgrade @rootnative/inertia@~0.2.0')
+  })
+
   it('upgrade leaves an inertia that fits', async () => {
     await project(release('0.2.0', OLD_RANGE), '0.1.4')
     await upgradeCommand(cwd, { yes: true })
