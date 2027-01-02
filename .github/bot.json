@@ -3,6 +3,7 @@
     "version": { "package": "@rootnative/components" }
   },
   "pr": {
+    "template": { "optional": ["Screenshots"] },
     "privateFiles": [
       "CLAUDE.md",
       "*/CLAUDE.md",
