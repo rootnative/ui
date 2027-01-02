@@ -142,6 +142,25 @@ describe('the inertia range of core', () => {
     expect(output.join('\n')).toContain('pnpm add @rootnative/inertia@~0.2.0')
   })
 
+  it('upgrade sends an inertia above the range to the newer line of core', async () => {
+    await project(release('0.2.1', OLD_RANGE), '0.2.3')
+    await upgradeCommand(cwd, { yes: true })
+    const text = output.join('\n')
+
+    expect(execa).not.toHaveBeenCalled()
+    expect(text).toContain(
+      'this project has 0.2.3. Run: rootnative upgrade --latest',
+    )
+    expect(text).not.toContain('pnpm add @rootnative/inertia')
+  })
+
+  it('upgrade keeps the install command when no newer core exists', async () => {
+    await project(release('0.3.0', NEW_RANGE), '0.3.0')
+    await upgradeCommand(cwd, { yes: true })
+
+    expect(output.join('\n')).toContain('pnpm add @rootnative/inertia@~0.2.0')
+  })
+
   it('doctor fails on a mismatch and prints the fix', async () => {
     await project(release('0.3.0', NEW_RANGE), '0.1.4')
     await doctorCommand(cwd)

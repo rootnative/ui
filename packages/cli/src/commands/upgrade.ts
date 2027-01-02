@@ -23,6 +23,7 @@ import {
   INERTIA,
   inertiaInstallSpecs,
   inertiaRangeOf,
+  isNewerThanRange,
   rangeForReactNative,
 } from '../lib/inertia'
 import { createSpinner, logger } from '../lib/logger'
@@ -200,10 +201,15 @@ export async function upgradeCommand(
     )
     if (newerLine) logNewerLine(newerLine, installed.version)
     if (inertia && inertiaRange && !fitsRange(inertia.version, inertiaRange)) {
-      const fix = getInstallCommand(
-        options.packageManager ?? project.packageManager,
-        inertiaInstallSpecs(inertiaRange, projectDeps),
-      )
+      // With an inertia above the range, the install command of the range
+      // moves it back one line. A newer line of core is the move forward.
+      const fix =
+        newerLine && isNewerThanRange(inertia.version, inertiaRange)
+          ? 'rootnative upgrade --latest'
+          : getInstallCommand(
+              options.packageManager ?? project.packageManager,
+              inertiaInstallSpecs(inertiaRange, projectDeps),
+            )
       logger.warn(
         `v${installed.version} needs ${INERTIA} ${inertiaRange}, and this project has ${inertia.version}. Run: ${chalk.bold(fix)}`,
       )
