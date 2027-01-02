@@ -52,12 +52,13 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  # ci.yml and compat.yml already run on each push to main. When they passed
-  # on the commit that this run releases, the release reuses the results:
-  # running them again took about six of the eight minutes of a release. A
-  # failed run stops the release. A missing run, or a matrix result older
-  # than a day, makes the release do that work itself in the `gates`, `pack`
-  # and `compat` jobs.
+  # ci.yml runs on each push to main, and browser-tests.yml and compat.yml on
+  # each push that changes their files. When they passed on the commit that
+  # this run releases, the release reuses the results: running them again took
+  # about six of the eight minutes of a release. A failed run stops the
+  # release. A missing run, or a matrix result older than a day, makes the
+  # release do that work itself in the `gates`, `browser`, `pack` and `compat`
+  # jobs.
   verify:
     name: Checks on this commit
     runs-on: ubuntu-latest
@@ -66,6 +67,7 @@ jobs:
       actions: read
     outputs:
       ci: ${{ steps.checks.outputs.ci }}
+      browser: ${{ steps.checks.outputs.browser }}
       compat: ${{ steps.checks.outputs.compat }}
       branch: ${{ steps.target.outputs.branch }}
       dist_tag: ${{ steps.target.outputs.dist_tag }}
@@ -78,8 +80,8 @@ jobs:
       # `release-<major>.<minor>.x`, so a backport never moves `latest`, and
       # the CLI, which reads `latest`, keeps new projects on the newest line.
       # The `tag` input isn't read there. A user installs the old line by its
-      # range: `@~0.1.0`. ci.yml and compat.yml run on a release branch too,
-      # so a release there reuses their result on this commit, as on main.
+      # range: `@~0.1.0`. The workflows that `verify` reads run on a release
+      # branch too, so a release there reuses their results, as on main.
       # The REF test stops a tag with a branch name.
       - name: Find the branch and the dist-tag
         id: target
@@ -170,6 +172,7 @@ jobs:
           }
 
           result_of ci.yml ci ''
+          result_of browser-tests.yml browser ''
           # The matrix also reads sdk-compat main and the registry when it
           # runs, so an old result can miss a new fixture or a new peer release.
           result_of compat.yml compat 24
@@ -186,6 +189,17 @@ jobs:
     permissions:
       contents: read
     uses: ./.github/workflows/ci.yml
+
+  # The path filter of browser-tests.yml reads one push only. After a push that
+  # failed, a push of docs alone has no run, so a missing run is no proof that
+  # the tests passed.
+  browser:
+    name: Browser
+    needs: verify
+    if: needs.verify.outputs.browser != 'success'
+    permissions:
+      contents: read
+    uses: ./.github/workflows/browser-tests.yml
 
   # The compat matrix gates the publish. compat.yml runs on push and pull
   # request only, so without this job a release can ship from a commit whose
@@ -261,8 +275,8 @@ jobs:
 
   release:
     name: Release (Manual)
-    needs: [verify, gates, pack, compat]
-    # `gates`, `pack` and `compat` are skipped when the release reuses their
+    needs: [verify, gates, browser, pack, compat]
+    # The four jobs after `verify` are skipped when the release reuses their
     # results. always() lets this job start after a skipped job, and the rest
     # of the condition still stops it after a failed or cancelled one.
     if: >-
