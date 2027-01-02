@@ -1,4 +1,5 @@
 import {
+  componentModuleIndexes,
   CORE,
   OLD_COMPONENT_PACKAGE,
   OLD_MODULES,
@@ -138,6 +139,22 @@ export function fixImports(source: string, options: FixOptions): string {
     if (replacement === null) continue
     result += source.slice(end, match.index) + replacement
     end = match.index + text.length
+  }
+  result += source.slice(end)
+  return options.moveComponents ? moveComponentModules(result) : result
+}
+
+/**
+ * `source` with the new package in each other use of the old one as a module:
+ * a default import, an import with no names, `require`, `import()` and a mock.
+ * Each subpath keeps its name.
+ */
+function moveComponentModules(source: string): string {
+  let result = ''
+  let end = 0
+  for (const index of componentModuleIndexes(withoutComments(source))) {
+    result += `${source.slice(end, index)}@rootnative/material3`
+    end = index + OLD_COMPONENT_PACKAGE.length
   }
   return result + source.slice(end)
 }

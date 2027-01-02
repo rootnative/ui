@@ -138,6 +138,32 @@ describe('fixImports, the old package of the components', () => {
   it('leaves it to a project that has the package', () => {
     expect(fix(source)).toBe(source)
   })
+
+  it('changes each other form of an import, and no other text', () => {
+    const other =
+      "import version from '@rootnative/components/package.json'\n" +
+      "import * as ui from '@rootnative/components'\n" +
+      "import '@rootnative/components'\n" +
+      "export * from '@rootnative/components/card'\n" +
+      "const { Button } = require('@rootnative/components')\n" +
+      "const card = await import('@rootnative/components/card')\n" +
+      'jest.mock("@rootnative/components/button", () => ({}))\n' +
+      "// import x from '@rootnative/components'\n" +
+      "const row = { name: '@rootnative/components' }\n"
+
+    expect(fix(other, { moveComponents: true })).toBe(
+      "import version from '@rootnative/material3/package.json'\n" +
+        "import * as ui from '@rootnative/material3'\n" +
+        "import '@rootnative/material3'\n" +
+        "export * from '@rootnative/material3/card'\n" +
+        "const { Button } = require('@rootnative/material3')\n" +
+        "const card = await import('@rootnative/material3/card')\n" +
+        'jest.mock("@rootnative/material3/button", () => ({}))\n' +
+        "// import x from '@rootnative/components'\n" +
+        "const row = { name: '@rootnative/components' }\n",
+    )
+    expect(fix(other)).toBe(other)
+  })
 })
 
 describe('themeRegistration', () => {

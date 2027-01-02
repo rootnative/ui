@@ -130,21 +130,52 @@ export interface ImportPlace {
   line: number
 }
 
-/** Each import in `source` from the old package of the components. */
+// The name of the old package where code gives a module: after `from`, after
+// `import` with no names, and as the first argument of `require`, `import()`
+// and a mock of Jest or Vitest. The same text in other code is data, such as
+// a list of package names, so it isn't a match.
+const COMPONENT_MODULE_REGEX =
+  /(\bfrom\s*|\bimport\s*|\b(?:require(?:\.resolve)?|import|jest\.\w+|vi\.\w+)\s*\(\s*)(['"])@rootnative\/components(?=\2|\/)/g
+
+/**
+ * The index of each use of the old package of the components as a module, in
+ * code with no comments: the index of the `@` of its name.
+ */
+export function componentModuleIndexes(code: string): number[] {
+  return [...code.matchAll(COMPONENT_MODULE_REGEX)].map(
+    (match) => match.index + (match[1] ?? '').length + 1,
+  )
+}
+
+/**
+ * Each import in `source` from the old package of the components, in each
+ * form: with names, with a default name, with no names, and as a call. An
+ * import with names is at its first line.
+ */
 export function componentImportsIn(
   source: string,
   file: string,
 ): ImportPlace[] {
-  return [...source.matchAll(NAMED_IMPORT_REGEX)]
-    .filter(
-      ([, , , from = '']) =>
-        from === OLD_COMPONENT_PACKAGE ||
-        from.startsWith(`${OLD_COMPONENT_PACKAGE}/`),
+  const code = withoutComments(source)
+  const lineAt = (index: number) => code.slice(0, index).split('\n').length
+  const lines = new Set<number>()
+  const named: [number, number][] = []
+
+  for (const match of code.matchAll(NAMED_IMPORT_REGEX)) {
+    const from = match[3] ?? ''
+    if (
+      from !== OLD_COMPONENT_PACKAGE &&
+      !from.startsWith(`${OLD_COMPONENT_PACKAGE}/`)
     )
-    .map(({ index }) => ({
-      file,
-      line: source.slice(0, index).split('\n').length,
-    }))
+      continue
+    named.push([match.index, match.index + match[0].length])
+    lines.add(lineAt(match.index))
+  }
+  for (const index of componentModuleIndexes(code)) {
+    const isNamed = named.some(([start, end]) => index >= start && index < end)
+    if (!isNamed) lines.add(lineAt(index))
+  }
+  return [...lines].sort((a, b) => a - b).map((line) => ({ file, line }))
 }
 
 export interface DefaultThemeUse {

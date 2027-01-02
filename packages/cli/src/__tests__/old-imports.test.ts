@@ -207,10 +207,31 @@ describe('componentImportsIn', () => {
   })
 
   it.each([
+    "import version from '@rootnative/components/package.json'",
+    "import * as ui from '@rootnative/components'",
+    "import Button, { type ButtonProps } from '@rootnative/components/button'",
+    "import '@rootnative/components'",
+    "export * from '@rootnative/components/card'",
+    "const { Button } = require('@rootnative/components')",
+    "const card = await import('@rootnative/components/card')",
+    "type Props = import('@rootnative/components').ButtonProps",
+    "jest.mock('@rootnative/components/button', () => ({}))",
+    'vi.mock("@rootnative/components")',
+  ])('finds %s', (source) => {
+    expect(componentImportsIn(`\n${source}`, 'App.tsx')).toEqual([
+      { file: 'App.tsx', line: 2 },
+    ])
+  })
+
+  it.each([
     "import { Button } from '@rootnative/material3'",
     "import { x } from '@rootnative/components-extra'",
     "import { Button } from '@/components/ui/button'",
     "// import { Button } from '@rootnative/components'",
+    "/* require('@rootnative/components') */",
+    "const packages = ['@rootnative/components', '@rootnative/core']",
+    "const row = { name: '@rootnative/components', from: '@rootnative/components' }",
+    "screen.getByTestId('repo-@rootnative/components')",
   ])('leaves out %s', (source) => {
     expect(componentImportsIn(source, 'App.tsx')).toEqual([])
   })
