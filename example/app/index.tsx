@@ -1111,12 +1111,12 @@ export default function HomeScreen() {
                         {item.description}
                       </Typography>
                     </Column>
-                    <Pressable
-                      onPress={() => router.push(item.route)}
-                      accessibilityRole="button"
+                    <Link href={item.route} asChild>
+                      <Pressable accessibilityRole="link"
                       accessibilityLabel={item.label}
-                      style={styles.pressOverlay}
-                    />
+                        style={styles.pressOverlay}
+                      />
+                    </Link>
                   </Card>
                 ))}
               </Grid>
