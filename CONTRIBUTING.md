@@ -2,6 +2,12 @@
 
 Thanks for your help. This project is a `pnpm` monorepo with shared packages and an Expo example app. Keep each change small, and make sure a reviewer can check it.
 
+## Before you start
+
+Comment on the issue that you want to work on. Wait until a maintainer assigns it to you, and then start. Then two people don't do the same work.
+
+A bot checks this on each pull request that fixes an issue. Put `Fixes #<number>` in the description of the pull request.
+
 ## Development Stack
 
 | Tool | Version |
@@ -29,6 +35,17 @@ pnpm run build
 3. Build the packages with `pnpm run build`.
 4. Check the change in the example app (`pnpm run example`).
 5. Run `pnpm run lint` and `pnpm run format` before you open a PR.
+
+## Proof that the change runs
+
+Run your change on a device, a simulator, or an emulator before you open a pull request. You can use AI to write the code, but run it yourself.
+
+Add both of these to the description:
+
+- A screenshot or a video. For a gesture or an animation, add a video. Edit the description in the browser, and drop the file in.
+- A line that says where you ran it, such as `Tested on: iPhone 16 simulator, iOS 18.6`.
+
+A bot checks this on a pull request that changes the code of a package or the example app. If your change has nothing to show, say so in the description. A maintainer then turns the check off.
 
 ## Useful Commands
 

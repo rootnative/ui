@@ -3,7 +3,17 @@
     "version": { "package": "@rootnative/components" }
   },
   "pr": {
-    "template": { "optional": ["Screenshots"] },
+    "template": { "optional": ["Proof"] },
+    "assignee": { "since": "2027-01-03" },
+    "proof": {
+      "paths": [
+        "packages/core/src/**",
+        "packages/material3/src/**",
+        "packages/icons/src/**",
+        "packages/utils/src/**",
+        "example/**/*.tsx"
+      ]
+    },
     "privateFiles": [
       "CLAUDE.md",
       "*/CLAUDE.md",
